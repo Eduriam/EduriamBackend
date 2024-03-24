@@ -468,6 +468,35 @@ namespace DAL.Migrations
                     b.ToTable("UserTopic");
                 });
 
+            modelBuilder.Entity("DAL.Entities.Subscription", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<int?>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("StripeCustomerId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("StripeSubscriptionId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("Subscription");
+                });
+
             modelBuilder.Entity("DAL.Entities.Topic", b =>
                 {
                     b.Property<long>("Id")
@@ -1291,6 +1320,17 @@ namespace DAL.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("DAL.Entities.Subscription", b =>
+                {
+                    b.HasOne("DAL.Entities.User", "User")
+                        .WithOne("Subscription")
+                        .HasForeignKey("DAL.Entities.Subscription", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("DAL.Entities.Topic", b =>
                 {
                     b.HasOne("DAL.Entities.Course", "Course")
@@ -1422,6 +1462,8 @@ namespace DAL.Migrations
                     b.Navigation("LearningStats");
 
                     b.Navigation("LessonsCreated");
+
+                    b.Navigation("Subscription");
 
                     b.Navigation("UserCourses");
 
