@@ -334,9 +334,6 @@ namespace DAL.Migrations
                     b.Property<long>("CourseId")
                         .HasColumnType("bigint");
 
-                    b.Property<bool>("IsSelected")
-                        .HasColumnType("bit");
-
                     b.Property<long?>("SelectedLessonId")
                         .HasColumnType("bigint");
 
