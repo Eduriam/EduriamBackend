@@ -19,7 +19,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 
-var connection = builder.Configuration.GetConnectionString("MSSQL_DB");
+var connection = builder.Configuration.GetConnectionString("Default");
 
 builder.Services.AddDbContext<DataContext>(o => o.UseSqlServer(connection, o => o.EnableRetryOnFailure()));
 
@@ -57,10 +57,10 @@ builder.Services.AddSwaggerGen(option =>
 var MyAllowFrontendOrigins = "_myAllowFrontendOrigins";
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy(name: MyAllowFrontendOrigins,
-                      builda =>
+    options.AddPolicy(MyAllowFrontendOrigins,
+                      x =>
                       {
-                          builda.WithOrigins(builder.Configuration["FrontendUrl"]);
+                          x.WithOrigins(builder.Configuration["FrontendUrl"]);
                       });
 });
 
@@ -76,18 +76,18 @@ var app = builder.Build();
 app.UseMiddleware<ErrorHandlingMiddleware>();
 
 
-using (var serviceScope = app.Services.GetService<IServiceScopeFactory>().CreateScope())
-{
-    var context = serviceScope.ServiceProvider.GetRequiredService<DataContext>();
-    context.Database.Migrate();
-}
+//using (var serviceScope = app.Services.GetService<IServiceScopeFactory>().CreateScope())
+//{
+//    var context = serviceScope.ServiceProvider.GetRequiredService<DataContext>();
+//    context.Database.Migrate();
+//}
 
 app.UseSwagger();
 app.UseSwaggerUI();
 
 if (app.Environment.IsProduction())
 {
-    app.UseHttpsRedirection();
+    //app.UseHttpsRedirection();
     app.UseCors(MyAllowFrontendOrigins);
 }
 
