@@ -30,7 +30,6 @@ jobs:
           VERSION_TAG="$DATE-${{ github.run_number }}"
 
           IMAGE_NAME=${{ vars.IMAGE_NAME }}
-          DOCKERFILE_PATH=${{ env.DOCKERFILE_PATH }}
 
           echo "Building image: $IMAGE_NAME:$VERSION_TAG"
           docker build -f $DOCKERFILE_PATH -t $IMAGE_NAME:latest -t $IMAGE_NAME:$VERSION_TAG .
