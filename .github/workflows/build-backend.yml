@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 env:
-  DOCKERFILE_LOCATION: BLL/Dockerfile
+  DOCKERFILE_PATH: BLL/Dockerfile
 
 jobs:
   build:
