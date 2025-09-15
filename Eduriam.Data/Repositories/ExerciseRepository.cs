@@ -5,46 +5,45 @@ using Eduriam.Data.Identity;
 using Eduriam.Data.Repositories.Contracts;
 using Microsoft.EntityFrameworkCore;
 
-namespace Eduriam.Data.Repositories
+namespace Eduriam.Data.Repositories;
+
+public class ExerciseRepository : RepositoryBase<Exercise>, IExerciseRepository
 {
-    public class ExerciseRepository : RepositoryBase<Exercise>, IExerciseRepository
+    private readonly IRoleGuard _roleGuard;
+
+    public ExerciseRepository(DataContext _dataContext, IRoleGuard roleGuard) : base(_dataContext)
     {
-        private readonly IRoleGuard _roleGuard;
+        _roleGuard = roleGuard;
+    }
 
-        public ExerciseRepository(DataContext _dataContext, IRoleGuard roleGuard) : base(_dataContext)
+    public void AddExercise(Exercise exercise)
+    {
+        dataContext.Set<Exercise>().Add(exercise);
+    }
+
+    public async Task<IEnumerable<Exercise>> GetFromStep(long stepId)
+    {
+        var step = await dataContext.Set<LearningStep>().Include(s => s.Exercises).FirstOrDefaultAsync(s => s.Id == stepId);
+        if (step != null)
         {
-            _roleGuard = roleGuard;
+            var exercisesInSession = step.ExercisesInSession;
+            var exercises = step.Exercises;
+            var rnd = new Random();
+            return exercises.OrderBy(x => rnd.Next()).Take(exercisesInSession);
         }
+        else throw new InvalidIDException("Learning step does not exist.");
 
-        public void AddExercise(Exercise exercise)
+    }
+
+    public async Task<IEnumerable<Exercise>> GetRandomFromItem(long itemId, int numberOfExercises)
+    {
+        var item = await dataContext.Set<LessonItem>().Include(l => l.Exercises).FirstOrDefaultAsync(l => l.Id == itemId);
+        if (item != null)
         {
-            dataContext.Set<Exercise>().Add(exercise);
+            var exercises = item.Exercises;
+            var rnd = new Random();
+            return exercises.OrderBy(x => rnd.Next()).Take(numberOfExercises);
         }
-
-        public async Task<IEnumerable<Exercise>> GetFromStep(long stepId)
-        {
-            var step = await dataContext.Set<LearningStep>().Include(s => s.Exercises).FirstOrDefaultAsync(s => s.Id == stepId);
-            if (step != null)
-            {
-                var exercisesInSession = step.ExercisesInSession;
-                var exercises = step.Exercises;
-                var rnd = new Random();
-                return exercises.OrderBy(x => rnd.Next()).Take(exercisesInSession);
-            }
-            else throw new InvalidIDException("Learning step does not exist.");
-
-        }
-
-        public async Task<IEnumerable<Exercise>> GetRandomFromItem(long itemId, int numberOfExercises)
-        {
-            var item = await dataContext.Set<LessonItem>().Include(l => l.Exercises).FirstOrDefaultAsync(l => l.Id == itemId);
-            if (item != null)
-            {
-                var exercises = item.Exercises;
-                var rnd = new Random();
-                return exercises.OrderBy(x => rnd.Next()).Take(numberOfExercises);
-            }
-            else throw new InvalidIDException("Lesson item does not exist.");
-        }
+        else throw new InvalidIDException("Lesson item does not exist.");
     }
 }

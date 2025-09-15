@@ -1,14 +1,12 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace Eduriam.Application.DTO.Exercises.Inbound
+namespace Eduriam.Application.DTO.Exercises.Inbound;
+
+
+public class CreateFillInTableExerciseDTO : CreateExerciseDTO
 {
-
-    public class CreateFillInTableExerciseDTO : CreateExerciseDTO
-    {
-        [Required]
-        public string? Question { get; set; }
-        public string[][] TableRows { get; set; }
-        public int[][] BlankCellCoords { get; set; }
-    }
-
+    [Required]
+    public string? Question { get; set; }
+    public string[][] TableRows { get; set; }
+    public int[][] BlankCellCoords { get; set; }
 }

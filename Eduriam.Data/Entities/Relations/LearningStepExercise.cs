@@ -1,13 +1,12 @@
 ﻿using System.ComponentModel.DataAnnotations.Schema;
 
-namespace Eduriam.Data.Entities.Relations
+namespace Eduriam.Data.Entities.Relations;
+
+[Table("LearningStepExercise")]
+public class LearningStepExercise : EntityBase
 {
-    [Table("LearningStepExercise")]
-    public class LearningStepExercise : EntityBase
-    {
-        public long LearningStepId { get; set; }
-        public LearningStep LearningStep { get; set; } = null!;
-        public long ExerciseId { get; set; }
-        public Exercise Exercise { get; set; } = null!;
-    }
+    public long LearningStepId { get; set; }
+    public LearningStep LearningStep { get; set; } = null!;
+    public long ExerciseId { get; set; }
+    public Exercise Exercise { get; set; } = null!;
 }

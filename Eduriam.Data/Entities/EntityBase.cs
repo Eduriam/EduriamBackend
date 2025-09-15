@@ -1,11 +1,10 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace Eduriam.Data.Entities
-{
-    public abstract class EntityBase
+namespace Eduriam.Data.Entities;
 
-    {
-        [Key]
-        public long Id { get; set; }
-    }
+public abstract class EntityBase
+
+{
+    [Key]
+    public long Id { get; set; }
 }

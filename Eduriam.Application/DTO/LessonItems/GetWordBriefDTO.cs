@@ -1,16 +1,15 @@
 ﻿using AutoMapper;
 using Eduriam.Data.Entities;
 
-namespace Eduriam.Application.DTO.LessonItems
+namespace Eduriam.Application.DTO.LessonItems;
+
+[AutoMap(typeof(Word))]
+public class GetWordBriefDTO
 {
-    [AutoMap(typeof(Word))]
-    public class GetWordBriefDTO
-    {
-        public long Id { get; set; }
-        public string? NameL1 { get; set; }
-        public string? NameL2 { get; set; }
-        public string? Description { get; set; }
-        public string? ImageUrl { get; set; }
-        public string? AudioUrl { get; set; }
-    }
+    public long Id { get; set; }
+    public string? NameL1 { get; set; }
+    public string? NameL2 { get; set; }
+    public string? Description { get; set; }
+    public string? ImageUrl { get; set; }
+    public string? AudioUrl { get; set; }
 }

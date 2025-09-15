@@ -1,10 +1,9 @@
 ﻿using Eduriam.Data.Entities;
 
-namespace Eduriam.Data.Identity
+namespace Eduriam.Data.Identity;
+
+public interface IRoleGuard
 {
-    public interface IRoleGuard
-    {
-        public User user { get; }
-        public IList<string> roles { get; }
-    }
+    public User user { get; }
+    public IList<string> roles { get; }
 }

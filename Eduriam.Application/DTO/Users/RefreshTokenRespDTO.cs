@@ -1,8 +1,7 @@
-﻿namespace Eduriam.Application.DTO.Users
+﻿namespace Eduriam.Application.DTO.Users;
+
+public class RefreshTokenRespDTO
 {
-    public class RefreshTokenRespDTO
-    {
-        public string? IdToken { get; set; }
-        public string? RefreshToken { get; set; }
-    }
+    public string? IdToken { get; set; }
+    public string? RefreshToken { get; set; }
 }

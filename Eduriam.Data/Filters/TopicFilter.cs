@@ -1,10 +1,9 @@
 ﻿using Eduriam.Data.Entities.Enums;
 
-namespace Eduriam.Data.Filters
+namespace Eduriam.Data.Filters;
+
+public class TopicFilter
 {
-    public class TopicFilter
-    {
-        public TopicCategory? Category { get; set; }
-        public bool? IsFeatured { get; set; }
-    }
+    public TopicCategory? Category { get; set; }
+    public bool? IsFeatured { get; set; }
 }

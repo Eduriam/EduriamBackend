@@ -1,7 +1,6 @@
-﻿namespace Eduriam.Application.DTO.Users
+﻿namespace Eduriam.Application.DTO.Users;
+
+public class AccountSetupDTO
 {
-    public class AccountSetupDTO
-    {
-        public long? DailyGoal { get; set; }
-    }
+    public long? DailyGoal { get; set; }
 }

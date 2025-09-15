@@ -1,8 +1,7 @@
-﻿namespace Eduriam.Application.DTO.Subscriptions
+﻿namespace Eduriam.Application.DTO.Subscriptions;
+
+public class CreateSubscriptionRespDTO
 {
-    public class CreateSubscriptionRespDTO
-    {
-        public string? Type { get; set; }
-        public string? ClientSecret { get; set; }
-    }
+    public string? Type { get; set; }
+    public string? ClientSecret { get; set; }
 }
