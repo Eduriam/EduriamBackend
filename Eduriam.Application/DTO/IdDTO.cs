@@ -1,7 +1,6 @@
-﻿namespace Eduriam.Application.DTO
+﻿namespace Eduriam.Application.DTO;
+
+public class IdDTO
 {
-    public class IdDTO
-    {
-        public long Id { get; set; }
-    }
+    public long Id { get; set; }
 }

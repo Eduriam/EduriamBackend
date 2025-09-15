@@ -1,9 +1,8 @@
-﻿namespace Eduriam.Application.DTO.Lessons
+﻿namespace Eduriam.Application.DTO.Lessons;
+
+public class LessonStatusDTO
 {
-    public class LessonStatusDTO
-    {
-        public bool? Visible { get; set; }
-        public bool? Favorite { get; set; }
-        public bool? MarkAsLearned { get; set; }
-    }
+    public bool? Visible { get; set; }
+    public bool? Favorite { get; set; }
+    public bool? MarkAsLearned { get; set; }
 }

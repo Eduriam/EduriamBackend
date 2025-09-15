@@ -1,8 +1,7 @@
-﻿namespace Eduriam.Application.DTO.LessonItems
+﻿namespace Eduriam.Application.DTO.LessonItems;
+
+public class CreateLessonNestedItemDTO
 {
-    public class CreateLessonNestedItemDTO
-    {
-        public long Id { get; set; }
-        public double? OrderInLesson { get; set; }
-    }
+    public long Id { get; set; }
+    public double? OrderInLesson { get; set; }
 }

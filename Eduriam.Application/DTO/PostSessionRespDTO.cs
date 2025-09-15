@@ -1,7 +1,6 @@
-﻿namespace Eduriam.Application.DTO
+﻿namespace Eduriam.Application.DTO;
+
+public class PostSessionRespDTO
 {
-    public class PostSessionRespDTO
-    {
-        public int? Reward { get; set; }
-    }
+    public int? Reward { get; set; }
 }

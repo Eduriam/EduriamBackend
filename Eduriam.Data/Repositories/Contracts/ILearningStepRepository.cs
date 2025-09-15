@@ -1,9 +1,8 @@
 ﻿using Eduriam.Data.Entities;
 
-namespace Eduriam.Data.Repositories.Contracts
+namespace Eduriam.Data.Repositories.Contracts;
+
+public interface ILearningStepRepository : IRepositoryBase<LearningStep>
 {
-    public interface ILearningStepRepository : IRepositoryBase<LearningStep>
-    {
-        Task AddExercise(long stepId, Exercise exercise);
-    }
+    Task AddExercise(long stepId, Exercise exercise);
 }

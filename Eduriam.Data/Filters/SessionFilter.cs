@@ -1,7 +1,6 @@
-﻿namespace Eduriam.Data.Filters
+﻿namespace Eduriam.Data.Filters;
+
+public class SessionFilter
 {
-    public class SessionFilter
-    {
-        public long? LessonId { get; set; }
-    }
+    public long? LessonId { get; set; }
 }

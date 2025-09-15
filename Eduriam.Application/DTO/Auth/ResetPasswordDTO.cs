@@ -1,10 +1,9 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace Eduriam.Application.DTO.Auth
+namespace Eduriam.Application.DTO.Auth;
+
+public class ResetPasswordDTO
 {
-    public class ResetPasswordDTO
-    {
-        [Required]
-        public string Email { get; set; }
-    }
+    [Required]
+    public string Email { get; set; }
 }

@@ -1,8 +1,7 @@
-﻿namespace Eduriam.Data.Filters
+﻿namespace Eduriam.Data.Filters;
+
+public class VocabularyFilter
 {
-    public class VocabularyFilter
-    {
-        public bool? Favorite { get; set; }
-        public string? SearchName { get; set; }
-    }
+    public bool? Favorite { get; set; }
+    public string? SearchName { get; set; }
 }

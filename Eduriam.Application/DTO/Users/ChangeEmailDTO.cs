@@ -1,10 +1,9 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace Eduriam.Application.DTO.Users
+namespace Eduriam.Application.DTO.Users;
+
+public class ChangeEmailDTO
 {
-    public class ChangeEmailDTO
-    {
-        [Required]
-        public string? NewEmail { get; set; }
-    }
+    [Required]
+    public string? NewEmail { get; set; }
 }

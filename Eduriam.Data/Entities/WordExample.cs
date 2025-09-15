@@ -2,19 +2,18 @@
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Text.Json.Serialization;
 
-namespace Eduriam.Data.Entities
+namespace Eduriam.Data.Entities;
+
+[Table("WordExample")]
+public class WordExample : EntityBase
 {
-    [Table("WordExample")]
-    public class WordExample : EntityBase
-    {
-        [Required]
-        public string? TextL1 { get; set; }
-        [Required]
-        public string? TextL2 { get; set; }
-        public string? AudioUrl { get; set; }
-        [JsonIgnore]
-        public long? WordId { get; set; }
-        [JsonIgnore]
-        public Word? Word { get; set; }
-    }
+    [Required]
+    public string? TextL1 { get; set; }
+    [Required]
+    public string? TextL2 { get; set; }
+    public string? AudioUrl { get; set; }
+    [JsonIgnore]
+    public long? WordId { get; set; }
+    [JsonIgnore]
+    public Word? Word { get; set; }
 }
