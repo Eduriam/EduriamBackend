@@ -1,7 +1,6 @@
-﻿namespace Eduriam.Application.DTO.LessonItems
+﻿namespace Eduriam.Application.DTO.LessonItems;
+
+public class AddItemDTO
 {
-    public class AddItemDTO
-    {
-        public double? OrderInLesson { get; set; }
-    }
+    public double? OrderInLesson { get; set; }
 }

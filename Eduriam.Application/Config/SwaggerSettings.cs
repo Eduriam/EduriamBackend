@@ -1,7 +1,6 @@
-﻿namespace Eduriam.Application.Config
+﻿namespace Eduriam.Application.Config;
+
+public class SwaggerSettings
 {
-    public class SwaggerSettings
-    {
-        public string Key { get; set; }
-    }
+    public string Key { get; set; }
 }

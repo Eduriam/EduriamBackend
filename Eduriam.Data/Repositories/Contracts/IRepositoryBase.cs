@@ -1,20 +1,19 @@
 ﻿using Eduriam.Data.Entities;
 using System.Linq.Expressions;
 
-namespace Eduriam.Data.Repositories.Contracts
+namespace Eduriam.Data.Repositories.Contracts;
+
+public interface IRepositoryBase<TEntity> where TEntity : EntityBase
 {
-    public interface IRepositoryBase<TEntity> where TEntity : EntityBase
-    {
-        Task<TEntity> GetById(long id);
-        Task<IEnumerable<TEntity>> GetAll();
-        Task<IEnumerable<TEntity>> FindByCondition(Expression<Func<TEntity, bool>> condition);
+    Task<TEntity> GetById(long id);
+    Task<IEnumerable<TEntity>> GetAll();
+    Task<IEnumerable<TEntity>> FindByCondition(Expression<Func<TEntity, bool>> condition);
 
-        void Add(TEntity entity);
-        void AddRange(IEnumerable<TEntity> entities);
+    void Add(TEntity entity);
+    void AddRange(IEnumerable<TEntity> entities);
 
-        void Remove(TEntity entity);
-        void RemoveRange(IEnumerable<TEntity> entities);
+    void Remove(TEntity entity);
+    void RemoveRange(IEnumerable<TEntity> entities);
 
 
-    }
 }

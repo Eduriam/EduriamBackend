@@ -4,25 +4,24 @@ using Eduriam.Application.DTO.LessonItems;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Entities.Enums;
 
-namespace Eduriam.Application.DTO.Lessons
+namespace Eduriam.Application.DTO.Lessons;
+
+[AutoMap(typeof(Lesson))]
+public class GetLessonDTO
 {
-    [AutoMap(typeof(Lesson))]
-    public class GetLessonDTO
-    {
-        public long Id { get; set; }
-        public string? Name { get; set; }
-        public string? Description { get; set; }
-        public LessonType? Type { get; set; }
-        public LessonLevel? Level { get; set; }
-        public string? BackgroundImageUrl { get; set; }
-        public string? VideoId { get; set; }
-        public string? Icon { get; set; }
-        public double? OrderOnMap { get; set; }
-        public bool IsCustom { get; set; } = false;
-        public bool Visible { get; set; } = false;
-        public bool Favorite { get; set; } = false;
-        public LessonFeedbackDTO? Feedback { get; set; }
-        [SourceMember(nameof(Lesson.LessonItems))]
-        public List<GetLessonItemInLessonDTO> LessonItems { get; set; }
-    }
+    public long Id { get; set; }
+    public string? Name { get; set; }
+    public string? Description { get; set; }
+    public LessonType? Type { get; set; }
+    public LessonLevel? Level { get; set; }
+    public string? BackgroundImageUrl { get; set; }
+    public string? VideoId { get; set; }
+    public string? Icon { get; set; }
+    public double? OrderOnMap { get; set; }
+    public bool IsCustom { get; set; } = false;
+    public bool Visible { get; set; } = false;
+    public bool Favorite { get; set; } = false;
+    public LessonFeedbackDTO? Feedback { get; set; }
+    [SourceMember(nameof(Lesson.LessonItems))]
+    public List<GetLessonItemInLessonDTO> LessonItems { get; set; }
 }

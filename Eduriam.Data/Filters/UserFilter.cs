@@ -1,7 +1,6 @@
-﻿namespace Eduriam.Data.Filters
+﻿namespace Eduriam.Data.Filters;
+
+public class UserFilter
 {
-    public class UserFilter
-    {
-        public string? SearchName { get; set; }
-    }
+    public string? SearchName { get; set; }
 }

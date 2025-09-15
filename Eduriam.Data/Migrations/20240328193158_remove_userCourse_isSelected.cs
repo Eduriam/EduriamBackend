@@ -2,28 +2,27 @@
 
 #nullable disable
 
-namespace DAL.Migrations
+namespace DAL.Migrations;
+
+/// <inheritdoc />
+public partial class remove_userCourse_isSelected : Migration
 {
     /// <inheritdoc />
-    public partial class remove_userCourse_isSelected : Migration
+    protected override void Up(MigrationBuilder migrationBuilder)
     {
-        /// <inheritdoc />
-        protected override void Up(MigrationBuilder migrationBuilder)
-        {
-            migrationBuilder.DropColumn(
-                name: "IsSelected",
-                table: "UserCourse");
-        }
+        migrationBuilder.DropColumn(
+            name: "IsSelected",
+            table: "UserCourse");
+    }
 
-        /// <inheritdoc />
-        protected override void Down(MigrationBuilder migrationBuilder)
-        {
-            migrationBuilder.AddColumn<bool>(
-                name: "IsSelected",
-                table: "UserCourse",
-                type: "bit",
-                nullable: false,
-                defaultValue: false);
-        }
+    /// <inheritdoc />
+    protected override void Down(MigrationBuilder migrationBuilder)
+    {
+        migrationBuilder.AddColumn<bool>(
+            name: "IsSelected",
+            table: "UserCourse",
+            type: "bit",
+            nullable: false,
+            defaultValue: false);
     }
 }

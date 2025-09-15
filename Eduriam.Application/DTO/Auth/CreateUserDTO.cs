@@ -1,14 +1,13 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace Eduriam.Application.DTO.Auth
+namespace Eduriam.Application.DTO.Auth;
+
+public class CreateUserDTO
 {
-    public class CreateUserDTO
-    {
-        [Required]
-        public string Username { get; set; }
-        [Required]
-        public string Password { get; set; }
-        [Required]
-        public string Email { get; set; }
-    }
+    [Required]
+    public string Username { get; set; }
+    [Required]
+    public string Password { get; set; }
+    [Required]
+    public string Email { get; set; }
 }

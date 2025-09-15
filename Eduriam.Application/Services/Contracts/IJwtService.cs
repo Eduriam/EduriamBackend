@@ -1,10 +1,9 @@
 ﻿using Eduriam.Data.Entities;
 
-namespace Eduriam.Application.Services.Contracts
+namespace Eduriam.Application.Services.Contracts;
+
+public interface IJwtService
 {
-    public interface IJwtService
-    {
-        string CreateAccessToken(User user, IList<string> roles);
-        string CreateRefreshToken();
-    }
+    string CreateAccessToken(User user, IList<string> roles);
+    string CreateRefreshToken();
 }
