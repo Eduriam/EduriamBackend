@@ -1,0 +1,26 @@
+﻿using Eduriam.Data.Entities;
+using Eduriam.Data.Entities.Relations;
+using Eduriam.Data.Filters;
+
+namespace Eduriam.Data.Repositories.Contracts
+{
+    public interface ICourseRepository : IRepositoryBase<Course>
+    {
+        public Task<IEnumerable<Course>> FindByFilter(CourseFilter filter);
+        public Task<IEnumerable<Course>> GetOwn();
+        public Task<Course> AddUser(long courseId);
+        public Task<IEnumerable<Topic>> GetTopics(long courseId, TopicFilter filter);
+        public Task<IEnumerable<Topic>> GetTopics(long courseId);
+        public Task<IEnumerable<Lesson>> GetBuiltinLessons(long courseId);
+
+        public Task AddTopic(long courseId, Topic topic);
+        public Task<bool> IsEnrolled(long courseId);
+        public Task<Course?> GetWithFeaturedTopics(long courseId);
+        Task<IEnumerable<Topic>> GetDefaultTopics(long courseId);
+        public Task<IEnumerable<User>> GetUsersWithTopics(long courseId);
+        public Task<IEnumerable<User>> GetUsers(long courseId);
+        public Task<long> GetActiveLessonId(long courseId);
+        Task<UserCourse> GetUserCourse(long courseId);
+        Task SelectCourse(long courseId);
+    }
+}
