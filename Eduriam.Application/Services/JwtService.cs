@@ -1,4 +1,4 @@
-﻿using Eduriam.Application.Config;
+﻿using Eduriam.Application.Options;
 using Eduriam.Application.Services.Contracts;
 using Eduriam.Data.Entities;
 using Microsoft.AspNetCore.Identity;
@@ -11,9 +11,9 @@ using System.Text;
 
 namespace Eduriam.Application.Services;
 
-public class JwtService(IOptions<SecuritySettings> configuration) : IJwtService
+public class JwtService(IOptions<SecurityOptions> configuration) : IJwtService
 {
-    private readonly SecuritySettings _configuration = configuration.Value;
+    private readonly SecurityOptions _configuration = configuration.Value;
 
     public string CreateAccessToken(User user, List<string> roles)
     {

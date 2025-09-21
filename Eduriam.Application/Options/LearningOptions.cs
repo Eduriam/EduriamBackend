@@ -1,7 +1,9 @@
-﻿namespace Eduriam.Application.Config;
+﻿namespace Eduriam.Application.Options;
 
-public class LearningSettings
+public class LearningOptions
 {
+    public const string SectionName = "Learning";
+
     public long SessionLengthMs { get; set; }
     public double TimeForNewItems {  get; set; }
     public Dictionary<string, int> ExercisesInSession { get; set; } = default!;

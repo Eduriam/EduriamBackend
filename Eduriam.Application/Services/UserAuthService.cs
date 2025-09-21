@@ -1,5 +1,4 @@
 ﻿using AutoMapper;
-using Eduriam.Application.Config;
 using Eduriam.Application.Models.Auth;
 using Eduriam.Application.Models.Users;
 using Eduriam.Application.Exceptions.Auth;
@@ -9,6 +8,7 @@ using Eduriam.Data.Unit;
 using Microsoft.Extensions.Options;
 using System.Security.Cryptography;
 using System.Text;
+using Eduriam.Application.Options;
 
 
 namespace Eduriam.Application.Services;
@@ -19,9 +19,9 @@ public class UserAuthService : IUserAuthService
     private readonly IUnitOfWork _unitOfWork;
     private readonly IJwtService _jwtService;
     private readonly EmailService _emailHelper;
-    private readonly SecuritySettings _configuration;
+    private readonly SecurityOptions _configuration;
 
-    public UserAuthService(IMapper mapper, IUnitOfWork unitOfWork, IJwtService jwtService, EmailService emailHelper, IOptions<SecuritySettings> configuration)
+    public UserAuthService(IMapper mapper, IUnitOfWork unitOfWork, IJwtService jwtService, EmailService emailHelper, IOptions<SecurityOptions> configuration)
     {
         _mapper = mapper;
          _unitOfWork = unitOfWork;
