@@ -1,13 +1,7 @@
 ﻿namespace Eduriam.Data.Exceptions;
 
-public class LessonItemMismatchException : Exception
+public class LessonItemMismatchException(string? message) : Exception(SetMessage(message))
 {
-    public LessonItemMismatchException(string? message) : base(SetMessage(message))
-    { }
-
     private static string SetMessage(string? message)
-    {
-        if (message == null) return "The learning step and the exercise belong to different lesson item.";
-        else return message;
-    }
+        => message ?? "The learning step and the exercise belong to different lesson item.";
 }

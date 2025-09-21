@@ -1,13 +1,7 @@
 ﻿namespace Eduriam.Data.Exceptions;
 
-public class MyBadException : Exception
+public class MyBadException(string? message) : Exception(SetMessage(message))
 {
-    public MyBadException(string? message) : base(SetMessage(message))
-        { }
-
-        private static string SetMessage(string? message)
-    {
-        if (message == null) return "Oops, something went wrong.";
-        else return message;
-    }
+    private static string SetMessage(string? message)
+        => message ?? "Oops, something went wrong.";
 }
