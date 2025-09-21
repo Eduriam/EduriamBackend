@@ -13,6 +13,7 @@ namespace Eduriam.Data.Repositories;
 public class CourseRepository : RepositoryBase<Course>, ICourseRepository
 {
     private readonly IRoleGuard _roleGuard;
+
     public CourseRepository(AppDbContenxt _dataContext, IRoleGuard roleGuard) : base(_dataContext)
     {
         _roleGuard = roleGuard;

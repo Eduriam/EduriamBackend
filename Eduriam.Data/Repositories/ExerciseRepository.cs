@@ -1,7 +1,6 @@
 ﻿using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Exceptions;
-using Eduriam.Data.Identity;
 using Eduriam.Data.Repositories.Contracts;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,11 +8,8 @@ namespace Eduriam.Data.Repositories;
 
 public class ExerciseRepository : RepositoryBase<Exercise>, IExerciseRepository
 {
-    private readonly IRoleGuard _roleGuard;
-
-    public ExerciseRepository(AppDbContenxt _dataContext, IRoleGuard roleGuard) : base(_dataContext)
+    public ExerciseRepository(AppDbContenxt _dataContext) : base(_dataContext)
     {
-        _roleGuard = roleGuard;
     }
 
     public void AddExercise(Exercise exercise)
