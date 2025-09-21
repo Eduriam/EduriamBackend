@@ -13,7 +13,7 @@ public class EmailService(IOptions<EmailSettings> configuration)
     {
         var builder = new UriBuilder(_configuration.ResetPasswordUrl)
         {
-            Query = "resetToken=" + Uri.EscapeDataString(token) + "&email=" + Uri.EscapeDataString(userEmail)
+            Query = $"resetToken={Uri.EscapeDataString(token)}&email={Uri.EscapeDataString(userEmail)}"
         };
         var link = builder.ToString();
 
