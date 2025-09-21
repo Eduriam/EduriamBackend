@@ -45,7 +45,7 @@ public class UserAuthService : IUserAuthService
             var userModel = _mapper.Map<GetUserModel>(userFull);
             userModel.Role = roles.FirstOrDefault();
             resp.User = userModel;
-            resp.IdToken = _jwtService.CreateAccessToken(user, roles);
+            resp.IdToken = _jwtService.CreateAccessToken(user, roles.ToList());
             resp.RefreshToken = CreateAndSaveRefreshToken(user);
 
             _unitOfWork.SaveChanges();
@@ -67,7 +67,7 @@ public class UserAuthService : IUserAuthService
                 var userModel = _mapper.Map<GetUserModel>(userFull);
                 userModel.Role = roles.FirstOrDefault();
                 resp.User = userModel;
-                resp.IdToken = _jwtService.CreateAccessToken(user, roles);
+                resp.IdToken = _jwtService.CreateAccessToken(user, roles.ToList());
                 resp.RefreshToken = CreateAndSaveRefreshToken(user);
                 _unitOfWork.SaveChanges();
                 return resp;
@@ -85,7 +85,7 @@ public class UserAuthService : IUserAuthService
         {
             var resp = new RefreshTokenRespModel();
             var roles = await _unitOfWork.UserManager.GetRolesAsync(user);
-            resp.IdToken = _jwtService.CreateAccessToken(user, roles);
+            resp.IdToken = _jwtService.CreateAccessToken(user, roles.ToList());
             resp.RefreshToken = CreateAndSaveRefreshToken(user);
             _unitOfWork.SaveChanges();
             return resp;
