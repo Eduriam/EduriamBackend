@@ -198,4 +198,97 @@ public class CourseRepository : RepositoryBase<Course>, ICourseRepository
         }
         else throw new InvalidIDException("Course does not exist.");
     }
+
+    public async Task InitLessonsInCourse(int courseId)
+    {
+        var lessons = await dataContext.Set<Lesson>().Where(l => l.CourseId == courseId).ToListAsync();
+        var userId = _roleGuard.user.Id;
+        
+        foreach (var lesson in lessons)
+        {
+            var userLesson = await dataContext.Set<UserLesson>().FirstOrDefaultAsync(ul => ul.LessonId == lesson.Id && ul.UserId == userId);
+            if (userLesson == null)
+            {
+                dataContext.Set<UserLesson>().Add(new UserLesson 
+                { 
+                    LessonId = lesson.Id, 
+                    UserId = userId, 
+                    IsVisible = !lesson.IsCustom, // Built-in lessons are visible by default
+                    IsLearned = false,
+                    ItemsDone = 0
+                });
+            }
+        }
+    }
+
+    public async Task InitLessonItemsInCourse(int courseId)
+    {
+        var lessonItems = await dataContext.Set<LessonItem>()
+            .Where(li => li.Lessons.Any(l => l.CourseId == courseId))
+            .ToListAsync();
+        var userId = _roleGuard.user.Id;
+        
+        foreach (var item in lessonItems)
+        {
+            var userLessonItem = await dataContext.Set<UserLessonItem>().FirstOrDefaultAsync(uli => uli.LessonItemId == item.Id && uli.UserId == userId);
+            if (userLessonItem == null)
+            {
+                dataContext.Set<UserLessonItem>().Add(new UserLessonItem 
+                { 
+                    LessonItemId = item.Id, 
+                    UserId = userId,
+                    ItemState = Entities.Enums.LessonItemState.New,
+                    Easiness = 2.5,
+                    Interval = 0,
+                    Repetitions = 0,
+                    IsFavorite = false
+                });
+            }
+        }
+    }
+
+    public async Task InitTopicsInCourse(int courseId)
+    {
+        var topics = await dataContext.Set<Topic>().Where(t => t.CourseId == courseId).ToListAsync();
+        var userId = _roleGuard.user.Id;
+        
+        foreach (var topic in topics)
+        {
+            var userTopic = await dataContext.Set<UserTopic>().FirstOrDefaultAsync(ut => ut.TopicId == topic.Id && ut.UserId == userId);
+            if (userTopic == null)
+            {
+                dataContext.Set<UserTopic>().Add(new UserTopic 
+                { 
+                    TopicId = topic.Id, 
+                    UserId = userId,
+                    IsEnabled = topic.IsDefault,
+                    LessonsActive = 0
+                });
+            }
+        }
+    }
+
+    public async Task RemoveUser(int courseId)
+    {
+        var course = await GetWithUsers(courseId);
+        if (course != null)
+        {
+            course.Users.Remove(_roleGuard.user);
+            
+            // Remove user's data for this course
+            var userId = _roleGuard.user.Id;
+            var userLessons = dataContext.Set<UserLesson>()
+                .Where(ul => ul.UserId == userId && ul.Lesson.CourseId == courseId);
+            dataContext.Set<UserLesson>().RemoveRange(userLessons);
+            
+            var userTopics = dataContext.Set<UserTopic>()
+                .Where(ut => ut.UserId == userId && ut.Topic.CourseId == courseId);
+            dataContext.Set<UserTopic>().RemoveRange(userTopics);
+            
+            var userLessonItems = dataContext.Set<UserLessonItem>()
+                .Where(uli => uli.UserId == userId && uli.LessonItem.Lessons.Any(l => l.CourseId == courseId));
+            dataContext.Set<UserLessonItem>().RemoveRange(userLessonItems);
+        }
+        else throw new InvalidIDException("Course does not exist.");
+    }
 }

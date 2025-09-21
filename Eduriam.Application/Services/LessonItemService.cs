@@ -2,24 +2,31 @@
 using Eduriam.Application.Models.LessonItems;
 using Eduriam.Application.Options;
 using Eduriam.Application.Services.Contracts;
+using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Entities.Enums;
 using Eduriam.Data.Exceptions;
 using Eduriam.Data.Filters;
-using Eduriam.Data.Unit;
+using Eduriam.Data.Repositories.Contracts;
 using Microsoft.Extensions.Options;
 
 namespace Eduriam.Application.Services;
 
 public class LessonItemService : ILessonItemService
 {
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly ILessonItemRepository _lessonItemRepository;
+    private readonly ILessonRepository _lessonRepository;
+    private readonly ICourseRepository _courseRepository;
+    private readonly AppDbContenxt _dbContext;
     private readonly IMapper _mapper;
     private readonly LearningOptions _configuration;
 
-    public LessonItemService(IUnitOfWork unitOfWork, IMapper mapper, IOptions<LearningOptions> configuration)
+    public LessonItemService(ILessonItemRepository lessonItemRepository, ILessonRepository lessonRepository, ICourseRepository courseRepository, AppDbContenxt dbContext, IMapper mapper, IOptions<LearningOptions> configuration)
     {
-        _unitOfWork = unitOfWork;
+        _lessonItemRepository = lessonItemRepository;
+        _lessonRepository = lessonRepository;
+        _courseRepository = courseRepository;
+        _dbContext = dbContext;
         _mapper = mapper;
         _configuration = configuration.Value;
     }
@@ -27,51 +34,51 @@ public class LessonItemService : ILessonItemService
     public CreateItemRespModel CreateLessonItem(CreateItemModel createItemModel)
     {
         var item = _mapper.Map<LessonItem>(createItemModel);
-        _unitOfWork.LessonItemRepository.AddItem(item);
-        _unitOfWork.SaveChanges();
+        _lessonItemRepository.AddItem(item);
+        _dbContext.SaveChanges();
         return _mapper.Map<CreateItemRespModel>(item);
     }
 
     public async Task AddLessonItem(AddItemModel itemModel, int lessonId, int lessonItemId)
     {
-        var lesson = await _unitOfWork.LessonRepository.GetById(lessonId);
+        var lesson = await _lessonRepository.GetById(lessonId);
         if (lesson != null)
         {
-            var item = await _unitOfWork.LessonItemRepository.GetById(lessonItemId);
+            var item = await _lessonItemRepository.GetById(lessonItemId);
             if (item != null)
             {
                 if (item.Type == lesson.Type)
-                    await _unitOfWork.LessonRepository.AddLessonItemWithOrder(lesson.Id, item, itemModel.OrderInLesson);
+                    await _lessonRepository.AddLessonItemWithOrder(lesson.Id, item, itemModel.OrderInLesson);
                 else throw new LessonTypeMismatchException();
             }
             else throw new InvalidIDException("Lesson item does not exist.");
-            var users = await _unitOfWork.LessonRepository.GetUsers(lessonId);
+            var users = await _lessonRepository.GetUsers(lessonId);
             foreach (var user in users)
             {
-                await _unitOfWork.LessonItemRepository.AddToUser(lessonItemId, user);
+                await _lessonItemRepository.AddToUser(lessonItemId, user);
             }
 
-            _unitOfWork.SaveChanges();
+            _dbContext.SaveChanges();
         }
         else throw new InvalidIDException("Lesson does not exist.");
     }
 
     public async Task AddWordToCustom(int courseId, int lessonId, int wordId)
     {
-        if (await _unitOfWork.CourseRepository.IsEnrolled(courseId))
+        if (await _courseRepository.IsEnrolled(courseId))
         {
-            var lesson = await _unitOfWork.LessonRepository.GetForUser(lessonId);
+            var lesson = await _lessonRepository.GetForUser(lessonId);
             if (lesson.CourseId == courseId)
             {
                 if (lesson.IsCustom)
                 {
-                    var item = await _unitOfWork.LessonItemRepository.GetWordById(wordId);
+                    var item = await _lessonItemRepository.GetWordById(wordId);
                     if (item != null)
                     {
-                        if (await _unitOfWork.LessonRepository.AddLessonItem(lessonId, item))
+                        if (await _lessonRepository.AddLessonItem(lessonId, item))
                         {
-                            var userItem = await _unitOfWork.LessonItemRepository.GetUserLessonItem(item.Id);
-                            var userLesson = await _unitOfWork.LessonRepository.GetUserLesson(lesson.Id);
+                            var userItem = await _lessonItemRepository.GetUserLessonItem(item.Id);
+                            var userLesson = await _lessonRepository.GetUserLesson(lesson.Id);
                             if (userItem != null && userItem.ItemState == LessonItemState.Review)
                             {
                                 userLesson.ItemsDone++;
@@ -87,13 +94,13 @@ public class LessonItemService : ILessonItemService
                         
                     }
                     else throw new InvalidIDException("Word does not exist.");
-                    var users = await _unitOfWork.LessonRepository.GetUsers(lessonId);
+                    var users = await _lessonRepository.GetUsers(lessonId);
                     foreach (var user in users)
                     {
-                        await _unitOfWork.LessonItemRepository.AddToUser(wordId, user);
+                        await _lessonItemRepository.AddToUser(wordId, user);
                     }
 
-                    _unitOfWork.SaveChanges();
+                    _dbContext.SaveChanges();
                 }
                 else throw new AccessDeniedException("You have not created this lesson.");
             }
@@ -105,19 +112,19 @@ public class LessonItemService : ILessonItemService
 
     public async Task RemoveWordFromCustom(int courseId, int lessonId, int wordId)
     {
-        if (await _unitOfWork.CourseRepository.IsEnrolled(courseId))
+        if (await _courseRepository.IsEnrolled(courseId))
         {
-            var lesson = await _unitOfWork.LessonRepository.GetForUser(lessonId);
+            var lesson = await _lessonRepository.GetForUser(lessonId);
             if (lesson.CourseId == courseId)
             {
                 if (lesson.IsCustom)
                 {
-                    var item = await _unitOfWork.LessonItemRepository.GetWordById(wordId);
+                    var item = await _lessonItemRepository.GetWordById(wordId);
                     if (item != null)
                     {
-                        if(await _unitOfWork.LessonRepository.RemoveWord(lessonId, item)){
-                            var userItem = await _unitOfWork.LessonItemRepository.GetUserLessonItem(item.Id);
-                            var userLesson = await _unitOfWork.LessonRepository.GetUserLesson(lesson.Id);
+                        if(await _lessonRepository.RemoveWord(lessonId, item)){
+                            var userItem = await _lessonItemRepository.GetUserLessonItem(item.Id);
+                            var userLesson = await _lessonRepository.GetUserLesson(lesson.Id);
                             if (userItem != null && userItem.ItemState == LessonItemState.Review)
                             {
                                 userLesson.ItemsDone--;
@@ -135,7 +142,7 @@ public class LessonItemService : ILessonItemService
                     }
                     else throw new InvalidIDException("Word does not exist.");
 
-                    _unitOfWork.SaveChanges();
+                    _dbContext.SaveChanges();
                 }
                 else throw new AccessDeniedException("You have not created this lesson.");
             }
@@ -148,17 +155,17 @@ public class LessonItemService : ILessonItemService
     public CreateWordRespModel CreateWord(CreateWordModel createWordModel)
     {
         var word = _mapper.Map<Word>(createWordModel);
-        _unitOfWork.LessonItemRepository.AddWord(word);
-        _unitOfWork.SaveChanges();
+        _lessonItemRepository.AddWord(word);
+        _dbContext.SaveChanges();
         return _mapper.Map<CreateWordRespModel>(word);
 
     }
 
     public async Task<IEnumerable<GetWordBriefModel>> GetVocabularyInCourse(int courseId, VocabularyFilter filter)
     {
-        if (await _unitOfWork.CourseRepository.IsEnrolled(courseId))
+        if (await _courseRepository.IsEnrolled(courseId))
         {
-            var vocab = await _unitOfWork.LessonItemRepository.GetVocabularyInCourse(courseId, filter);
+            var vocab = await _lessonItemRepository.GetVocabularyInCourse(courseId, filter);
             return _mapper.Map<List<GetWordBriefModel>>(vocab);
         }
         throw new UserNotInCourseException();
@@ -166,19 +173,19 @@ public class LessonItemService : ILessonItemService
 
     public async Task<GetWordModel> GetWordDetails(int courseId, int wordId)
     {
-        if (await _unitOfWork.CourseRepository.IsEnrolled(courseId))
+        if (await _courseRepository.IsEnrolled(courseId))
         {
-            var word = await _unitOfWork.LessonItemRepository.GetWordWithExamples(wordId);
+            var word = await _lessonItemRepository.GetWordWithExamples(wordId);
             if (word != null)
             {
-                if (await _unitOfWork.LessonItemRepository.WordInCourse(wordId, courseId))
+                if (await _lessonItemRepository.WordInCourse(wordId, courseId))
                 {
                     var wordModel = _mapper.Map<GetWordModel>(word);
 
-                    if (_unitOfWork.LessonItemRepository.IsFavorite(wordId))
+                    if (_lessonItemRepository.IsFavorite(wordId))
                         wordModel.Favorite = true;
 
-                    var userLessonItem = await _unitOfWork.LessonItemRepository.GetUserLessonItem(wordId);
+                    var userLessonItem = await _lessonItemRepository.GetUserLessonItem(wordId);
                     wordModel.LearningState = userLessonItem.ItemState;
                     if (userLessonItem.ItemState == LessonItemState.Review)
                     {
@@ -196,14 +203,14 @@ public class LessonItemService : ILessonItemService
 
     public async Task ModifyWordStatus(int courseId, int wordId, LessonItemStatusModel lessonItemStatusModel)
     {
-        if (await _unitOfWork.CourseRepository.IsEnrolled(courseId))
+        if (await _courseRepository.IsEnrolled(courseId))
         {
-            var word = await _unitOfWork.LessonItemRepository.GetWordById(wordId);
+            var word = await _lessonItemRepository.GetWordById(wordId);
             if (word != null)
             {
-                if (await _unitOfWork.LessonItemRepository.WordInCourse(wordId, courseId))
+                if (await _lessonItemRepository.WordInCourse(wordId, courseId))
                 {
-                    var userLessonItem = await _unitOfWork.LessonItemRepository.GetUserLessonItem(wordId);
+                    var userLessonItem = await _lessonItemRepository.GetUserLessonItem(wordId);
                     if (lessonItemStatusModel.Favorite != null)
                     {
                         userLessonItem.IsFavorite = lessonItemStatusModel.Favorite.Value;
@@ -219,7 +226,7 @@ public class LessonItemService : ILessonItemService
 
                         if (userLessonItem.ItemState == LessonItemState.New)
                         {
-                            var userLessons = await _unitOfWork.LessonItemRepository.GetUserLessons(wordId);
+                            var userLessons = await _lessonItemRepository.GetUserLessons(wordId);
                             foreach (var userLesson in userLessons)
                             {
                                 if (++userLesson.ItemsDone >= userLesson.Lesson.ItemsTotal)
@@ -229,7 +236,7 @@ public class LessonItemService : ILessonItemService
                             }
                         }
                     }
-                    _unitOfWork.SaveChanges();
+                    _dbContext.SaveChanges();
                 }
                 else throw new InvalidIDException("No such word in this course.");
             }

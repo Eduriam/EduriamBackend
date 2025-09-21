@@ -133,4 +133,20 @@ public class UserRepository : IUserRepository
         return await _dataContext.Set<User>().FirstOrDefaultAsync(e => e.RefreshToken == refreshToken);
     }
 
+    public async Task<User?> GetUserPublicData(int userId)
+    {
+        return await _dataContext.Set<User>().FirstOrDefaultAsync(e => e.Id == userId);
+    }
+
+    public async Task<int> CountFollowers(int userId)
+    {
+        var user = await _dataContext.Set<User>().Include(u => u.Followers).FirstOrDefaultAsync(e => e.Id == userId);
+        return user?.Followers.Count ?? 0;
+    }
+
+    public async Task<int> CountFollowing(int userId)
+    {
+        var user = await _dataContext.Set<User>().Include(u => u.Following).FirstOrDefaultAsync(e => e.Id == userId);
+        return user?.Following.Count ?? 0;
+    }
 }

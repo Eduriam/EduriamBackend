@@ -2,46 +2,55 @@
 using Eduriam.Application.Models.Lessons;
 using Eduriam.Application.Options;
 using Eduriam.Application.Services.Contracts;
+using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Entities.Enums;
 using Eduriam.Data.Exceptions;
 using Eduriam.Data.Filters;
-using Eduriam.Data.Unit;
+using Eduriam.Data.Repositories.Contracts;
 using Microsoft.Extensions.Options;
 
 namespace Eduriam.Application.Services;
 
 public class LessonService : ILessonService
 {
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly ILessonRepository _lessonRepository;
+    private readonly ICourseRepository _courseRepository;
+    private readonly ITopicRepository _topicRepository;
+    private readonly ILessonItemRepository _lessonItemRepository;
+    private readonly AppDbContenxt _dbContext;
     private readonly IMapper _mapper;
     private readonly LearningOptions _configuration;
 
-    public LessonService(IUnitOfWork unitOfWork, IMapper mapper, IOptions<LearningOptions> configuration)
+    public LessonService(ILessonRepository lessonRepository, ICourseRepository courseRepository, ITopicRepository topicRepository, ILessonItemRepository lessonItemRepository, AppDbContenxt dbContext, IMapper mapper, IOptions<LearningOptions> configuration)
     {
-        _unitOfWork = unitOfWork;
+        _lessonRepository = lessonRepository;
+        _courseRepository = courseRepository;
+        _topicRepository = topicRepository;
+        _lessonItemRepository = lessonItemRepository;
+        _dbContext = dbContext;
         _mapper = mapper;
         _configuration = configuration.Value;
     }
 
     public async Task<CreateLessonRespModel> CreateBuiltinLesson(CreateBuiltinLessonModel builtinLessonModel, int courseId)
     {
-        var course = await _unitOfWork.CourseRepository.GetById(courseId);
+        var course = await _courseRepository.GetById(courseId);
         if (course != null)
         {
             var lesson = _mapper.Map<Lesson>(builtinLessonModel);
             lesson.IsCustom = false;
-            _unitOfWork.LessonRepository.Add(lesson);
+            _lessonRepository.Add(lesson);
             lesson.Course = course;
-            _unitOfWork.SaveChanges();
+            _dbContext.SaveChanges();
 
             foreach (var itemModel in builtinLessonModel.Items)
             {
-                var item = await _unitOfWork.LessonItemRepository.GetById(itemModel.Id);
+                var item = await _lessonItemRepository.GetById(itemModel.Id);
                 if (item != null)
                 {
                     if (item.Type == lesson.Type)
-                        await _unitOfWork.LessonRepository.AddLessonItemWithOrder(lesson.Id, item, itemModel.OrderInLesson);
+                        await _lessonRepository.AddLessonItemWithOrder(lesson.Id, item, itemModel.OrderInLesson);
                     else throw new LessonTypeMismatchException();
                 }
                     
@@ -49,12 +58,12 @@ public class LessonService : ILessonService
             }
 
             // add record to the M:N join table
-            var users = await _unitOfWork.CourseRepository.GetUsers(courseId);
+            var users = await _courseRepository.GetUsers(courseId);
             foreach (var user in users)
             {
-                await _unitOfWork.LessonRepository.AddToUser(lesson.Id, user);
+                await _lessonRepository.AddToUser(lesson.Id, user);
             }
-            _unitOfWork.SaveChanges();
+            _dbContext.SaveChanges();
             return _mapper.Map<CreateLessonRespModel>(lesson);
         }
         else throw new InvalidIDException("Course does not exist.");
@@ -62,27 +71,27 @@ public class LessonService : ILessonService
 
     public async Task<CreateLessonRespModel> CreateCustomLesson(CreateCustomLessonModel customLessonModel, int courseId)
     {
-        var course = await _unitOfWork.CourseRepository.GetById(courseId);
+        var course = await _courseRepository.GetById(courseId);
         if (course != null)
         {
-            if (await _unitOfWork.CourseRepository.IsEnrolled(courseId))
+            if (await _courseRepository.IsEnrolled(courseId))
             {
                 var lesson = _mapper.Map<Lesson>(customLessonModel);
                 lesson.IsCustom = true;
                 lesson.Type = LessonType.Vocabulary;
-                _unitOfWork.LessonRepository.Add(lesson);
+                _lessonRepository.Add(lesson);
                 lesson.Course = course;
-                _unitOfWork.LessonRepository.AddAuthor(lesson);
-                _unitOfWork.SaveChanges();
-                var userLesson = await _unitOfWork.LessonRepository.GetUserLesson(lesson.Id);
+                _lessonRepository.AddAuthor(lesson);
+                _dbContext.SaveChanges();
+                var userLesson = await _lessonRepository.GetUserLesson(lesson.Id);
                 foreach (var itemModel in customLessonModel.Items)
                 {
-                    var word = await _unitOfWork.LessonItemRepository.GetWordById(itemModel.Id);
+                    var word = await _lessonItemRepository.GetWordById(itemModel.Id);
                     if (word != null)
                     {
-                        if (await _unitOfWork.LessonRepository.AddLessonItem(lesson.Id, word))
+                        if (await _lessonRepository.AddLessonItem(lesson.Id, word))
                         {
-                            var userItem = await _unitOfWork.LessonItemRepository.GetUserLessonItem(word.Id);
+                            var userItem = await _lessonItemRepository.GetUserLessonItem(word.Id);
                             if (userItem != null && userItem.ItemState == LessonItemState.Review)
                             {
                                 userLesson.ItemsDone++;
@@ -100,9 +109,9 @@ public class LessonService : ILessonService
                     userLesson.IsLearned = false;
 
                 // add record to the M:N join table
-                await _unitOfWork.LessonRepository.AddToSelf(lesson.Id);
+                await _lessonRepository.AddToSelf(lesson.Id);
 
-                _unitOfWork.SaveChanges();
+                _dbContext.SaveChanges();
                 return _mapper.Map<CreateLessonRespModel>(lesson);
             }
             else throw new UserNotInCourseException();
@@ -112,43 +121,43 @@ public class LessonService : ILessonService
 
     public async Task AddLessonToTopic(int topicId, int lessonId)
     {
-        var topic = await _unitOfWork.TopicRepository.GetById(topicId);
+        var topic = await _topicRepository.GetById(topicId);
         if (topic != null)
         {
-            await _unitOfWork.LessonRepository.AddTopic(lessonId, topic);
-            var userTopics = await _unitOfWork.TopicRepository.GetUserTopics(topic.Id);
+            await _lessonRepository.AddTopic(lessonId, topic);
+            var userTopics = await _topicRepository.GetUserTopics(topic.Id);
             foreach (var userTopic in userTopics)
             {
                 if (userTopic.IsEnabled)
                 {
-                    await _unitOfWork.LessonRepository.EnableLesson(userTopic.UserId, lessonId);
+                    await _lessonRepository.EnableLesson(userTopic.UserId, lessonId);
                 }
-                if (_unitOfWork.LessonRepository.IsVisible(userTopic.UserId, lessonId))
+                if (_lessonRepository.IsVisible(userTopic.UserId, lessonId))
                     userTopic.LessonsActive++;
 
             }
             topic.LessonsTotal++;
-            _unitOfWork.SaveChanges();
+            _dbContext.SaveChanges();
         }
         else throw new InvalidIDException("Topic does not exist.");
     }
 
     public async Task RemoveLessonFromTopic(int topicId, int lessonId)
     {
-        var topic = await _unitOfWork.TopicRepository.GetById(topicId);
+        var topic = await _topicRepository.GetById(topicId);
         if (topic != null)
         {
-            await _unitOfWork.LessonRepository.RemoveTopic(lessonId, topic);
-            _unitOfWork.SaveChanges();
+            await _lessonRepository.RemoveTopic(lessonId, topic);
+            _dbContext.SaveChanges();
         }
         else throw new InvalidIDException("Topic does not exist.");
     }
 
     public async Task<IEnumerable<GetLessonBriefModel>> GetLessonsInCourse(int courseId, LessonFilter filter)
     {
-        if (await _unitOfWork.CourseRepository.IsEnrolled(courseId))
+        if (await _courseRepository.IsEnrolled(courseId))
         {
-            var courseLessons = await _unitOfWork.LessonRepository.GetLessonsFromCourse(courseId, filter);
+            var courseLessons = await _lessonRepository.GetLessonsFromCourse(courseId, filter);
             return _mapper.Map<List<GetLessonBriefModel>>(courseLessons);
         }
         throw new UserNotInCourseException();
@@ -157,9 +166,9 @@ public class LessonService : ILessonService
     public async Task EnableLesson(int lessonId)
 
     {
-        if (await _unitOfWork.LessonRepository.EnableOwn(lessonId))
+        if (await _lessonRepository.EnableOwn(lessonId))
         {
-            var userTopics = await _unitOfWork.LessonRepository.GetUserTopics(lessonId);
+            var userTopics = await _lessonRepository.GetUserTopics(lessonId);
             foreach (var ut in userTopics)
             {
                 ut.LessonsActive++;
@@ -167,14 +176,14 @@ public class LessonService : ILessonService
                     ut.IsEnabled = true;
             }
         }
-        _unitOfWork.SaveChanges();
+        _dbContext.SaveChanges();
     }
 
     public async Task DisableLesson(int lessonId)
     {
-        if (await _unitOfWork.LessonRepository.DisableOwn(lessonId))
+        if (await _lessonRepository.DisableOwn(lessonId))
         {
-            var userTopics = await _unitOfWork.LessonRepository.GetUserTopics(lessonId);
+            var userTopics = await _lessonRepository.GetUserTopics(lessonId);
             foreach (var ut in userTopics)
             {
                 ut.LessonsActive--;
@@ -182,19 +191,19 @@ public class LessonService : ILessonService
                     ut.IsEnabled = false;
             }
         }
-        _unitOfWork.SaveChanges();
+        _dbContext.SaveChanges();
     }
 
     public async Task ChangeFeedback(int courseId, int lessonId, LessonFeedbackModel feedbackModel)
     {
-        if (await _unitOfWork.CourseRepository.IsEnrolled(courseId))
+        if (await _courseRepository.IsEnrolled(courseId))
         {
-            var lesson = await _unitOfWork.LessonRepository.GetById(lessonId);
+            var lesson = await _lessonRepository.GetById(lessonId);
             if (lesson != null)
             {
                 if (lesson.CourseId == courseId)
                 {
-                    var feedback = await _unitOfWork.LessonRepository.GetFeedback(lessonId);
+                    var feedback = await _lessonRepository.GetFeedback(lessonId);
                     if (feedback == null)
                     {
                         var newFeedback = new LessonFeedback();
@@ -206,7 +215,7 @@ public class LessonService : ILessonService
                         {
                             newFeedback.Text = feedbackModel.Text;
                         }
-                        await _unitOfWork.LessonRepository.AddFeedback(lessonId, newFeedback);
+                        await _lessonRepository.AddFeedback(lessonId, newFeedback);
                     }
                     else
                     {
@@ -220,7 +229,7 @@ public class LessonService : ILessonService
                         }
                     }
                     
-                    _unitOfWork.SaveChanges();
+                    _dbContext.SaveChanges();
                 }
                 else throw new InvalidIDException("No such lesson in this course.");
             }
@@ -231,7 +240,7 @@ public class LessonService : ILessonService
 
     public async Task ModifyLessonStatus(int courseId, int lessonId, LessonStatusModel lessonStatusModel)
     {
-        var lesson = await _unitOfWork.LessonRepository.GetWithItems(lessonId);
+        var lesson = await _lessonRepository.GetWithItems(lessonId);
         if (lesson != null && lesson.CourseId == courseId)
         {
             if (lessonStatusModel.Visible != null)
@@ -244,13 +253,13 @@ public class LessonService : ILessonService
             }
             if (lessonStatusModel.Favorite != null)
             {
-                await _unitOfWork.LessonRepository.SetFavorite(lessonId, (bool)lessonStatusModel.Favorite);
+                await _lessonRepository.SetFavorite(lessonId, (bool)lessonStatusModel.Favorite);
             }
             if (lessonStatusModel.MarkAsLearned == true)
             {
                 foreach (var item in lesson.LessonItems)
                 {
-                    var userLessonItem = await _unitOfWork.LessonItemRepository.GetUserLessonItem(item.Id);
+                    var userLessonItem = await _lessonItemRepository.GetUserLessonItem(item.Id);
 
                     userLessonItem.Easiness = _configuration.BoostEasiness;
                     userLessonItem.Interval = _configuration.BoostInterval;
@@ -258,11 +267,11 @@ public class LessonService : ILessonService
                     userLessonItem.DateToReview = DateTime.Today.AddDays(userLessonItem.Interval);
                     userLessonItem.ItemState = LessonItemState.Review;
                 }
-                var userLesson = await _unitOfWork.LessonRepository.GetUserLesson(lessonId);
+                var userLesson = await _lessonRepository.GetUserLesson(lessonId);
                 userLesson.ItemsDone = lesson.ItemsTotal;
                 userLesson.IsLearned = true;
             }
-            _unitOfWork.SaveChanges();
+            _dbContext.SaveChanges();
         }
         else throw new InvalidIDException("No such lesson in this course.");
 
@@ -271,9 +280,9 @@ public class LessonService : ILessonService
 
     public async Task ModifyCustomLesson(int courseId, int lessonId, ModifyLessonModel modifyLessonModel)
     {
-        if (await _unitOfWork.CourseRepository.IsEnrolled(courseId))
+        if (await _courseRepository.IsEnrolled(courseId))
         {
-            var lesson = await _unitOfWork.LessonRepository.GetForUser(lessonId);
+            var lesson = await _lessonRepository.GetForUser(lessonId);
             if (lesson.IsCustom)
             {
                 if (lesson.CourseId == courseId)
@@ -287,7 +296,7 @@ public class LessonService : ILessonService
                         lesson.Description = modifyLessonModel.Description;
                     }
 
-                    _unitOfWork.SaveChanges();
+                    _dbContext.SaveChanges();
                 }
                 else throw new InvalidIDException("No such lesson in this course.");
             }
@@ -298,32 +307,32 @@ public class LessonService : ILessonService
 
     public async Task DeleteCustomLesson(int courseId, int lessonId)
     {
-        var lesson = await _unitOfWork.LessonRepository.GetById(lessonId);
+        var lesson = await _lessonRepository.GetById(lessonId);
         if (lesson != null && lesson.CourseId == courseId)
         {
-            await _unitOfWork.LessonRepository.DeleteCustom(lessonId);
-            _unitOfWork.SaveChanges();
+            await _lessonRepository.DeleteCustom(lessonId);
+            _dbContext.SaveChanges();
         }
         else throw new InvalidIDException("No such lesson in this course.");
     }
 
     public async Task<GetLessonModel> GetLesson(int courseId, int lessonId)
     {
-        if (await _unitOfWork.CourseRepository.IsEnrolled(courseId))
+        if (await _courseRepository.IsEnrolled(courseId))
         {
-            var lesson = await _unitOfWork.LessonRepository.GetForUser(lessonId);
+            var lesson = await _lessonRepository.GetForUser(lessonId);
             if (lesson != null)
             {
                 if (lesson.CourseId == courseId)
                 {
                     var lessonModel = _mapper.Map<GetLessonModel>(lesson);
-                    if (_unitOfWork.LessonRepository.IsVisibleToSelf(lessonId))
+                    if (_lessonRepository.IsVisibleToSelf(lessonId))
                         lessonModel.Visible = true;
 
-                    if (_unitOfWork.LessonRepository.IsFavorite(lessonId))
+                    if (_lessonRepository.IsFavorite(lessonId))
                         lessonModel.Favorite = true;
 
-                    var feedback = await _unitOfWork.LessonRepository.GetFeedback(lessonId);
+                    var feedback = await _lessonRepository.GetFeedback(lessonId);
                     if (feedback != null)
                     {
                         lessonModel.Feedback = _mapper.Map<LessonFeedbackModel>(feedback);
