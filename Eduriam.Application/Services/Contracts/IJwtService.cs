@@ -4,6 +4,6 @@ namespace Eduriam.Application.Services.Contracts;
 
 public interface IJwtService
 {
-    string CreateAccessToken(User user, IList<string> roles);
+    string CreateAccessToken(User user, List<string> roles);
     string CreateRefreshToken();
 }
