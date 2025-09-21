@@ -6,20 +6,26 @@ using Eduriam.Data.Entities.Enums;
 using Eduriam.Application.Models.Subscriptions;
 using Eduriam.Application.Services.Contracts;
 using Eduriam.Data.Exceptions;
-using Eduriam.Data.Unit;
+using Eduriam.Data.Repositories.Contracts;
 using Eduriam.Application.Options;
+using Eduriam.Data.Data;
+using Microsoft.AspNetCore.Identity;
 
 namespace Eduriam.Application.Services;
 
 public class SubscriptionService : ISubscriptionService
 {
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IUserRepository _userRepository;
+    private readonly UserManager<User> _userManager;
+    private readonly AppDbContenxt _dbContext;
     private readonly IMapper _mapper;
     private readonly SubscriptionOptions _configuration;
 
-    public SubscriptionService(IUnitOfWork unitOfWork, IMapper mapper, IOptions<SubscriptionOptions> configuration)
+    public SubscriptionService(IUserRepository userRepository, UserManager<User> userManager, AppDbContenxt dbContext, IMapper mapper, IOptions<SubscriptionOptions> configuration)
     {
-        _unitOfWork = unitOfWork;
+        _userRepository = userRepository;
+        _userManager = userManager;
+        _dbContext = dbContext;
         _mapper = mapper;
         _configuration = configuration.Value;
     }
@@ -27,7 +33,7 @@ public class SubscriptionService : ISubscriptionService
     public async Task<CreateSubscriptionRespModel> StartSubscription()
     {
         StripeConfiguration.ApiKey = _configuration.StripeApiKey;
-        var user = await _unitOfWork.UserRepository.GetCurrentUserWithSubscription();
+        var user = await _userRepository.GetCurrentUserWithSubscription();
         CreateSubscriptionRespModel responseModel;
         if (user.Subscription == null || user.Subscription.Status == SubscriptionStatus.Incomplete || user.Subscription.Status == SubscriptionStatus.Canceled || user.Subscription.Status == SubscriptionStatus.Unpaid)
         {
@@ -48,7 +54,7 @@ public class SubscriptionService : ISubscriptionService
             throw new SubscriptionErrorException("Oops, it seems you already have a subscription in progress.");
         }
 
-        _unitOfWork.SaveChanges();
+        _dbContext.SaveChanges();
         return responseModel;
 
     }
@@ -56,7 +62,7 @@ public class SubscriptionService : ISubscriptionService
     public async Task StartTrial()
     {
         StripeConfiguration.ApiKey = _configuration.StripeApiKey;
-        var user = await _unitOfWork.UserRepository.GetCurrentUserWithSubscription();
+        var user = await _userRepository.GetCurrentUserWithSubscription();
         if (user.Subscription != null)
         {
             throw new SubscriptionErrorException("You are not eligible for a trial period anymore.");
@@ -83,7 +89,7 @@ public class SubscriptionService : ISubscriptionService
             SubscriptionStatus status = ParseSubscriptionStatus(subscription.Status);
             user.Subscription.Status = status;
 
-            _unitOfWork.SaveChanges();
+            _dbContext.SaveChanges();
         }
         catch (StripeException)
         {
@@ -95,7 +101,7 @@ public class SubscriptionService : ISubscriptionService
     {
         StripeConfiguration.ApiKey = _configuration.StripeApiKey;
         var service = new Stripe.SubscriptionService();
-        var user = await _unitOfWork.UserRepository.GetCurrentUserWithSubscription();
+        var user = await _userRepository.GetCurrentUserWithSubscription();
         if (user.Subscription != null)
         {
             var options = new SubscriptionUpdateOptions
@@ -113,7 +119,7 @@ public class SubscriptionService : ISubscriptionService
             user.Subscription.StripeSubscriptionId = subscription.Id;
             user.Subscription.Status = SubscriptionStatus.ScheduledToCancel;
 
-            _unitOfWork.SaveChanges();
+            _dbContext.SaveChanges();
             return new GetSubscriptionModel { Status = user.Subscription.Status, CurrentPeriodEnd = subscription.CurrentPeriodEnd };
         }
         else throw new SubscriptionErrorException("You have no active subscription.");
@@ -124,7 +130,7 @@ public class SubscriptionService : ISubscriptionService
     {
         StripeConfiguration.ApiKey = _configuration.StripeApiKey;
         var service = new Stripe.SubscriptionService();
-        var user = await _unitOfWork.UserRepository.GetCurrentUserWithSubscription();
+        var user = await _userRepository.GetCurrentUserWithSubscription();
         if (user.Subscription != null)
         {
             var subscription = service.Get(user.Subscription.StripeSubscriptionId);
@@ -137,7 +143,7 @@ public class SubscriptionService : ISubscriptionService
 
     public async Task UpdateStatus(Stripe.Subscription subscription)
     {
-        var user = await _unitOfWork.UserRepository.GetUserByStripeSubscriptionId(subscription.Id);
+        var user = await _userRepository.GetUserByStripeSubscriptionId(subscription.Id);
         if (user.Subscription.Status == SubscriptionStatus.ScheduledToCancel && subscription.Status != "canceled")
             return;
         SubscriptionStatus status = ParseSubscriptionStatus(subscription.Status);
@@ -145,16 +151,16 @@ public class SubscriptionService : ISubscriptionService
         
         if (status == SubscriptionStatus.Active || status == SubscriptionStatus.Trialing)
         {
-            await _unitOfWork.UserManager.AddToRoleAsync(user, "PREMIUM_USER");
-            await _unitOfWork.UserManager.RemoveFromRoleAsync(user, "USER");
+            await _userManager.AddToRoleAsync(user, "PREMIUM_USER");
+            await _userManager.RemoveFromRoleAsync(user, "USER");
         }
         else if (status == SubscriptionStatus.Unpaid || status == SubscriptionStatus.Canceled || status == SubscriptionStatus.Paused)
         {
-            await _unitOfWork.UserManager.RemoveFromRoleAsync(user, "PREMIUM_USER");
-            await _unitOfWork.UserManager.AddToRoleAsync(user, "USER");
+            await _userManager.RemoveFromRoleAsync(user, "PREMIUM_USER");
+            await _userManager.AddToRoleAsync(user, "USER");
         }
 
-        _unitOfWork.SaveChanges();
+        _dbContext.SaveChanges();
     }
 
     private CreateSubscriptionRespModel CreateNewSubscription(User user)

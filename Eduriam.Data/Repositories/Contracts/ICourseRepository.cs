@@ -21,4 +21,8 @@ public interface ICourseRepository : IRepositoryBase<Course>
     Task<int> GetActiveLessonId(int courseId);
     Task<UserCourse> GetUserCourse(int courseId);
     Task SelectCourse(int courseId);
+    Task InitLessonsInCourse(int courseId);
+    Task InitLessonItemsInCourse(int courseId);
+    Task InitTopicsInCourse(int courseId);
+    Task RemoveUser(int courseId);
 }

@@ -10,4 +10,5 @@ public class GetCourseModel
     public string Language2 { get; set; } = default!;
     public string Name { get; set; } = default!;
     public string? ThumbnailUrl { get; set; }
+    public bool IsEnrolled { get; set; }
 }
