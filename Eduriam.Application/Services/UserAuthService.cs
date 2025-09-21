@@ -19,10 +19,10 @@ public class UserAuthService : IUserAuthService
     private readonly IMapper _mapper;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IJwtService _jwtService;
-    private readonly EmailHelper _emailHelper;
+    private readonly EmailService _emailHelper;
     private readonly SecuritySettings _configuration;
 
-    public UserAuthService(IMapper mapper, IUnitOfWork unitOfWork, IJwtService jwtService, EmailHelper emailHelper, IOptions<SecuritySettings> configuration)
+    public UserAuthService(IMapper mapper, IUnitOfWork unitOfWork, IJwtService jwtService, EmailService emailHelper, IOptions<SecuritySettings> configuration)
     {
         _mapper = mapper;
          _unitOfWork = unitOfWork;
