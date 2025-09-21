@@ -20,28 +20,28 @@ public class LearningController : ControllerBase
 
     [HttpGet, Authorize]
     [Route("/user/courses/{courseId}/study-session")]
-    public async Task<ActionResult<IEnumerable<GetExerciseModel>>> GetStudySession(long courseId, [FromQuery] SessionFilter filter)
+    public async Task<ActionResult<IEnumerable<GetExerciseModel>>> GetStudySession(int courseId, [FromQuery] SessionFilter filter)
     {
         return Ok(await _learningService.GetStudySession(courseId, filter));
     }
 
     [HttpPost, Authorize]
     [Route("/user/courses/{courseId}/study-session")]
-    public async Task<ActionResult<PostSessionRespModel>> PostStudySessionResults(IEnumerable<ExerciseAnswerModel> exerciseAnswers, long courseId)
+    public async Task<ActionResult<PostSessionRespModel>> PostStudySessionResults(IEnumerable<ExerciseAnswerModel> exerciseAnswers, int courseId)
     {
         return Ok(await _learningService.PostStudySessionResults(exerciseAnswers, courseId));
     }
 
     [HttpGet, Authorize]
     [Route("/user/courses/{courseId}/study-map")]
-    public async Task<ActionResult<IEnumerable<GetMapLessonModel>>> GetStudyMap(long courseId, [FromQuery] StudyMapFilter filter)
+    public async Task<ActionResult<IEnumerable<GetMapLessonModel>>> GetStudyMap(int courseId, [FromQuery] StudyMapFilter filter)
     {
         return Ok(await _learningService.GetStudyMap(courseId, filter));
     }
 
     [HttpPut, Authorize]
     [Route("/user/courses/{courseId}/study-map/active/{lessonId}")]
-    public async Task<ActionResult> ChangeActiveLesson(long courseId, long lessonId)
+    public async Task<ActionResult> ChangeActiveLesson(int courseId, int lessonId)
     {
         await _learningService.ChangeSelectedLesson(courseId, lessonId);
         return NoContent();

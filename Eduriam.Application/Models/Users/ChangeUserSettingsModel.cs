@@ -4,5 +4,5 @@ public class ChangeUserSettingsModel
 {
     public string? Name { get; set; }
     public string? Username { get; set; }
-    public long? DailyGoal { get; set; }
+    public int? DailyGoal { get; set; }
 }

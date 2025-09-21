@@ -2,5 +2,5 @@ namespace Eduriam.Application.Models.Users;
 
 public class AccountSetupModel
 {
-    public long? DailyGoal { get; set; }
+    public int? DailyGoal { get; set; }
 }

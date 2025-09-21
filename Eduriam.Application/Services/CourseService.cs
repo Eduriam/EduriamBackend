@@ -26,7 +26,7 @@ public class CourseService : ICourseService
         _unitOfWork.SaveChanges();
     }
 
-    public async Task CreateTopic(long courseId, CreateTopicModel createTopicModel)
+    public async Task CreateTopic(int courseId, CreateTopicModel createTopicModel)
     {
         var topic = _mapper.Map<Topic>(createTopicModel);
         _unitOfWork.TopicRepository.Add(topic);
@@ -53,7 +53,7 @@ public class CourseService : ICourseService
         return _mapper.Map<List<GetCourseModel>>(res);
     }
 
-    public async Task<CourseWithFeaturedModel> GetWithFeaturedTopics(long courseId)
+    public async Task<CourseWithFeaturedModel> GetWithFeaturedTopics(int courseId)
     {
         var course = await _unitOfWork.CourseRepository.GetWithFeaturedTopics(courseId);
         if (course != null)
@@ -63,7 +63,7 @@ public class CourseService : ICourseService
         else throw new InvalidIDException("Course does not exist.");
     }
 
-    public async Task AddUserWithTopics(AddCourseModel courseModel, long courseId)
+    public async Task AddUserWithTopics(AddCourseModel courseModel, int courseId)
     {
         var course = await _unitOfWork.CourseRepository.AddUser(courseId);
         await InitAllInCourse(courseId);
@@ -99,7 +99,7 @@ public class CourseService : ICourseService
         _unitOfWork.SaveChanges();
     }
 
-    public async Task<IEnumerable<TopicRespModel>> GetTopics(long courseId, TopicFilter filter)
+    public async Task<IEnumerable<TopicRespModel>> GetTopics(int courseId, TopicFilter filter)
     {
         var courseTopics = await _unitOfWork.CourseRepository.GetTopics(courseId, filter);
         List<TopicRespModel> resp = new();
@@ -113,7 +113,7 @@ public class CourseService : ICourseService
         return resp;
     }
 
-    public async Task EnableTopicInCourse(long courseId, long topicId)
+    public async Task EnableTopicInCourse(int courseId, int topicId)
     {
         var topic = await _unitOfWork.TopicRepository.GetById(topicId);
         if (topic != null)
@@ -132,7 +132,7 @@ public class CourseService : ICourseService
         else throw new InvalidIDException("Topic " + topicId + " does not exist.");
     }
 
-    public async Task DisableTopicInCourse(long courseId, long topicId)
+    public async Task DisableTopicInCourse(int courseId, int topicId)
     {
         var topic = await _unitOfWork.TopicRepository.GetById(topicId);
         if (topic != null)
@@ -151,7 +151,7 @@ public class CourseService : ICourseService
         else throw new InvalidIDException("Topic does not exist.");
     }
 
-    private async Task EnableTopic(long topicId)
+    private async Task EnableTopic(int topicId)
     {
         var userTopic = await _unitOfWork.TopicRepository.GetUserTopic(topicId);
         userTopic.IsEnabled = true;
@@ -164,7 +164,7 @@ public class CourseService : ICourseService
         }
     }
 
-    private async Task DisableTopic(long topicId)
+    private async Task DisableTopic(int topicId)
     {
         var userTopic = await _unitOfWork.TopicRepository.GetUserTopic(topicId);
         userTopic.IsEnabled = false;
@@ -187,7 +187,7 @@ public class CourseService : ICourseService
         }
     }
 
-    private async Task InitAllInCourse(long courseId)
+    private async Task InitAllInCourse(int courseId)
     {
         var topics = await _unitOfWork.CourseRepository.GetTopics(courseId);
         foreach (var topic in topics)
@@ -206,7 +206,7 @@ public class CourseService : ICourseService
 
     }
 
-    public async Task SelectCourse(long courseId)
+    public async Task SelectCourse(int courseId)
     {
         if (await _unitOfWork.CourseRepository.IsEnrolled(courseId))
         {

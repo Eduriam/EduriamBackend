@@ -2,9 +2,8 @@
 
 namespace Eduriam.Data.Entities.Enums;
 
-[JsonConverter(typeof(JsonStringEnumConverter))]
 public enum TopicCategory
 {
-    MAIN,
-    EXTRA
+    Main,
+    Extra
 }

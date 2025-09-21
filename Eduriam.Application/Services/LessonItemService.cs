@@ -32,7 +32,7 @@ public class LessonItemService : ILessonItemService
         return _mapper.Map<CreateItemRespModel>(item);
     }
 
-    public async Task AddLessonItem(AddItemModel itemModel, long lessonId, long lessonItemId)
+    public async Task AddLessonItem(AddItemModel itemModel, int lessonId, int lessonItemId)
     {
         var lesson = await _unitOfWork.LessonRepository.GetById(lessonId);
         if (lesson != null)
@@ -56,7 +56,7 @@ public class LessonItemService : ILessonItemService
         else throw new InvalidIDException("Lesson does not exist.");
     }
 
-    public async Task AddWordToCustom(long courseId, long lessonId, long wordId)
+    public async Task AddWordToCustom(int courseId, int lessonId, int wordId)
     {
         if (await _unitOfWork.CourseRepository.IsEnrolled(courseId))
         {
@@ -72,7 +72,7 @@ public class LessonItemService : ILessonItemService
                         {
                             var userItem = await _unitOfWork.LessonItemRepository.GetUserLessonItem(item.Id);
                             var userLesson = await _unitOfWork.LessonRepository.GetUserLesson(lesson.Id);
-                            if (userItem != null && userItem.ItemState == LessonItemState.REVIEW)
+                            if (userItem != null && userItem.ItemState == LessonItemState.Review)
                             {
                                 userLesson.ItemsDone++;
 
@@ -103,7 +103,7 @@ public class LessonItemService : ILessonItemService
         else throw new UserNotInCourseException();
     }
 
-    public async Task RemoveWordFromCustom(long courseId, long lessonId, long wordId)
+    public async Task RemoveWordFromCustom(int courseId, int lessonId, int wordId)
     {
         if (await _unitOfWork.CourseRepository.IsEnrolled(courseId))
         {
@@ -118,11 +118,11 @@ public class LessonItemService : ILessonItemService
                         if(await _unitOfWork.LessonRepository.RemoveWord(lessonId, item)){
                             var userItem = await _unitOfWork.LessonItemRepository.GetUserLessonItem(item.Id);
                             var userLesson = await _unitOfWork.LessonRepository.GetUserLesson(lesson.Id);
-                            if (userItem != null && userItem.ItemState == LessonItemState.REVIEW)
+                            if (userItem != null && userItem.ItemState == LessonItemState.Review)
                             {
                                 userLesson.ItemsDone--;
                             }
-                            else if(userItem != null && userItem.ItemState == LessonItemState.NEW)
+                            else if(userItem != null && userItem.ItemState == LessonItemState.New)
                             {
                                 if (userLesson.ItemsDone >= userLesson.Lesson.ItemsTotal)
                                 {
@@ -154,7 +154,7 @@ public class LessonItemService : ILessonItemService
 
     }
 
-    public async Task<IEnumerable<GetWordBriefModel>> GetVocabularyInCourse(long courseId, VocabularyFilter filter)
+    public async Task<IEnumerable<GetWordBriefModel>> GetVocabularyInCourse(int courseId, VocabularyFilter filter)
     {
         if (await _unitOfWork.CourseRepository.IsEnrolled(courseId))
         {
@@ -164,7 +164,7 @@ public class LessonItemService : ILessonItemService
         throw new UserNotInCourseException();
     }
 
-    public async Task<GetWordModel> GetWordDetails(long courseId, long wordId)
+    public async Task<GetWordModel> GetWordDetails(int courseId, int wordId)
     {
         if (await _unitOfWork.CourseRepository.IsEnrolled(courseId))
         {
@@ -180,7 +180,7 @@ public class LessonItemService : ILessonItemService
 
                     var userLessonItem = await _unitOfWork.LessonItemRepository.GetUserLessonItem(wordId);
                     wordModel.LearningState = userLessonItem.ItemState;
-                    if (userLessonItem.ItemState == LessonItemState.REVIEW)
+                    if (userLessonItem.ItemState == LessonItemState.Review)
                     {
                         wordModel.DateToReview = userLessonItem.DateToReview.Value.Date;
                     }
@@ -194,7 +194,7 @@ public class LessonItemService : ILessonItemService
         else throw new UserNotInCourseException();
     }
 
-    public async Task ModifyWordStatus(long courseId, long wordId, LessonItemStatusModel lessonItemStatusModel)
+    public async Task ModifyWordStatus(int courseId, int wordId, LessonItemStatusModel lessonItemStatusModel)
     {
         if (await _unitOfWork.CourseRepository.IsEnrolled(courseId))
         {
@@ -215,9 +215,9 @@ public class LessonItemService : ILessonItemService
                         userLessonItem.Interval = _configuration.BoostInterval;
                         userLessonItem.Repetitions = _configuration.BoostRepetitions;
                         userLessonItem.DateToReview = DateTime.Today.AddDays(userLessonItem.Interval);
-                        userLessonItem.ItemState = LessonItemState.REVIEW;
+                        userLessonItem.ItemState = LessonItemState.Review;
 
-                        if (userLessonItem.ItemState == LessonItemState.NEW)
+                        if (userLessonItem.ItemState == LessonItemState.New)
                         {
                             var userLessons = await _unitOfWork.LessonItemRepository.GetUserLessons(wordId);
                             foreach (var userLesson in userLessons)

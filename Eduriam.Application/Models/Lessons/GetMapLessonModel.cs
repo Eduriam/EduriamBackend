@@ -7,7 +7,7 @@ namespace Eduriam.Application.Models.Lessons;
 [AutoMap(typeof(Lesson))]
 public class GetMapLessonModel
 {
-    public long Id { get; set; }
+    public int Id { get; set; }
     public string? Name { get; set; }
     public LessonType? Type { get; set; }
     public LessonLevel? Level { get; set; }

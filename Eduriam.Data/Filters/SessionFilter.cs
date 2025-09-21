@@ -2,5 +2,5 @@
 
 public class SessionFilter
 {
-    public long? LessonId { get; set; }
+    public int? LessonId { get; set; }
 }

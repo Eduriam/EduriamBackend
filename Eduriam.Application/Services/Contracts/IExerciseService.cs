@@ -6,6 +6,6 @@ namespace Eduriam.Application.Services.Contracts;
 
 public interface IExerciseService
 {
-    Task<LearningStep> CreateLearningStep(CreateLearningStepModel createLearningStepModel, long lessonItemId);
-    Task<Exercise> CreateExercise(CreateExerciseModel exerciseModel, long lessonItemId);
+    Task<LearningStep> CreateLearningStep(CreateLearningStepModel createLearningStepModel, int lessonItemId);
+    Task<Exercise> CreateExercise(CreateExerciseModel exerciseModel, int lessonItemId);
 }

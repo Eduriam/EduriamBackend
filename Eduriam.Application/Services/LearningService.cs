@@ -28,7 +28,7 @@ public class LearningService : ILearningService
     }
 
 
-    public async Task<IEnumerable<GetExerciseModel>> GetStudySession(long courseId, SessionFilter filter)
+    public async Task<IEnumerable<GetExerciseModel>> GetStudySession(int courseId, SessionFilter filter)
     {
         var course = await _unitOfWork.CourseRepository.GetById(courseId);
         if (course != null)
@@ -42,9 +42,9 @@ public class LearningService : ILearningService
                     if (await _unitOfWork.LessonRepository.UserHasAccess(filter.LessonId.Value))
                     {
                         // new
-                        var totalTimeNew = (long)(_configuration.SessionLengthMs * _configuration.TimeForNewItems);
+                        var totalTimeNew = (int)(_configuration.SessionLengthMs * _configuration.TimeForNewItems);
                         var itemsNew = await _unitOfWork.LessonItemRepository.GetNewInLessonOrdered(filter.LessonId.Value);
-                        (IEnumerable<GetExerciseModel> exercises, long time) res = await GetExercisesForOrderedItems(itemsNew, totalTimeNew, true);
+                        (IEnumerable<GetExerciseModel> exercises, int time) res = await GetExercisesForOrderedItems(itemsNew, totalTimeNew, true);
                         exerciseModels = res.exercises.ToList();
                         exerciseModels.ForEach(e =>
                         {
@@ -66,10 +66,10 @@ public class LearningService : ILearningService
                 {
                     var totalTime = _unitOfWork.UserRepository.GetCurrentUser().DailyGoalMs;
                     totalTime ??= _configuration.SessionLengthMs;
-                    var totalTimeNew = (long)(totalTime * _configuration.TimeForNewItems);
+                    var totalTimeNew = (int)(totalTime * _configuration.TimeForNewItems);
                     var lessonId = await _unitOfWork.CourseRepository.GetActiveLessonId(courseId);
                     var itemsNew = await _unitOfWork.LessonItemRepository.GetNewInLessonOrdered(lessonId);
-                    (IEnumerable<GetExerciseModel> exercises, long time) res = await GetExercisesForOrderedItems(itemsNew, totalTimeNew, true);
+                    (IEnumerable<GetExerciseModel> exercises, int time) res = await GetExercisesForOrderedItems(itemsNew, totalTimeNew, true);
                     exerciseModels = res.exercises.ToList();
                     exerciseModels.ForEach(e =>
                     {
@@ -121,10 +121,10 @@ public class LearningService : ILearningService
         else throw new MyBadException("Lesson item type not found in config.");
     }
 
-    private async Task<(IEnumerable<GetExerciseModel>, long)> GetExercisesForOrderedItems(IEnumerable<LessonItem> itemsAll, long limitTime, bool isNew)
+    private async Task<(IEnumerable<GetExerciseModel>, int)> GetExercisesForOrderedItems(IEnumerable<LessonItem> itemsAll, int limitTime, bool isNew)
     {
         List<GetExerciseModel> exercisesAll = new();
-        long totalTime = 0;
+        int totalTime = 0;
         foreach (var item in itemsAll)
         {
             List<Exercise> exercises = new();
@@ -150,7 +150,7 @@ public class LearningService : ILearningService
                 exercises.AddRange(await _unitOfWork.ExerciseRepository.GetRandomFromItem(item.Id, numberOfExercises));
             }
 
-            long itemTime = 0;
+            int itemTime = 0;
             foreach (var exercise in exercises)
             {
                 itemTime += exercise.EstimatedTimeMs;
@@ -173,7 +173,7 @@ public class LearningService : ILearningService
         return (exercisesAll, totalTime);
     }
 
-    public async Task<PostSessionRespModel> PostStudySessionResults(IEnumerable<ExerciseAnswerModel> exerciseAnswers, long courseId)
+    public async Task<PostSessionRespModel> PostStudySessionResults(IEnumerable<ExerciseAnswerModel> exerciseAnswers, int courseId)
     {
         var userCourse = await _unitOfWork.CourseRepository.GetUserCourse(courseId);
         var itemResults = exerciseAnswers.GroupBy(x => x.LessonItemId)
@@ -185,7 +185,7 @@ public class LearningService : ILearningService
         foreach (var itemResult in itemResults)
         {
             var userLessonItem = await _unitOfWork.LessonItemRepository.GetUserLessonItem(itemResult.lessonItemId);
-            if (userLessonItem.ItemState == LessonItemState.NEW)
+            if (userLessonItem.ItemState == LessonItemState.New)
             {
                 var userLessons = await _unitOfWork.LessonItemRepository.GetUserLessons(itemResult.lessonItemId);
                 foreach (var userLesson in userLessons)
@@ -246,9 +246,9 @@ public class LearningService : ILearningService
             progress.Easiness = SM2.ComputeEF(progress.Easiness, responseQuality);
         }
 
-        if (progress.ItemState == LessonItemState.NEW)
+        if (progress.ItemState == LessonItemState.New)
         {
-            progress.ItemState = LessonItemState.REVIEW;
+            progress.ItemState = LessonItemState.Review;
         }
         
         progress.DateToReview = DateTime.Today.AddDays(progress.Interval);
@@ -267,7 +267,7 @@ public class LearningService : ILearningService
         }
     }
 
-    private async Task UpdateUserStats(string userId, long exerciseCount)
+    private async Task UpdateUserStats(int userId, int exerciseCount)
     {
         var user = await _unitOfWork.UserRepository.GetUserWithStats(userId);
         var todayStats = user.LearningStats.Where(ls => ls.Date.Date == DateTime.Today).FirstOrDefault();
@@ -283,7 +283,7 @@ public class LearningService : ILearningService
 
     }
 
-    public async Task<IEnumerable<GetMapLessonModel>> GetStudyMap(long courseId, StudyMapFilter filter)
+    public async Task<IEnumerable<GetMapLessonModel>> GetStudyMap(int courseId, StudyMapFilter filter)
     {
         if (await _unitOfWork.CourseRepository.IsEnrolled(courseId))
         {
@@ -308,7 +308,7 @@ public class LearningService : ILearningService
         else throw new UserNotInCourseException();
     }
 
-    public async Task ChangeSelectedLesson(long courseId, long lessonId)
+    public async Task ChangeSelectedLesson(int courseId, int lessonId)
     {
         if (await _unitOfWork.CourseRepository.IsEnrolled(courseId))
         {

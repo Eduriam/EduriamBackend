@@ -10,9 +10,9 @@ namespace Eduriam.Data.Repositories;
 
 public class UserRepository : IUserRepository
 {
-    private readonly DataContext _dataContext;
+    private readonly AppDbContenxt _dataContext;
     private readonly IRoleGuard _roleGuard;
-    public UserRepository(DataContext dataContext, IRoleGuard roleGuard)
+    public UserRepository(AppDbContenxt dataContext, IRoleGuard roleGuard)
     {
         _dataContext = dataContext;
         _roleGuard = roleGuard;
@@ -34,10 +34,10 @@ public class UserRepository : IUserRepository
         return await _dataContext.Set<User>().Include(u => u.Subscription).FirstOrDefaultAsync(e => e.Id == userId);
     }
 
-
-    public async Task<User> GetUserByStripeSubscriptionId(string id)
+    public async Task<User> GetUserByStripeSubscriptionId(string subscriptionId)
     {
-        var user = await _dataContext.Set<User>().Include(u => u.Subscription).Where(u => u.Subscription != null && u.Subscription.StripeSubscriptionId == id).FirstOrDefaultAsync();
+        var user = await _dataContext.Set<User>().Include(u => u.Subscription).Where(u => u.Subscription != null && u.Subscription.StripeSubscriptionId == subscriptionId)
+            .FirstOrDefaultAsync();
         if (user != null)
         {
             return user;
@@ -45,7 +45,7 @@ public class UserRepository : IUserRepository
         else throw new SubscriptionErrorException("Unknown subscription ID.");
     }
 
-    public async Task<User> GetUserWithCourse(string userId)
+    public async Task<User> GetUserWithCourse(int userId)
     {
         var user = await _dataContext.Set<User>().Include(u => u.SelectedCourse).FirstOrDefaultAsync(e => e.Id == userId);
         if (user != null)
@@ -56,7 +56,7 @@ public class UserRepository : IUserRepository
     }
 
 
-    public async Task Follow(string userId)
+    public async Task Follow(int userId)
     {
         if (userId != _roleGuard.user.Id)
         {
@@ -71,7 +71,7 @@ public class UserRepository : IUserRepository
 
     }
 
-    public async Task Unfollow(string userId)
+    public async Task Unfollow(int userId)
     {
         var userToUnfollow = await _dataContext.Set<User>().Include(u => u.Followers).FirstOrDefaultAsync(e => e.Id == userId);
         if (userToUnfollow != null)
@@ -81,7 +81,7 @@ public class UserRepository : IUserRepository
         else throw new InvalidIDException("User does not exist.");
     }
 
-    public async Task<IEnumerable<User>> GetFollowing(string userId)
+    public async Task<IEnumerable<User>> GetFollowing(int userId)
     {
         var user = await _dataContext.Set<User>().Include(u => u.Following).FirstOrDefaultAsync(e => e.Id == userId);
         if (user != null)
@@ -91,7 +91,7 @@ public class UserRepository : IUserRepository
         else throw new InvalidIDException("User does not exist.");
     }
 
-    public async Task<bool> IsFollowed(string userId)
+    public async Task<bool> IsFollowed(int userId)
     {
         var user = await _dataContext.Set<User>().Include(u => u.Followers).FirstOrDefaultAsync(e => e.Id == userId);
         if (user != null)
@@ -101,7 +101,7 @@ public class UserRepository : IUserRepository
         else throw new InvalidIDException("User does not exist.");
     }
 
-    public async Task<IEnumerable<User>> GetFollowers(string userId)
+    public async Task<IEnumerable<User>> GetFollowers(int userId)
     {
         var user = await _dataContext.Set<User>().Include(u => u.Followers).FirstOrDefaultAsync(e => e.Id == userId);
         if (user != null)
@@ -116,13 +116,13 @@ public class UserRepository : IUserRepository
         return await _dataContext.Set<User>().Where(u => filter.SearchName == null || u.Name != null && u.Name.Contains(filter.SearchName) || u.UserName != null && u.UserName.StartsWith(filter.SearchName)).ToListAsync();
     }
 
-    public async Task<User?> GetUserWithStatsAndFollowers(string userId)
+    public async Task<User?> GetUserWithStatsAndFollowers(int userId)
     {
         var weekAgo = DateTime.Today.AddDays(-7);
         return await _dataContext.Set<User>().Include(u => u.Followers).Include(u => u.Following).Include(u => u.LearningStats.Where(ls => ls.Date > weekAgo)).FirstOrDefaultAsync(e => e.Id == userId);
     }
 
-    public async Task<User?> GetUserWithStats(string userId)
+    public async Task<User?> GetUserWithStats(int userId)
     {
         var weekAgo = DateTime.Today.AddDays(-7);
         return await _dataContext.Set<User>().Include(u => u.LearningStats.Where(ls => ls.Date > weekAgo)).FirstOrDefaultAsync(e => e.Id == userId);
