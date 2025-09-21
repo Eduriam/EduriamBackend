@@ -1,6 +1,5 @@
 ﻿namespace Eduriam.Data.Exceptions;
 
-public class SubscriptionErrorException : Exception
+public class SubscriptionErrorException(string? message) : Exception(message)
 {
-    public SubscriptionErrorException(string? message) : base(message) { }
 }

@@ -1,13 +1,7 @@
 ﻿namespace Eduriam.Data.Exceptions;
 
-public class CourseMismatchException : Exception
+public class CourseMismatchException(string message) : Exception(SetMessage(message))
 {
-    public CourseMismatchException(string? message) : base(SetMessage(message))
-    { }
-
-    private static string SetMessage(string message)
-    {
-        if (message == null) return "The topic and lesson belong to different course.";
-        else return message;
-    }
+    private static string SetMessage(string? message)
+        => message ?? "The topic and lesson belong to different course.";
 }

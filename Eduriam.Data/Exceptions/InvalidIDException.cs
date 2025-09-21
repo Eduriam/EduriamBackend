@@ -1,6 +1,5 @@
 ﻿namespace Eduriam.Data.Exceptions;
 
-public class InvalidIDException : Exception
+public class InvalidIDException(string message) : Exception(message)
 {
-    public InvalidIDException(string? message) : base(message) { }
 }

@@ -1,13 +1,7 @@
 ﻿namespace Eduriam.Data.Exceptions;
 
-public class UserNotInCourseException : Exception
+public class UserNotInCourseException(string? message = null) : Exception(SetMessage(message))
 {
-    public UserNotInCourseException(string? message = null) : base(SetMessage(message))
-    { }
-
     private static string SetMessage(string? message)
-    {
-        if (message == null) return "There is no such course registered for this user.";
-        else return message;
-    }
+        => message ?? "There is no such course registered for this user.";
 }
