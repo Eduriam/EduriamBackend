@@ -1,13 +1,7 @@
 ﻿namespace Eduriam.Data.Exceptions;
 
-public class AccessDeniedException : Exception
+public class AccessDeniedException(string message) : Exception(SetMessage(message))
 {
-    public AccessDeniedException(string? message = null) : base(SetMessage(message))
-    { }
-
-    private static string SetMessage(string message)
-    {
-        if (message == null) return "You are not authorized to do this.";
-        else return message;
-    }
+    private static string SetMessage(string? message)
+        => message ?? "You are not authorized to do this.";
 }
