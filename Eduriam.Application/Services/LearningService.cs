@@ -1,8 +1,8 @@
 ﻿using AutoMapper;
-using Eduriam.Application.Config;
 using Eduriam.Application.Models;
 using Eduriam.Application.Models.Exercises.Outbound;
 using Eduriam.Application.Models.Lessons;
+using Eduriam.Application.Options;
 using Eduriam.Application.Services.Contracts;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Entities.Enums;
@@ -18,9 +18,9 @@ public class LearningService : ILearningService
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
-    private readonly LearningSettings _configuration;
+    private readonly LearningOptions _configuration;
 
-    public LearningService(IUnitOfWork unitOfWork, IMapper mapper, IOptions<LearningSettings> configuration)
+    public LearningService(IUnitOfWork unitOfWork, IMapper mapper, IOptions<LearningOptions> configuration)
     {
         _unitOfWork = unitOfWork;
         _mapper = mapper;
