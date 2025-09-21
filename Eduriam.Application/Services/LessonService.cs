@@ -7,6 +7,7 @@ using Eduriam.Data.Entities;
 using Eduriam.Data.Entities.Enums;
 using Eduriam.Data.Exceptions;
 using Eduriam.Data.Filters;
+using Eduriam.Data.Identity;
 using Eduriam.Data.Repositories.Contracts;
 using Microsoft.Extensions.Options;
 
@@ -21,8 +22,9 @@ public class LessonService : ILessonService
     private readonly AppDbContenxt _dbContext;
     private readonly IMapper _mapper;
     private readonly LearningOptions _configuration;
+    private readonly IRoleGuard _roleGuard;
 
-    public LessonService(ILessonRepository lessonRepository, ICourseRepository courseRepository, ITopicRepository topicRepository, ILessonItemRepository lessonItemRepository, AppDbContenxt dbContext, IMapper mapper, IOptions<LearningOptions> configuration)
+    public LessonService(ILessonRepository lessonRepository, ICourseRepository courseRepository, ITopicRepository topicRepository, ILessonItemRepository lessonItemRepository, AppDbContenxt dbContext, IMapper mapper, IOptions<LearningOptions> configuration, IRoleGuard roleGuard)
     {
         _lessonRepository = lessonRepository;
         _courseRepository = courseRepository;
@@ -31,6 +33,7 @@ public class LessonService : ILessonService
         _dbContext = dbContext;
         _mapper = mapper;
         _configuration = configuration.Value;
+        _roleGuard = roleGuard;
     }
 
     public async Task<CreateLessonRespModel> CreateBuiltinLesson(CreateBuiltinLessonModel builtinLessonModel, int courseId)
@@ -42,7 +45,7 @@ public class LessonService : ILessonService
             lesson.IsCustom = false;
             _lessonRepository.Add(lesson);
             lesson.Course = course;
-            _dbContext.SaveChanges();
+            await _dbContext.SaveChangesAsync();
 
             foreach (var itemModel in builtinLessonModel.Items)
             {
@@ -63,7 +66,7 @@ public class LessonService : ILessonService
             {
                 await _lessonRepository.AddToUser(lesson.Id, user);
             }
-            _dbContext.SaveChanges();
+            await _dbContext.SaveChangesAsync();
             return _mapper.Map<CreateLessonRespModel>(lesson);
         }
         else throw new InvalidIDException("Course does not exist.");
@@ -81,7 +84,7 @@ public class LessonService : ILessonService
                 lesson.Type = LessonType.Vocabulary;
                 _lessonRepository.Add(lesson);
                 lesson.Course = course;
-                _lessonRepository.AddAuthor(lesson);
+                lesson.AuthorId = _roleGuard.user.Id;
                 _dbContext.SaveChanges();
                 var userLesson = await _lessonRepository.GetUserLesson(lesson.Id);
                 foreach (var itemModel in customLessonModel.Items)
@@ -111,7 +114,7 @@ public class LessonService : ILessonService
                 // add record to the M:N join table
                 await _lessonRepository.AddToSelf(lesson.Id);
 
-                _dbContext.SaveChanges();
+                await _dbContext.SaveChangesAsync();
                 return _mapper.Map<CreateLessonRespModel>(lesson);
             }
             else throw new UserNotInCourseException();
@@ -132,12 +135,12 @@ public class LessonService : ILessonService
                 {
                     await _lessonRepository.EnableLesson(userTopic.UserId, lessonId);
                 }
-                if (_lessonRepository.IsVisible(userTopic.UserId, lessonId))
+                if (await _lessonRepository.IsVisible(userTopic.UserId, lessonId))
                     userTopic.LessonsActive++;
 
             }
             topic.LessonsTotal++;
-            _dbContext.SaveChanges();
+            await _dbContext.SaveChangesAsync();
         }
         else throw new InvalidIDException("Topic does not exist.");
     }
@@ -148,7 +151,7 @@ public class LessonService : ILessonService
         if (topic != null)
         {
             await _lessonRepository.RemoveTopic(lessonId, topic);
-            _dbContext.SaveChanges();
+            await _dbContext.SaveChangesAsync();
         }
         else throw new InvalidIDException("Topic does not exist.");
     }
@@ -311,7 +314,7 @@ public class LessonService : ILessonService
         if (lesson != null && lesson.CourseId == courseId)
         {
             await _lessonRepository.DeleteCustom(lessonId);
-            _dbContext.SaveChanges();
+            await _dbContext.SaveChangesAsync();
         }
         else throw new InvalidIDException("No such lesson in this course.");
     }
@@ -326,10 +329,10 @@ public class LessonService : ILessonService
                 if (lesson.CourseId == courseId)
                 {
                     var lessonModel = _mapper.Map<GetLessonModel>(lesson);
-                    if (_lessonRepository.IsVisibleToSelf(lessonId))
+                    if (await _lessonRepository.IsVisibleToSelf(lessonId))
                         lessonModel.Visible = true;
 
-                    if (_lessonRepository.IsFavorite(lessonId))
+                    if (await _lessonRepository.IsFavorite(lessonId))
                         lessonModel.Favorite = true;
 
                     var feedback = await _lessonRepository.GetFeedback(lessonId);
