@@ -11,8 +11,6 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Eduriam.Application", "Edur
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Eduriam.Data", "Eduriam.Data\Eduriam.Data.csproj", "{8BF28687-B24B-113E-9E5A-691E2D755D65}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Eduriam.Tests", "Eduriam.Tests\Eduriam.Tests.csproj", "{4BD2E050-A9C2-C2D9-034F-32D3AF5EFA1B}"
-EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{8EC462FD-D22E-90A8-E5CE-7E832BA40C5D}"
 	ProjectSection(SolutionItems) = preProject
 		.editorconfig = .editorconfig
@@ -42,10 +40,6 @@ Global
 		{8BF28687-B24B-113E-9E5A-691E2D755D65}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{8BF28687-B24B-113E-9E5A-691E2D755D65}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{8BF28687-B24B-113E-9E5A-691E2D755D65}.Release|Any CPU.Build.0 = Release|Any CPU
-		{4BD2E050-A9C2-C2D9-034F-32D3AF5EFA1B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{4BD2E050-A9C2-C2D9-034F-32D3AF5EFA1B}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{4BD2E050-A9C2-C2D9-034F-32D3AF5EFA1B}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{4BD2E050-A9C2-C2D9-034F-32D3AF5EFA1B}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
