@@ -3,7 +3,7 @@ using Microsoft.Extensions.Options;
 using Stripe;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Entities.Enums;
-using Eduriam.Application.DTO.Subscriptions;
+using Eduriam.Application.Models.Subscriptions;
 using Eduriam.Application.Config;
 using Eduriam.Application.Services.Contracts;
 using Eduriam.Data.Exceptions;
@@ -24,24 +24,24 @@ public class SubscriptionService : ISubscriptionService
         _configuration = configuration.Value;
     }
 
-    public async Task<CreateSubscriptionRespDTO> StartSubscription()
+    public async Task<CreateSubscriptionRespModel> StartSubscription()
     {
         StripeConfiguration.ApiKey = _configuration.StripeApiKey;
         var user = await _unitOfWork.UserRepository.GetCurrentUserWithSubscription();
-        CreateSubscriptionRespDTO responseDTO;
+        CreateSubscriptionRespModel responseModel;
         if (user.Subscription == null || user.Subscription.Status == SubscriptionStatus.INCOMPLETE_EXPIRED || user.Subscription.Status == SubscriptionStatus.CANCELED || user.Subscription.Status == SubscriptionStatus.UNPAID)
         {
             
-            responseDTO = CreateNewSubscription(user);
+            responseModel = CreateNewSubscription(user);
         }
 
         else if (user.Subscription.Status == SubscriptionStatus.TRIALING)
         {
-            responseDTO = SubscribeDuringTrial(user);
+            responseModel = SubscribeDuringTrial(user);
         }
         else if (user.Subscription.Status == SubscriptionStatus.PAUSED)
         {
-            responseDTO = ResumeAfterTrial(user);
+            responseModel = ResumeAfterTrial(user);
         }
         else
         {
@@ -49,7 +49,7 @@ public class SubscriptionService : ISubscriptionService
         }
 
         _unitOfWork.SaveChanges();
-        return responseDTO;
+        return responseModel;
 
     }
 
@@ -95,7 +95,7 @@ public class SubscriptionService : ISubscriptionService
         }
     }
 
-    public async Task<GetSubscriptionDTO> CancelSubscription(CancelSubscriptionDTO cancelSubscriptionDTO)
+    public async Task<GetSubscriptionModel> CancelSubscription(CancelSubscriptionModel cancelSubscriptionModel)
     {
         StripeConfiguration.ApiKey = _configuration.StripeApiKey;
         var service = new Stripe.SubscriptionService();
@@ -107,28 +107,24 @@ public class SubscriptionService : ISubscriptionService
                 CancelAtPeriodEnd = true
                 
             };
-            if (cancelSubscriptionDTO.UnsubscribeReason != null)
+            if (cancelSubscriptionModel.UnsubscribeReason != null)
             {
 
-                options.CancellationDetails = new() { Comment = cancelSubscriptionDTO.UnsubscribeReason };
+                options.CancellationDetails = new() { Comment = cancelSubscriptionModel.UnsubscribeReason };
             }
-
-
-            
-
 
             var subscription = service.Update(user.Subscription.StripeSubscriptionId, options);
             user.Subscription.StripeSubscriptionId = subscription.Id;
             user.Subscription.Status = SubscriptionStatus.SCHEDULED_TO_CANCEL;
 
             _unitOfWork.SaveChanges();
-            return new GetSubscriptionDTO { Status = user.Subscription.Status, CurrentPeriodEnd = subscription.CurrentPeriodEnd };
+            return new GetSubscriptionModel { Status = user.Subscription.Status, CurrentPeriodEnd = subscription.CurrentPeriodEnd };
         }
         else throw new SubscriptionErrorException("You have no active subscription.");
 
     }
 
-    public async Task<GetSubscriptionDTO> GetSubscription()
+    public async Task<GetSubscriptionModel> GetSubscription()
     {
         StripeConfiguration.ApiKey = _configuration.StripeApiKey;
         var service = new Stripe.SubscriptionService();
@@ -136,7 +132,7 @@ public class SubscriptionService : ISubscriptionService
         if (user.Subscription != null)
         {
             var subscription = service.Get(user.Subscription.StripeSubscriptionId);
-            return new GetSubscriptionDTO { Status = user.Subscription.Status, CurrentPeriodEnd = subscription.CurrentPeriodEnd };
+            return new GetSubscriptionModel { Status = user.Subscription.Status, CurrentPeriodEnd = subscription.CurrentPeriodEnd };
         }
 
         else throw new SubscriptionErrorException("You have no active subscription.");
@@ -167,7 +163,7 @@ public class SubscriptionService : ISubscriptionService
         _unitOfWork.SaveChanges();
     }
 
-    private CreateSubscriptionRespDTO CreateNewSubscription(User user)
+    private CreateSubscriptionRespModel CreateNewSubscription(User user)
     {
         var service = new Stripe.SubscriptionService();
         string customerId;
@@ -194,10 +190,10 @@ public class SubscriptionService : ISubscriptionService
         try
         {
             var subscription = service.Create(options);
-            CreateSubscriptionRespDTO resp = new();
+            CreateSubscriptionRespModel resp = new();
             if (subscription.PendingSetupIntent != null)
             {
-                resp = new CreateSubscriptionRespDTO
+                resp = new CreateSubscriptionRespModel
                 {
                     Type = "setup",
                     ClientSecret = subscription.PendingSetupIntent.ClientSecret,
@@ -205,7 +201,7 @@ public class SubscriptionService : ISubscriptionService
             }
             else
             {
-                resp = new CreateSubscriptionRespDTO
+                resp = new CreateSubscriptionRespModel
                 {
                     Type = "payment",
                     ClientSecret = subscription.LatestInvoice.PaymentIntent.ClientSecret,
@@ -225,7 +221,7 @@ public class SubscriptionService : ISubscriptionService
         }
     }
 
-    private CreateSubscriptionRespDTO SubscribeDuringTrial(User user)
+    private CreateSubscriptionRespModel SubscribeDuringTrial(User user)
     {
         var service = new Stripe.SubscriptionService();
         var options = new SubscriptionGetOptions
@@ -236,10 +232,10 @@ public class SubscriptionService : ISubscriptionService
         var subscription = service.Get(user.Subscription.StripeSubscriptionId, options);
         if (subscription != null)
         {
-            CreateSubscriptionRespDTO resp = new();
+            CreateSubscriptionRespModel resp = new();
             if (subscription.PendingSetupIntent != null)
             {
-                resp = new CreateSubscriptionRespDTO
+                resp = new CreateSubscriptionRespModel
                 {
                     Type = "setup",
                     ClientSecret = subscription.PendingSetupIntent.ClientSecret,
@@ -256,7 +252,7 @@ public class SubscriptionService : ISubscriptionService
         else throw new MyBadException("Failed to load your trialing subscription.");
     }
 
-    private CreateSubscriptionRespDTO ResumeAfterTrial(User user)
+    private CreateSubscriptionRespModel ResumeAfterTrial(User user)
     {
         var service = new Stripe.SubscriptionService();
         var options = new SubscriptionResumeOptions
@@ -270,10 +266,10 @@ public class SubscriptionService : ISubscriptionService
             var subscription = service.Resume(user.Subscription.StripeSubscriptionId, options);
             if (subscription != null)
             {
-                CreateSubscriptionRespDTO resp = new();
+                CreateSubscriptionRespModel resp = new();
                 if (subscription.LatestInvoice != null)
                 {
-                    resp = new CreateSubscriptionRespDTO
+                    resp = new CreateSubscriptionRespModel
                     {
                         Type = "payment",
                         ClientSecret = subscription.LatestInvoice.PaymentIntent.ClientSecret,
@@ -281,7 +277,7 @@ public class SubscriptionService : ISubscriptionService
                 }
                 else if (subscription.PendingSetupIntent != null)
                 {
-                    resp = new CreateSubscriptionRespDTO
+                    resp = new CreateSubscriptionRespModel
                     {
                         Type = "setup",
                         ClientSecret = subscription.PendingSetupIntent.ClientSecret,

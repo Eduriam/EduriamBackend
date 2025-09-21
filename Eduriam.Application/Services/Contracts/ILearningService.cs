@@ -1,6 +1,6 @@
-﻿using Eduriam.Application.DTO;
-using Eduriam.Application.DTO.Exercises.Outbound;
-using Eduriam.Application.DTO.Lessons;
+﻿using Eduriam.Application.Models;
+using Eduriam.Application.Models.Exercises.Outbound;
+using Eduriam.Application.Models.Lessons;
 using Eduriam.Data.Filters;
 
 namespace Eduriam.Application.Services.Contracts;
@@ -8,7 +8,7 @@ namespace Eduriam.Application.Services.Contracts;
 public interface ILearningService
 {
     Task ChangeSelectedLesson(long courseId, long lessonId);
-    Task<IEnumerable<GetMapLessonDTO>> GetStudyMap(long courseId, StudyMapFilter filter);
-    Task<IEnumerable<GetExerciseDTO>> GetStudySession(long courseId, SessionFilter filter);
-    Task<PostSessionRespDTO> PostStudySessionResults(IEnumerable<ExerciseAnswerDTO> exerciseAnswers, long courseId);
+    Task<IEnumerable<GetMapLessonModel>> GetStudyMap(long courseId, StudyMapFilter filter);
+    Task<IEnumerable<GetExerciseModel>> GetStudySession(long courseId, SessionFilter filter);
+    Task<PostSessionRespModel> PostStudySessionResults(IEnumerable<ExerciseAnswerModel> exerciseAnswers, long courseId);
 }

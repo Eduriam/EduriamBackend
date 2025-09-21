@@ -1,6 +1,6 @@
 ﻿using AutoMapper;
 using Eduriam.Application.Config;
-using Eduriam.Application.DTO.LessonItems;
+using Eduriam.Application.Models.LessonItems;
 using Eduriam.Application.Services.Contracts;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Entities.Enums;
@@ -24,15 +24,15 @@ public class LessonItemService : ILessonItemService
         _configuration = configuration.Value;
     }
 
-    public CreateItemRespDTO CreateLessonItem(CreateItemDTO createItemDTO)
+    public CreateItemRespModel CreateLessonItem(CreateItemModel createItemModel)
     {
-        var item = _mapper.Map<LessonItem>(createItemDTO);
+        var item = _mapper.Map<LessonItem>(createItemModel);
         _unitOfWork.LessonItemRepository.AddItem(item);
         _unitOfWork.SaveChanges();
-        return _mapper.Map<CreateItemRespDTO>(item);
+        return _mapper.Map<CreateItemRespModel>(item);
     }
 
-    public async Task AddLessonItem(AddItemDTO itemDTO, long lessonId, long lessonItemId)
+    public async Task AddLessonItem(AddItemModel itemModel, long lessonId, long lessonItemId)
     {
         var lesson = await _unitOfWork.LessonRepository.GetById(lessonId);
         if (lesson != null)
@@ -41,7 +41,7 @@ public class LessonItemService : ILessonItemService
             if (item != null)
             {
                 if (item.Type == lesson.Type)
-                    await _unitOfWork.LessonRepository.AddLessonItemWithOrder(lesson.Id, item, itemDTO.OrderInLesson);
+                    await _unitOfWork.LessonRepository.AddLessonItemWithOrder(lesson.Id, item, itemModel.OrderInLesson);
                 else throw new LessonTypeMismatchException();
             }
             else throw new InvalidIDException("Lesson item does not exist.");
@@ -145,26 +145,26 @@ public class LessonItemService : ILessonItemService
 
     }
 
-    public CreateWordRespDTO CreateWord(CreateWordDTO createWordDTO)
+    public CreateWordRespModel CreateWord(CreateWordModel createWordModel)
     {
-        var word = _mapper.Map<Word>(createWordDTO);
+        var word = _mapper.Map<Word>(createWordModel);
         _unitOfWork.LessonItemRepository.AddWord(word);
         _unitOfWork.SaveChanges();
-        return _mapper.Map<CreateWordRespDTO>(word);
+        return _mapper.Map<CreateWordRespModel>(word);
 
     }
 
-    public async Task<IEnumerable<GetWordBriefDTO>> GetVocabularyInCourse(long courseId, VocabularyFilter filter)
+    public async Task<IEnumerable<GetWordBriefModel>> GetVocabularyInCourse(long courseId, VocabularyFilter filter)
     {
         if (await _unitOfWork.CourseRepository.IsEnrolled(courseId))
         {
             var vocab = await _unitOfWork.LessonItemRepository.GetVocabularyInCourse(courseId, filter);
-            return _mapper.Map<List<GetWordBriefDTO>>(vocab);
+            return _mapper.Map<List<GetWordBriefModel>>(vocab);
         }
         throw new UserNotInCourseException();
     }
 
-    public async Task<GetWordDTO> GetWordDetails(long courseId, long wordId)
+    public async Task<GetWordModel> GetWordDetails(long courseId, long wordId)
     {
         if (await _unitOfWork.CourseRepository.IsEnrolled(courseId))
         {
@@ -173,19 +173,19 @@ public class LessonItemService : ILessonItemService
             {
                 if (await _unitOfWork.LessonItemRepository.WordInCourse(wordId, courseId))
                 {
-                    var wordDTO = _mapper.Map<GetWordDTO>(word);
+                    var wordModel = _mapper.Map<GetWordModel>(word);
 
                     if (_unitOfWork.LessonItemRepository.IsFavorite(wordId))
-                        wordDTO.Favorite = true;
+                        wordModel.Favorite = true;
 
                     var userLessonItem = await _unitOfWork.LessonItemRepository.GetUserLessonItem(wordId);
-                    wordDTO.LearningState = userLessonItem.ItemState;
+                    wordModel.LearningState = userLessonItem.ItemState;
                     if (userLessonItem.ItemState == LessonItemState.REVIEW)
                     {
-                        wordDTO.DateToReview = userLessonItem.DateToReview.Value.Date;
+                        wordModel.DateToReview = userLessonItem.DateToReview.Value.Date;
                     }
                     
-                    return wordDTO;
+                    return wordModel;
                 }
                 else throw new InvalidIDException("No such word in this course.");
             }
@@ -194,7 +194,7 @@ public class LessonItemService : ILessonItemService
         else throw new UserNotInCourseException();
     }
 
-    public async Task ModifyWordStatus(long courseId, long wordId, LessonItemStatusDTO lessonItemStatusDTO)
+    public async Task ModifyWordStatus(long courseId, long wordId, LessonItemStatusModel lessonItemStatusModel)
     {
         if (await _unitOfWork.CourseRepository.IsEnrolled(courseId))
         {
@@ -204,11 +204,11 @@ public class LessonItemService : ILessonItemService
                 if (await _unitOfWork.LessonItemRepository.WordInCourse(wordId, courseId))
                 {
                     var userLessonItem = await _unitOfWork.LessonItemRepository.GetUserLessonItem(wordId);
-                    if (lessonItemStatusDTO.Favorite != null)
+                    if (lessonItemStatusModel.Favorite != null)
                     {
-                        userLessonItem.IsFavorite = lessonItemStatusDTO.Favorite.Value;
+                        userLessonItem.IsFavorite = lessonItemStatusModel.Favorite.Value;
                     }
-                    if (lessonItemStatusDTO.MarkAsLearned == true)
+                    if (lessonItemStatusModel.MarkAsLearned == true)
                     {
 
                         userLessonItem.Easiness = _configuration.BoostEasiness;

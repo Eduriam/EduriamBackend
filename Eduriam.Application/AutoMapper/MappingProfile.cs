@@ -1,45 +1,48 @@
 ﻿using AutoMapper;
-using Eduriam.Application.DTO.Exercises.Inbound;
-using Eduriam.Application.DTO.Exercises.Outbound;
-using Eduriam.Application.DTO.LessonItems;
+using Eduriam.Application.Models.Exercises.Inbound;
+using Eduriam.Application.Models.Exercises.Outbound;
+using Eduriam.Application.Models.LessonItems;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Entities.Exercises;
+
+namespace Eduriam.Application.AutoMapper;
 
 public class MappingProfile : Profile
 {
     public MappingProfile()
     {
-        CreateMap<Exercise, GetExerciseDTO>()
+        CreateMap<Exercise, GetExerciseModel>()
             .IncludeAllDerived()
             .ForMember(dest => dest.Type, opt => opt.MapFrom(src => src.GetType().Name));
 
-        CreateMap<BuildWordExercise, GetBuildWordExerciseDTO>();
-        CreateMap<FillInSentenceExercise, GetFillInSentenceExerciseDTO>();
-        CreateMap<FillInTableExercise, GetFillInTableExerciseDTO>();
-        CreateMap<ListeningExercise, GetListeningExerciseDTO>();
-        CreateMap<ReadAloudExercise, GetReadAloudExerciseDTO>();
-        CreateMap<ReadingExercise, GetReadingExerciseDTO>();
-        CreateMap<RepeatAudioExercise, GetRepeatAudioExerciseDTO>();
-        CreateMap<ShortListeningExercise, GetShortListeningExerciseDTO>();
-        CreateMap<SpeechExercise, GetSpeechExerciseDTO>();
-        CreateMap<TextExercise, GetTextExerciseDTO>();
+        CreateMap<BuildWordExercise, GetBuildWordExerciseModel>();
+        CreateMap<FillInSentenceExercise, GetFillInSentenceExerciseModel>();
+        CreateMap<FillInTableExercise, GetFillInTableExerciseModel>();
+        CreateMap<ListeningExercise, GetListeningExerciseModel>();
+        CreateMap<ReadAloudExercise, GetReadAloudExerciseModel>();
+        CreateMap<ReadingExercise, GetReadingExerciseModel>();
+        CreateMap<RepeatAudioExercise, GetRepeatAudioExerciseModel>();
+        CreateMap<ShortListeningExercise, GetShortListeningExerciseModel>();
+        CreateMap<SpeechExercise, GetSpeechExerciseModel>();
+        CreateMap<TextExercise, GetTextExerciseModel>();
 
-        CreateMap<CreateExerciseDTO, Exercise>()
+        CreateMap<CreateExerciseModel, Exercise>()
             .IncludeAllDerived();
 
-        CreateMap<CreateBuildWordExerciseDTO, BuildWordExercise>();
-        CreateMap<CreateFillInSentenceExerciseDTO, FillInSentenceExercise>();
-        CreateMap<CreateFillInTableExerciseDTO, FillInTableExercise>();
-        CreateMap<CreateListeningExerciseDTO, ListeningExercise>();
-        CreateMap<CreateReadAloudExerciseDTO, ReadAloudExercise>();
-        CreateMap<CreateReadingExerciseDTO, ReadingExercise>();
-        CreateMap<CreateRepeatAudioExerciseDTO, RepeatAudioExercise>();
-        CreateMap<CreateShortListeningExerciseDTO, ShortListeningExercise>();
-        CreateMap<CreateSpeechExerciseDTO, SpeechExercise>();
-        CreateMap<CreateTextExerciseDTO, TextExercise>();
+        CreateMap<CreateBuildWordExerciseModel, BuildWordExercise>();
+        CreateMap<CreateFillInSentenceExerciseModel, FillInSentenceExercise>();
+        CreateMap<CreateFillInTableExerciseModel, FillInTableExercise>();
+        CreateMap<CreateListeningExerciseModel, ListeningExercise>();
+        CreateMap<CreateReadAloudExerciseModel, ReadAloudExercise>();
+        CreateMap<CreateReadingExerciseModel, ReadingExercise>();
+        CreateMap<CreateRepeatAudioExerciseModel, RepeatAudioExercise>();
+        CreateMap<CreateShortListeningExerciseModel, ShortListeningExercise>();
+        CreateMap<CreateSpeechExerciseModel, SpeechExercise>();
+        CreateMap<CreateTextExerciseModel, TextExercise>();
 
-        CreateMap<LessonItem, GetLessonItemInLessonDTO>()
-            .Include<Word, GetWordInLessonDTO>();
-        CreateMap<Word, GetWordInLessonDTO>();
+        CreateMap<LessonItem, GetLessonItemInLessonModel>()
+            .Include<Word, GetWordInLessonModel>();
+
+        CreateMap<Word, GetWordInLessonModel>();
     }
 }

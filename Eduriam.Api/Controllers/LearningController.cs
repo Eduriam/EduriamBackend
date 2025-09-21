@@ -1,6 +1,6 @@
-﻿using Eduriam.Application.DTO;
-using Eduriam.Application.DTO.Exercises.Outbound;
-using Eduriam.Application.DTO.Lessons;
+﻿using Eduriam.Application.Models;
+using Eduriam.Application.Models.Exercises.Outbound;
+using Eduriam.Application.Models.Lessons;
 using Eduriam.Application.Services.Contracts;
 using Eduriam.Data.Filters;
 using Microsoft.AspNetCore.Authorization;
@@ -20,21 +20,21 @@ public class LearningController : ControllerBase
 
     [HttpGet, Authorize]
     [Route("/user/courses/{courseId}/study-session")]
-    public async Task<ActionResult<IEnumerable<GetExerciseDTO>>> GetStudySession(long courseId, [FromQuery] SessionFilter filter)
+    public async Task<ActionResult<IEnumerable<GetExerciseModel>>> GetStudySession(long courseId, [FromQuery] SessionFilter filter)
     {
         return Ok(await _learningService.GetStudySession(courseId, filter));
     }
 
     [HttpPost, Authorize]
     [Route("/user/courses/{courseId}/study-session")]
-    public async Task<ActionResult<PostSessionRespDTO>> PostStudySessionResults(IEnumerable<ExerciseAnswerDTO> exerciseAnswers, long courseId)
+    public async Task<ActionResult<PostSessionRespModel>> PostStudySessionResults(IEnumerable<ExerciseAnswerModel> exerciseAnswers, long courseId)
     {
         return Ok(await _learningService.PostStudySessionResults(exerciseAnswers, courseId));
     }
 
     [HttpGet, Authorize]
     [Route("/user/courses/{courseId}/study-map")]
-    public async Task<ActionResult<IEnumerable<GetMapLessonDTO>>> GetStudyMap(long courseId, [FromQuery] StudyMapFilter filter)
+    public async Task<ActionResult<IEnumerable<GetMapLessonModel>>> GetStudyMap(long courseId, [FromQuery] StudyMapFilter filter)
     {
         return Ok(await _learningService.GetStudyMap(courseId, filter));
     }

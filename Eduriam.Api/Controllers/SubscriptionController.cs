@@ -1,5 +1,5 @@
 ﻿using Eduriam.Application.Config;
-using Eduriam.Application.DTO.Subscriptions;
+using Eduriam.Application.Models.Subscriptions;
 using Eduriam.Application.Services.Contracts;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -30,21 +30,21 @@ public class SubscriptionController : ControllerBase
 
     [HttpPost, Authorize]
     [Route("user/subscription")]
-    public async Task<ActionResult<CreateSubscriptionRespDTO>> StartSubscription()
+    public async Task<ActionResult<CreateSubscriptionRespModel>> StartSubscription()
     {
         return Ok(await _subscriptionService.StartSubscription());
     }
 
     [HttpDelete, Authorize]
     [Route("user/subscription")]
-    public async Task<ActionResult<GetSubscriptionDTO>> CancelSubscription(CancelSubscriptionDTO cancelSubscriptionDTO)
+    public async Task<ActionResult<GetSubscriptionModel>> CancelSubscription(CancelSubscriptionModel cancelSubscriptionModel)
     {
-        return Ok(await _subscriptionService.CancelSubscription(cancelSubscriptionDTO));
+        return Ok(await _subscriptionService.CancelSubscription(cancelSubscriptionModel));
     }
 
     [HttpGet, Authorize]
     [Route("user/subscription")]
-    public async Task<ActionResult<GetSubscriptionDTO>> GetSubscription()
+    public async Task<ActionResult<GetSubscriptionModel>> GetSubscription()
     {
         return Ok(await _subscriptionService.GetSubscription());
     }

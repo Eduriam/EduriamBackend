@@ -1,5 +1,5 @@
-﻿using Eduriam.Application.DTO.Courses;
-using Eduriam.Application.DTO.Topics;
+﻿using Eduriam.Application.Models.Courses;
+using Eduriam.Application.Models.Topics;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Filters;
 
@@ -7,14 +7,14 @@ namespace Eduriam.Application.Services.Contracts;
 
 public interface ICourseService
 {
-    void CreateCourse(Course createCourseDTO);
-    public Task<IEnumerable<GetCourseDTO>> GetCourses(CourseFilter filter);
-    public Task<IEnumerable<GetCourseDTO>> GetUserCourses();
-    public Task CreateTopic(long id, CreateTopicDTO createTopicDTO);
-    public Task AddUserWithTopics(AddCourseDTO courseDTO, long courseId);
-    public Task<IEnumerable<TopicRespDTO>> GetTopics(long courseId, TopicFilter filter);
+    void CreateCourse(Course createCourseModel);
+    public Task<IEnumerable<GetCourseModel>> GetCourses(CourseFilter filter);
+    public Task<IEnumerable<GetCourseModel>> GetUserCourses();
+    public Task CreateTopic(long id, CreateTopicModel createTopicModel);
+    public Task AddUserWithTopics(AddCourseModel courseModel, long courseId);
+    public Task<IEnumerable<TopicRespModel>> GetTopics(long courseId, TopicFilter filter);
     public Task EnableTopicInCourse(long courseId, long topicId);
     public Task DisableTopicInCourse(long courseId, long topicId);
-    public Task<CourseWithFeaturedDTO> GetWithFeaturedTopics(long courseId);
+    public Task<CourseWithFeaturedModel> GetWithFeaturedTopics(long courseId);
     Task SelectCourse(long courseId);
 }

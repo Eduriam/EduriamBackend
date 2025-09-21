@@ -1,8 +1,8 @@
 ﻿using AutoMapper;
 using Eduriam.Application.Config;
-using Eduriam.Application.DTO;
-using Eduriam.Application.DTO.Exercises.Outbound;
-using Eduriam.Application.DTO.Lessons;
+using Eduriam.Application.Models;
+using Eduriam.Application.Models.Exercises.Outbound;
+using Eduriam.Application.Models.Lessons;
 using Eduriam.Application.Services.Contracts;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Entities.Enums;
@@ -28,14 +28,14 @@ public class LearningService : ILearningService
     }
 
 
-    public async Task<IEnumerable<GetExerciseDTO>> GetStudySession(long courseId, SessionFilter filter)
+    public async Task<IEnumerable<GetExerciseModel>> GetStudySession(long courseId, SessionFilter filter)
     {
         var course = await _unitOfWork.CourseRepository.GetById(courseId);
         if (course != null)
         {
             if (await _unitOfWork.CourseRepository.IsEnrolled(courseId))
             {
-                List<GetExerciseDTO> exerciseDTOs = new();
+                List<GetExerciseModel> exerciseModels = new();
                 // study specific lesson
                 if (filter.LessonId != null)
                 {
@@ -44,9 +44,9 @@ public class LearningService : ILearningService
                         // new
                         var totalTimeNew = (long)(_configuration.SessionLengthMs * _configuration.TimeForNewItems);
                         var itemsNew = await _unitOfWork.LessonItemRepository.GetNewInLessonOrdered(filter.LessonId.Value);
-                        (IEnumerable<GetExerciseDTO> exercises, long time) res = await GetExercisesForOrderedItems(itemsNew, totalTimeNew, true);
-                        exerciseDTOs = res.exercises.ToList();
-                        exerciseDTOs.ForEach(e =>
+                        (IEnumerable<GetExerciseModel> exercises, long time) res = await GetExercisesForOrderedItems(itemsNew, totalTimeNew, true);
+                        exerciseModels = res.exercises.ToList();
+                        exerciseModels.ForEach(e =>
                         {
                             e.IsNew = true;
                             e.LessonId = filter.LessonId.Value;
@@ -55,7 +55,7 @@ public class LearningService : ILearningService
                         // to review
                         var totalTimeReview = _configuration.SessionLengthMs - res.time;
                         var itemsToReview = await _unitOfWork.LessonItemRepository.GetToReviewInLessonOrdered(filter.LessonId.Value);
-                        exerciseDTOs.AddRange((await GetExercisesForOrderedItems(itemsToReview, totalTimeReview, false)).Item1);
+                        exerciseModels.AddRange((await GetExercisesForOrderedItems(itemsToReview, totalTimeReview, false)).Item1);
                     }
                     else throw new AccessDeniedException("You have no access to this lesson.");
 
@@ -69,9 +69,9 @@ public class LearningService : ILearningService
                     var totalTimeNew = (long)(totalTime * _configuration.TimeForNewItems);
                     var lessonId = await _unitOfWork.CourseRepository.GetActiveLessonId(courseId);
                     var itemsNew = await _unitOfWork.LessonItemRepository.GetNewInLessonOrdered(lessonId);
-                    (IEnumerable<GetExerciseDTO> exercises, long time) res = await GetExercisesForOrderedItems(itemsNew, totalTimeNew, true);
-                    exerciseDTOs = res.exercises.ToList();
-                    exerciseDTOs.ForEach(e =>
+                    (IEnumerable<GetExerciseModel> exercises, long time) res = await GetExercisesForOrderedItems(itemsNew, totalTimeNew, true);
+                    exerciseModels = res.exercises.ToList();
+                    exerciseModels.ForEach(e =>
                     {
                         e.IsNew = true;
                         e.LessonId = lessonId;
@@ -80,11 +80,11 @@ public class LearningService : ILearningService
                     // review
                     var totalTimeReview = totalTime.Value - res.time;
                     var itemsToReview = await _unitOfWork.LessonItemRepository.GetOverdueToReviewInCourseOrdered(courseId);
-                    exerciseDTOs.AddRange((await GetExercisesForOrderedItems(itemsToReview, totalTimeReview, false)).Item1);
+                    exerciseModels.AddRange((await GetExercisesForOrderedItems(itemsToReview, totalTimeReview, false)).Item1);
                 }
 
-                exerciseDTOs.Shuffle();
-                return exerciseDTOs;
+                exerciseModels.Shuffle();
+                return exerciseModels;
             }
             else throw new UserNotInCourseException();
 
@@ -121,9 +121,9 @@ public class LearningService : ILearningService
         else throw new MyBadException("Lesson item type not found in config.");
     }
 
-    private async Task<(IEnumerable<GetExerciseDTO>, long)> GetExercisesForOrderedItems(IEnumerable<LessonItem> itemsAll, long limitTime, bool isNew)
+    private async Task<(IEnumerable<GetExerciseModel>, long)> GetExercisesForOrderedItems(IEnumerable<LessonItem> itemsAll, long limitTime, bool isNew)
     {
-        List<GetExerciseDTO> exercisesAll = new();
+        List<GetExerciseModel> exercisesAll = new();
         long totalTime = 0;
         foreach (var item in itemsAll)
         {
@@ -161,19 +161,19 @@ public class LearningService : ILearningService
             }
             totalTime += itemTime;
 
-            var exerciseDTOs = _mapper.Map<IEnumerable<Exercise>, List<GetExerciseDTO>>(exercises);
-            foreach (var exercise in exerciseDTOs)
+            var exerciseModels = _mapper.Map<IEnumerable<Exercise>, List<GetExerciseModel>>(exercises);
+            foreach (var exercise in exerciseModels)
             {
                 exercise.LessonItemType = item.Type;
             }
 
-            exercisesAll.AddRange(exerciseDTOs);
+            exercisesAll.AddRange(exerciseModels);
 
         }
         return (exercisesAll, totalTime);
     }
 
-    public async Task<PostSessionRespDTO> PostStudySessionResults(IEnumerable<ExerciseAnswerDTO> exerciseAnswers, long courseId)
+    public async Task<PostSessionRespModel> PostStudySessionResults(IEnumerable<ExerciseAnswerModel> exerciseAnswers, long courseId)
     {
         var userCourse = await _unitOfWork.CourseRepository.GetUserCourse(courseId);
         var itemResults = exerciseAnswers.GroupBy(x => x.LessonItemId)
@@ -219,7 +219,7 @@ public class LearningService : ILearningService
         }
         user.LastSessionDate = DateTime.Today;
         _unitOfWork.SaveChanges();
-        return new PostSessionRespDTO { Reward = coins };
+        return new PostSessionRespModel { Reward = coins };
 
     }
 
@@ -283,25 +283,25 @@ public class LearningService : ILearningService
 
     }
 
-    public async Task<IEnumerable<GetMapLessonDTO>> GetStudyMap(long courseId, StudyMapFilter filter)
+    public async Task<IEnumerable<GetMapLessonModel>> GetStudyMap(long courseId, StudyMapFilter filter)
     {
         if (await _unitOfWork.CourseRepository.IsEnrolled(courseId))
         {
             var lessons = await _unitOfWork.LessonRepository.GetBuiltInLessonsFromCourseOrdered(courseId, filter);
-            var lessonDTOs = _mapper.Map<IEnumerable<Lesson>, List<GetMapLessonDTO>>(lessons);
+            var lessonModels = _mapper.Map<IEnumerable<Lesson>, List<GetMapLessonModel>>(lessons);
             try
             {
                 var activeLessonId = await _unitOfWork.CourseRepository.GetActiveLessonId(courseId);
-                foreach (var lessonDTO in lessonDTOs)
+                foreach (var lessonModel in lessonModels)
                 {
-                    if (lessonDTO.Id == activeLessonId)
-                        lessonDTO.IsActive = true;
+                    if (lessonModel.Id == activeLessonId)
+                        lessonModel.IsActive = true;
                 }
-                return lessonDTOs;
+                return lessonModels;
             }
             catch (MyBadException)
             {
-                return lessonDTOs;
+                return lessonModels;
             }
             
         }
