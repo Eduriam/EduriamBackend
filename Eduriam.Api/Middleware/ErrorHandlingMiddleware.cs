@@ -8,10 +8,12 @@ namespace Eduriam.Api.Middleware;
 public class ErrorHandlingMiddleware
 {
     private readonly RequestDelegate _next;
+
     public ErrorHandlingMiddleware (RequestDelegate next)
     {
         _next = next;
     }
+
     public async Task InvokeAsync(HttpContext httpContext)
     {
         try
@@ -23,20 +25,24 @@ public class ErrorHandlingMiddleware
             await HandleExceptionAsync(httpContext, ex);
         }
     }
-    private async Task HandleExceptionAsync(HttpContext context, Exception exception)
+
+    private async static Task HandleExceptionAsync(HttpContext context, Exception exception)
     {
-        var statusCode = (int)HttpStatusCode.InternalServerError;
-        if (exception is SignupErrorException) statusCode = (int)HttpStatusCode.BadRequest;
-        if (exception is InvalidTokenException) statusCode = (int)HttpStatusCode.Unauthorized;
-        if (exception is EmailErrorException) statusCode = (int)HttpStatusCode.InternalServerError;
-        if (exception is InvalidIDException) statusCode = (int)HttpStatusCode.BadRequest;
-        if (exception is CourseMismatchException) statusCode = (int)HttpStatusCode.BadRequest;
-        if (exception is UserNotInCourseException) statusCode = (int)HttpStatusCode.BadRequest;
-        if (exception is LessonItemMismatchException) statusCode = (int)HttpStatusCode.BadRequest;
-        if (exception is LessonTypeMismatchException) statusCode = (int)HttpStatusCode.BadRequest;
-        if (exception is AccessDeniedException) statusCode = (int)HttpStatusCode.Forbidden;
-        if (exception is MyBadException) statusCode = (int)HttpStatusCode.InternalServerError;
-        if (exception is SubscriptionErrorException) statusCode = (int)HttpStatusCode.BadRequest;
+        var statusCode = exception switch
+        {
+            SignupErrorException => (int)HttpStatusCode.BadRequest,
+            InvalidTokenException => (int)HttpStatusCode.Unauthorized,
+            EmailErrorException => (int)HttpStatusCode.InternalServerError,
+            InvalidIDException => (int)HttpStatusCode.BadRequest,
+            CourseMismatchException => (int)HttpStatusCode.BadRequest,
+            UserNotInCourseException => (int)HttpStatusCode.BadRequest,
+            LessonItemMismatchException => (int)HttpStatusCode.BadRequest,
+            LessonTypeMismatchException => (int)HttpStatusCode.BadRequest,
+            AccessDeniedException => (int)HttpStatusCode.Forbidden,
+            MyBadException => (int)HttpStatusCode.InternalServerError,
+            SubscriptionErrorException => (int)HttpStatusCode.BadRequest,
+            _ => (int)HttpStatusCode.InternalServerError
+        };
 
         context.Response.ContentType = "application/json";
         context.Response.StatusCode = statusCode;
