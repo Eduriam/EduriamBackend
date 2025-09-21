@@ -4,7 +4,7 @@ public class LearningOptions
 {
     public const string SectionName = "Learning";
 
-    public long SessionLengthMs { get; set; }
+    public int SessionLengthMs { get; set; }
     public double TimeForNewItems {  get; set; }
     public Dictionary<string, int> ExercisesInSession { get; set; } = default!;
     public List<int> LevelThresholds { get; set; } = default!;

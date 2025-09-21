@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace DAL.Migrations;
 
-[DbContext(typeof(DataContext))]
+[DbContext(typeof(AppDbContenxt))]
 partial class DataContextModelSnapshot : ModelSnapshot
 {
     protected override void BuildModel(ModelBuilder modelBuilder)

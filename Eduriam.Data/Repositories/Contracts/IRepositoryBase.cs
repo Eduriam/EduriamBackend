@@ -5,7 +5,7 @@ namespace Eduriam.Data.Repositories.Contracts;
 
 public interface IRepositoryBase<TEntity> where TEntity : EntityBase
 {
-    Task<TEntity> GetById(long id);
+    Task<TEntity> GetById(int id);
     Task<IEnumerable<TEntity>> GetAll();
     Task<IEnumerable<TEntity>> FindByCondition(Expression<Func<TEntity, bool>> condition);
 

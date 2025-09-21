@@ -37,12 +37,12 @@ public class JwtService(IOptions<SecurityOptions> configuration) : IJwtService
                 signingCredentials: credentials
            );
 
-    private static List<Claim> CreateClaims(IdentityUser user, List<string> roles)
+    private static List<Claim> CreateClaims(User user, List<string> roles)
     {
         var claims = new List<Claim> {
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
             new(JwtRegisteredClaimNames.Iat, DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString()),
-            new(ClaimTypes.NameIdentifier, user.Id),
+            new(ClaimTypes.NameIdentifier, user.Id.ToString()),
             new(ClaimTypes.Name, user.UserName!),
             new(ClaimTypes.Email, user.Email!)
         };

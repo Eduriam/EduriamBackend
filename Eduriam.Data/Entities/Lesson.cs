@@ -1,18 +1,11 @@
-﻿using Eduriam.Data.Configs;
-using Eduriam.Data.Entities.Enums;
+﻿using Eduriam.Data.Entities.Enums;
 using Eduriam.Data.Entities.Relations;
-using Microsoft.EntityFrameworkCore;
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Eduriam.Data.Entities;
 
-[EntityTypeConfiguration(typeof(LessonConfiguration))]
-[Table("Lesson")]
 public class Lesson : EntityBase
 {
-    [Required]
-    public string? Name { get; set; }
+    public string Name { get; set; } = default!;
     public string? Description { get; set; }
     public LessonType? Type { get; set; }
     public LessonLevel? Level { get; set; }
@@ -21,16 +14,16 @@ public class Lesson : EntityBase
     public string? Icon { get; set; }
     public double? OrderOnMap {  get; set; }
     public bool IsCustom { get; set; }
-    public long ItemsTotal { get; set; } = 0;
-    public List<User> Users { get; set; } = new();
-    public List<UserLesson> UserLessons { get; set; } = new();
-    public List<Topic> Topics { get; set; } = new();
-    public List<TopicLesson> TopicLessons { get; set; } = new();
-    public List<LessonItem> LessonItems { get; set; } = new();
-    public List<LessonItemLesson> LessonItemLessons { get; set; } = new();
-    public long? CourseId { get; set; }
-    public Course? Course { get; set; }
-    public string? AuthorId { get; set; }
-    public User? Author { get; set; }
+    public int ItemsTotal { get; set; }
+    public virtual List<User> Users { get; set; } = new();
+    public virtual List<UserLesson> UserLessons { get; set; } = new();
+    public virtual List<Topic> Topics { get; set; } = new();
+    public virtual List<TopicLesson> TopicLessons { get; set; } = new();
+    public virtual List<LessonItem> LessonItems { get; set; } = new();
+    public virtual List<LessonItemLesson> LessonItemLessons { get; set; } = new();
+    public int? CourseId { get; set; }
+    public virtual Course? Course { get; set; }
+    public int? AuthorId { get; set; }
+    public virtual User? Author { get; set; }
 
 }

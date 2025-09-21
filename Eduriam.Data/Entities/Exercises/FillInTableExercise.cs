@@ -1,11 +1,8 @@
-﻿using System.ComponentModel.DataAnnotations;
-
-namespace Eduriam.Data.Entities.Exercises;
+﻿namespace Eduriam.Data.Entities.Exercises;
 
 public class FillInTableExercise : Exercise
 {
-    [Required]
-    public string? QuestionL2 { get; set; }
-    public string[][] TableRows { get; set; }
-    public int[][] BlankCellCoords { get; set; }
+    public string QuestionL2 { get; set; } = default!;
+    public string[][] TableRows { get; set; } = default!;
+    public int[][] BlankCellCoords { get; set; } = default!;
 }

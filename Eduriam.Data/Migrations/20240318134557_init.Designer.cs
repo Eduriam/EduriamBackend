@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace DAL.Migrations;
 
-[DbContext(typeof(DataContext))]
+[DbContext(typeof(AppDbContenxt))]
 [Migration("20240318134557_init")]
 partial class init
 {

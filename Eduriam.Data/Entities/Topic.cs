@@ -1,11 +1,9 @@
 ﻿using Eduriam.Data.Entities.Enums;
 using Eduriam.Data.Entities.Relations;
 using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Eduriam.Data.Entities;
 
-[Table("Topic")]
 public class Topic : EntityBase
 {
     [Required]
@@ -16,11 +14,11 @@ public class Topic : EntityBase
     [Required]
     public bool IsFeatured { get; set; } = true;
     public TopicCategory? Category { get; set; }
-    public long LessonsTotal { get; set; } = 0;
+    public int LessonsTotal { get; set; } = 0;
     public List<User> Users { get; set; } = new();
     public List<UserTopic> UserTopics { get; set; } = new();
     public List<Lesson> Lessons { get; set; } = new();
     public List<TopicLesson> TopicLessons { get; set; } = new();
-    public long CourseId { get; set; }
+    public int CourseId { get; set; }
     public Course Course { get; set; } = null!;
 }

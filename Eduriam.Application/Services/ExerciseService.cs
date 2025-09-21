@@ -19,7 +19,7 @@ public class ExerciseService : IExerciseService
         _mapper = mapper;
     }
 
-    public async Task<LearningStep> CreateLearningStep(CreateLearningStepModel createLearningStepModel, long lessonItemId)
+    public async Task<LearningStep> CreateLearningStep(CreateLearningStepModel createLearningStepModel, int lessonItemId)
     {
         var lessonItem = await _unitOfWork.LessonItemRepository.GetById(lessonItemId);
         if (lessonItem != null)
@@ -47,7 +47,7 @@ public class ExerciseService : IExerciseService
         else throw new InvalidIDException("Lesson item does not exist.");
     }
 
-    public async Task<Exercise> CreateExercise(CreateExerciseModel exerciseModel, long lessonItemId)
+    public async Task<Exercise> CreateExercise(CreateExerciseModel exerciseModel, int lessonItemId)
     {
         var lessonItem = await _unitOfWork.LessonItemRepository.GetById(lessonItemId);
         if (lessonItem != null)

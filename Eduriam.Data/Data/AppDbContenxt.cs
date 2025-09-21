@@ -1,24 +1,20 @@
-﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+﻿using Eduriam.Data.Entities;
 using Eduriam.Data.Entities.Exercises;
-using Eduriam.Data.Entities;
 using Eduriam.Data.Entities.Relations;
+using Eduriam.Data.Services;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 
 namespace Eduriam.Data.Data;
 
-public class DataContext : IdentityDbContext<User>
+public class AppDbContenxt(DbContextOptions<AppDbContenxt> options) : IdentityDbContext<User, Role, int>(options)
 {
-    public DataContext(DbContextOptions<DataContext> options)
-        : base(options)
+    protected override void OnModelCreating(ModelBuilder builder)
     {
+        base.OnModelCreating(builder);
+        DataSeeder.SeedData(builder);
     }
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
-    {
-        base.OnModelCreating(modelBuilder);
-        modelBuilder.Entity<IdentityRole>().HasData(new IdentityRole { Id = "3cf4378a-3fca-45d5-8782-db69e9bd5259", Name = "USER", NormalizedName = "USER" }, new IdentityRole { Id = "d05744d9-00ed-4cb8-8224-eb1e4abf31ba", Name = "PREMIUM_USER", NormalizedName = "PREMIUM_USER" }, new IdentityRole { Id = "7521910b-749d-4fbd-bf8e-dfddb9aa4fd6", Name = "ADMIN", NormalizedName = "ADMIN" });
 
-    }
     public DbSet<Following> Following { get; set; }
     public DbSet<Course> Courses { get; set; }
     public DbSet<Topic> Topics { get; set; }

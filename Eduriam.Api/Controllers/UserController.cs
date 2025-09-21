@@ -25,7 +25,7 @@ public class UserController : ControllerBase
 
     [HttpPut, Authorize]
     [Route("user/following/{userId}")]
-    public async Task<ActionResult> FollowUser(string userId)
+    public async Task<ActionResult> FollowUser(int userId)
     {
         await _userService.FollowUser(userId);
         return NoContent();
@@ -33,7 +33,7 @@ public class UserController : ControllerBase
 
     [HttpDelete, Authorize]
     [Route("user/following/{userId}")]
-    public async Task<ActionResult> UnfollowUser(string userId)
+    public async Task<ActionResult> UnfollowUser(int userId)
     {
         await _userService.UnfollowUser(userId);
         return NoContent();
@@ -41,14 +41,14 @@ public class UserController : ControllerBase
 
     [HttpGet, Authorize]
     [Route("users/{userId}/following")]
-    public async Task<ActionResult<IEnumerable<GetFollowerModel>>> GetFollowing(string userId)
+    public async Task<ActionResult<IEnumerable<GetFollowerModel>>> GetFollowing(int userId)
     {
         return Ok(await _userService.GetFollowing(userId));
     }
 
     [HttpGet, Authorize]
     [Route("users/{userId}/followers")]
-    public async Task<ActionResult<IEnumerable<GetFollowerModel>>> GetFollowers(string userId)
+    public async Task<ActionResult<IEnumerable<GetFollowerModel>>> GetFollowers(int userId)
     {
         return Ok(await _userService.GetFollowers(userId));
     }
@@ -76,7 +76,7 @@ public class UserController : ControllerBase
 
     [HttpGet, Authorize]
     [Route("users/{userId}")]
-    public async Task<ActionResult<GetUserPublicModel>> GetUserPublic(string userId)
+    public async Task<ActionResult<GetUserPublicModel>> GetUserPublic(int userId)
     {
         return Ok(await _userService.GetUserPublicData(userId));
     }

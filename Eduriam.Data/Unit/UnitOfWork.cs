@@ -9,7 +9,7 @@ namespace Eduriam.Data.Unit;
 
 public class UnitOfWork : IUnitOfWork
 {
-    private readonly DataContext _dbContext;
+    private readonly AppDbContenxt _dbContext;
     public UserManager<User> UserManager { get; set; }
     public IUserRepository UserRepository { get; set; }
     public ICourseRepository CourseRepository { get; set; }
@@ -20,7 +20,7 @@ public class UnitOfWork : IUnitOfWork
     public ILearningStepRepository LearningStepRepository { get; set; }
 
 
-    public UnitOfWork(DataContext db, UserManager<User> userManager, IRoleGuard roleGuard)
+    public UnitOfWork(AppDbContenxt db, UserManager<User> userManager, IRoleGuard roleGuard)
     {
         _dbContext = db;
         UserManager = userManager;

@@ -1,21 +1,12 @@
-﻿using Eduriam.Data.Configs;
-using Eduriam.Data.Entities.Relations;
-using Microsoft.EntityFrameworkCore;
-using System.ComponentModel.DataAnnotations.Schema;
-using System.Text.Json.Serialization;
+﻿using Eduriam.Data.Entities.Relations;
 
 namespace Eduriam.Data.Entities;
 
-[EntityTypeConfiguration(typeof(ExerciseConfiguration))]
-[Table("Exercise")]
 public class Exercise : EntityBase
 {
-    public long EstimatedTimeMs { get; set; }
-    public long? LessonItemId { get; set; }
-    [JsonIgnore]
-    public LessonItem? LessonItem { get; set; }
-    [JsonIgnore]
-    public List<LearningStep> LearningSteps { get; set; } = new();
-    [JsonIgnore]
-    public List<LearningStepExercise> LearningStepExercises { get; set; } = new();
+    public int EstimatedTimeMs { get; set; }
+    public int? LessonItemId { get; set; }
+    public virtual LessonItem? LessonItem { get; set; }
+    public virtual List<LearningStep> LearningSteps { get; set; } = new();
+    public virtual List<LearningStepExercise> LearningStepExercises { get; set; } = new();
 }

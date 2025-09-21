@@ -1,14 +1,11 @@
-﻿using System.Text.Json.Serialization;
+﻿namespace Eduriam.Data.Entities.Enums;
 
-namespace Eduriam.Data.Entities.Enums;
-
-[JsonConverter(typeof(JsonStringEnumConverter))]
 public enum LessonType
 {
-    VOCABULARY,
-    GRAMMAR,
-    LISTENING,
-    SPEAKING,
-    PRONUNCIATION,
-    READING
+    Vocabulary,
+    Grammar,
+    Listening,
+    Speaking,
+    Pronunciation,
+    Reading
 }

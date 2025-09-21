@@ -35,7 +35,7 @@ public static class ServiceCollectionExtensions
             .AddCustomCors();
 
     private static IServiceCollection AddDatabase(this IServiceCollection serviceCollection, IConfiguration configuration)
-        => serviceCollection.AddDbContext<DataContext>(o => o.UseSqlServer(configuration.GetConnectionString("Default")));
+        => serviceCollection.AddDbContext<AppDbContenxt>(o => o.UseSqlServer(configuration.GetConnectionString("Default")));
 
     private static IServiceCollection AddIdentityServices(this IServiceCollection serviceCollection)
     {
@@ -49,7 +49,7 @@ public static class ServiceCollectionExtensions
             options.Password.RequireUppercase = true;
             options.Password.RequireLowercase = true;
         })
-        .AddEntityFrameworkStores<DataContext>()
+        .AddEntityFrameworkStores<AppDbContenxt>()
         .AddDefaultTokenProviders();
 
         return serviceCollection;

@@ -14,5 +14,5 @@ namespace Eduriam.Application.Models.Exercises.Inbound;
 [JsonDerivedType(typeof(CreateTextExerciseModel))]
 public class CreateExerciseModel
 {
-    public long EstimatedTimeMs { get; set; }
+    public int EstimatedTimeMs { get; set; }
 }

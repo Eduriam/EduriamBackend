@@ -8,5 +8,5 @@ public class CreateSpeechExerciseModel : CreateExerciseModel
     public string AssignmentTopicL2 { get; set; } = default!;
     [Required]
     public int TimeMs { get; set; }
-    public string[]? Questions { get; set; }
+    public string[] Questions { get; set; } = default!;
 }

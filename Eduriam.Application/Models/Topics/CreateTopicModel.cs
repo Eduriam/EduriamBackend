@@ -1,10 +1,7 @@
-using AutoMapper;
-using Eduriam.Data.Entities;
 using Eduriam.Data.Entities.Enums;
 
 namespace Eduriam.Application.Models.Topics;
 
-[AutoMap(typeof(Topic), ReverseMap = true)]
 public class CreateTopicModel
 {
     public string Name { get; set; } = default!;

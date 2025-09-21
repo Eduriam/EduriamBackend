@@ -5,14 +5,14 @@ namespace Eduriam.Application.Services.Contracts;
 
 public interface IUserService
 {
-    Task FollowUser(string userId);
-    Task UnfollowUser(string userId);
+    Task FollowUser(int userId);
+    Task UnfollowUser(int userId);
     Task<GetUserModel> GetUser();
-    Task<IEnumerable<GetFollowerModel>> GetFollowing(string userId);
-    Task<IEnumerable<GetFollowerModel>> GetFollowers(string userId);
+    Task<IEnumerable<GetFollowerModel>> GetFollowing(int userId);
+    Task<IEnumerable<GetFollowerModel>> GetFollowers(int userId);
     GetUserSettingsModel GetSettings();
     GetUserSettingsModel ChangeSettings(ChangeUserSettingsModel changeSettingsModel);
     Task<IEnumerable<GetUserBriefModel>> GetUsers(UserFilter filter);
-    Task<GetUserPublicModel> GetUserPublicData(string userId);
+    Task<GetUserPublicModel> GetUserPublicData(int userId);
     void AccountSetup(AccountSetupModel accountSetupModel);
 }
