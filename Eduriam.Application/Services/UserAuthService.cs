@@ -3,7 +3,6 @@ using Eduriam.Application.Config;
 using Eduriam.Application.Models.Auth;
 using Eduriam.Application.Models.Users;
 using Eduriam.Application.Exceptions.Auth;
-using Eduriam.Application.Helpers;
 using Eduriam.Application.Services.Contracts;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Unit;
