@@ -10,5 +10,5 @@ public class CreateLearningStepModel
     public int ToInterval { get; set; }
     public int ExercisesInSession { get; set; }
     [Ignore]
-    public List<IdModel>? ExercisesId { get; set; }
+    public List<BaseModel>? ExercisesId { get; set; }
 }

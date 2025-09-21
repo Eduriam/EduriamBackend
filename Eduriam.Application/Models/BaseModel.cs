@@ -1,6 +1,6 @@
 namespace Eduriam.Application.Models;
 
-public class IdModel
+public class BaseModel
 {
     public long Id { get; set; }
 }
