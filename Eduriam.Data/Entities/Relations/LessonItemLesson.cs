@@ -6,5 +6,5 @@ public class LessonItemLesson : EntityBase
     public virtual LessonItem LessonItem { get; set; } = default!;
     public int LessonId { get; set; }
     public virtual Lesson Lesson { get; set; } = default!;
-    public double? OrderInLesson { get; set; }
+    public int? OrderInLesson { get; set; }
 }

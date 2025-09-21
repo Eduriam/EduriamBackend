@@ -6,29 +6,17 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Eduriam.Data.Repositories;
 
-
-public class LearningStepRepository : RepositoryBase<LearningStep>, ILearningStepRepository
+public class LearningStepRepository(AppDbContenxt _dataContext) : RepositoryBase<LearningStep>(_dataContext), ILearningStepRepository
 {
-    public LearningStepRepository(AppDbContenxt _dataContext) : base(_dataContext)
-    {
-    }
-
     public async Task AddExercise(int stepId, Exercise exercise)
     {
-        var step = await dataContext.Set<LearningStep>().Include(l => l.Exercises).FirstOrDefaultAsync(e => e.Id == stepId);
-        if (step != null)
-        {
+        var step = await _dataContext.Set<LearningStep>()
+            .Include(l => l.Exercises)
+            .FirstOrDefaultAsync(e => e.Id == stepId);
 
-            if (!step.Exercises.Contains(exercise))
-            {
-                step.Exercises.Add(exercise);
-            }
-
-
-        }
-        else throw new InvalidIDException("Learning step does not exist.");
+        if (step is null || step.Exercises.Contains(exercise))
+            throw new InvalidIDException("Learning step does not exist.");
+        
+        step.Exercises.Add(exercise);
     }
-
-
-
 }

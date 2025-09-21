@@ -8,48 +8,32 @@ namespace Eduriam.Data.Repositories;
 
 public class RepositoryBase<TEntity> : IRepositoryBase<TEntity> where TEntity : EntityBase
 {
-    protected readonly AppDbContenxt dataContext;
-    public RepositoryBase(AppDbContenxt _dataContext)
+    readonly protected AppDbContenxt _dataContext;
+
+    public RepositoryBase(AppDbContenxt dataContext)
     {
-        dataContext = _dataContext;
+        _dataContext = dataContext;
     }
 
     public void Add(TEntity entity)
-    {
-        dataContext.Set<TEntity>().Add(entity);
-    }
+        => _dataContext.Set<TEntity>().Add(entity);
 
     public void AddRange(IEnumerable<TEntity> entities)
-    {
-        dataContext.Set<TEntity>().AddRange(entities);
-
-    }
+        => _dataContext.Set<TEntity>().AddRange(entities);
 
     public async Task<IEnumerable<TEntity>> FindByCondition(Expression<Func<TEntity, bool>> condition)
-    {
-        return await dataContext.Set<TEntity>().Where(condition).ToListAsync();
-    }
+        => await _dataContext.Set<TEntity>().Where(condition).ToListAsync();
 
     public async Task<IEnumerable<TEntity>> GetAll()
-    {
-        return await dataContext.Set<TEntity>().ToListAsync();
+        => await _dataContext.Set<TEntity>().ToListAsync();
 
-    }
-
-    public async Task<TEntity> GetById(int id)
-    {
-        return await dataContext.Set<TEntity>().FirstOrDefaultAsync(e => e.Id == id);
-    }
+    public async Task<TEntity?> GetById(int id)
+        => await _dataContext.Set<TEntity>().FirstOrDefaultAsync(e => e.Id == id);
 
     public void Remove(TEntity entity)
-    {
-        dataContext.Set<TEntity>().Remove(entity);
-    }
+        => _dataContext.Set<TEntity>().Remove(entity);
 
     public void RemoveRange(IEnumerable<TEntity> entities)
-    {
-        dataContext.Set<TEntity>().RemoveRange(entities);
-
-    }
+        => _dataContext.Set<TEntity>().RemoveRange(entities);
 }
 
