@@ -18,5 +18,5 @@ public interface IUserRepository
     Task<User> GetUserWithCourse(int userId);
     Task<User?> GetUserByRefreshTokenHash(string refreshToken);
     Task<User> GetCurrentUserWithSubscription();
-    Task<User> GetUserByStripeSubscriptionId(string id);
+    Task<User> GetUserByStripeSubscriptionId(string subscriptionId);
 }

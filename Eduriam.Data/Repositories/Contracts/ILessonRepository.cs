@@ -14,8 +14,8 @@ public interface ILessonRepository : IRepositoryBase<Lesson>
     Task RemoveTopic(int lessonId, Topic topic);
     Task<IEnumerable<Lesson>> GetLessonsFromCourse(int courseId, LessonFilter filter);
     Task<IEnumerable<Lesson>> GetBuiltInLessonsFromCourseOrdered(int courseId, StudyMapFilter filter);
-    public bool IsFavorite(int id);
-    public Task<IEnumerable<UserTopic>> GetUserTopics(int lessonId);
+    bool IsFavorite(int id);
+    Task<IEnumerable<UserTopic>> GetUserTopics(int lessonId);
     Task<bool> EnableOwn(int lessonId);
     Task<bool> EnableLesson(int userId, int lessonId);
     Task<bool> DisableOwn(int lessonId);
