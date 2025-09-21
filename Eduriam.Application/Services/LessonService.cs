@@ -6,7 +6,7 @@ using Eduriam.Data.Entities;
 using Eduriam.Data.Entities.Enums;
 using Eduriam.Data.Exceptions;
 using Eduriam.Data.Filters;
-using Eduriam.Data.UnitOfWork;
+using Eduriam.Data.Unit;
 using Microsoft.Extensions.Options;
 
 namespace Eduriam.Application.Services;

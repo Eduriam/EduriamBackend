@@ -7,7 +7,7 @@ using Eduriam.Application.Exceptions.Auth;
 using Eduriam.Application.Helpers;
 using Eduriam.Application.Services.Contracts;
 using Eduriam.Data.Entities;
-using Eduriam.Data.UnitOfWork;
+using Eduriam.Data.Unit;
 using Microsoft.Extensions.Options;
 using System.Security.Cryptography;
 using System.Text;
