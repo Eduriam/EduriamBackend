@@ -4,7 +4,7 @@ using Eduriam.Application.Services;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Filters;
 using Eduriam.Data.Repositories.Contracts;
-using Eduriam.Data.UnitOfWork;
+using Eduriam.Data.Unit;
 using Microsoft.AspNetCore.Identity;
 using Moq;
 using NUnit.Framework.Internal;

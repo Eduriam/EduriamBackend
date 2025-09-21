@@ -5,7 +5,7 @@ using Eduriam.Application.Services.Contracts;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Exceptions;
 using Eduriam.Data.Filters;
-using Eduriam.Data.UnitOfWork;
+using Eduriam.Data.Unit;
 
 namespace Eduriam.Application.Services;
 

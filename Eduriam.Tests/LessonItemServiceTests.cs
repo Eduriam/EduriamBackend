@@ -8,7 +8,7 @@ using Eduriam.Data.Entities.Relations;
 using Eduriam.Data.Exceptions;
 using Eduriam.Data.Filters;
 using Eduriam.Data.Repositories.Contracts;
-using Eduriam.Data.UnitOfWork;
+using Eduriam.Data.Unit;
 using Microsoft.Extensions.Options;
 using Moq;
 using NUnit.Framework.Internal;

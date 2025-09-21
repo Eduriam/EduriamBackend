@@ -3,11 +3,11 @@ using Microsoft.Extensions.Options;
 using Stripe;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Entities.Enums;
-using Eduriam.Data.UnitOfWork;
 using Eduriam.Application.DTO.Subscriptions;
 using Eduriam.Application.Config;
 using Eduriam.Application.Services.Contracts;
 using Eduriam.Data.Exceptions;
+using Eduriam.Data.Unit;
 
 namespace Eduriam.Application.Services;
 
