@@ -17,5 +17,5 @@ public static class ServiceCollectionExtensions
             .AddScoped<ILearningService, LearningService>()
             .AddScoped<ISubscriptionService, SubscriptionService>()
             .AddScoped<IJwtService, JwtService>()
-            .AddScoped<EmailHelper>();
+            .AddScoped<EmailService>();
 }
