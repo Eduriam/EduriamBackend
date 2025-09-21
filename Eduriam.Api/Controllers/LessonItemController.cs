@@ -1,4 +1,4 @@
-﻿using Eduriam.Application.DTO.LessonItems;
+﻿using Eduriam.Application.Models.LessonItems;
 using Eduriam.Application.Services.Contracts;
 using Eduriam.Data.Filters;
 using Microsoft.AspNetCore.Authorization;
@@ -18,45 +18,45 @@ public class LessonItemController : ControllerBase
 
     [HttpPost, Authorize(Roles = "ADMIN")]
     [Route("lesson-items")]
-    public ActionResult<CreateItemRespDTO> CreateLessonItem(CreateItemDTO createItemDTO)
+    public ActionResult<CreateItemRespModel> CreateLessonItem(CreateItemModel createItemModel)
     {
-        return Ok(_lessonItemService.CreateLessonItem(createItemDTO));
+        return Ok(_lessonItemService.CreateLessonItem(createItemModel));
     }
 
     [HttpPut, Authorize(Roles = "ADMIN")]
     [Route("lessons/{lessonId}/lesson-items/{lessonItemId}")]
-    public async Task<ActionResult> AddLessonItem(AddItemDTO itemDTO, long lessonId, long lessonItemId)
+    public async Task<ActionResult> AddLessonItem(AddItemModel itemModel, long lessonId, long lessonItemId)
     {
-        await _lessonItemService.AddLessonItem(itemDTO, lessonId, lessonItemId);
+        await _lessonItemService.AddLessonItem(itemModel, lessonId, lessonItemId);
         return NoContent();
     }
 
     [HttpPost, Authorize(Roles = "ADMIN")]
     [Route("lesson-items/vocabulary")]
-    public ActionResult<CreateWordRespDTO> CreateWord(CreateWordDTO createWordDTO)
+    public ActionResult<CreateWordRespModel> CreateWord(CreateWordModel createWordModel)
     {
-        return Ok(_lessonItemService.CreateWord(createWordDTO));
+        return Ok(_lessonItemService.CreateWord(createWordModel));
     }
 
     [HttpGet, Authorize]
     [Route("/user/courses/{courseId}/vocabulary")]
-    public async Task<ActionResult<IEnumerable<GetWordBriefDTO>>> GetVocabularyInCourse(long courseId, [FromQuery] VocabularyFilter filter)
+    public async Task<ActionResult<IEnumerable<GetWordBriefModel>>> GetVocabularyInCourse(long courseId, [FromQuery] VocabularyFilter filter)
     {
         return Ok(await _lessonItemService.GetVocabularyInCourse(courseId, filter));
     }
 
     [HttpGet, Authorize]
     [Route("/user/courses/{courseId}/vocabulary/{wordId}")]
-    public async Task<ActionResult<GetWordDTO>> GetWordDetails(long courseId, long wordId)
+    public async Task<ActionResult<GetWordModel>> GetWordDetails(long courseId, long wordId)
     {
         return Ok(await _lessonItemService.GetWordDetails(courseId, wordId));
     }
 
     [HttpPatch, Authorize]
     [Route("/user/courses/{courseId}/vocabulary/{wordId}")]
-    public async Task<ActionResult<GetWordDTO>> ModifyWordStatus(long courseId, long wordId, LessonItemStatusDTO lessonItemStatusDTO)
+    public async Task<ActionResult<GetWordModel>> ModifyWordStatus(long courseId, long wordId, LessonItemStatusModel lessonItemStatusModel)
     {
-        await _lessonItemService.ModifyWordStatus(courseId, wordId, lessonItemStatusDTO);
+        await _lessonItemService.ModifyWordStatus(courseId, wordId, lessonItemStatusModel);
         return Ok(await _lessonItemService.GetWordDetails(courseId, wordId));
     }
 

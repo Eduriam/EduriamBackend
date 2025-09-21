@@ -1,5 +1,5 @@
-﻿using Eduriam.Application.DTO.Courses;
-using Eduriam.Application.DTO.Topics;
+﻿using Eduriam.Application.Models.Courses;
+using Eduriam.Application.Models.Topics;
 using Eduriam.Application.Services.Contracts;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Filters;
@@ -28,14 +28,14 @@ public class CourseController : ControllerBase
 
     [HttpGet, Authorize]
     [Route("courses")]
-    public async Task<ActionResult<IEnumerable<GetCourseDTO>>> GetCourses([FromQuery] CourseFilter filter)
+    public async Task<ActionResult<IEnumerable<GetCourseModel>>> GetCourses([FromQuery] CourseFilter filter)
     {                      
         return Ok(await _courseService.GetCourses(filter));
     }
 
     [HttpGet, Authorize]
     [Route("user/courses")]
-    public async Task<ActionResult<IEnumerable<GetCourseDTO>>> GetUserCourses()
+    public async Task<ActionResult<IEnumerable<GetCourseModel>>> GetUserCourses()
     {
         return Ok(await _courseService.GetUserCourses());
     }
@@ -43,7 +43,7 @@ public class CourseController : ControllerBase
 
     [HttpPut, Authorize]
     [Route("user/courses/{courseId}")]
-    public async Task<ActionResult> AddCourse(AddCourseDTO course, long courseId)
+    public async Task<ActionResult> AddCourse(AddCourseModel course, long courseId)
     {
         await _courseService.AddUserWithTopics(course, courseId);
         return NoContent();
@@ -51,14 +51,14 @@ public class CourseController : ControllerBase
 
     [HttpGet, Authorize]
     [Route("courses/{courseId}")]
-    public async Task<ActionResult<CourseWithFeaturedDTO>> GetCourseWithFeaturedTopics(long courseId)
+    public async Task<ActionResult<CourseWithFeaturedModel>> GetCourseWithFeaturedTopics(long courseId)
     {
         return Ok(await _courseService.GetWithFeaturedTopics(courseId));
     }
 
     [HttpPost, Authorize(Roles = "ADMIN")]
     [Route("courses/{courseId}/topics")]
-    public async Task<ActionResult> CreateTopic(long courseId, CreateTopicDTO topic)
+    public async Task<ActionResult> CreateTopic(long courseId, CreateTopicModel topic)
     {
         await _courseService.CreateTopic(courseId, topic);
         return Ok();
@@ -66,7 +66,7 @@ public class CourseController : ControllerBase
 
     [HttpGet, Authorize]
     [Route("user/courses/{courseId}/topics")]
-    public async Task<ActionResult<IEnumerable<TopicRespDTO>>> GetTopics(long courseId, [FromQuery] TopicFilter filter)
+    public async Task<ActionResult<IEnumerable<TopicRespModel>>> GetTopics(long courseId, [FromQuery] TopicFilter filter)
     {
         return Ok(await _courseService.GetTopics(courseId, filter));
     }

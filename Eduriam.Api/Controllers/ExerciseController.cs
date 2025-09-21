@@ -1,5 +1,5 @@
-﻿using Eduriam.Application.DTO.Exercises.Inbound;
-using Eduriam.Application.DTO.LearningSteps;
+﻿using Eduriam.Application.Models.Exercises.Inbound;
+using Eduriam.Application.Models.LearningSteps;
 using Eduriam.Application.Services.Contracts;
 using Eduriam.Data.Entities;
 using Microsoft.AspNetCore.Authorization;
@@ -19,76 +19,76 @@ public class ExerciseController : ControllerBase
 
     [HttpPost, Authorize(Roles = "ADMIN")]
     [Route("lesson-items/{lessonItemId}/learning-step")]
-    public async Task<ActionResult<LearningStep>> CreateLearningStep(CreateLearningStepDTO createLearningStepDTO, long lessonItemId)
+    public async Task<ActionResult<LearningStep>> CreateLearningStep(CreateLearningStepModel createLearningStepModel, long lessonItemId)
     {
-        return Ok(await _exerciseService.CreateLearningStep(createLearningStepDTO, lessonItemId));
+        return Ok(await _exerciseService.CreateLearningStep(createLearningStepModel, lessonItemId));
     }
 
     [HttpPost, Authorize(Roles = "ADMIN")]
     [Route("lesson-items/{lessonItemId}/text-exercises")]
-    public async Task<ActionResult<Exercise>> CreateTextExercise(CreateTextExerciseDTO exerciseDTO, long lessonItemId)
+    public async Task<ActionResult<Exercise>> CreateTextExercise(CreateTextExerciseModel exerciseModel, long lessonItemId)
     {
-        return Ok(await _exerciseService.CreateExercise(exerciseDTO, lessonItemId));
+        return Ok(await _exerciseService.CreateExercise(exerciseModel, lessonItemId));
     }
 
     [HttpPost, Authorize(Roles = "ADMIN")]
     [Route("lesson-items/{lessonItemId}/build-word-exercises")]
-    public async Task<ActionResult<Exercise>> CreateBuildWordExercise(CreateBuildWordExerciseDTO exerciseDTO, long lessonItemId)
+    public async Task<ActionResult<Exercise>> CreateBuildWordExercise(CreateBuildWordExerciseModel exerciseModel, long lessonItemId)
     {
-        return Ok(await _exerciseService.CreateExercise(exerciseDTO, lessonItemId));
+        return Ok(await _exerciseService.CreateExercise(exerciseModel, lessonItemId));
     }
 
     [HttpPost, Authorize(Roles = "ADMIN")]
     [Route("lesson-items/{lessonItemId}/fill-sentence-exercises")]
-    public async Task<ActionResult<Exercise>> CreateFillInSentenceExercise(CreateFillInSentenceExerciseDTO exerciseDTO, long lessonItemId)
+    public async Task<ActionResult<Exercise>> CreateFillInSentenceExercise(CreateFillInSentenceExerciseModel exerciseModel, long lessonItemId)
     {
-        return Ok(await _exerciseService.CreateExercise(exerciseDTO, lessonItemId));
+        return Ok(await _exerciseService.CreateExercise(exerciseModel, lessonItemId));
     }
 
     [HttpPost, Authorize(Roles = "ADMIN")]
     [Route("lesson-items/{lessonItemId}/fill-table-exercises")]
-    public async Task<ActionResult<Exercise>> CreateFillInTableExercise(CreateFillInTableExerciseDTO exerciseDTO, long lessonItemId)
+    public async Task<ActionResult<Exercise>> CreateFillInTableExercise(CreateFillInTableExerciseModel exerciseModel, long lessonItemId)
     {
-        return Ok(await _exerciseService.CreateExercise(exerciseDTO, lessonItemId));
+        return Ok(await _exerciseService.CreateExercise(exerciseModel, lessonItemId));
     }
 
     [HttpPost, Authorize(Roles = "ADMIN")]
     [Route("lesson-items/{lessonItemId}/listening-exercises")]
-    public async Task<ActionResult<Exercise>> CreateListeningExercise(CreateListeningExerciseDTO exerciseDTO, long lessonItemId)
+    public async Task<ActionResult<Exercise>> CreateListeningExercise(CreateListeningExerciseModel exerciseModel, long lessonItemId)
     {
-        return Ok(await _exerciseService.CreateExercise(exerciseDTO, lessonItemId));
+        return Ok(await _exerciseService.CreateExercise(exerciseModel, lessonItemId));
     }
 
     [HttpPost, Authorize(Roles = "ADMIN")]
     [Route("lesson-items/{lessonItemId}/read-aloud-exercises")]
-    public async Task<ActionResult<Exercise>> CreateReadAloudExercise(CreateReadAloudExerciseDTO exerciseDTO, long lessonItemId)
+    public async Task<ActionResult<Exercise>> CreateReadAloudExercise(CreateReadAloudExerciseModel exerciseModel, long lessonItemId)
     {
-        return Ok(await _exerciseService.CreateExercise(exerciseDTO, lessonItemId));
+        return Ok(await _exerciseService.CreateExercise(exerciseModel, lessonItemId));
     }
 
     [HttpPost, Authorize(Roles = "ADMIN")]
     [Route("lesson-items/{lessonItemId}/reading-exercises")]
-    public async Task<ActionResult<Exercise>> CreateReadingExercise(CreateReadingExerciseDTO exerciseDTO, long lessonItemId)
+    public async Task<ActionResult<Exercise>> CreateReadingExercise(CreateReadingExerciseModel exerciseModel, long lessonItemId)
     {
-        return Ok(await _exerciseService.CreateExercise(exerciseDTO, lessonItemId));
+        return Ok(await _exerciseService.CreateExercise(exerciseModel, lessonItemId));
     }
     [HttpPost, Authorize(Roles = "ADMIN")]
     [Route("lesson-items/{lessonItemId}/repeat-audio-exercises")]
-    public async Task<ActionResult<Exercise>> CreateRepeatAudioExercise(CreateRepeatAudioExerciseDTO exerciseDTO, long lessonItemId)
+    public async Task<ActionResult<Exercise>> CreateRepeatAudioExercise(CreateRepeatAudioExerciseModel exerciseModel, long lessonItemId)
     {
-        return Ok(await _exerciseService.CreateExercise(exerciseDTO, lessonItemId));
+        return Ok(await _exerciseService.CreateExercise(exerciseModel, lessonItemId));
     }
     [HttpPost, Authorize(Roles = "ADMIN")]
     [Route("lesson-items/{lessonItemId}/short-listening-exercises")]
-    public async Task<ActionResult<Exercise>> CreateShortListeningExercise(CreateShortListeningExerciseDTO exerciseDTO, long lessonItemId)
+    public async Task<ActionResult<Exercise>> CreateShortListeningExercise(CreateShortListeningExerciseModel exerciseModel, long lessonItemId)
     {
-        return Ok(await _exerciseService.CreateExercise(exerciseDTO, lessonItemId));
+        return Ok(await _exerciseService.CreateExercise(exerciseModel, lessonItemId));
     }
     [HttpPost, Authorize(Roles = "ADMIN")]
     [Route("lesson-items/{lessonItemId}/speech-exercises")]
-    public async Task<ActionResult<Exercise>> CreateSpeechExercise(CreateSpeechExerciseDTO exerciseDTO, long lessonItemId) 
+    public async Task<ActionResult<Exercise>> CreateSpeechExercise(CreateSpeechExerciseModel exerciseModel, long lessonItemId) 
     {
-        return Ok(await _exerciseService.CreateExercise(exerciseDTO, lessonItemId));
+        return Ok(await _exerciseService.CreateExercise(exerciseModel, lessonItemId));
     }
 
 
