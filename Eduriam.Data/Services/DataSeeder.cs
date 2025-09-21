@@ -1,4 +1,5 @@
-﻿using Eduriam.Data.Entities;
+﻿using Eduriam.Data.Constants;
+using Eduriam.Data.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace Eduriam.Data.Services;
@@ -9,8 +10,23 @@ static internal class DataSeeder
 
     private static void SeedRoles(ModelBuilder builder)
         => builder.Entity<Role>().HasData(
-            new Role { Id = 1, Name = "User", NormalizedName = "USER" },
-            new Role { Id = 2, Name = "PremiumUser", NormalizedName = "PREMIUMUSER" },
-            new Role { Id = 3, Name = "Admin", NormalizedName = "ADMIN" }
+                new Role
+                {
+                    Id = 1,
+                    Name = RoleNames.User,
+                    NormalizedName = RoleNames.User.ToUpper()
+                },
+                new Role
+                {
+                    Id = 2,
+                    Name = RoleNames.PremiumUser,
+                    NormalizedName = RoleNames.PremiumUser.ToUpper()
+                },
+                new Role
+                {
+                    Id = 3,
+                    Name = RoleNames.Admin,
+                    NormalizedName = RoleNames.Admin.ToUpper()
+                }
             );
 }

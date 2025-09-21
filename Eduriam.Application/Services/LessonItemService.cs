@@ -182,7 +182,7 @@ public class LessonItemService : ILessonItemService
                 {
                     var wordModel = _mapper.Map<GetWordModel>(word);
 
-                    if (_lessonItemRepository.IsFavorite(wordId))
+                    if (await _lessonItemRepository.IsFavorite(wordId))
                         wordModel.Favorite = true;
 
                     var userLessonItem = await _lessonItemRepository.GetUserLessonItem(wordId);

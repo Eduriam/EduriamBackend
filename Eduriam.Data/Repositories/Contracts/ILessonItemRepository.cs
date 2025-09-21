@@ -19,5 +19,5 @@ public interface ILessonItemRepository : IRepositoryBase<LessonItem>
     Task<IEnumerable<UserLesson>> GetUserLessons(int lessonItemId);
     Task<IEnumerable<Word>> GetVocabularyInCourse(int courseId, VocabularyFilter filter);
     Task<bool> WordInCourse(int wordId, int courseId);
-    bool IsFavorite(int lessonItemId);
+    Task<bool> IsFavorite(int lessonItemId);
 }
