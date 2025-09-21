@@ -3,7 +3,7 @@ using Eduriam.Application.Exceptions.Auth;
 using Microsoft.Extensions.Options;
 using System.Net.Mail;
 
-namespace Eduriam.Application.Helpers;
+namespace Eduriam.Application.Services;
 
 public class EmailService(IOptions<EmailSettings> configuration)
 {
@@ -50,7 +50,7 @@ public class EmailService(IOptions<EmailSettings> configuration)
     {
         var builder = new UriBuilder(_configuration.ChangeEmailUrl)
         {
-            Query = "token=" + Uri.EscapeDataString(token) + "&oldEmail=" + Uri.EscapeDataString(oldEmail) + "&newEmail=" + Uri.EscapeDataString(newEmail)
+            Query = $"token={Uri.EscapeDataString(token)}&oldEmail={Uri.EscapeDataString(oldEmail)}&newEmail={Uri.EscapeDataString(newEmail)}"
         };
         var link = builder.ToString();
 
