@@ -1,6 +1,8 @@
 ﻿using Eduriam.Application.Config;
 using Microsoft.Extensions.Options;
 
+namespace Eduriam.Api.Middleware;
+
 public class SwaggerAuthorizedMiddleware
 {
     private readonly RequestDelegate _next;
@@ -14,17 +16,17 @@ public class SwaggerAuthorizedMiddleware
 
     public async Task InvokeAsync(HttpContext context)
     {
-
-        if (context.Request.Path.StartsWithSegments("/swagger"))
+        if (!context.Request.Path.StartsWithSegments("/swagger"))
         {
-            if (context.Request.QueryString.Value.Contains("key=" + _configuration.Key))
-                await _next.Invoke(context);
-            else
-            {
-                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-                return;
-            }
+            return;
         }
 
+        if (!context.Request.QueryString.HasValue || context.Request.QueryString.Value.Contains("key=" + _configuration.Key))
+        {
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return;
+        }
+
+        await _next.Invoke(context);
     }
 }
