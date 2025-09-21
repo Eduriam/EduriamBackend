@@ -1,6 +1,6 @@
 ﻿using AutoMapper;
-using Eduriam.Application.DTO.Courses;
-using Eduriam.Application.DTO.Topics;
+using Eduriam.Application.Models.Courses;
+using Eduriam.Application.Models.Topics;
 using Eduriam.Application.Services.Contracts;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Exceptions;
@@ -20,15 +20,15 @@ public class CourseService : ICourseService
         _mapper = mapper;
     }
 
-    public void CreateCourse(Course createCourseDTO)
+    public void CreateCourse(Course createCourse)
     {
-        _unitOfWork.CourseRepository.Add(createCourseDTO);
+        _unitOfWork.CourseRepository.Add(createCourse);
         _unitOfWork.SaveChanges();
     }
 
-    public async Task CreateTopic(long courseId, CreateTopicDTO createTopicDTO)
+    public async Task CreateTopic(long courseId, CreateTopicModel createTopicModel)
     {
-        var topic = _mapper.Map<Topic>(createTopicDTO);
+        var topic = _mapper.Map<Topic>(createTopicModel);
         _unitOfWork.TopicRepository.Add(topic);
         await _unitOfWork.CourseRepository.AddTopic(courseId, topic);
         // add record to the M:N join table
@@ -41,36 +41,36 @@ public class CourseService : ICourseService
 
     }
 
-    public async Task<IEnumerable<GetCourseDTO>> GetCourses(CourseFilter filter)
+    public async Task<IEnumerable<GetCourseModel>> GetCourses(CourseFilter filter)
     {
         var res = await _unitOfWork.CourseRepository.FindByFilter(filter);
-        return _mapper.Map<List<GetCourseDTO>>(res);
+        return _mapper.Map<List<GetCourseModel>>(res);
     }
 
-    public async Task<IEnumerable<GetCourseDTO>> GetUserCourses()
+    public async Task<IEnumerable<GetCourseModel>> GetUserCourses()
     {
         var res = await _unitOfWork.CourseRepository.GetOwn();
-        return _mapper.Map<List<GetCourseDTO>>(res);
+        return _mapper.Map<List<GetCourseModel>>(res);
     }
 
-    public async Task<CourseWithFeaturedDTO> GetWithFeaturedTopics(long courseId)
+    public async Task<CourseWithFeaturedModel> GetWithFeaturedTopics(long courseId)
     {
         var course = await _unitOfWork.CourseRepository.GetWithFeaturedTopics(courseId);
         if (course != null)
         {
-            return _mapper.Map<CourseWithFeaturedDTO>(course);
+            return _mapper.Map<CourseWithFeaturedModel>(course);
         }
         else throw new InvalidIDException("Course does not exist.");
     }
 
-    public async Task AddUserWithTopics(AddCourseDTO courseDTO, long courseId)
+    public async Task AddUserWithTopics(AddCourseModel courseModel, long courseId)
     {
         var course = await _unitOfWork.CourseRepository.AddUser(courseId);
         await InitAllInCourse(courseId);
         _unitOfWork.SaveChanges();
-        if (courseDTO.StartingLevel != null)
+        if (courseModel.StartingLevel != null)
         {
-            var lesson = await _unitOfWork.LessonRepository.GetFirstInCourseByLevel(courseId, courseDTO.StartingLevel.Value);
+            var lesson = await _unitOfWork.LessonRepository.GetFirstInCourseByLevel(courseId, courseModel.StartingLevel.Value);
             if (lesson != null)
             {
 
@@ -89,7 +89,7 @@ public class CourseService : ICourseService
         {
             await EnableTopic(topic.Id);
         }
-        foreach (var topicId in courseDTO.SelectedTopicIds)
+        foreach (var topicId in courseModel.SelectedTopicIds)
         {
             var topic = await _unitOfWork.TopicRepository.GetWithCourse(topicId);
             if (topic != null && topic.CourseId == course.Id)
@@ -99,13 +99,13 @@ public class CourseService : ICourseService
         _unitOfWork.SaveChanges();
     }
 
-    public async Task<IEnumerable<TopicRespDTO>> GetTopics(long courseId, TopicFilter filter)
+    public async Task<IEnumerable<TopicRespModel>> GetTopics(long courseId, TopicFilter filter)
     {
         var courseTopics = await _unitOfWork.CourseRepository.GetTopics(courseId, filter);
-        List<TopicRespDTO> resp = new();
+        List<TopicRespModel> resp = new();
         foreach (var topic in courseTopics)
         {
-            var tmp = _mapper.Map<TopicRespDTO>(topic);
+            var tmp = _mapper.Map<TopicRespModel>(topic);
             if (await _unitOfWork.TopicRepository.IsEnabled(topic.Id))
                 tmp.Enabled = true;
             resp.Add(tmp);

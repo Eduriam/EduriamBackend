@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Eduriam.Data.Filters;
 using Eduriam.Application.Services.Contracts;
-using Eduriam.Application.DTO.Lessons;
+using Eduriam.Application.Models.Lessons;
 
 namespace Eduriam.Api.Controllers;
 
@@ -18,16 +18,16 @@ public class LessonController : ControllerBase
 
     [HttpPost, Authorize(Roles = "ADMIN")]
     [Route("courses/{courseId}/lessons")]
-    public async Task<ActionResult<CreateLessonRespDTO>> CreateBuiltinLesson(CreateBuiltinLessonDTO lessonDTO, long courseId)
+    public async Task<ActionResult<CreateLessonRespModel>> CreateBuiltinLesson(CreateBuiltinLessonModel lessonModel, long courseId)
     {
-        return Ok(await _lessonService.CreateBuiltinLesson(lessonDTO, courseId));
+        return Ok(await _lessonService.CreateBuiltinLesson(lessonModel, courseId));
     }
 
     [HttpPost, Authorize(Roles = "PREMIUM_USER,ADMIN")]
     [Route("user/courses/{courseId}/lessons")]
-    public async Task<ActionResult<CreateLessonRespDTO>> CreateCustomLesson(CreateCustomLessonDTO lessonDTO, long courseId)
+    public async Task<ActionResult<CreateLessonRespModel>> CreateCustomLesson(CreateCustomLessonModel lessonModel, long courseId)
     {
-        return Ok(await _lessonService.CreateCustomLesson(lessonDTO, courseId));
+        return Ok(await _lessonService.CreateCustomLesson(lessonModel, courseId));
     }
 
     [HttpPut, Authorize(Roles = "ADMIN")]
@@ -48,23 +48,23 @@ public class LessonController : ControllerBase
 
     [HttpGet, Authorize]
     [Route("user/courses/{courseId}/lessons")]
-    public async Task<ActionResult<IEnumerable<GetLessonBriefDTO>>> GetLessons(long courseId, [FromQuery] LessonFilter filter)
+    public async Task<ActionResult<IEnumerable<GetLessonBriefModel>>> GetLessons(long courseId, [FromQuery] LessonFilter filter)
     {
         return Ok(await _lessonService.GetLessonsInCourse(courseId, filter));
     }
 
     [HttpGet, Authorize]
     [Route("user/courses/{courseId}/lessons/{lessonId}")]
-    public async Task<ActionResult<IEnumerable<GetLessonDTO>>> GetLesson(long courseId, long lessonId)
+    public async Task<ActionResult<IEnumerable<GetLessonModel>>> GetLesson(long courseId, long lessonId)
     {
         return Ok(await _lessonService.GetLesson(courseId, lessonId));
     }
 
     [HttpPatch, Authorize]
     [Route("/user/courses/{courseId}/lessons/{lessonId}")]
-    public async Task<ActionResult<GetLessonDTO>> ModifyLessonStatus(long courseId, long lessonId, LessonStatusDTO lessonStatusDTO)
+    public async Task<ActionResult<GetLessonModel>> ModifyLessonStatus(long courseId, long lessonId, LessonStatusModel lessonStatusModel)
     {
-        await _lessonService.ModifyLessonStatus(courseId, lessonId, lessonStatusDTO);
+        await _lessonService.ModifyLessonStatus(courseId, lessonId, lessonStatusModel);
         return Ok(await _lessonService.GetLesson(courseId, lessonId));
     }
 
@@ -78,17 +78,17 @@ public class LessonController : ControllerBase
 
     [HttpPut, Authorize]
     [Route("/user/courses/{courseId}/lessons/{lessonId}")]
-    public async Task<ActionResult<GetLessonDTO>> ModifyCustomLesson(long courseId, long lessonId, ModifyLessonDTO modifyLessonDTO)
+    public async Task<ActionResult<GetLessonModel>> ModifyCustomLesson(long courseId, long lessonId, ModifyLessonModel modifyLessonModel)
     {
-        await _lessonService.ModifyCustomLesson(courseId, lessonId, modifyLessonDTO);
+        await _lessonService.ModifyCustomLesson(courseId, lessonId, modifyLessonModel);
         return Ok(await _lessonService.GetLesson(courseId, lessonId));
     }
 
     [HttpPut, Authorize]
     [Route("user/courses/{courseId}/lessons/{lessonId}/feedback")]
-    public async Task<ActionResult<GetLessonDTO>> ChangeFeedback(long courseId, long lessonId, LessonFeedbackDTO feedbackDTO)
+    public async Task<ActionResult<GetLessonModel>> ChangeFeedback(long courseId, long lessonId, LessonFeedbackModel feedbackModel)
     {
-        await _lessonService.ChangeFeedback(courseId, lessonId, feedbackDTO);
+        await _lessonService.ChangeFeedback(courseId, lessonId, feedbackModel);
         return Ok(await _lessonService.GetLesson(courseId, lessonId));
     }
 

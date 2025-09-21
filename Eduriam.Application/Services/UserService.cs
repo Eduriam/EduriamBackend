@@ -1,5 +1,5 @@
 ﻿using AutoMapper;
-using Eduriam.Application.DTO.Users;
+using Eduriam.Application.Models.Users;
 using Eduriam.Application.Services.Contracts;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Exceptions;
@@ -31,38 +31,38 @@ public class UserService : IUserService
         _unitOfWork.SaveChanges();
     }
 
-    public async Task<GetUserDTO> GetUser()
+    public async Task<GetUserModel> GetUser()
     {
         var user = await _unitOfWork.UserRepository.GetCurrentUserWithCourse();
         ResetStreak(user);
 
-        var userDTO = _mapper.Map<GetUserDTO>(user);
-        userDTO.Role = (await _unitOfWork.UserManager.GetRolesAsync(user)).FirstOrDefault();
-        return userDTO;
+        var userModel = _mapper.Map<GetUserModel>(user);
+        userModel.Role = (await _unitOfWork.UserManager.GetRolesAsync(user)).FirstOrDefault();
+        return userModel;
     }
 
-    public async Task<IEnumerable<GetFollowerDTO>> GetFollowing(string userId)
+    public async Task<IEnumerable<GetFollowerModel>> GetFollowing(string userId)
     {
         var users = await _unitOfWork.UserRepository.GetFollowing(userId);
-        var usersDTO = _mapper.Map<List<GetFollowerDTO>>(users);
-        foreach (var user in usersDTO)
+        var userModels = _mapper.Map<List<GetFollowerModel>>(users);
+        foreach (var user in userModels)
         {
             if (await _unitOfWork.UserRepository.IsFollowed(user.Id))
                 user.IsFollowed = true;
         }
-        return usersDTO;
+        return userModels;
     }
 
-    public async Task<IEnumerable<GetFollowerDTO>> GetFollowers(string userId)
+    public async Task<IEnumerable<GetFollowerModel>> GetFollowers(string userId)
     {
         var users = await _unitOfWork.UserRepository.GetFollowers(userId);
-        var usersDTO = _mapper.Map<List<GetFollowerDTO>>(users);
-        foreach (var user in usersDTO)
+        var userModels = _mapper.Map<List<GetFollowerModel>>(users);
+        foreach (var user in userModels)
         {
             if (await _unitOfWork.UserRepository.IsFollowed(user.Id))
                 user.IsFollowed = true;
         }
-        return usersDTO;
+        return userModels;
     }
 
     private void ResetStreak(User user)
@@ -76,74 +76,66 @@ public class UserService : IUserService
 
     }
 
-    public GetUserSettingsDTO GetSettings()
+    public GetUserSettingsModel GetSettings()
     {
         var user = _unitOfWork.UserRepository.GetCurrentUser();
-        return _mapper.Map<GetUserSettingsDTO>(user);
+        return _mapper.Map<GetUserSettingsModel>(user);
     }
 
-    public GetUserSettingsDTO ChangeSettings(ChangeUserSettingsDTO changeSettingsDTO)
+    public GetUserSettingsModel ChangeSettings(ChangeUserSettingsModel changeSettingsModel)
     {
         var user = _unitOfWork.UserRepository.GetCurrentUser();
-        if (changeSettingsDTO.Username != null)
-        {
-            user.UserName = changeSettingsDTO.Username;
-            _unitOfWork.UserManager.UpdateNormalizedUserNameAsync(user);
-        }
 
-        if (changeSettingsDTO.Name != null)
+        if (changeSettingsModel.Username != null)
         {
-            user.Name = changeSettingsDTO.Name;
+            user.UserName = changeSettingsModel.Username;
         }
-
-        if (changeSettingsDTO.DailyGoal != null)
+        if (changeSettingsModel.Name != null)
         {
-            user.DailyGoalMs = changeSettingsDTO.DailyGoal;
+            user.Name = changeSettingsModel.Name;
         }
-
+        if (changeSettingsModel.DailyGoal != null)
+        {
+            user.DailyGoalMs = changeSettingsModel.DailyGoal * 1000;
+        }
         _unitOfWork.SaveChanges();
-        return _mapper.Map<GetUserSettingsDTO>(user);
+        return _mapper.Map<GetUserSettingsModel>(user);
     }
 
-    public async Task<IEnumerable<GetUserBriefDTO>> GetUsers(UserFilter filter)
+    public async Task<IEnumerable<GetUserBriefModel>> GetUsers(UserFilter filter)
     {
         var users = await _unitOfWork.UserRepository.GetUsers(filter);
-        var usersDTO = _mapper.Map<List<GetUserBriefDTO>>(users);
-        foreach (var user in usersDTO)
+        var userModels = _mapper.Map<List<GetUserBriefModel>>(users);
+        foreach (var user in userModels)
         {
             if (await _unitOfWork.UserRepository.IsFollowed(user.Id))
                 user.IsFollowed = true;
         }
-        return usersDTO;
+        return userModels;
     }
 
-    public async Task<GetUserPublicDTO> GetUserPublicData(string userId)
+    public async Task<GetUserPublicModel> GetUserPublicData(string userId)
     {
         var user = await _unitOfWork.UserRepository.GetUserWithStatsAndFollowers(userId);
         if (user != null)
         {
-            ResetStreak(user);
-            var userDTO = _mapper.Map<GetUserPublicDTO>(user);
-            if (await _unitOfWork.UserRepository.IsFollowed(user.Id))
-                userDTO.IsFollowed = true;
-            userDTO.Followers = user.Followers.Count;
-            userDTO.Following = user.Following.Count;
-            return userDTO;
+            var userModel = _mapper.Map<GetUserPublicModel>(user);
+            if (await _unitOfWork.UserRepository.IsFollowed(userId))
+                userModel.IsFollowed = true;
+            userModel.Following = user.Following.Count;
+            userModel.Followers = user.Followers.Count;
+            return userModel;
         }
         else throw new InvalidIDException("User does not exist.");
     }
 
-    public void AccountSetup(AccountSetupDTO accountSetupDTO)
+    public void AccountSetup(AccountSetupModel accountSetupModel)
     {
         var user = _unitOfWork.UserRepository.GetCurrentUser();
-
-        if (accountSetupDTO.DailyGoal != null)
+        if (accountSetupModel.DailyGoal != null)
         {
-            user.DailyGoalMs = accountSetupDTO.DailyGoal;
+            user.DailyGoalMs = accountSetupModel.DailyGoal * 1000;
         }
-
-        user.AccountInitialized = true;
-
         _unitOfWork.SaveChanges();
     }
 }

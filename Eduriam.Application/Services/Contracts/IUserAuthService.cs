@@ -1,16 +1,15 @@
-﻿using Eduriam.Application.DTO.Auth;
-using Eduriam.Application.DTO.Users;
+﻿using Eduriam.Application.Models.Auth;
+using Eduriam.Application.Models.Users;
 
 namespace Eduriam.Application.Services.Contracts;
 
 public interface IUserAuthService
 {
-    Task<AuthUserRespDTO> RegisterUser(CreateUserDTO user);
-    Task<AuthUserRespDTO> LoginUser(LoginUserDTO loginUserDTO);
-    Task ResetPasswordToken(ResetPasswordDTO emailDTO);
-    Task ChangePassword(ChangePasswordDTO resetPassword);
-    Task ChangeEmail(ChangeEmailDTO changeEmailDTO);
-    Task ChangeEmailConfirm(ChangeEmailConfirmDTO changeEmailConfirmDTO);
-    Task<RefreshTokenRespDTO> RefreshToken(string refreshToken);
-
+    Task<AuthUserRespModel> RegisterUser(CreateUserModel user);
+    Task<AuthUserRespModel> LoginUser(LoginUserModel loginUserModel);
+    Task ResetPasswordToken(ResetPasswordModel emailModel);
+    Task ChangePassword(ChangePasswordModel resetPassword);
+    Task ChangeEmail(ChangeEmailModel changeEmailModel);
+    Task ChangeEmailConfirm(ChangeEmailConfirmModel changeEmailConfirmModel);
+    Task<RefreshTokenRespModel> RefreshToken(string refreshToken);
 }

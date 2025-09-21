@@ -1,6 +1,6 @@
 ﻿using AutoMapper;
-using Eduriam.Application.DTO.Exercises.Inbound;
-using Eduriam.Application.DTO.LearningSteps;
+using Eduriam.Application.Models.Exercises.Inbound;
+using Eduriam.Application.Models.LearningSteps;
 using Eduriam.Application.Services.Contracts;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Exceptions;
@@ -19,18 +19,18 @@ public class ExerciseService : IExerciseService
         _mapper = mapper;
     }
 
-    public async Task<LearningStep> CreateLearningStep(CreateLearningStepDTO createLearningStepDTO, long lessonItemId)
+    public async Task<LearningStep> CreateLearningStep(CreateLearningStepModel createLearningStepModel, long lessonItemId)
     {
         var lessonItem = await _unitOfWork.LessonItemRepository.GetById(lessonItemId);
         if (lessonItem != null)
         {
-            var learningStep = _mapper.Map<LearningStep>(createLearningStepDTO);
+            var learningStep = _mapper.Map<LearningStep>(createLearningStepModel);
             _unitOfWork.LearningStepRepository.Add(learningStep);
             learningStep.LessonItem = lessonItem;
             _unitOfWork.SaveChanges();
-            foreach (var exerciseDTO in createLearningStepDTO.ExercisesId)
+            foreach (var exerciseModel in createLearningStepModel.ExercisesId)
             {
-                var exercise = await _unitOfWork.ExerciseRepository.GetById(exerciseDTO.Id);
+                var exercise = await _unitOfWork.ExerciseRepository.GetById(exerciseModel.Id);
                 if (exercise != null)
                 {
                     if (exercise.LessonItemId == lessonItemId)
@@ -39,7 +39,7 @@ public class ExerciseService : IExerciseService
                     }
                     else throw new LessonItemMismatchException(null);
                 }
-                else throw new InvalidIDException("Exercise " + exerciseDTO.Id + " does not exist.");
+                else throw new InvalidIDException("Exercise " + exerciseModel.Id + " does not exist.");
             }
             _unitOfWork.SaveChanges();
             return learningStep;
@@ -47,12 +47,12 @@ public class ExerciseService : IExerciseService
         else throw new InvalidIDException("Lesson item does not exist.");
     }
 
-    public async Task<Exercise> CreateExercise(CreateExerciseDTO exerciseDTO, long lessonItemId)
+    public async Task<Exercise> CreateExercise(CreateExerciseModel exerciseModel, long lessonItemId)
     {
         var lessonItem = await _unitOfWork.LessonItemRepository.GetById(lessonItemId);
         if (lessonItem != null)
         {
-            var exercise = _mapper.Map<CreateExerciseDTO, Exercise>(exerciseDTO);
+            var exercise = _mapper.Map<CreateExerciseModel, Exercise>(exerciseModel);
             _unitOfWork.ExerciseRepository.AddExercise(exercise);
             exercise.LessonItem = lessonItem;
             _unitOfWork.SaveChanges();

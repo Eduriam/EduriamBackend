@@ -1,6 +1,6 @@
 using AutoMapper;
 using Eduriam.Application.Config;
-using Eduriam.Application.DTO.LessonItems;
+using Eduriam.Application.Models.LessonItems;
 using Eduriam.Application.Services;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Entities.Enums;
@@ -45,7 +45,7 @@ public class LessonItemServiceTests
     public void GetVocabularyInCourse()
     {
         List<Word> vocab = [new Word { Id = 1, NameL1 = "a", NameL2 = "b" }, new Word { Id = 2, NameL1 = "c", NameL2 = "d" }, new Word { Id = 3, NameL1 = "e", NameL2 = "f" }];
-        List<GetWordBriefDTO> vocabDTOs = [new GetWordBriefDTO { Id = 1, NameL1 = "a", NameL2 = "b" }, new GetWordBriefDTO { Id = 2, NameL1 = "c", NameL2 = "d" }, new GetWordBriefDTO { Id = 3, NameL1 = "e", NameL2 = "f" }];
+        List<GetWordBriefModel> vocabModels = [new GetWordBriefModel { Id = 1, NameL1 = "a", NameL2 = "b" }, new GetWordBriefModel { Id = 2, NameL1 = "c", NameL2 = "d" }, new GetWordBriefModel { Id = 3, NameL1 = "e", NameL2 = "f" }];
 
         var mockCourseRepo = new Mock<ICourseRepository>();
         mockCourseRepo.Setup(m => m.IsEnrolled(It.IsAny<long>()).Result).Returns(true);
@@ -59,13 +59,13 @@ public class LessonItemServiceTests
         mockUnitOfWork.Setup(m => m.LessonItemRepository).Returns(mockLessonItemRepo.Object);
 
         var mockMapper = new Mock<IMapper>();
-        mockMapper.Setup(m => m.Map<List<GetWordBriefDTO>>(vocab)).Returns(vocabDTOs);
+        mockMapper.Setup(m => m.Map<List<GetWordBriefModel>>(vocab)).Returns(vocabModels);
 
         var mockOptions = Options.Create(new LearningSettings());
 
         var lis = new LessonItemService(mockUnitOfWork.Object, mockMapper.Object, mockOptions);
 
-        Assert.That(lis.GetVocabularyInCourse(1, new VocabularyFilter()).Result, Is.EquivalentTo(vocabDTOs));
+        Assert.That(lis.GetVocabularyInCourse(1, new VocabularyFilter()).Result, Is.EquivalentTo(vocabModels));
     }
 
     [Test]
@@ -122,8 +122,8 @@ public class LessonItemServiceTests
         var word = new Word { Id = 1, NameL1 = "a", NameL2 = "b" };
         var userLessonItem = new UserLessonItem { Id = 1, UserId = "abc", LessonItemId = 1, ItemState = LessonItemState.REVIEW, DateToReview = new DateTime(2024, 1, 1)};
 
-        var wordDTO = new GetWordDTO { Id = 1, NameL1 = "a", NameL2 = "b" };
-        var resWordDTO = new GetWordDTO { Id = 1, NameL1 = "a", NameL2 = "b", Favorite = true, LearningState = LessonItemState.REVIEW, DateToReview = new DateTime(2024, 1, 1) };
+        var wordModel = new GetWordModel { Id = 1, NameL1 = "a", NameL2 = "b" };
+        var resWordModel = new GetWordModel { Id = 1, NameL1 = "a", NameL2 = "b", Favorite = true, LearningState = LessonItemState.REVIEW, DateToReview = new DateTime(2024, 1, 1) };
 
         var mockCourseRepo = new Mock<ICourseRepository>();
         mockCourseRepo.Setup(m => m.IsEnrolled(It.IsAny<long>()).Result).Returns(true);
@@ -139,19 +139,19 @@ public class LessonItemServiceTests
         mockUnitOfWork.Setup(m => m.LessonItemRepository).Returns(mockLessonItemRepo.Object);
 
         var mockMapper = new Mock<IMapper>();
-        mockMapper.Setup(m => m.Map<GetWordDTO>(word)).Returns(wordDTO);
+        mockMapper.Setup(m => m.Map<GetWordModel>(word)).Returns(wordModel);
 
         var mockOptions = Options.Create(new LearningSettings());
 
         var lis = new LessonItemService(mockUnitOfWork.Object, mockMapper.Object, mockOptions);
 
         var res = lis.GetWordDetails(1, 1).Result;
-        //Assert.That(lis.GetWordDetails(1, 1).Result, Is.EqualTo(resWordDTO));
-        Assert.That(res.Id, Is.EqualTo(resWordDTO.Id));
-        Assert.That(res.NameL1, Is.EqualTo(resWordDTO.NameL1));
-        Assert.That(res.NameL2, Is.EqualTo(resWordDTO.NameL2));
-        Assert.That(res.Favorite, Is.EqualTo(resWordDTO.Favorite));
-        Assert.That(res.LearningState, Is.EqualTo(resWordDTO.LearningState));
-        Assert.That(res.DateToReview, Is.EqualTo(resWordDTO.DateToReview));
+        
+        Assert.That(res.Id, Is.EqualTo(resWordModel.Id));
+        Assert.That(res.NameL1, Is.EqualTo(resWordModel.NameL1));
+        Assert.That(res.NameL2, Is.EqualTo(resWordModel.NameL2));
+        Assert.That(res.Favorite, Is.EqualTo(resWordModel.Favorite));
+        Assert.That(res.LearningState, Is.EqualTo(resWordModel.LearningState));
+        Assert.That(res.DateToReview, Is.EqualTo(resWordModel.DateToReview));
     }
 }

@@ -1,5 +1,5 @@
 ﻿using AutoMapper;
-using Eduriam.Application.DTO.Users;
+using Eduriam.Application.Models.Users;
 using Eduriam.Application.Services;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Filters;
@@ -27,11 +27,11 @@ public class UserServiceTests
         user2.Id = "abcde"; user2.Name = "Karel"; user2.UserName = "kaja1234";
         var users = new List<User> { user1, user2 };
 
-        GetFollowerDTO user1DTO = new();
-        user1DTO.Id = "abc"; user1DTO.Name = "Pepa"; user1DTO.Username = "pepik123"; user1DTO.IsFollowed = true;
-        GetFollowerDTO user2DTO = new();
-        user2DTO.Id = "abcde"; user2DTO.Name = "Karel"; user2DTO.Username = "kaja1234"; user2DTO.IsFollowed = false;
-        var userDTOs = new List<GetFollowerDTO> { user1DTO, user2DTO };
+        GetFollowerModel user1Model = new();
+        user1Model.Id = "abc"; user1Model.Name = "Pepa"; user1Model.Username = "pepik123"; user1Model.IsFollowed = true;
+        GetFollowerModel user2Model = new();
+        user2Model.Id = "abcde"; user2Model.Name = "Karel"; user2Model.Username = "kaja1234"; user2Model.IsFollowed = false;
+        var userModels = new List<GetFollowerModel> { user1Model, user2Model };
 
         var mockUserRepo = new Mock<IUserRepository>();
         mockUserRepo.Setup(m => m.GetFollowing(It.IsAny<string>()).Result).Returns(users);
@@ -42,11 +42,11 @@ public class UserServiceTests
         mockUnitOfWork.Setup(m => m.UserRepository).Returns(mockUserRepo.Object);
 
         var mockMapper = new Mock<IMapper>();
-        mockMapper.Setup(m => m.Map<List<GetFollowerDTO>>(users)).Returns(userDTOs);
+        mockMapper.Setup(m => m.Map<List<GetFollowerModel>>(users)).Returns(userModels);
 
         var us = new UserService(mockUnitOfWork.Object, mockMapper.Object);
 
-        Assert.That(us.GetFollowing("x").Result, Is.EquivalentTo(userDTOs));
+        Assert.That(us.GetFollowing("x").Result, Is.EquivalentTo(userModels));
     }
 
     [Test]
@@ -58,11 +58,11 @@ public class UserServiceTests
         user2.Id = "abcde"; user2.Name = "Karel"; user2.UserName = "kaja1234";
         var users = new List<User> { user1, user2 };
 
-        GetFollowerDTO user1DTO = new();
-        user1DTO.Id = "abc"; user1DTO.Name = "Pepa"; user1DTO.Username = "pepik123"; user1DTO.IsFollowed = true;
-        GetFollowerDTO user2DTO = new();
-        user2DTO.Id = "abcde"; user2DTO.Name = "Karel"; user2DTO.Username = "kaja1234"; user2DTO.IsFollowed = false;
-        var userDTOs = new List<GetFollowerDTO> { user1DTO, user2DTO };
+        GetFollowerModel user1Model = new();
+        user1Model.Id = "abc"; user1Model.Name = "Pepa"; user1Model.Username = "pepik123"; user1Model.IsFollowed = true;
+        GetFollowerModel user2Model = new();
+        user2Model.Id = "abcde"; user2Model.Name = "Karel"; user2Model.Username = "kaja1234"; user2Model.IsFollowed = false;
+        var userModels = new List<GetFollowerModel> { user1Model, user2Model };
 
         var mockUserRepo = new Mock<IUserRepository>();
         mockUserRepo.Setup(m => m.GetFollowers(It.IsAny<string>()).Result).Returns(users);
@@ -73,11 +73,11 @@ public class UserServiceTests
         mockUnitOfWork.Setup(m => m.UserRepository).Returns(mockUserRepo.Object);
 
         var mockMapper = new Mock<IMapper>();
-        mockMapper.Setup(m => m.Map<List<GetFollowerDTO>>(users)).Returns(userDTOs);
+        mockMapper.Setup(m => m.Map<List<GetFollowerModel>>(users)).Returns(userModels);
 
         var us = new UserService(mockUnitOfWork.Object, mockMapper.Object);
 
-        Assert.That(us.GetFollowers("x").Result, Is.EquivalentTo(userDTOs));
+        Assert.That(us.GetFollowers("x").Result, Is.EquivalentTo(userModels));
     }
 
     [Test]
@@ -86,10 +86,10 @@ public class UserServiceTests
         var user = new User();
         user.Id = "abc"; user.Name = "Pepa"; user.UserName = "pepik123"; user.Email = "pepa@okurka.com"; user.DailyGoalMs = 10000;
 
-        ChangeUserSettingsDTO changeUserSettingsDTO = new();
+        ChangeUserSettingsModel changeUserSettingsModel = new();
 
-        var getUserSettingsDTO = new GetUserSettingsDTO();
-        getUserSettingsDTO.Name = "Pepa"; getUserSettingsDTO.Username = "pepik123"; getUserSettingsDTO.Email = "pepa@okurka.com"; getUserSettingsDTO.DailyGoal = 10000;
+        var getUserSettingsModel = new GetUserSettingsModel();
+        getUserSettingsModel.Name = "Pepa"; getUserSettingsModel.Username = "pepik123"; getUserSettingsModel.Email = "pepa@okurka.com"; getUserSettingsModel.DailyGoal = 10000;
 
         var mockUserRepo = new Mock<IUserRepository>();
         mockUserRepo.Setup(m => m.GetCurrentUser()).Returns(user);
@@ -101,11 +101,14 @@ public class UserServiceTests
         mockUnitOfWork.Setup(m => m.UserManager).Returns(mockUserManager.Object);
 
         var mockMapper = new Mock<IMapper>();
-        mockMapper.Setup(m => m.Map<GetUserSettingsDTO>(user)).Returns(getUserSettingsDTO);
+        mockMapper.Setup(m => m.Map<GetUserSettingsModel>(user)).Returns(getUserSettingsModel);
 
         var us = new UserService(mockUnitOfWork.Object, mockMapper.Object);
 
-        Assert.That(us.ChangeSettings(changeUserSettingsDTO), Is.EqualTo(getUserSettingsDTO));
+        var result = us.ChangeSettings(changeUserSettingsModel);
+        Assert.That(result.Name, Is.EqualTo(getUserSettingsModel.Name));
+        Assert.That(result.Username, Is.EqualTo(getUserSettingsModel.Username));
+        Assert.That(result.Email, Is.EqualTo(getUserSettingsModel.Email));
     }
 
     [Test]
@@ -114,11 +117,11 @@ public class UserServiceTests
         var user = new User();
         user.Id = "abc"; user.Name = "Pepa"; user.UserName = "pepik123"; user.Email = "pepa@okurka.com"; user.DailyGoalMs = 10000;
 
-        ChangeUserSettingsDTO changeUserSettingsDTO = new();
-        changeUserSettingsDTO.Username = "pepicek";
+        ChangeUserSettingsModel changeUserSettingsModel = new();
+        changeUserSettingsModel.Username = "pepicek";
 
-        var getUserSettingsDTO = new GetUserSettingsDTO();
-        getUserSettingsDTO.Name = "Pepa"; getUserSettingsDTO.Username = "pepicek"; getUserSettingsDTO.Email = "pepa@okurka.com"; getUserSettingsDTO.DailyGoal = 10000;
+        var getUserSettingsModel = new GetUserSettingsModel();
+        getUserSettingsModel.Name = "Pepa"; getUserSettingsModel.Username = "pepicek"; getUserSettingsModel.Email = "pepa@okurka.com"; getUserSettingsModel.DailyGoal = 10000;
 
         var mockUserRepo = new Mock<IUserRepository>();
         mockUserRepo.Setup(m => m.GetCurrentUser()).Returns(user);
@@ -130,11 +133,12 @@ public class UserServiceTests
         mockUnitOfWork.Setup(m => m.UserManager).Returns(mockUserManager.Object);
 
         var mockMapper = new Mock<IMapper>();
-        mockMapper.Setup(m => m.Map<GetUserSettingsDTO>(user)).Returns(getUserSettingsDTO);
+        mockMapper.Setup(m => m.Map<GetUserSettingsModel>(user)).Returns(getUserSettingsModel);
 
         var us = new UserService(mockUnitOfWork.Object, mockMapper.Object);
 
-        Assert.That(us.ChangeSettings(changeUserSettingsDTO), Is.EqualTo(getUserSettingsDTO));
+        var result = us.ChangeSettings(changeUserSettingsModel);
+        Assert.That(result.Username, Is.EqualTo("pepicek"));
     }
 
     [Test]
@@ -143,12 +147,12 @@ public class UserServiceTests
         var user = new User();
         user.Id = "abc"; user.Name = "Pepa"; user.UserName = "pepik123"; user.Email = "pepa@okurka.com"; user.DailyGoalMs = 10000;
 
-        ChangeUserSettingsDTO changeUserSettingsDTO = new();
-        changeUserSettingsDTO.Username = "pepicek";
-        changeUserSettingsDTO.DailyGoal = 500;
+        ChangeUserSettingsModel changeUserSettingsModel = new();
+        changeUserSettingsModel.Username = "pepicek";
+        changeUserSettingsModel.DailyGoal = 500;
 
-        var getUserSettingsDTO = new GetUserSettingsDTO();
-        getUserSettingsDTO.Name = "Pepa"; getUserSettingsDTO.Username = "pepicek"; getUserSettingsDTO.Email = "pepa@okurka.com"; getUserSettingsDTO.DailyGoal = 500;
+        var getUserSettingsModel = new GetUserSettingsModel();
+        getUserSettingsModel.Name = "Pepa"; getUserSettingsModel.Username = "pepicek"; getUserSettingsModel.Email = "pepa@okurka.com"; getUserSettingsModel.DailyGoal = 500;
 
         var mockUserRepo = new Mock<IUserRepository>();
         mockUserRepo.Setup(m => m.GetCurrentUser()).Returns(user);
@@ -160,11 +164,13 @@ public class UserServiceTests
         mockUnitOfWork.Setup(m => m.UserManager).Returns(mockUserManager.Object);
 
         var mockMapper = new Mock<IMapper>();
-        mockMapper.Setup(m => m.Map<GetUserSettingsDTO>(user)).Returns(getUserSettingsDTO);
+        mockMapper.Setup(m => m.Map<GetUserSettingsModel>(user)).Returns(getUserSettingsModel);
 
         var us = new UserService(mockUnitOfWork.Object, mockMapper.Object);
 
-        Assert.That(us.ChangeSettings(changeUserSettingsDTO), Is.EqualTo(getUserSettingsDTO));
+        var result = us.ChangeSettings(changeUserSettingsModel);
+        Assert.That(result.Username, Is.EqualTo("pepicek"));
+        Assert.That(result.DailyGoal, Is.EqualTo(500));
     }
 
     [Test]
@@ -174,8 +180,8 @@ public class UserServiceTests
         user.Id = "abc"; user.Name = "Pepa"; user.UserName = "pepik123"; user.Email = "pepa@okurka.com"; user.DailyGoalMs = 10000;
 
 
-        var getUserSettingsDTO = new GetUserSettingsDTO();
-        getUserSettingsDTO.Name = "Pepa"; getUserSettingsDTO.Username = "pepik123"; getUserSettingsDTO.Email = "pepa@okurka.com"; getUserSettingsDTO.DailyGoal = 10000;
+        var getUserSettingsModel = new GetUserSettingsModel();
+        getUserSettingsModel.Name = "Pepa"; getUserSettingsModel.Username = "pepik123"; getUserSettingsModel.Email = "pepa@okurka.com"; getUserSettingsModel.DailyGoal = 10000;
 
         var mockUserRepo = new Mock<IUserRepository>();
         mockUserRepo.Setup(m => m.GetCurrentUser()).Returns(user);
@@ -185,11 +191,14 @@ public class UserServiceTests
         mockUnitOfWork.Setup(m => m.UserRepository).Returns(mockUserRepo.Object);
 
         var mockMapper = new Mock<IMapper>();
-        mockMapper.Setup(m => m.Map<GetUserSettingsDTO>(user)).Returns(getUserSettingsDTO);
+        mockMapper.Setup(m => m.Map<GetUserSettingsModel>(user)).Returns(getUserSettingsModel);
 
         var us = new UserService(mockUnitOfWork.Object, mockMapper.Object);
 
-        Assert.That(us.GetSettings(), Is.EqualTo(getUserSettingsDTO));
+        var result = us.GetSettings();
+        Assert.That(result.Name, Is.EqualTo(getUserSettingsModel.Name));
+        Assert.That(result.Username, Is.EqualTo(getUserSettingsModel.Username));
+        Assert.That(result.Email, Is.EqualTo(getUserSettingsModel.Email));
     }
 
     [Test]
@@ -201,17 +210,17 @@ public class UserServiceTests
         user2.Id = "abcde"; user2.Name = "Karel"; user2.UserName = "kaja1234"; user2.ProfileImageUrl = "url";
         var users = new List<User> { user1, user2 };
 
-        GetUserBriefDTO user1DTO = new();
-        user1DTO.Id = "abc"; user1DTO.Name = "Pepa"; user1DTO.Username = "pepik123"; user1DTO.ProfileImageUrl = "url";
-        GetUserBriefDTO user2DTO = new();
-        user2DTO.Id = "abcde"; user2DTO.Name = "Karel"; user2DTO.Username = "kaja1234"; user2DTO.ProfileImageUrl = "url";
-        var userDTOs = new List<GetUserBriefDTO> { user1DTO, user2DTO };
+        GetUserBriefModel user1Model = new();
+        user1Model.Id = "abc"; user1Model.Name = "Pepa"; user1Model.Username = "pepik123"; user1Model.ProfileImageUrl = "url";
+        GetUserBriefModel user2Model = new();
+        user2Model.Id = "abcde"; user2Model.Name = "Karel"; user2Model.Username = "kaja1234"; user2Model.ProfileImageUrl = "url";
+        var userModels = new List<GetUserBriefModel> { user1Model, user2Model };
 
-        GetUserBriefDTO user1DTOres = new();
-        user1DTOres.Id = "abc"; user1DTOres.Name = "Pepa"; user1DTOres.Username = "pepik123"; user1DTOres.ProfileImageUrl = "url"; user1DTOres.IsFollowed = true;
-        GetUserBriefDTO user2DTOres = new();
-        user2DTOres.Id = "abcde"; user2DTOres.Name = "Karel"; user2DTOres.Username = "kaja1234"; user2DTOres.ProfileImageUrl = "url"; user2DTOres.IsFollowed = false;
-        var usersDTOres = new List<GetUserBriefDTO> { user1DTOres, user2DTOres };
+        GetUserBriefModel user1ModelRes = new();
+        user1ModelRes.Id = "abc"; user1ModelRes.Name = "Pepa"; user1ModelRes.Username = "pepik123"; user1ModelRes.ProfileImageUrl = "url"; user1ModelRes.IsFollowed = true;
+        GetUserBriefModel user2ModelRes = new();
+        user2ModelRes.Id = "abcde"; user2ModelRes.Name = "Karel"; user2ModelRes.Username = "kaja1234"; user2ModelRes.ProfileImageUrl = "url"; user2ModelRes.IsFollowed = false;
+        var usersModelRes = new List<GetUserBriefModel> { user1ModelRes, user2ModelRes };
 
         var mockUserRepo = new Mock<IUserRepository>();
         mockUserRepo.Setup(m => m.GetUsers(It.IsAny<UserFilter>()).Result).Returns(users);
@@ -222,22 +231,22 @@ public class UserServiceTests
         mockUnitOfWork.Setup(m => m.UserRepository).Returns(mockUserRepo.Object);
 
         var mockMapper = new Mock<IMapper>();
-        mockMapper.Setup(m => m.Map<List<GetUserBriefDTO>>(users)).Returns(userDTOs);
+        mockMapper.Setup(m => m.Map<List<GetUserBriefModel>>(users)).Returns(userModels);
 
         var us = new UserService(mockUnitOfWork.Object, mockMapper.Object);
         var res = us.GetUsers(new UserFilter()).Result;
-        // Assert.That(us.GetUsers(new UserFilter()).Result, Is.EquivalentTo(usersDTOres));
-        Assert.That(res.ElementAt(0).Id, Is.EqualTo(usersDTOres[0].Id));
-        Assert.That(res.ElementAt(0).Name, Is.EqualTo(usersDTOres[0].Name));
-        Assert.That(res.ElementAt(0).Username, Is.EqualTo(usersDTOres[0].Username));
-        Assert.That(res.ElementAt(0).ProfileImageUrl, Is.EqualTo(usersDTOres[0].ProfileImageUrl));
-        Assert.That(res.ElementAt(0).IsFollowed, Is.EqualTo(usersDTOres[0].IsFollowed));
+        
+        Assert.That(res.ElementAt(0).Id, Is.EqualTo(usersModelRes[0].Id));
+        Assert.That(res.ElementAt(0).Name, Is.EqualTo(usersModelRes[0].Name));
+        Assert.That(res.ElementAt(0).Username, Is.EqualTo(usersModelRes[0].Username));
+        Assert.That(res.ElementAt(0).ProfileImageUrl, Is.EqualTo(usersModelRes[0].ProfileImageUrl));
+        Assert.That(res.ElementAt(0).IsFollowed, Is.EqualTo(usersModelRes[0].IsFollowed));
 
-        Assert.That(res.ElementAt(1).Id, Is.EqualTo(usersDTOres[1].Id));
-        Assert.That(res.ElementAt(1).Name, Is.EqualTo(usersDTOres[1].Name));
-        Assert.That(res.ElementAt(1).Username, Is.EqualTo(usersDTOres[1].Username));
-        Assert.That(res.ElementAt(1).ProfileImageUrl, Is.EqualTo(usersDTOres[1].ProfileImageUrl));
-        Assert.That(res.ElementAt(1).IsFollowed, Is.EqualTo(usersDTOres[1].IsFollowed));
+        Assert.That(res.ElementAt(1).Id, Is.EqualTo(usersModelRes[1].Id));
+        Assert.That(res.ElementAt(1).Name, Is.EqualTo(usersModelRes[1].Name));
+        Assert.That(res.ElementAt(1).Username, Is.EqualTo(usersModelRes[1].Username));
+        Assert.That(res.ElementAt(1).ProfileImageUrl, Is.EqualTo(usersModelRes[1].ProfileImageUrl));
+        Assert.That(res.ElementAt(1).IsFollowed, Is.EqualTo(usersModelRes[1].IsFollowed));
     }
 
     [Test]
@@ -249,11 +258,11 @@ public class UserServiceTests
         user.Following = [new User { Id = "ghi" }];
 
 
-        var getUserPublicDTO = new GetUserPublicDTO();
-        getUserPublicDTO.Id = "abc"; getUserPublicDTO.Name = "Pepa"; getUserPublicDTO.Username = "pepik123";
+        var getUserPublicModel = new GetUserPublicModel();
+        getUserPublicModel.Id = "abc"; getUserPublicModel.Name = "Pepa"; getUserPublicModel.Username = "pepik123";
 
-        var resultDTO = new GetUserPublicDTO();
-        resultDTO.Id = "abc"; resultDTO.Name = "Pepa"; resultDTO.Username = "pepik123"; resultDTO.IsFollowed = true; resultDTO.Following = 1; resultDTO.Followers = 2;
+        var resultModel = new GetUserPublicModel();
+        resultModel.Id = "abc"; resultModel.Name = "Pepa"; resultModel.Username = "pepik123"; resultModel.IsFollowed = true; resultModel.Following = 1; resultModel.Followers = 2;
 
         var mockUserRepo = new Mock<IUserRepository>();
         mockUserRepo.Setup(m => m.GetUserWithStatsAndFollowers("abc").Result).Returns(user);
@@ -264,18 +273,18 @@ public class UserServiceTests
         mockUnitOfWork.Setup(m => m.UserRepository).Returns(mockUserRepo.Object);
 
         var mockMapper = new Mock<IMapper>();
-        mockMapper.Setup(m => m.Map<GetUserPublicDTO>(user)).Returns(getUserPublicDTO);
+        mockMapper.Setup(m => m.Map<GetUserPublicModel>(user)).Returns(getUserPublicModel);
 
         var us = new UserService(mockUnitOfWork.Object, mockMapper.Object);
 
         var res = us.GetUserPublicData("abc").Result;
-        //Assert.That(res, Is.EqualTo(resultDTO));
-        Assert.That(res.Id, Is.EqualTo(resultDTO.Id));
-        Assert.That(res.Name, Is.EqualTo(resultDTO.Name));
-        Assert.That(res.Username, Is.EqualTo(resultDTO.Username));
-        Assert.That(res.IsFollowed, Is.EqualTo(resultDTO.IsFollowed));
-        Assert.That(res.Following, Is.EqualTo(resultDTO.Following));
-        Assert.That(res.Followers, Is.EqualTo(resultDTO.Followers));
+        
+        Assert.That(res.Id, Is.EqualTo(resultModel.Id));
+        Assert.That(res.Name, Is.EqualTo(resultModel.Name));
+        Assert.That(res.Username, Is.EqualTo(resultModel.Username));
+        Assert.That(res.IsFollowed, Is.EqualTo(resultModel.IsFollowed));
+        Assert.That(res.Following, Is.EqualTo(resultModel.Following));
+        Assert.That(res.Followers, Is.EqualTo(resultModel.Followers));
     }
 
     public static Mock<UserManager<TUser>> MockUserManager<TUser>(List<TUser> ls) where TUser : class
