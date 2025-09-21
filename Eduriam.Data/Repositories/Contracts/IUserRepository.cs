@@ -19,4 +19,7 @@ public interface IUserRepository
     Task<User?> GetUserByRefreshTokenHash(string refreshToken);
     Task<User> GetCurrentUserWithSubscription();
     Task<User> GetUserByStripeSubscriptionId(string subscriptionId);
+    Task<User?> GetUserPublicData(int userId);
+    Task<int> CountFollowers(int userId);
+    Task<int> CountFollowing(int userId);
 }

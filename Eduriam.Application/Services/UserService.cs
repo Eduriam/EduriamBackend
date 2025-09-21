@@ -1,53 +1,59 @@
 ﻿using AutoMapper;
 using Eduriam.Application.Models.Users;
 using Eduriam.Application.Services.Contracts;
+using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Exceptions;
 using Eduriam.Data.Filters;
-using Eduriam.Data.Unit;
+using Eduriam.Data.Repositories.Contracts;
+using Microsoft.AspNetCore.Identity;
 
 namespace Eduriam.Application.Services;
 
 public class UserService : IUserService
 {
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IUserRepository _userRepository;
+    private readonly UserManager<User> _userManager;
+    private readonly AppDbContenxt _dbContext;
     private readonly IMapper _mapper;
 
-    public UserService(IUnitOfWork unitOfWork, IMapper mapper)
+    public UserService(IUserRepository userRepository, UserManager<User> userManager, AppDbContenxt dbContext, IMapper mapper)
     {
-        _unitOfWork = unitOfWork;
+        _userRepository = userRepository;
+        _userManager = userManager;
+        _dbContext = dbContext;
         _mapper = mapper;
     }
 
     public async Task FollowUser(int userId)
     {
-        await _unitOfWork.UserRepository.Follow(userId);
-        _unitOfWork.SaveChanges();
+        await _userRepository.Follow(userId);
+        _dbContext.SaveChanges();
     }
 
     public async Task UnfollowUser(int userId)
     {
-        await _unitOfWork.UserRepository.Unfollow(userId);
-        _unitOfWork.SaveChanges();
+        await _userRepository.Unfollow(userId);
+        _dbContext.SaveChanges();
     }
 
     public async Task<GetUserModel> GetUser()
     {
-        var user = await _unitOfWork.UserRepository.GetCurrentUserWithCourse();
+        var user = await _userRepository.GetCurrentUserWithCourse();
         ResetStreak(user);
 
         var userModel = _mapper.Map<GetUserModel>(user);
-        userModel.Role = (await _unitOfWork.UserManager.GetRolesAsync(user)).FirstOrDefault();
+        userModel.Role = (await _userManager.GetRolesAsync(user)).FirstOrDefault();
         return userModel;
     }
 
     public async Task<IEnumerable<GetFollowerModel>> GetFollowing(int userId)
     {
-        var users = await _unitOfWork.UserRepository.GetFollowing(userId);
+        var users = await _userRepository.GetFollowing(userId);
         var userModels = _mapper.Map<List<GetFollowerModel>>(users);
         foreach (var user in userModels)
         {
-            if (await _unitOfWork.UserRepository.IsFollowed(user.Id))
+            if (await _userRepository.IsFollowed(user.Id))
                 user.IsFollowed = true;
         }
         return userModels;
@@ -55,11 +61,11 @@ public class UserService : IUserService
 
     public async Task<IEnumerable<GetFollowerModel>> GetFollowers(int userId)
     {
-        var users = await _unitOfWork.UserRepository.GetFollowers(userId);
+        var users = await _userRepository.GetFollowers(userId);
         var userModels = _mapper.Map<List<GetFollowerModel>>(users);
         foreach (var user in userModels)
         {
-            if (await _unitOfWork.UserRepository.IsFollowed(user.Id))
+            if (await _userRepository.IsFollowed(user.Id))
                 user.IsFollowed = true;
         }
         return userModels;
@@ -72,43 +78,43 @@ public class UserService : IUserService
             if (DateTime.Today > user.LastSessionDate.Value.AddDays(1))
                 user.Streak = 0;
         }
-        _unitOfWork.SaveChanges();
+        _dbContext.SaveChanges();
 
     }
 
     public GetUserSettingsModel GetSettings()
     {
-        var user = _unitOfWork.UserRepository.GetCurrentUser();
+        var user = _userRepository.GetCurrentUser();
         return _mapper.Map<GetUserSettingsModel>(user);
     }
 
     public GetUserSettingsModel ChangeSettings(ChangeUserSettingsModel changeSettingsModel)
     {
-        var user = _unitOfWork.UserRepository.GetCurrentUser();
+        var user = _userRepository.GetCurrentUser();
 
-        if (changeSettingsModel.Username != null)
-        {
-            user.UserName = changeSettingsModel.Username;
-        }
         if (changeSettingsModel.Name != null)
         {
             user.Name = changeSettingsModel.Name;
         }
+        if (changeSettingsModel.Username != null)
+        {
+            user.UserName = changeSettingsModel.Username;
+        }
         if (changeSettingsModel.DailyGoal != null)
         {
-            user.DailyGoalMs = changeSettingsModel.DailyGoal * 1000;
+            user.DailyGoalMs = changeSettingsModel.DailyGoal * 60 * 1000;
         }
-        _unitOfWork.SaveChanges();
+        _dbContext.SaveChanges();
         return _mapper.Map<GetUserSettingsModel>(user);
     }
 
     public async Task<IEnumerable<GetUserBriefModel>> GetUsers(UserFilter filter)
     {
-        var users = await _unitOfWork.UserRepository.GetUsers(filter);
+        var users = await _userRepository.GetUsers(filter);
         var userModels = _mapper.Map<List<GetUserBriefModel>>(users);
         foreach (var user in userModels)
         {
-            if (await _unitOfWork.UserRepository.IsFollowed(user.Id))
+            if (await _userRepository.IsFollowed(user.Id))
                 user.IsFollowed = true;
         }
         return userModels;
@@ -116,14 +122,15 @@ public class UserService : IUserService
 
     public async Task<GetUserPublicModel> GetUserPublicData(int userId)
     {
-        var user = await _unitOfWork.UserRepository.GetUserWithStatsAndFollowers(userId);
+        var user = await _userRepository.GetUserPublicData(userId);
         if (user != null)
         {
             var userModel = _mapper.Map<GetUserPublicModel>(user);
-            if (await _unitOfWork.UserRepository.IsFollowed(userId))
+            if (await _userRepository.IsFollowed(user.Id))
                 userModel.IsFollowed = true;
-            userModel.Following = user.Following.Count;
-            userModel.Followers = user.Followers.Count;
+
+            userModel.Followers = await _userRepository.CountFollowers(userId);
+            userModel.Following = await _userRepository.CountFollowing(userId);
             return userModel;
         }
         else throw new InvalidIDException("User does not exist.");
@@ -131,11 +138,12 @@ public class UserService : IUserService
 
     public void AccountSetup(AccountSetupModel accountSetupModel)
     {
-        var user = _unitOfWork.UserRepository.GetCurrentUser();
+        var user = _userRepository.GetCurrentUser();
         if (accountSetupModel.DailyGoal != null)
         {
-            user.DailyGoalMs = accountSetupModel.DailyGoal * 1000;
+            user.DailyGoalMs = accountSetupModel.DailyGoal * 60 * 1000;
         }
-        _unitOfWork.SaveChanges();
+        user.AccountInitialized = true;
+        _dbContext.SaveChanges();
     }
 }

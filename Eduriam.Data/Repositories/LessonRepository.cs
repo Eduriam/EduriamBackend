@@ -298,7 +298,7 @@ public class LessonRepository : RepositoryBase<Lesson>, ILessonRepository
             {
                 Remove(lesson);
             }
-            else throw new AccessDeniedException();
+            else throw new AccessDeniedException("You are not allowed to delete this lesson.");
         }
         else throw new InvalidIDException("Lesson does not exist.");
     }

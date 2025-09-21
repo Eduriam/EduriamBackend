@@ -89,4 +89,53 @@ public class TopicRepository : RepositoryBase<Topic>, ITopicRepository
 
         else throw new InvalidIDException("Topic does not exist.");
     }
+
+    public async Task<IEnumerable<Topic>> GetTopicsFromCourse(int courseId)
+    {
+        var userId = _roleGuard.user.Id;
+        return await dataContext.Set<Topic>().Where(t => t.CourseId == courseId && t.Users.Any(u => u.Id == userId)).ToListAsync();
+    }
+
+    public async Task<Topic> GetForUser(int topicId)
+    {
+        var userId = _roleGuard.user.Id;
+        var topic = await dataContext.Set<Topic>().Include(t => t.Users).FirstOrDefaultAsync(t => t.Id == topicId);
+        if (topic != null)
+        {
+            if (topic.Users.Any(u => u.Id == userId))
+            {
+                return topic;
+            }
+            else throw new AccessDeniedException("You don't have access to this topic.");
+        }
+        else throw new InvalidIDException("Topic does not exist.");
+    }
+
+    public async Task<bool> IsInCourse(int topicId, int courseId)
+    {
+        var topic = await GetById(topicId);
+        return topic?.CourseId == courseId;
+    }
+
+    public async Task EnableOwn(int topicId)
+    {
+        var userId = _roleGuard.user.Id;
+        var userTopic = await dataContext.Set<UserTopic>().FirstOrDefaultAsync(ut => ut.TopicId == topicId && ut.UserId == userId);
+        if (userTopic != null)
+        {
+            userTopic.IsEnabled = true;
+        }
+        else throw new InvalidIDException("Topic does not exist or you don't have access to it.");
+    }
+
+    public async Task DisableOwn(int topicId)
+    {
+        var userId = _roleGuard.user.Id;
+        var userTopic = await dataContext.Set<UserTopic>().FirstOrDefaultAsync(ut => ut.TopicId == topicId && ut.UserId == userId);
+        if (userTopic != null)
+        {
+            userTopic.IsEnabled = false;
+        }
+        else throw new InvalidIDException("Topic does not exist or you don't have access to it.");
+    }
 }

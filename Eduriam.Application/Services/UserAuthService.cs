@@ -3,12 +3,14 @@ using Eduriam.Application.Models.Auth;
 using Eduriam.Application.Models.Users;
 using Eduriam.Application.Exceptions.Auth;
 using Eduriam.Application.Services.Contracts;
+using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
-using Eduriam.Data.Unit;
+using Eduriam.Data.Repositories.Contracts;
 using Microsoft.Extensions.Options;
 using System.Security.Cryptography;
 using System.Text;
 using Eduriam.Application.Options;
+using Microsoft.AspNetCore.Identity;
 
 
 namespace Eduriam.Application.Services;
@@ -16,15 +18,19 @@ namespace Eduriam.Application.Services;
 public class UserAuthService : IUserAuthService
 {
     private readonly IMapper _mapper;
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IUserRepository _userRepository;
+    private readonly UserManager<User> _userManager;
+    private readonly AppDbContenxt _dbContext;
     private readonly IJwtService _jwtService;
     private readonly EmailService _emailHelper;
     private readonly SecurityOptions _configuration;
 
-    public UserAuthService(IMapper mapper, IUnitOfWork unitOfWork, IJwtService jwtService, EmailService emailHelper, IOptions<SecurityOptions> configuration)
+    public UserAuthService(IMapper mapper, IUserRepository userRepository, UserManager<User> userManager, AppDbContenxt dbContext, IJwtService jwtService, EmailService emailHelper, IOptions<SecurityOptions> configuration)
     {
         _mapper = mapper;
-         _unitOfWork = unitOfWork;
+        _userRepository = userRepository;
+        _userManager = userManager;
+        _dbContext = dbContext;
         _jwtService = jwtService;
         _emailHelper = emailHelper;
         _configuration = configuration.Value;
@@ -32,23 +38,23 @@ public class UserAuthService : IUserAuthService
 
     public async Task<AuthUserRespModel> RegisterUser(CreateUserModel createUserModel)
     {
-        var result = await _unitOfWork.UserManager.CreateAsync(new User() { UserName = createUserModel.Username, Email = createUserModel.Email }, createUserModel.Password);
+        var result = await _userManager.CreateAsync(new User() { UserName = createUserModel.Username, Email = createUserModel.Email }, createUserModel.Password);
         if (result.Succeeded)
         {
-            var user = await _unitOfWork.UserManager.FindByNameAsync(createUserModel.Username);
-            await _unitOfWork.UserManager.AddToRoleAsync(user, "USER");
+            var user = await _userManager.FindByNameAsync(createUserModel.Username);
+            await _userManager.AddToRoleAsync(user, "USER");
             user.Name = GenerateRandomName();
 
-            var roles = await _unitOfWork.UserManager.GetRolesAsync(user);
+            var roles = await _userManager.GetRolesAsync(user);
             var resp = new AuthUserRespModel();
-            var userFull = await _unitOfWork.UserRepository.GetUserWithCourse(user.Id);
+            var userFull = await _userRepository.GetUserWithCourse(user.Id);
             var userModel = _mapper.Map<GetUserModel>(userFull);
             userModel.Role = roles.FirstOrDefault();
             resp.User = userModel;
             resp.IdToken = _jwtService.CreateAccessToken(user, roles.ToList());
             resp.RefreshToken = CreateAndSaveRefreshToken(user);
 
-            _unitOfWork.SaveChanges();
+            _dbContext.SaveChanges();
             return resp;
         }
         else throw new SignupErrorException(result.Errors.First().Code);
@@ -56,20 +62,20 @@ public class UserAuthService : IUserAuthService
 
     public async Task<AuthUserRespModel> LoginUser(LoginUserModel loginUserModel)
     {
-        var user = await _unitOfWork.UserManager.FindByEmailAsync(loginUserModel.Email);
+        var user = await _userManager.FindByEmailAsync(loginUserModel.Email);
         if (user != null)
         {
-            if (await _unitOfWork.UserManager.CheckPasswordAsync(user, loginUserModel.Password))
+            if (await _userManager.CheckPasswordAsync(user, loginUserModel.Password))
             {
-                var roles = await _unitOfWork.UserManager.GetRolesAsync(user);
+                var roles = await _userManager.GetRolesAsync(user);
                 var resp = new AuthUserRespModel();
-                var userFull = await _unitOfWork.UserRepository.GetUserWithCourse(user.Id);
+                var userFull = await _userRepository.GetUserWithCourse(user.Id);
                 var userModel = _mapper.Map<GetUserModel>(userFull);
                 userModel.Role = roles.FirstOrDefault();
                 resp.User = userModel;
                 resp.IdToken = _jwtService.CreateAccessToken(user, roles.ToList());
                 resp.RefreshToken = CreateAndSaveRefreshToken(user);
-                _unitOfWork.SaveChanges();
+                _dbContext.SaveChanges();
                 return resp;
             }
 
@@ -80,14 +86,14 @@ public class UserAuthService : IUserAuthService
     public async Task<RefreshTokenRespModel> RefreshToken(string refreshToken)
     {
         var tokenHash = HashToken(refreshToken);
-        var user = await _unitOfWork.UserRepository.GetUserByRefreshTokenHash(tokenHash);
+        var user = await _userRepository.GetUserByRefreshTokenHash(tokenHash);
         if (user != null && user.RefreshTokenExpirationDate >= DateTime.Now)
         {
             var resp = new RefreshTokenRespModel();
-            var roles = await _unitOfWork.UserManager.GetRolesAsync(user);
+            var roles = await _userManager.GetRolesAsync(user);
             resp.IdToken = _jwtService.CreateAccessToken(user, roles.ToList());
             resp.RefreshToken = CreateAndSaveRefreshToken(user);
-            _unitOfWork.SaveChanges();
+            _dbContext.SaveChanges();
             return resp;
         }
         else throw new InvalidTokenException("Invalid refresh token.");
@@ -96,10 +102,10 @@ public class UserAuthService : IUserAuthService
 
     public async Task ResetPasswordToken(ResetPasswordModel emailModel)
     {
-        var user = await _unitOfWork.UserManager.FindByEmailAsync(emailModel.Email);
+        var user = await _userManager.FindByEmailAsync(emailModel.Email);
         if (user != null)
         {
-            var token = await _unitOfWork.UserManager.GeneratePasswordResetTokenAsync(user);
+            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
             _emailHelper.SendEmailPasswordReset(emailModel.Email, token);
         }
         else throw new SignupErrorException("WRONG_EMAIL");
@@ -107,11 +113,11 @@ public class UserAuthService : IUserAuthService
 
     public async Task ChangePassword(ChangePasswordModel resetPasswordModel)
     {
-        var user = await _unitOfWork.UserManager.FindByEmailAsync(resetPasswordModel.Email);
+        var user = await _userManager.FindByEmailAsync(resetPasswordModel.Email);
         if (user != null)
         {
-            var result = await _unitOfWork.UserManager.ResetPasswordAsync(user, resetPasswordModel.ResetToken, resetPasswordModel.Password);
-            _unitOfWork.SaveChanges();
+            var result = await _userManager.ResetPasswordAsync(user, resetPasswordModel.ResetToken, resetPasswordModel.Password);
+            _dbContext.SaveChanges();
             if (!result.Succeeded)
                 throw new SignupErrorException(result.Errors.First().Code);
         }
@@ -122,19 +128,19 @@ public class UserAuthService : IUserAuthService
 
     public async Task ChangeEmail(ChangeEmailModel changeEmailModel)
     {
-        var user = _unitOfWork.UserRepository.GetCurrentUser();
-        var token = await _unitOfWork.UserManager.GenerateChangeEmailTokenAsync(user, changeEmailModel.NewEmail);
+        var user = _userRepository.GetCurrentUser();
+        var token = await _userManager.GenerateChangeEmailTokenAsync(user, changeEmailModel.NewEmail);
         _emailHelper.SendEmailChangeEmail(user.Email, changeEmailModel.NewEmail, token);
     }
 
 
     public async Task ChangeEmailConfirm(ChangeEmailConfirmModel changeEmailConfirmModel)
     {
-        var user = await _unitOfWork.UserManager.FindByEmailAsync(changeEmailConfirmModel.OldEmail);
+        var user = await _userManager.FindByEmailAsync(changeEmailConfirmModel.OldEmail);
         if (user != null)
         {
-            var result = await _unitOfWork.UserManager.ChangeEmailAsync(user, changeEmailConfirmModel.NewEmail, changeEmailConfirmModel.Token);
-            _unitOfWork.SaveChanges();
+            var result = await _userManager.ChangeEmailAsync(user, changeEmailConfirmModel.NewEmail, changeEmailConfirmModel.Token);
+            _dbContext.SaveChanges();
             if (!result.Succeeded)
                 throw new SignupErrorException(result.Errors.First().Code);
         }
