@@ -1,7 +1,7 @@
 ﻿using System.Text;
 using Eduriam.Api.Identity;
-using Eduriam.Application.Config;
 using Eduriam.Application.Extensions;
+using Eduriam.Application.Options;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Extensions;
@@ -9,6 +9,7 @@ using Eduriam.Data.Identity;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 
@@ -26,12 +27,12 @@ public static class ServiceCollectionExtensions
     private static IServiceCollection AddApiServices(this IServiceCollection serviceCollection, IConfiguration configuration)
         => serviceCollection.AddDatabase(configuration)
             .AddIdentityServices()
-            .AddAuthenticationServices(configuration)
+            .AddAuthenticationServices()
             .AddConfiguration(configuration)
             .AddMapping()
             .AddSwagger()
             .AddRoleGuard()
-            .AddCustomCors(configuration);
+            .AddCustomCors();
 
     private static IServiceCollection AddDatabase(this IServiceCollection serviceCollection, IConfiguration configuration)
         => serviceCollection.AddDbContext<DataContext>(o => o.UseSqlServer(configuration.GetConnectionString("Default")));
@@ -54,7 +55,7 @@ public static class ServiceCollectionExtensions
         return serviceCollection;
     }
 
-    private static IServiceCollection AddAuthenticationServices(this IServiceCollection serviceCollection, IConfiguration configuration)
+    private static IServiceCollection AddAuthenticationServices(this IServiceCollection serviceCollection)
     {
         serviceCollection.Configure<DataProtectionTokenProviderOptions>(opts => opts.TokenLifespan = TimeSpan.FromHours(10));
 
@@ -65,16 +66,19 @@ public static class ServiceCollectionExtensions
         })
         .AddJwtBearer(options =>
         {
+            using var scope = serviceCollection.BuildServiceProvider().CreateScope();
+            var configService = scope.ServiceProvider.GetRequiredService<IOptions<SecurityOptions>>()!.Value;
+
             options.TokenValidationParameters = new TokenValidationParameters()
             {
                 ValidateIssuer = true,
                 ValidateAudience = true,
                 ValidateLifetime = true,
                 ValidateIssuerSigningKey = true,
-                ValidAudience = configuration["SecuritySettings:Audience"],
-                ValidIssuer = configuration["SecuritySettings:Issuer"],
+                ValidAudience = configService.Audience,
+                ValidIssuer = configService.Issuer,
                 IssuerSigningKey = new SymmetricSecurityKey(
-                    Encoding.UTF8.GetBytes(configuration["SecuritySettings:Key"])
+                    Encoding.UTF8.GetBytes(configService.Issuer)
                 )
             };
         });
@@ -83,20 +87,15 @@ public static class ServiceCollectionExtensions
     }
 
     private static IServiceCollection AddConfiguration(this IServiceCollection serviceCollection, IConfiguration configuration)
-    {
-        serviceCollection.Configure<EmailSettings>(configuration.GetSection("EmailSettings"));
-        serviceCollection.Configure<LearningSettings>(configuration.GetSection("LearningSettings"));
-        serviceCollection.Configure<SecuritySettings>(configuration.GetSection("SecuritySettings"));
-        serviceCollection.Configure<SubscriptionSettings>(configuration.GetSection("SubscriptionSettings"));
-
-        return serviceCollection;
-    }
+        => serviceCollection.Configure<EmailOptions>(configuration.GetSection(EmailOptions.SectionName))
+            .Configure<LearningOptions>(configuration.GetSection(LearningOptions.SectionName))
+            .Configure<SecurityOptions>(configuration.GetSection(SecurityOptions.SectionName))
+            .Configure<SubscriptionOptions>(configuration.GetSection(SubscriptionOptions.SectionName))
+            .Configure<SwaggerOptions>(configuration.GetSection(SwaggerOptions.SectionName))
+            .Configure<FrontendOptions>(configuration.GetSection(FrontendOptions.SectionName));
 
     private static IServiceCollection AddMapping(this IServiceCollection serviceCollection)
-    {
-        serviceCollection.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
-        return serviceCollection;
-    }
+        => serviceCollection.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 
     private static IServiceCollection AddSwagger(this IServiceCollection serviceCollection)
         => serviceCollection.AddSwaggerGen(option =>
@@ -126,18 +125,18 @@ public static class ServiceCollectionExtensions
                });
            });
 
-    private static IServiceCollection AddCustomCors(this IServiceCollection serviceCollection, IConfiguration configuration)
-    {
-        serviceCollection.AddCors(options =>
-        {
-            options.AddPolicy(CorsPolicyName,
-                x =>
-                {
-                    x.WithOrigins(configuration["FrontendUrl"]!);
-                });
-        });
-        return serviceCollection;
-    }
+    private static IServiceCollection AddCustomCors(this IServiceCollection serviceCollection)
+        => serviceCollection.AddCors(options =>
+            {
+                using var scope = serviceCollection.BuildServiceProvider().CreateScope();
+                var frontend = scope.ServiceProvider.GetRequiredService<IOptions<FrontendOptions>>()!.Value;
+
+                options.AddPolicy(CorsPolicyName,
+                    x =>
+                    {
+                        x.WithOrigins(frontend.Url);
+                    });
+            });
 
     private static IServiceCollection AddRoleGuard(this IServiceCollection serviceCollection)
         => serviceCollection.AddScoped<IRoleGuard, RoleGuard>();

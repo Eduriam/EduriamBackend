@@ -4,10 +4,10 @@ using Stripe;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Entities.Enums;
 using Eduriam.Application.Models.Subscriptions;
-using Eduriam.Application.Config;
 using Eduriam.Application.Services.Contracts;
 using Eduriam.Data.Exceptions;
 using Eduriam.Data.Unit;
+using Eduriam.Application.Options;
 
 namespace Eduriam.Application.Services;
 
@@ -15,9 +15,9 @@ public class SubscriptionService : ISubscriptionService
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
-    private readonly SubscriptionSettings _configuration;
+    private readonly SubscriptionOptions _configuration;
 
-    public SubscriptionService(IUnitOfWork unitOfWork, IMapper mapper, IOptions<SubscriptionSettings> configuration)
+    public SubscriptionService(IUnitOfWork unitOfWork, IMapper mapper, IOptions<SubscriptionOptions> configuration)
     {
         _unitOfWork = unitOfWork;
         _mapper = mapper;

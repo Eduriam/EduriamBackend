@@ -1,5 +1,5 @@
-﻿using Eduriam.Application.Config;
-using Eduriam.Application.Models.Subscriptions;
+﻿using Eduriam.Application.Models.Subscriptions;
+using Eduriam.Application.Options;
 using Eduriam.Application.Services.Contracts;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -12,9 +12,9 @@ namespace Eduriam.Api.Controllers;
 public class SubscriptionController : ControllerBase
 {
     private readonly ISubscriptionService _subscriptionService;
-    private readonly SubscriptionSettings _configuration;
+    private readonly SubscriptionOptions _configuration;
 
-    public SubscriptionController(ISubscriptionService subscriptionService, IOptions<SubscriptionSettings> configuration)
+    public SubscriptionController(ISubscriptionService subscriptionService, IOptions<SubscriptionOptions> configuration)
     {
         _subscriptionService = subscriptionService;
         _configuration = configuration.Value;

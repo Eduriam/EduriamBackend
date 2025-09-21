@@ -1,6 +1,6 @@
 using AutoMapper;
-using Eduriam.Application.Config;
 using Eduriam.Application.Models.LessonItems;
+using Eduriam.Application.Options;
 using Eduriam.Application.Services;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Entities.Enums;
@@ -34,7 +34,7 @@ public class LessonItemServiceTests
         mockUnitOfWork.Setup(m => m.CourseRepository).Returns(mockCourseRepo.Object);
 
         var mockMapper = new Mock<IMapper>();
-        var mockOptions = Options.Create(new LearningSettings());
+        var mockOptions = Options.Create(new LearningOptions());
 
         var lis = new LessonItemService(mockUnitOfWork.Object, mockMapper.Object, mockOptions);
 
@@ -61,7 +61,7 @@ public class LessonItemServiceTests
         var mockMapper = new Mock<IMapper>();
         mockMapper.Setup(m => m.Map<List<GetWordBriefModel>>(vocab)).Returns(vocabModels);
 
-        var mockOptions = Options.Create(new LearningSettings());
+        var mockOptions = Options.Create(new LearningOptions());
 
         var lis = new LessonItemService(mockUnitOfWork.Object, mockMapper.Object, mockOptions);
 
@@ -84,7 +84,7 @@ public class LessonItemServiceTests
         mockUnitOfWork.Setup(m => m.LessonItemRepository).Returns(mockLessonItemRepo.Object);
 
         var mockMapper = new Mock<IMapper>();
-        var mockOptions = Options.Create(new LearningSettings());
+        var mockOptions = Options.Create(new LearningOptions());
 
         var lis = new LessonItemService(mockUnitOfWork.Object, mockMapper.Object, mockOptions);
 
@@ -109,7 +109,7 @@ public class LessonItemServiceTests
         mockUnitOfWork.Setup(m => m.LessonItemRepository).Returns(mockLessonItemRepo.Object);
 
         var mockMapper = new Mock<IMapper>();
-        var mockOptions = Options.Create(new LearningSettings());
+        var mockOptions = Options.Create(new LearningOptions());
 
         var lis = new LessonItemService(mockUnitOfWork.Object, mockMapper.Object, mockOptions);
 
@@ -141,7 +141,7 @@ public class LessonItemServiceTests
         var mockMapper = new Mock<IMapper>();
         mockMapper.Setup(m => m.Map<GetWordModel>(word)).Returns(wordModel);
 
-        var mockOptions = Options.Create(new LearningSettings());
+        var mockOptions = Options.Create(new LearningOptions());
 
         var lis = new LessonItemService(mockUnitOfWork.Object, mockMapper.Object, mockOptions);
 

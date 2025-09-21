@@ -1,18 +1,12 @@
-﻿using Eduriam.Application.Config;
+﻿using Eduriam.Application.Options;
 using Microsoft.Extensions.Options;
 
 namespace Eduriam.Api.Middleware;
 
-public class SwaggerAuthorizedMiddleware
+public class SwaggerAuthorizedMiddleware(RequestDelegate next, IOptions<SwaggerOptions> configuration)
 {
-    private readonly RequestDelegate _next;
-    private readonly SwaggerSettings _configuration;
-
-    public SwaggerAuthorizedMiddleware(RequestDelegate next, IOptions<SwaggerSettings> configuration)
-    {
-        _next = next;
-        _configuration = configuration.Value;
-    }
+    private readonly RequestDelegate _next = next;
+    private readonly SwaggerOptions _configuration = configuration.Value;
 
     public async Task InvokeAsync(HttpContext context)
     {

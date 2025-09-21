@@ -1,13 +1,13 @@
-﻿using Eduriam.Application.Config;
-using Eduriam.Application.Exceptions.Auth;
+﻿using Eduriam.Application.Exceptions.Auth;
+using Eduriam.Application.Options;
 using Microsoft.Extensions.Options;
 using System.Net.Mail;
 
 namespace Eduriam.Application.Services;
 
-public class EmailService(IOptions<EmailSettings> configuration)
+public class EmailService(IOptions<EmailOptions> configuration)
 {
-    private readonly EmailSettings _configuration = configuration.Value;
+    private readonly EmailOptions _configuration = configuration.Value;
 
     public void SendEmailPasswordReset(string userEmail, string token)
     {
