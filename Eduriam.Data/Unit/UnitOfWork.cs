@@ -5,7 +5,7 @@ using Eduriam.Data.Repositories;
 using Eduriam.Data.Repositories.Contracts;
 using Microsoft.AspNetCore.Identity;
 
-namespace Eduriam.Data.UnitOfWork;
+namespace Eduriam.Data.Unit;
 
 public class UnitOfWork : IUnitOfWork
 {

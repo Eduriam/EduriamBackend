@@ -2,7 +2,7 @@
 using Eduriam.Data.Repositories.Contracts;
 using Microsoft.AspNetCore.Identity;
 
-namespace Eduriam.Data.UnitOfWork;
+namespace Eduriam.Data.Unit;
 
 public interface IUnitOfWork : IDisposable
 {
