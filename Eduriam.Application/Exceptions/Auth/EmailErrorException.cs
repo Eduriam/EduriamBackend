@@ -1,7 +1,5 @@
 ﻿namespace Eduriam.Application.Exceptions.Auth;
 
-public class EmailErrorException : Exception
+public class EmailErrorException(string message) : Exception(message)
 {
-    public EmailErrorException(string? message) : base(message)
-    { }
 }

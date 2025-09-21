@@ -1,35 +1,15 @@
 ﻿namespace Eduriam.Application.Exceptions.Auth;
 
-public class SignupErrorException : Exception
+public class SignupErrorException(string message) : Exception(ModifyMessage(message))
 {
-    public SignupErrorException(string? message) : base(ModifyMessage(message))
-    { }
-
     private static string ModifyMessage(string message)
-    {
-        var respCode = "";
-        switch (message)
+        => message switch
         {
-            case "DuplicateUserName":
-                respCode = "USERNAME_TAKEN";
-                break;
-            case "DuplicateEmail":
-                respCode = "EMAIL_ADDRESS_TAKEN";
-                break;
-            case "PasswordTooShort":
-                respCode = "PASSWORD_TOO_SHORT";
-                break;
-            case "InvalidEmail":
-                respCode = "INVALID_EMAIL_ADDRESS";
-                break;
-            case "InvalidUserName":
-                respCode = "INVALID_USERNAME";
-                break;
-            default:
-                respCode = message;
-                break;
-
-        }
-        return respCode;
-    }
+            "DuplicateUserName" => "USERNAME_TAKEN",
+            "DuplicateEmail" => "EMAIL_ADDRESS_TAKEN",
+            "PasswordTooShort" => "PASSWORD_TOO_SHORT",
+            "InvalidEmail" => "INVALID_EMAIL_ADDRESS",
+            "InvalidUserName" => "INVALID_USERNAME",
+            _ => message,
+        };
 }

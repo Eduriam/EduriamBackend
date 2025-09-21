@@ -1,7 +1,5 @@
 ﻿namespace Eduriam.Application.Exceptions.Auth;
 
-public class InvalidTokenException : Exception
+public class InvalidTokenException(string? message) : Exception(message)
 {
-    public InvalidTokenException(string? message) : base(message)
-    { }
 }
