@@ -43,7 +43,7 @@ public class CourseController : ControllerBase
 
     [HttpPut, Authorize]
     [Route("user/courses/{courseId}")]
-    public async Task<ActionResult> AddCourse(AddCourseModel course, long courseId)
+    public async Task<ActionResult> AddCourse(AddCourseModel course, int courseId)
     {
         await _courseService.AddUserWithTopics(course, courseId);
         return NoContent();
@@ -51,14 +51,14 @@ public class CourseController : ControllerBase
 
     [HttpGet, Authorize]
     [Route("courses/{courseId}")]
-    public async Task<ActionResult<CourseWithFeaturedModel>> GetCourseWithFeaturedTopics(long courseId)
+    public async Task<ActionResult<CourseWithFeaturedModel>> GetCourseWithFeaturedTopics(int courseId)
     {
         return Ok(await _courseService.GetWithFeaturedTopics(courseId));
     }
 
     [HttpPost, Authorize(Roles = "ADMIN")]
     [Route("courses/{courseId}/topics")]
-    public async Task<ActionResult> CreateTopic(long courseId, CreateTopicModel topic)
+    public async Task<ActionResult> CreateTopic(int courseId, CreateTopicModel topic)
     {
         await _courseService.CreateTopic(courseId, topic);
         return Ok();
@@ -66,14 +66,14 @@ public class CourseController : ControllerBase
 
     [HttpGet, Authorize]
     [Route("user/courses/{courseId}/topics")]
-    public async Task<ActionResult<IEnumerable<TopicRespModel>>> GetTopics(long courseId, [FromQuery] TopicFilter filter)
+    public async Task<ActionResult<IEnumerable<TopicRespModel>>> GetTopics(int courseId, [FromQuery] TopicFilter filter)
     {
         return Ok(await _courseService.GetTopics(courseId, filter));
     }
 
     [HttpPut, Authorize]
     [Route("user/courses/{courseId}/topics/{topicId}")]
-    public async Task<ActionResult> AddTopicToUser(long courseId, long topicId)
+    public async Task<ActionResult> AddTopicToUser(int courseId, int topicId)
     {
         await _courseService.EnableTopicInCourse(courseId, topicId);
         return NoContent();
@@ -81,7 +81,7 @@ public class CourseController : ControllerBase
 
     [HttpDelete, Authorize]
     [Route("user/courses/{courseId}/topics/{topicId}")]
-    public async Task<ActionResult> RemoveTopicFromUser(long courseId, long topicId)
+    public async Task<ActionResult> RemoveTopicFromUser(int courseId, int topicId)
     {
         await _courseService.DisableTopicInCourse(courseId, topicId);
         return NoContent();
@@ -89,7 +89,7 @@ public class CourseController : ControllerBase
 
     [HttpPut, Authorize]
     [Route("/user/courses/{courseId}/select-course")]
-    public async Task<ActionResult> SelectCourse(long courseId)
+    public async Task<ActionResult> SelectCourse(int courseId)
     {
         await _courseService.SelectCourse(courseId);
         return NoContent();

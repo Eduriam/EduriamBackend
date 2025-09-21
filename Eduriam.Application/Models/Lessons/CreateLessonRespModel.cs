@@ -7,13 +7,13 @@ namespace Eduriam.Application.Models.Lessons;
 [AutoMap(typeof(Lesson))]
 public class CreateLessonRespModel
 {
-    public long? Id { get; set; }
+    public int? Id { get; set; }
     public string? Name { get; set; }
     public string? Description { get; set; }
     public LessonType? Type { get; set; }
     public LessonLevel? Level { get; set; }
     public double? OrderOnMap { get; set; }
     public bool IsCustom { get; set; }
-    public long? CourseId { get; set; }
+    public int? CourseId { get; set; }
     public string? AuthorId { get; set; }
 }

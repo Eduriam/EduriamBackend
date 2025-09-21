@@ -4,7 +4,6 @@ using Eduriam.Data.Entities.Enums;
 
 namespace Eduriam.Application.Models.Lessons;
 
-[AutoMap(typeof(LessonFeedback), ReverseMap = true)]
 public class LessonFeedbackModel
 {
     public string? Text { get; set; }

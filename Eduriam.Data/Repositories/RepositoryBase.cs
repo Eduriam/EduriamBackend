@@ -8,8 +8,8 @@ namespace Eduriam.Data.Repositories;
 
 public class RepositoryBase<TEntity> : IRepositoryBase<TEntity> where TEntity : EntityBase
 {
-    protected readonly DataContext dataContext;
-    public RepositoryBase(DataContext _dataContext)
+    protected readonly AppDbContenxt dataContext;
+    public RepositoryBase(AppDbContenxt _dataContext)
     {
         dataContext = _dataContext;
     }
@@ -36,7 +36,7 @@ public class RepositoryBase<TEntity> : IRepositoryBase<TEntity> where TEntity : 
 
     }
 
-    public async Task<TEntity> GetById(long id)
+    public async Task<TEntity> GetById(int id)
     {
         return await dataContext.Set<TEntity>().FirstOrDefaultAsync(e => e.Id == id);
     }

@@ -13,17 +13,17 @@ namespace Eduriam.Data.Repositories;
 public class CourseRepository : RepositoryBase<Course>, ICourseRepository
 {
     private readonly IRoleGuard _roleGuard;
-    public CourseRepository(DataContext _dataContext, IRoleGuard roleGuard) : base(_dataContext)
+    public CourseRepository(AppDbContenxt _dataContext, IRoleGuard roleGuard) : base(_dataContext)
     {
         _roleGuard = roleGuard;
     }
 
-    private async Task<Course?> GetWithTopics(long courseId)
+    private async Task<Course?> GetWithTopics(int courseId)
     {
         return await dataContext.Set<Course>().Include(c => c.Topics).FirstOrDefaultAsync(e => e.Id == courseId);
     }
 
-    private async Task<Course?> GetWithUsers(long courseId)
+    private async Task<Course?> GetWithUsers(int courseId)
     {
         return await dataContext.Set<Course>().Include(c => c.Users).FirstOrDefaultAsync(e => e.Id == courseId);
     }
@@ -47,12 +47,12 @@ public class CourseRepository : RepositoryBase<Course>, ICourseRepository
 
     }
 
-    public async Task<Course?> GetWithFeaturedTopics(long courseId)
+    public async Task<Course?> GetWithFeaturedTopics(int courseId)
     {
         return await dataContext.Set<Course>().Include(c => c.Topics.Where(t => t.IsFeatured)).FirstOrDefaultAsync(e => e.Id == courseId);
     }
 
-    public async Task<Course> AddUser(long courseId)
+    public async Task<Course> AddUser(int courseId)
     {
         var course = await GetWithUsers(courseId);
         if (course != null)
@@ -65,7 +65,7 @@ public class CourseRepository : RepositoryBase<Course>, ICourseRepository
         else throw new InvalidIDException("Course does not exist.");
     }
 
-    public async Task<bool> IsEnrolled(long courseId)
+    public async Task<bool> IsEnrolled(int courseId)
     {
         var course = await GetWithUsers(courseId);
         if (course != null)
@@ -74,7 +74,7 @@ public class CourseRepository : RepositoryBase<Course>, ICourseRepository
         }
         else throw new InvalidIDException("Course does not exist.");
     }
-    public async Task AddTopic(long courseId, Topic topic)
+    public async Task AddTopic(int courseId, Topic topic)
     {
         var course = await GetWithTopics(courseId);
         if (course != null)
@@ -87,7 +87,7 @@ public class CourseRepository : RepositoryBase<Course>, ICourseRepository
         }
         else throw new InvalidIDException("Course does not exist.");
     }
-    public async Task<IEnumerable<Topic>> GetTopics(long courseId, TopicFilter filter)
+    public async Task<IEnumerable<Topic>> GetTopics(int courseId, TopicFilter filter)
     {
         var course = await GetWithTopics(courseId);
         if (course != null)
@@ -107,18 +107,18 @@ public class CourseRepository : RepositoryBase<Course>, ICourseRepository
         else throw new InvalidIDException("Course does not exist.");
     }
 
-    public async Task<IEnumerable<Topic>> GetTopics(long courseId)
+    public async Task<IEnumerable<Topic>> GetTopics(int courseId)
     {
         return await dataContext.Set<Course>().Include(c => c.Topics).Where(e => e.Id == courseId).SelectMany(c => c.Topics).ToListAsync();
     }
 
 
-    public async Task<IEnumerable<Lesson>> GetBuiltinLessons(long courseId)
+    public async Task<IEnumerable<Lesson>> GetBuiltinLessons(int courseId)
     {
         return await dataContext.Set<Course>().Include(c => c.Lessons).Where(e => e.Id == courseId).SelectMany(c => c.Lessons).Where(l => l.IsCustom == false).ToListAsync();
     }
 
-    public async Task<IEnumerable<Topic>> GetDefaultTopics(long courseId)
+    public async Task<IEnumerable<Topic>> GetDefaultTopics(int courseId)
     {
         var course = await GetWithTopics(courseId);
         if (course != null)
@@ -129,17 +129,17 @@ public class CourseRepository : RepositoryBase<Course>, ICourseRepository
         else throw new InvalidIDException("Course does not exist.");
     }
 
-    public async Task<IEnumerable<User>> GetUsersWithTopics(long courseId)
+    public async Task<IEnumerable<User>> GetUsersWithTopics(int courseId)
     {
         return await dataContext.Set<Course>().Where(e => e.Id == courseId).Include(c => c.Users).ThenInclude(u => u.Topics).SelectMany(c => c.Users).ToListAsync();
     }
 
-    public async Task<IEnumerable<User>> GetUsers(long courseId)
+    public async Task<IEnumerable<User>> GetUsers(int courseId)
     {
         return await dataContext.Set<Course>().Where(e => e.Id == courseId).Include(c => c.Users).SelectMany(c => c.Users).ToListAsync();
     }
 
-    public async Task<long> GetActiveLessonId(long courseId)
+    public async Task<int> GetActiveLessonId(int courseId)
     {
         var userId = _roleGuard.user.Id;
         var userCourse = await GetUserCourse(courseId);
@@ -175,7 +175,7 @@ public class CourseRepository : RepositoryBase<Course>, ICourseRepository
 
     }
 
-    public async Task<UserCourse> GetUserCourse(long courseId)
+    public async Task<UserCourse> GetUserCourse(int courseId)
     {
         var userId = _roleGuard.user.Id;
         var userCourse = await dataContext.Set<UserCourse>().Include(uc => uc.SelectedLesson).FirstOrDefaultAsync(e => e.CourseId == courseId && e.UserId == userId);
@@ -187,7 +187,7 @@ public class CourseRepository : RepositoryBase<Course>, ICourseRepository
         else throw new InvalidIDException("Course does not exist.");
     }
 
-    public async Task SelectCourse(long courseId)
+    public async Task SelectCourse(int courseId)
     {
         var course = await GetById(courseId);
         if (course != null)

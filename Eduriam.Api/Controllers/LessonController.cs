@@ -18,21 +18,21 @@ public class LessonController : ControllerBase
 
     [HttpPost, Authorize(Roles = "ADMIN")]
     [Route("courses/{courseId}/lessons")]
-    public async Task<ActionResult<CreateLessonRespModel>> CreateBuiltinLesson(CreateBuiltinLessonModel lessonModel, long courseId)
+    public async Task<ActionResult<CreateLessonRespModel>> CreateBuiltinLesson(CreateBuiltinLessonModel lessonModel, int courseId)
     {
         return Ok(await _lessonService.CreateBuiltinLesson(lessonModel, courseId));
     }
 
     [HttpPost, Authorize(Roles = "PREMIUM_USER,ADMIN")]
     [Route("user/courses/{courseId}/lessons")]
-    public async Task<ActionResult<CreateLessonRespModel>> CreateCustomLesson(CreateCustomLessonModel lessonModel, long courseId)
+    public async Task<ActionResult<CreateLessonRespModel>> CreateCustomLesson(CreateCustomLessonModel lessonModel, int courseId)
     {
         return Ok(await _lessonService.CreateCustomLesson(lessonModel, courseId));
     }
 
     [HttpPut, Authorize(Roles = "ADMIN")]
     [Route("topics/{topicId}/lessons/{lessonId}")]
-    public async Task<ActionResult> AddLessonToTopic(long topicId, long lessonId)
+    public async Task<ActionResult> AddLessonToTopic(int topicId, int lessonId)
     {
         await _lessonService.AddLessonToTopic(topicId, lessonId);
         return NoContent();
@@ -40,7 +40,7 @@ public class LessonController : ControllerBase
 
     [HttpDelete, Authorize(Roles = "ADMIN")]
     [Route("topics/{topicId}/lessons/{lessonId}")]
-    public async Task<ActionResult> RemoveLessonFromTopic(long topicId, long lessonId)
+    public async Task<ActionResult> RemoveLessonFromTopic(int topicId, int lessonId)
     {
         await _lessonService.RemoveLessonFromTopic(topicId, lessonId);
         return NoContent();
@@ -48,21 +48,21 @@ public class LessonController : ControllerBase
 
     [HttpGet, Authorize]
     [Route("user/courses/{courseId}/lessons")]
-    public async Task<ActionResult<IEnumerable<GetLessonBriefModel>>> GetLessons(long courseId, [FromQuery] LessonFilter filter)
+    public async Task<ActionResult<IEnumerable<GetLessonBriefModel>>> GetLessons(int courseId, [FromQuery] LessonFilter filter)
     {
         return Ok(await _lessonService.GetLessonsInCourse(courseId, filter));
     }
 
     [HttpGet, Authorize]
     [Route("user/courses/{courseId}/lessons/{lessonId}")]
-    public async Task<ActionResult<IEnumerable<GetLessonModel>>> GetLesson(long courseId, long lessonId)
+    public async Task<ActionResult<IEnumerable<GetLessonModel>>> GetLesson(int courseId, int lessonId)
     {
         return Ok(await _lessonService.GetLesson(courseId, lessonId));
     }
 
     [HttpPatch, Authorize]
     [Route("/user/courses/{courseId}/lessons/{lessonId}")]
-    public async Task<ActionResult<GetLessonModel>> ModifyLessonStatus(long courseId, long lessonId, LessonStatusModel lessonStatusModel)
+    public async Task<ActionResult<GetLessonModel>> ModifyLessonStatus(int courseId, int lessonId, LessonStatusModel lessonStatusModel)
     {
         await _lessonService.ModifyLessonStatus(courseId, lessonId, lessonStatusModel);
         return Ok(await _lessonService.GetLesson(courseId, lessonId));
@@ -70,7 +70,7 @@ public class LessonController : ControllerBase
 
     [HttpDelete, Authorize]
     [Route("/user/courses/{courseId}/lessons/{lessonId}")]
-    public async Task<ActionResult> DeleteCustomLesson(long courseId, long lessonId)
+    public async Task<ActionResult> DeleteCustomLesson(int courseId, int lessonId)
     {
         await _lessonService.DeleteCustomLesson(courseId, lessonId);
         return NoContent();
@@ -78,7 +78,7 @@ public class LessonController : ControllerBase
 
     [HttpPut, Authorize]
     [Route("/user/courses/{courseId}/lessons/{lessonId}")]
-    public async Task<ActionResult<GetLessonModel>> ModifyCustomLesson(long courseId, long lessonId, ModifyLessonModel modifyLessonModel)
+    public async Task<ActionResult<GetLessonModel>> ModifyCustomLesson(int courseId, int lessonId, ModifyLessonModel modifyLessonModel)
     {
         await _lessonService.ModifyCustomLesson(courseId, lessonId, modifyLessonModel);
         return Ok(await _lessonService.GetLesson(courseId, lessonId));
@@ -86,7 +86,7 @@ public class LessonController : ControllerBase
 
     [HttpPut, Authorize]
     [Route("user/courses/{courseId}/lessons/{lessonId}/feedback")]
-    public async Task<ActionResult<GetLessonModel>> ChangeFeedback(long courseId, long lessonId, LessonFeedbackModel feedbackModel)
+    public async Task<ActionResult<GetLessonModel>> ChangeFeedback(int courseId, int lessonId, LessonFeedbackModel feedbackModel)
     {
         await _lessonService.ChangeFeedback(courseId, lessonId, feedbackModel);
         return Ok(await _lessonService.GetLesson(courseId, lessonId));

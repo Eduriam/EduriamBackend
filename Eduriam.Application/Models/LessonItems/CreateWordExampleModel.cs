@@ -4,7 +4,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Eduriam.Application.Models.LessonItems;
 
-[AutoMap(typeof(WordExample), ReverseMap = true)]
 public class CreateWordExampleModel
 {
     [Required]

@@ -6,14 +6,18 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Eduriam.Data.Configs;
 
-public class ExerciseConfiguration : IEntityTypeConfiguration<Exercise>, IEntityTypeConfiguration<TextExercise>, IEntityTypeConfiguration<BuildWordExercise>, IEntityTypeConfiguration<FillInSentenceExercise>, IEntityTypeConfiguration<FillInTableExercise>, IEntityTypeConfiguration<ListeningExercise>, IEntityTypeConfiguration<ReadAloudExercise>, IEntityTypeConfiguration<ReadingExercise>, IEntityTypeConfiguration<RepeatAudioExercise>, IEntityTypeConfiguration<ShortListeningExercise>, IEntityTypeConfiguration<SpeechExercise>
+public class ExerciseConfiguration : IEntityTypeConfiguration<Exercise>, IEntityTypeConfiguration<TextExercise>,
+    IEntityTypeConfiguration<BuildWordExercise>, IEntityTypeConfiguration<FillInSentenceExercise>, IEntityTypeConfiguration<FillInTableExercise>,
+    IEntityTypeConfiguration<ListeningExercise>, IEntityTypeConfiguration<ReadAloudExercise>, IEntityTypeConfiguration<ReadingExercise>,
+    IEntityTypeConfiguration<RepeatAudioExercise>, IEntityTypeConfiguration<ShortListeningExercise>, IEntityTypeConfiguration<SpeechExercise>
 {
     public void Configure(EntityTypeBuilder<Exercise> builder)
     {
         builder.HasMany(e => e.LearningSteps)
-        .WithMany(l => l.Exercises)
-        .UsingEntity<LearningStepExercise>(l => l.HasOne(e => e.LearningStep).WithMany(e => e.LearningStepExercises), r => r.HasOne(e => e.Exercise).WithMany(e => e.LearningStepExercises));
+            .WithMany(l => l.Exercises)
+            .UsingEntity<LearningStepExercise>(l => l.HasOne(e => e.LearningStep).WithMany(e => e.LearningStepExercises), r => r.HasOne(e => e.Exercise).WithMany(e => e.LearningStepExercises));
     }
+
     public void Configure(EntityTypeBuilder<TextExercise> builder)
     { }
 
@@ -33,11 +37,14 @@ public class ExerciseConfiguration : IEntityTypeConfiguration<Exercise>, IEntity
         builder.Property(e => e.TableRows)
         .HasConversion(
             v => string.Join("|", v.Select(array => string.Join(",", array))),
-            v => v.Split('|', StringSplitOptions.RemoveEmptyEntries).Select(substring => substring.Split(',', StringSplitOptions.RemoveEmptyEntries)).ToArray());
+            v => v.Split('|', StringSplitOptions.RemoveEmptyEntries)
+                .Select(substring => substring.Split(',', StringSplitOptions.RemoveEmptyEntries)).ToArray());
         builder.Property(e => e.BlankCellCoords)
         .HasConversion(
             v => string.Join("|", v.Select(array => string.Join(",", array))),
-            v => v.Split('|', StringSplitOptions.RemoveEmptyEntries).Select(substring => substring.Split(',', StringSplitOptions.RemoveEmptyEntries)).ToArray().Select(innerArray => innerArray.Select(int.Parse).ToArray()).ToArray());
+            v => v.Split('|', StringSplitOptions.RemoveEmptyEntries)
+                .Select(substring => substring.Split(',', StringSplitOptions.RemoveEmptyEntries)).ToArray()
+                .Select(innerArray => innerArray.Select(int.Parse).ToArray()).ToArray());
     }
 
     public void Configure(EntityTypeBuilder<ReadAloudExercise> builder)

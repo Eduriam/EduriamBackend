@@ -13,7 +13,7 @@ namespace Eduriam.Data.Repositories;
 public class LessonItemRepository : RepositoryBase<LessonItem>, ILessonItemRepository
 {
     private readonly IRoleGuard _roleGuard;
-    public LessonItemRepository(DataContext _dataContext, IRoleGuard roleGuard) : base(_dataContext)
+    public LessonItemRepository(AppDbContenxt _dataContext, IRoleGuard roleGuard) : base(_dataContext)
     {
         _roleGuard = roleGuard;
     }
@@ -21,7 +21,7 @@ public class LessonItemRepository : RepositoryBase<LessonItem>, ILessonItemRepos
     public void AddWord(Word word)
     {
         dataContext.Set<Word>().Add(word);
-        word.Type = LessonType.VOCABULARY;
+        word.Type = LessonType.Vocabulary;
     }
 
     public void AddItem(LessonItem item)
@@ -29,14 +29,14 @@ public class LessonItemRepository : RepositoryBase<LessonItem>, ILessonItemRepos
         dataContext.Set<LessonItem>().Add(item);
     }
 
-    public async Task<IEnumerable<LessonItem>> GetNewInLessonOrdered(long lessonId)
+    public async Task<IEnumerable<LessonItem>> GetNewInLessonOrdered(int lessonId)
     {
         var lesson = await dataContext.Set<Lesson>().FirstOrDefaultAsync(l => l.Id == lessonId);
 
         if (lesson != null)
         {
             var userId = _roleGuard.user.Id;
-            var items = await dataContext.Set<LessonItem>().Include(li => li.Lessons).Where(li => li.Lessons.Contains(lesson)).SelectMany(li => li.UserLessonItems).Where(ul => ul.UserId == userId && ul.ItemState == LessonItemState.NEW).Select(ul => ul.LessonItem).Distinct().ToListAsync();
+            var items = await dataContext.Set<LessonItem>().Include(li => li.Lessons).Where(li => li.Lessons.Contains(lesson)).SelectMany(li => li.UserLessonItems).Where(ul => ul.UserId == userId && ul.ItemState == LessonItemState.New).Select(ul => ul.LessonItem).Distinct().ToListAsync();
             List<LessonItem> res = new();
             foreach (var item in items)
             {
@@ -48,13 +48,13 @@ public class LessonItemRepository : RepositoryBase<LessonItem>, ILessonItemRepos
         else throw new InvalidIDException("Lesson does not exist.");
     }
 
-    public async Task<IEnumerable<LessonItem>> GetOverdueToReviewInCourseOrdered(long courseId)
+    public async Task<IEnumerable<LessonItem>> GetOverdueToReviewInCourseOrdered(int courseId)
     {
         var course = dataContext.Set<Course>().Include(c => c.Lessons).ThenInclude(l => l.LessonItems).ThenInclude(li => li.UserLessonItems).Where(c => c.Id == courseId);
         if (course != null)
         {
             var userId = _roleGuard.user.Id;
-            var items = await course.SelectMany(c => c.Lessons).SelectMany(l => l.LessonItems).SelectMany(li => li.UserLessonItems).Where(ul => ul.UserId == userId && ul.ItemState == LessonItemState.REVIEW && ul.DateToReview <= DateTime.Now).Select(ul => ul.LessonItem).Distinct().ToListAsync();
+            var items = await course.SelectMany(c => c.Lessons).SelectMany(l => l.LessonItems).SelectMany(li => li.UserLessonItems).Where(ul => ul.UserId == userId && ul.ItemState == LessonItemState.Review && ul.DateToReview <= DateTime.Now).Select(ul => ul.LessonItem).Distinct().ToListAsync();
             List<LessonItem> res = new();
             foreach (var item in items)
             {
@@ -66,14 +66,14 @@ public class LessonItemRepository : RepositoryBase<LessonItem>, ILessonItemRepos
 
     }
 
-    public async Task<IEnumerable<LessonItem>> GetToReviewInLessonOrdered(long lessonId)
+    public async Task<IEnumerable<LessonItem>> GetToReviewInLessonOrdered(int lessonId)
     {
         var lesson = await dataContext.Set<Lesson>().FirstOrDefaultAsync(l => l.Id == lessonId);
 
         if (lesson != null)
         {
             var userId = _roleGuard.user.Id;
-            var items = await dataContext.Set<UserLessonItem>().Include(ul => ul.LessonItem).ThenInclude(li => li.Lessons).Where(ul => ul.UserId == userId && ul.ItemState == LessonItemState.REVIEW).Select(ul => ul.LessonItem).Where(li => li.Lessons.Contains(lesson)).Distinct().ToListAsync();
+            var items = await dataContext.Set<UserLessonItem>().Include(ul => ul.LessonItem).ThenInclude(li => li.Lessons).Where(ul => ul.UserId == userId && ul.ItemState == LessonItemState.Review).Select(ul => ul.LessonItem).Where(li => li.Lessons.Contains(lesson)).Distinct().ToListAsync();
             List<LessonItem> res = new();
             foreach (var item in items)
             {
@@ -84,17 +84,17 @@ public class LessonItemRepository : RepositoryBase<LessonItem>, ILessonItemRepos
         else throw new InvalidIDException("Lesson does not exist.");
     }
 
-    public async Task<Word?> GetWordById(long wordId)
+    public async Task<Word?> GetWordById(int wordId)
     {
        return await dataContext.Set<Word>().FirstOrDefaultAsync(e => e.Id == wordId);
     }
 
-    public async Task<Word?> GetWordWithExamples(long wordId)
+    public async Task<Word?> GetWordWithExamples(int wordId)
     {
         return await dataContext.Set<Word>().Include(w => w.Examples).FirstOrDefaultAsync(e => e.Id == wordId);
     }
 
-    public async Task<UserLessonItem> GetUserLessonItem (long itemId)
+    public async Task<UserLessonItem> GetUserLessonItem (int itemId)
     {
         var userId = _roleGuard.user.Id;
         var ul = await dataContext.Set<UserLessonItem>().FirstOrDefaultAsync(ul => ul.UserId == userId && ul.LessonItemId == itemId);
@@ -106,7 +106,7 @@ public class LessonItemRepository : RepositoryBase<LessonItem>, ILessonItemRepos
         else throw new InvalidIDException("Lesson item does not exist.");
     }
 
-    public async Task RemoveExercise(long lessonItemId, Exercise exercise)
+    public async Task RemoveExercise(int lessonItemId, Exercise exercise)
     {
         var item = await dataContext.Set<LessonItem>().Include(l => l.Exercises).FirstOrDefaultAsync(e => e.Id == lessonItemId);
         if (item != null)
@@ -122,19 +122,19 @@ public class LessonItemRepository : RepositoryBase<LessonItem>, ILessonItemRepos
         else throw new InvalidIDException("Lesson item does not exist.");
     }
 
-    private double GetOrderInLessonNotNull(long lessonId, long lessonItemId)
+    private double GetOrderInLessonNotNull(int lessonId, int lessonItemId)
     {
         var order = dataContext.Set<LessonItemLesson>().FirstOrDefault(lil => lil.LessonId == lessonId && lil.LessonItemId == lessonItemId).OrderInLesson;
         return order ?? double.MaxValue;
     }
 
-    private DateTime? GetDateToReview(long lessonItemId)
+    private DateTime? GetDateToReview(int lessonItemId)
     {
         var userId = _roleGuard.user.Id;
         return dataContext.Set<UserLessonItem>().FirstOrDefault(ul => ul.UserId == userId && ul.LessonItemId == lessonItemId).DateToReview;
     }
 
-    public async Task AddToUser(long lessonItemId, User user)
+    public async Task AddToUser(int lessonItemId, User user)
     {
         var lessonItem = await dataContext.Set<LessonItem>().Include(l => l.Users).FirstOrDefaultAsync(l => l.Id == lessonItemId);
         if (lessonItem != null)
@@ -145,13 +145,13 @@ public class LessonItemRepository : RepositoryBase<LessonItem>, ILessonItemRepos
         else throw new InvalidIDException("Lesson item does not exist.");
     }
 
-    public async Task<IEnumerable<UserLesson>> GetUserLessons(long lessonItemId)
+    public async Task<IEnumerable<UserLesson>> GetUserLessons(int lessonItemId)
     {
             var userId = _roleGuard.user.Id;
             return await dataContext.Set<LessonItem>().Where(li => li.Id == lessonItemId).SelectMany(li => li.Lessons).SelectMany(l => l.UserLessons).Include(l => l.Lesson).Where(ul => ul.UserId == userId).ToListAsync();
     }
 
-    public async Task<IEnumerable<Word>> GetVocabularyInCourse(long courseId, VocabularyFilter filter)
+    public async Task<IEnumerable<Word>> GetVocabularyInCourse(int courseId, VocabularyFilter filter)
     {
         var course = await GetById(courseId);
         if (course != null)
@@ -171,7 +171,7 @@ public class LessonItemRepository : RepositoryBase<LessonItem>, ILessonItemRepos
 
     }
 
-    public bool IsFavorite(long lessonItemId)
+    public bool IsFavorite(int lessonItemId)
     {
         var userId = _roleGuard.user.Id;
         var userLessonItem = dataContext.Set<UserLessonItem>().FirstOrDefault(e => e.LessonItemId == lessonItemId && e.UserId == userId);
@@ -184,7 +184,7 @@ public class LessonItemRepository : RepositoryBase<LessonItem>, ILessonItemRepos
         else throw new InvalidIDException("Lesson item does not exist.");
     }
 
-    public async Task<bool> WordInCourse(long wordId, long courseId)
+    public async Task<bool> WordInCourse(int wordId, int courseId)
     {
         var lessons = await dataContext.Set<Word>().Where(li => li.Id == wordId).SelectMany(li => li.Lessons).ToListAsync();
         foreach (var lesson in lessons)

@@ -19,13 +19,13 @@ public class UserService : IUserService
         _mapper = mapper;
     }
 
-    public async Task FollowUser(string userId)
+    public async Task FollowUser(int userId)
     {
         await _unitOfWork.UserRepository.Follow(userId);
         _unitOfWork.SaveChanges();
     }
 
-    public async Task UnfollowUser(string userId)
+    public async Task UnfollowUser(int userId)
     {
         await _unitOfWork.UserRepository.Unfollow(userId);
         _unitOfWork.SaveChanges();
@@ -41,7 +41,7 @@ public class UserService : IUserService
         return userModel;
     }
 
-    public async Task<IEnumerable<GetFollowerModel>> GetFollowing(string userId)
+    public async Task<IEnumerable<GetFollowerModel>> GetFollowing(int userId)
     {
         var users = await _unitOfWork.UserRepository.GetFollowing(userId);
         var userModels = _mapper.Map<List<GetFollowerModel>>(users);
@@ -53,7 +53,7 @@ public class UserService : IUserService
         return userModels;
     }
 
-    public async Task<IEnumerable<GetFollowerModel>> GetFollowers(string userId)
+    public async Task<IEnumerable<GetFollowerModel>> GetFollowers(int userId)
     {
         var users = await _unitOfWork.UserRepository.GetFollowers(userId);
         var userModels = _mapper.Map<List<GetFollowerModel>>(users);
@@ -114,7 +114,7 @@ public class UserService : IUserService
         return userModels;
     }
 
-    public async Task<GetUserPublicModel> GetUserPublicData(string userId)
+    public async Task<GetUserPublicModel> GetUserPublicData(int userId)
     {
         var user = await _unitOfWork.UserRepository.GetUserWithStatsAndFollowers(userId);
         if (user != null)

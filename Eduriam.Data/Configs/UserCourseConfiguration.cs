@@ -8,10 +8,9 @@ public class UserCourseConfiguration : IEntityTypeConfiguration<UserCourse>
 {
     public void Configure(EntityTypeBuilder<UserCourse> builder)
     {
-        builder
-        .HasOne(uc => uc.SelectedLesson)
-        .WithMany()
-        .HasForeignKey(uc => uc.SelectedLessonId)
-        .IsRequired(false);
+        builder.HasOne(uc => uc.SelectedLesson)
+            .WithMany()
+            .HasForeignKey(uc => uc.SelectedLessonId)
+            .IsRequired(false);
     }
 }

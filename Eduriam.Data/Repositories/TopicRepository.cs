@@ -13,12 +13,12 @@ public class TopicRepository : RepositoryBase<Topic>, ITopicRepository
 {
     private readonly IRoleGuard _roleGuard;
 
-    public TopicRepository(DataContext _dataContext, IRoleGuard roleGuard) : base(_dataContext)
+    public TopicRepository(AppDbContenxt _dataContext, IRoleGuard roleGuard) : base(_dataContext)
     {
         _roleGuard = roleGuard;
     }
 
-    public async Task<UserTopic> GetUserTopic(long topicId)
+    public async Task<UserTopic> GetUserTopic(int topicId)
     {
         var userId = _roleGuard.user.Id;
         var userTopic = await dataContext.Set<UserTopic>().Include(ut => ut.Topic).FirstOrDefaultAsync(e => e.TopicId == topicId && e.UserId == userId);
@@ -31,7 +31,7 @@ public class TopicRepository : RepositoryBase<Topic>, ITopicRepository
     }
 
 
-    public async Task<IEnumerable<UserTopic>> GetUserTopics(long topicId)
+    public async Task<IEnumerable<UserTopic>> GetUserTopics(int topicId)
     {
         return await dataContext.Set<UserTopic>().Include(ut => ut.Topic).Where(e => e.TopicId == topicId).ToListAsync();
     }
@@ -42,7 +42,7 @@ public class TopicRepository : RepositoryBase<Topic>, ITopicRepository
         return await FindByCondition(c => c.Users.Contains(_roleGuard.user));
     }
 
-    public async Task<bool> IsEnabled(long topicId)
+    public async Task<bool> IsEnabled(int topicId)
     {
         var topic = await dataContext.Set<Topic>().Include(t => t.Users).FirstOrDefaultAsync(t => t.Id == topicId);
         {
@@ -60,12 +60,12 @@ public class TopicRepository : RepositoryBase<Topic>, ITopicRepository
         }
     }
 
-    public async Task<Topic?> GetWithCourse(long topicId)
+    public async Task<Topic?> GetWithCourse(int topicId)
     {
         return await dataContext.Set<Topic>().Include(t => t.Course).FirstOrDefaultAsync(e => e.Id == topicId);
     }
 
-    public async Task<IEnumerable<UserLesson>> GetUserLessons(long topicId)
+    public async Task<IEnumerable<UserLesson>> GetUserLessons(int topicId)
     {
         var userId = _roleGuard.user.Id;
         var topic = await dataContext.Set<Topic>().Include(t => t.Lessons).ThenInclude(l => l.UserLessons).FirstOrDefaultAsync(e => e.Id == topicId);
@@ -78,7 +78,7 @@ public class TopicRepository : RepositoryBase<Topic>, ITopicRepository
 
     }
 
-    public async Task AddToSelf(long topicId)
+    public async Task AddToSelf(int topicId)
     {
         var topic = await dataContext.Set<Topic>().Include(t => t.Users).FirstOrDefaultAsync(t => t.Id == topicId);
         if (topic != null)

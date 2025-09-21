@@ -1,14 +1,11 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
+﻿namespace Eduriam.Data.Entities.Relations;
 
-namespace Eduriam.Data.Entities.Relations;
-
-[Table("UserCourse")]
 public class UserCourse : EntityBase
 {
-    public string UserId { get; set; }
-    public User User { get; set; } = null!;
-    public long CourseId { get; set; }
-    public Course Course { get; set; } = null!;
-    public Lesson? SelectedLesson { get; set; }
-    public long? SelectedLessonId { get; set; }
+    public int UserId { get; set; }
+    public virtual User User { get; set; } = default!;
+    public int CourseId { get; set; }
+    public Course Course { get; set; } = default!;
+    public int? SelectedLessonId { get; set; }
+    public virtual Lesson? SelectedLesson { get; set; }
 }

@@ -29,17 +29,17 @@ public class SubscriptionService : ISubscriptionService
         StripeConfiguration.ApiKey = _configuration.StripeApiKey;
         var user = await _unitOfWork.UserRepository.GetCurrentUserWithSubscription();
         CreateSubscriptionRespModel responseModel;
-        if (user.Subscription == null || user.Subscription.Status == SubscriptionStatus.INCOMPLETE_EXPIRED || user.Subscription.Status == SubscriptionStatus.CANCELED || user.Subscription.Status == SubscriptionStatus.UNPAID)
+        if (user.Subscription == null || user.Subscription.Status == SubscriptionStatus.Incomplete || user.Subscription.Status == SubscriptionStatus.Canceled || user.Subscription.Status == SubscriptionStatus.Unpaid)
         {
             
             responseModel = CreateNewSubscription(user);
         }
 
-        else if (user.Subscription.Status == SubscriptionStatus.TRIALING)
+        else if (user.Subscription.Status == SubscriptionStatus.Trialing)
         {
             responseModel = SubscribeDuringTrial(user);
         }
-        else if (user.Subscription.Status == SubscriptionStatus.PAUSED)
+        else if (user.Subscription.Status == SubscriptionStatus.Paused)
         {
             responseModel = ResumeAfterTrial(user);
         }
@@ -80,14 +80,10 @@ public class SubscriptionService : ISubscriptionService
         {
             var subscription = subscriptionService.Create(options);
             user.Subscription.StripeSubscriptionId = subscription.Id;
-            SubscriptionStatus status;
-            if (Enum.TryParse(subscription.Status.ToUpper(), out status))
-            {
-                user.Subscription.Status = status;
-            }
+            SubscriptionStatus status = ParseSubscriptionStatus(subscription.Status);
+            user.Subscription.Status = status;
 
             _unitOfWork.SaveChanges();
-
         }
         catch (StripeException)
         {
@@ -115,7 +111,7 @@ public class SubscriptionService : ISubscriptionService
 
             var subscription = service.Update(user.Subscription.StripeSubscriptionId, options);
             user.Subscription.StripeSubscriptionId = subscription.Id;
-            user.Subscription.Status = SubscriptionStatus.SCHEDULED_TO_CANCEL;
+            user.Subscription.Status = SubscriptionStatus.ScheduledToCancel;
 
             _unitOfWork.SaveChanges();
             return new GetSubscriptionModel { Status = user.Subscription.Status, CurrentPeriodEnd = subscription.CurrentPeriodEnd };
@@ -142,19 +138,17 @@ public class SubscriptionService : ISubscriptionService
     public async Task UpdateStatus(Stripe.Subscription subscription)
     {
         var user = await _unitOfWork.UserRepository.GetUserByStripeSubscriptionId(subscription.Id);
-        if (user.Subscription.Status == SubscriptionStatus.SCHEDULED_TO_CANCEL && subscription.Status != "canceled")
+        if (user.Subscription.Status == SubscriptionStatus.ScheduledToCancel && subscription.Status != "canceled")
             return;
-        SubscriptionStatus status;
-        if (Enum.TryParse(subscription.Status.ToUpper(), out status))
-        {
-            user.Subscription.Status = status;
-        }
-        if (status == SubscriptionStatus.ACTIVE || status == SubscriptionStatus.TRIALING)
+        SubscriptionStatus status = ParseSubscriptionStatus(subscription.Status);
+        user.Subscription.Status = status;
+        
+        if (status == SubscriptionStatus.Active || status == SubscriptionStatus.Trialing)
         {
             await _unitOfWork.UserManager.AddToRoleAsync(user, "PREMIUM_USER");
             await _unitOfWork.UserManager.RemoveFromRoleAsync(user, "USER");
         }
-        else if (status == SubscriptionStatus.UNPAID || status == SubscriptionStatus.CANCELED || status == SubscriptionStatus.PAUSED)
+        else if (status == SubscriptionStatus.Unpaid || status == SubscriptionStatus.Canceled || status == SubscriptionStatus.Paused)
         {
             await _unitOfWork.UserManager.RemoveFromRoleAsync(user, "PREMIUM_USER");
             await _unitOfWork.UserManager.AddToRoleAsync(user, "USER");
@@ -190,7 +184,7 @@ public class SubscriptionService : ISubscriptionService
         try
         {
             var subscription = service.Create(options);
-            CreateSubscriptionRespModel resp = new();
+            CreateSubscriptionRespModel resp;
             if (subscription.PendingSetupIntent != null)
             {
                 resp = new CreateSubscriptionRespModel
@@ -208,11 +202,9 @@ public class SubscriptionService : ISubscriptionService
                 };
             }
             user.Subscription.StripeSubscriptionId = subscription.Id;
-            SubscriptionStatus status;
-            if (Enum.TryParse(subscription.Status.ToUpper(), out status))
-            {
-                user.Subscription.Status = status;
-            }
+            SubscriptionStatus status = ParseSubscriptionStatus(subscription.Status);
+            user.Subscription.Status = status;
+            
             return resp;
         }
         catch (StripeException)
@@ -242,11 +234,9 @@ public class SubscriptionService : ISubscriptionService
                 };
             }
             user.Subscription.StripeSubscriptionId = subscription.Id;
-            SubscriptionStatus status;
-            if (Enum.TryParse(subscription.Status.ToUpper(), out status))
-            {
-                user.Subscription.Status = status;
-            }
+            SubscriptionStatus status = ParseSubscriptionStatus(subscription.Status);
+            user.Subscription.Status = status;
+            
             return resp;
         }
         else throw new MyBadException("Failed to load your trialing subscription.");
@@ -284,11 +274,9 @@ public class SubscriptionService : ISubscriptionService
                     };
                 }
                 user.Subscription.StripeSubscriptionId = subscription.Id;
-                SubscriptionStatus status;
-                if (Enum.TryParse(subscription.Status.ToUpper(), out status))
-                {
-                    user.Subscription.Status = status;
-                }
+                SubscriptionStatus status = ParseSubscriptionStatus(subscription.Status);
+                user.Subscription.Status = status;
+                
                 return resp;
             }
             else throw new MyBadException("Failed to load your trialed subscription.");
@@ -310,5 +298,21 @@ public class SubscriptionService : ISubscriptionService
         var service = new CustomerService();
         var customer = service.Create(options);
         return customer.Id;
+    }
+
+    private SubscriptionStatus ParseSubscriptionStatus(string stripeStatus)
+    {
+        return stripeStatus.ToLower() switch
+        {
+            "trialing" => SubscriptionStatus.Trialing,
+            "incomplete" => SubscriptionStatus.Incomplete,
+            "incomplete_expired" => SubscriptionStatus.IncompleteExpired,
+            "active" => SubscriptionStatus.Active,
+            "past_due" => SubscriptionStatus.PastDue,
+            "canceled" => SubscriptionStatus.Canceled,
+            "unpaid" => SubscriptionStatus.Unpaid,
+            "paused" => SubscriptionStatus.Paused,
+            _ => throw new ArgumentException($"Unknown subscription status: {stripeStatus}")
+        };
     }
 }

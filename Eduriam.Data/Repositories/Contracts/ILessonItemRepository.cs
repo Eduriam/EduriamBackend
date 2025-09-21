@@ -8,16 +8,16 @@ public interface ILessonItemRepository : IRepositoryBase<LessonItem>
 {
     void AddWord(Word word);
     void AddItem(LessonItem item);
-    Task<IEnumerable<LessonItem>> GetNewInLessonOrdered(long lessonId);
-    Task<IEnumerable<LessonItem>> GetOverdueToReviewInCourseOrdered(long courseId);
-    Task<IEnumerable<LessonItem>> GetToReviewInLessonOrdered(long lessonId);
-    Task<Word?> GetWordById(long wordId);
-    Task<Word?> GetWordWithExamples(long wordId);
-    Task<UserLessonItem> GetUserLessonItem(long itemId);
-    Task RemoveExercise(long lessonItemId, Exercise exercise);
-    Task AddToUser(long lessonItemId, User user);
-    Task<IEnumerable<UserLesson>> GetUserLessons(long lessonItemId);
-    Task<IEnumerable<Word>> GetVocabularyInCourse(long courseId, VocabularyFilter filter);
-    Task<bool> WordInCourse(long wordId, long courseId);
-    bool IsFavorite(long lessonItemId);
+    Task<IEnumerable<LessonItem>> GetNewInLessonOrdered(int lessonId);
+    Task<IEnumerable<LessonItem>> GetOverdueToReviewInCourseOrdered(int courseId);
+    Task<IEnumerable<LessonItem>> GetToReviewInLessonOrdered(int lessonId);
+    Task<Word?> GetWordById(int wordId);
+    Task<Word?> GetWordWithExamples(int wordId);
+    Task<UserLessonItem> GetUserLessonItem(int itemId);
+    Task RemoveExercise(int lessonItemId, Exercise exercise);
+    Task AddToUser(int lessonItemId, User user);
+    Task<IEnumerable<UserLesson>> GetUserLessons(int lessonItemId);
+    Task<IEnumerable<Word>> GetVocabularyInCourse(int courseId, VocabularyFilter filter);
+    Task<bool> WordInCourse(int wordId, int courseId);
+    bool IsFavorite(int lessonItemId);
 }

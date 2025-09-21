@@ -11,7 +11,7 @@ public class ExerciseRepository : RepositoryBase<Exercise>, IExerciseRepository
 {
     private readonly IRoleGuard _roleGuard;
 
-    public ExerciseRepository(DataContext _dataContext, IRoleGuard roleGuard) : base(_dataContext)
+    public ExerciseRepository(AppDbContenxt _dataContext, IRoleGuard roleGuard) : base(_dataContext)
     {
         _roleGuard = roleGuard;
     }
@@ -21,7 +21,7 @@ public class ExerciseRepository : RepositoryBase<Exercise>, IExerciseRepository
         dataContext.Set<Exercise>().Add(exercise);
     }
 
-    public async Task<IEnumerable<Exercise>> GetFromStep(long stepId)
+    public async Task<IEnumerable<Exercise>> GetFromStep(int stepId)
     {
         var step = await dataContext.Set<LearningStep>().Include(s => s.Exercises).FirstOrDefaultAsync(s => s.Id == stepId);
         if (step != null)
@@ -35,7 +35,7 @@ public class ExerciseRepository : RepositoryBase<Exercise>, IExerciseRepository
 
     }
 
-    public async Task<IEnumerable<Exercise>> GetRandomFromItem(long itemId, int numberOfExercises)
+    public async Task<IEnumerable<Exercise>> GetRandomFromItem(int itemId, int numberOfExercises)
     {
         var item = await dataContext.Set<LessonItem>().Include(l => l.Exercises).FirstOrDefaultAsync(l => l.Id == itemId);
         if (item != null)

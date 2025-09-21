@@ -3,8 +3,7 @@
 namespace Eduriam.Data.Entities;
 
 public abstract class EntityBase
-
 {
     [Key]
-    public long Id { get; set; }
+    public int Id { get; set; }
 }

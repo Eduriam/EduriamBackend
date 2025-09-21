@@ -3,10 +3,9 @@ using Eduriam.Data.Entities;
 
 namespace Eduriam.Application.Models.LessonItems;
 
-[AutoMap(typeof(Word))]
 public class CreateWordRespModel
 {
-    public long Id { get; set; }
+    public int Id { get; set; }
     public string? NameL1 { get; set; }
     public string? NameL2 { get; set; }
     public string? Description { get; set; }
