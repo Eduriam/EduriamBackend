@@ -1,5 +1,4 @@
 ﻿using Eduriam.Data.Entities.Enums;
-using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Eduriam.Data.Entities;
 

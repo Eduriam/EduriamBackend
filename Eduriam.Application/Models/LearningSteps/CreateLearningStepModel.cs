@@ -1,5 +1,3 @@
-using AutoMapper.Configuration.Annotations;
-
 namespace Eduriam.Application.Models.LearningSteps;
 
 public class CreateLearningStepModel

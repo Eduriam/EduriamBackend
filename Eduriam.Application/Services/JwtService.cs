@@ -1,7 +1,6 @@
 ﻿using Eduriam.Application.Options;
 using Eduriam.Application.Services.Contracts;
 using Eduriam.Data.Entities;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;

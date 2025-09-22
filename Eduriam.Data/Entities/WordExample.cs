@@ -1,6 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
-
-namespace Eduriam.Data.Entities;
+﻿namespace Eduriam.Data.Entities;
 
 public class WordExample : EntityBase
 {
