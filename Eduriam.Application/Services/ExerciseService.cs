@@ -22,15 +22,18 @@ public class ExerciseService(IExerciseRepository exerciseRepository, ILessonItem
         learningStep.LessonItem = lessonItem;
         await dbContext.SaveChangesAsync();
 
-        foreach (var exerciseModel in createLearningStepModel.ExercisesId)
+        if (createLearningStepModel.ExercisesId is not null)
         {
-            var exercise = await exerciseRepository.GetById(exerciseModel.Id)
-                ?? throw new InvalidIdException($"Exercise {exerciseModel.Id} does not exist.");
+            foreach (var exerciseId in createLearningStepModel.ExercisesId.Select(exerciseModel => exerciseModel.Id))
+            {
+                var exercise = await exerciseRepository.GetById(exerciseId)
+                    ?? throw new InvalidIdException($"Exercise {exerciseId} does not exist.");
 
-            if (exercise.LessonItemId != lessonItemId)
-                throw new LessonItemMismatchException(null);
+                if (exercise.LessonItemId != lessonItemId)
+                    throw new LessonItemMismatchException(null);
 
-            await learningStepRepository.AddExercise(learningStep.Id, exercise);
+                await learningStepRepository.AddExercise(learningStep.Id, exercise);
+            }
         }
 
         await dbContext.SaveChangesAsync();

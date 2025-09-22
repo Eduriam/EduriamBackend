@@ -53,7 +53,7 @@ public class LessonService(ILessonRepository lessonRepository, ICourseRepository
 
     public async Task<CreateLessonRespModel> CreateCustomLesson(CreateCustomLessonModel customLessonModel, int courseId)
     {
-        var course = await courseRepository.GetById(courseId) 
+        var course = await courseRepository.GetById(courseId)
             ?? throw new InvalidIdException("Course does not exist.");
 
         if (!await courseRepository.IsEnrolled(courseId))
@@ -68,18 +68,21 @@ public class LessonService(ILessonRepository lessonRepository, ICourseRepository
         await dbContext.SaveChangesAsync();
 
         var userLesson = await lessonRepository.GetUserLesson(lesson.Id);
-        
-        foreach (var itemModel in customLessonModel.Items)
-        {
-            var word = await lessonItemRepository.GetWordById(itemModel.Id) 
-                ?? throw new InvalidIdException($"Word {itemModel.Id} does not exist.");
 
-            if (await lessonRepository.AddLessonItem(lesson.Id, word))
+        if (customLessonModel.Items != null)
+        {
+            foreach (var itemId in customLessonModel.Items.Select(itemModel => itemModel.Id))
             {
-                var userItem = await lessonItemRepository.GetUserLessonItem(word.Id);
-                if (userItem?.ItemState == LessonItemState.Review)
+                var word = await lessonItemRepository.GetWordById(itemId)
+                    ?? throw new InvalidIdException($"Word {itemId} does not exist.");
+
+                if (await lessonRepository.AddLessonItem(lesson.Id, word))
                 {
-                    userLesson.ItemsDone++;
+                    var userItem = await lessonItemRepository.GetUserLessonItem(word.Id);
+                    if (userItem?.ItemState == LessonItemState.Review)
+                    {
+                        userLesson.ItemsDone++;
+                    }
                 }
             }
         }
