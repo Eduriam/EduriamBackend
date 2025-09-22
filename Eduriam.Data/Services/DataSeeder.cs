@@ -9,7 +9,8 @@ static internal class DataSeeder
         => SeedRoles(builder);
 
     private static void SeedRoles(ModelBuilder builder)
-        => builder.Entity<Role>().HasData(
+        => builder.Entity<Role>()
+            .HasData(
                 new Role
                 {
                     Id = 1,

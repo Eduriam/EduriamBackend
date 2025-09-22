@@ -10,7 +10,7 @@ public class LearningStepRepository(AppDbContenxt _dataContext) : RepositoryBase
 {
     public async Task AddExercise(int stepId, Exercise exercise)
     {
-        var step = await _dataContext.Set<LearningStep>()
+        var step = await _dbContext.Set<LearningStep>()
             .Include(l => l.Exercises)
             .FirstOrDefaultAsync(e => e.Id == stepId);
 
