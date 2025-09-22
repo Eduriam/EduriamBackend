@@ -7,7 +7,7 @@ namespace Eduriam.Application.Services.Contracts;
 
 public interface ICourseService
 {
-    void CreateCourse(Course createCourseModel);
+    Task CreateCourse(Course createCourseModel);
     public Task<IEnumerable<GetCourseModel>> GetCourses(CourseFilter filter);
     public Task<IEnumerable<GetCourseModel>> GetUserCourses();
     public Task CreateTopic(int id, CreateTopicModel createTopicModel);
