@@ -17,19 +17,19 @@ public class User : IdentityUser<int>
     public string? RefreshToken { get; set; }
     public DateTime? RefreshTokenExpirationDate { get; set; }
     public virtual Subscription? Subscription { get; set; }
-    public virtual List<User> Following { get; set; } = new();
-    public virtual List<User> Followers { get; set; } = new();
-    public virtual List<Course> Courses { get; set; } = new();
-    public virtual List<UserCourse> UserCourses { get; set; } = new();
+    public virtual List<User> Following { get; set; } = [];
+    public virtual List<User> Followers { get; set; } = [];
+    public virtual List<Course> Courses { get; set; } = [];
+    public virtual List<UserCourse> UserCourses { get; set; } = [];
     public int? SelectedCourseId { get; set; }
     public virtual Course? SelectedCourse { get; set; }
-    public virtual List<Topic> Topics { get; set; } = new();
-    public virtual List<UserTopic> UserTopics { get; set; } = new();
-    public virtual List<Lesson> Lessons { get; set; } = new();
-    public virtual List<UserLesson> UserLessons { get; set; } = new();
-    public virtual List<Lesson> LessonsCreated { get; set; } = new();
-    public virtual List<LessonItem> LessonItems { get; set; } = new();
-    public virtual List<UserLessonItem> UserLessonItems { get; set; } = new();
-    public virtual List<LearningStat> LearningStats { get; set; } = new();
+    public virtual List<Topic> Topics { get; set; } = [];
+    public virtual List<UserTopic> UserTopics { get; set; } = [];
+    public virtual List<Lesson> Lessons { get; set; } =     [];
+    public virtual List<UserLesson> UserLessons { get; set; } = []  ;
+    public virtual List<Lesson> LessonsCreated { get; set; } = [];
+    public virtual List<LessonItem> LessonItems { get; set; } = [];
+    public virtual List<UserLessonItem> UserLessonItems { get; set; } = [];
+    public virtual List<LearningStat> LearningStats { get; set; } = [];
 
 }
