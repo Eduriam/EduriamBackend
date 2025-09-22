@@ -12,7 +12,7 @@ public class TopicRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) : 
 {
     public async Task<UserTopic> GetUserTopic(int topicId)
     {
-        var userTopic = await _dataContext.Set<UserTopic>()
+        var userTopic = await _dbContext.Set<UserTopic>()
             .Include(ut => ut.Topic)
             .FirstOrDefaultAsync(e => e.TopicId == topicId && e.UserId == roleGuard.user.Id);
 
@@ -20,7 +20,7 @@ public class TopicRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) : 
     }
 
     public async Task<IEnumerable<UserTopic>> GetUserTopics(int topicId)
-        => await _dataContext.Set<UserTopic>()
+        => await _dbContext.Set<UserTopic>()
             .Include(ut => ut.Topic)
             .Where(e => e.TopicId == topicId)
             .ToListAsync();
@@ -30,7 +30,7 @@ public class TopicRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) : 
 
     public async Task<bool> IsEnabled(int topicId)
     {
-        var topic = await _dataContext.Set<Topic>()
+        var topic = await _dbContext.Set<Topic>()
             .Include(t => t.Users)
             .FirstOrDefaultAsync(t => t.Id == topicId)
                 ?? throw new InvalidIDException("Topic does not exist.");
@@ -43,13 +43,13 @@ public class TopicRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) : 
     }
 
     public async Task<Topic?> GetWithCourse(int topicId)
-        => await _dataContext.Set<Topic>()
+        => await _dbContext.Set<Topic>()
             .Include(t => t.Course)
             .FirstOrDefaultAsync(e => e.Id == topicId);
 
     public async Task<IEnumerable<UserLesson>> GetUserLessons(int topicId)
     {
-        var topic = await _dataContext.Set<Topic>()
+        var topic = await _dbContext.Set<Topic>()
             .Include(t => t.Lessons)
             .ThenInclude(l => l.UserLessons)
             .FirstOrDefaultAsync(e => e.Id == topicId)
@@ -64,7 +64,7 @@ public class TopicRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) : 
 
     public async Task AddToSelf(int topicId)
     {
-        var topic = await _dataContext.Set<Topic>()
+        var topic = await _dbContext.Set<Topic>()
             .Include(t => t.Users)
             .FirstOrDefaultAsync(t => t.Id == topicId)
                 ?? throw new InvalidIDException("Topic does not exist.");
@@ -74,13 +74,13 @@ public class TopicRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) : 
     }
 
     public async Task<IEnumerable<Topic>> GetTopicsFromCourse(int courseId)
-        => await _dataContext.Set<Topic>()
+        => await _dbContext.Set<Topic>()
             .Where(t => t.CourseId == courseId && t.Users.Any(u => u.Id == roleGuard.user.Id))
             .ToListAsync();
 
     public async Task<Topic> GetForUser(int topicId)
     {
-        var topic = await _dataContext.Set<Topic>()
+        var topic = await _dbContext.Set<Topic>()
             .Include(t => t.Users)
             .FirstOrDefaultAsync(t => t.Id == topicId)
                 ?? throw new InvalidIDException("Topic does not exist.");
@@ -99,7 +99,7 @@ public class TopicRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) : 
 
     public async Task EnableOwn(int topicId)
     {
-        var userTopic = await _dataContext.Set<UserTopic>()
+        var userTopic = await _dbContext.Set<UserTopic>()
             .FirstOrDefaultAsync(ut => ut.TopicId == topicId && ut.UserId == roleGuard.user.Id)
                 ?? throw new InvalidIDException("Topic does not exist or you don't have access to it.");
 
@@ -108,7 +108,7 @@ public class TopicRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) : 
 
     public async Task DisableOwn(int topicId)
     {
-        var userTopic = await _dataContext.Set<UserTopic>()
+        var userTopic = await _dbContext.Set<UserTopic>()
             .FirstOrDefaultAsync(ut => ut.TopicId == topicId && ut.UserId == roleGuard.user.Id)
                 ?? throw new InvalidIDException("Topic does not exist or you don't have access to it.");
 
