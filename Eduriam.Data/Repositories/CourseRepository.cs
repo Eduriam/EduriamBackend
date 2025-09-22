@@ -185,7 +185,8 @@ public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
         
         foreach (var lesson in lessons)
         {
-            var userLesson = await _dbContext.Set<UserLesson>().FirstOrDefaultAsync(ul => ul.LessonId == lesson.Id && ul.UserId == userId);
+            var userLesson = await _dbContext.Set<UserLesson>()
+                .FirstOrDefaultAsync(ul => ul.LessonId == lesson.Id && ul.UserId == userId);
             if (userLesson is null)
             {
                 _dbContext.Set<UserLesson>().Add(new UserLesson 
@@ -202,20 +203,21 @@ public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
 
     public async Task InitLessonItemsInCourse(int courseId)
     {
-        var lessonItems = await _dbContext.Set<LessonItem>()
+        var lessonItemIds = await _dbContext.Set<LessonItem>()
             .Where(li => li.Lessons.Any(l => l.CourseId == courseId))
+            .Select(li => li.Id)
             .ToListAsync();
         var userId = roleGuard.User.Id;
-        
-        foreach (var item in lessonItems)
+
+        foreach (var itemId in lessonItemIds)
         {
             var userLessonItem = await _dbContext.Set<UserLessonItem>()
-                .FirstOrDefaultAsync(uli => uli.LessonItemId == item.Id && uli.UserId == userId);
+                .FirstOrDefaultAsync(uli => uli.LessonItemId == itemId && uli.UserId == userId);
             if (userLessonItem == null)
             {
-                _dbContext.Set<UserLessonItem>().Add(new UserLessonItem 
-                { 
-                    LessonItemId = item.Id, 
+                _dbContext.Set<UserLessonItem>().Add(new UserLessonItem
+                {
+                    LessonItemId = itemId,
                     UserId = userId,
                     ItemState = Entities.Enums.LessonItemState.New,
                     Easiness = 2.5,
@@ -234,7 +236,9 @@ public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
         
         foreach (var topic in topics)
         {
-            var userTopic = await _dbContext.Set<UserTopic>().FirstOrDefaultAsync(ut => ut.TopicId == topic.Id && ut.UserId == userId);
+            var userTopic = await _dbContext.Set<UserTopic>()
+                .FirstOrDefaultAsync(ut => ut.TopicId == topic.Id && ut.UserId == userId);
+
             if (userTopic == null)
             {
                 _dbContext.Set<UserTopic>().Add(new UserTopic 
