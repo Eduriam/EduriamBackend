@@ -9,63 +9,44 @@ using Eduriam.Data.Repositories.Contracts;
 
 namespace Eduriam.Application.Services;
 
-public class ExerciseService : IExerciseService
+public class ExerciseService(IExerciseRepository exerciseRepository, ILessonItemRepository lessonItemRepository,
+    ILearningStepRepository learningStepRepository, AppDbContenxt dbContext, IMapper mapper) : IExerciseService
 {
-    private readonly IExerciseRepository _exerciseRepository;
-    private readonly ILessonItemRepository _lessonItemRepository;
-    private readonly ILearningStepRepository _learningStepRepository;
-    private readonly AppDbContenxt _dbContext;
-    private readonly IMapper _mapper;
-
-    public ExerciseService(IExerciseRepository exerciseRepository, ILessonItemRepository lessonItemRepository, ILearningStepRepository learningStepRepository, AppDbContenxt dbContext, IMapper mapper)
-    {
-        _exerciseRepository = exerciseRepository;
-        _lessonItemRepository = lessonItemRepository;
-        _learningStepRepository = learningStepRepository;
-        _dbContext = dbContext;
-        _mapper = mapper;
-    }
-
     public async Task<LearningStep> CreateLearningStep(CreateLearningStepModel createLearningStepModel, int lessonItemId)
     {
-        var lessonItem = await _lessonItemRepository.GetById(lessonItemId);
-        if (lessonItem != null)
+        var lessonItem = await lessonItemRepository.GetById(lessonItemId)
+            ?? throw new InvalidIdException("Lesson item does not exist.");
+
+        var learningStep = mapper.Map<LearningStep>(createLearningStepModel);
+        learningStepRepository.Add(learningStep);
+        learningStep.LessonItem = lessonItem;
+        await dbContext.SaveChangesAsync();
+
+        foreach (var exerciseModel in createLearningStepModel.ExercisesId)
         {
-            var learningStep = _mapper.Map<LearningStep>(createLearningStepModel);
-            _learningStepRepository.Add(learningStep);
-            learningStep.LessonItem = lessonItem;
-            _dbContext.SaveChanges();
-            foreach (var exerciseModel in createLearningStepModel.ExercisesId)
-            {
-                var exercise = await _exerciseRepository.GetById(exerciseModel.Id);
-                if (exercise != null)
-                {
-                    if (exercise.LessonItemId == lessonItemId)
-                    {
-                        await _learningStepRepository.AddExercise(learningStep.Id, exercise);
-                    }
-                    else throw new LessonItemMismatchException(null);
-                }
-                else throw new InvalidIdException("Exercise " + exerciseModel.Id + " does not exist.");
-            }
-            _dbContext.SaveChanges();
-            return learningStep;
+            var exercise = await exerciseRepository.GetById(exerciseModel.Id)
+                ?? throw new InvalidIdException($"Exercise {exerciseModel.Id} does not exist.");
+
+            if (exercise.LessonItemId != lessonItemId)
+                throw new LessonItemMismatchException(null);
+
+            await learningStepRepository.AddExercise(learningStep.Id, exercise);
         }
-        else throw new InvalidIdException("Lesson item does not exist.");
+
+        await dbContext.SaveChangesAsync();
+        return learningStep;
     }
 
     public async Task<Exercise> CreateExercise(CreateExerciseModel exerciseModel, int lessonItemId)
     {
-        var lessonItem = await _lessonItemRepository.GetById(lessonItemId);
-        if (lessonItem != null)
-        {
-            var exercise = _mapper.Map<CreateExerciseModel, Exercise>(exerciseModel);
-            _exerciseRepository.AddExercise(exercise);
-            exercise.LessonItem = lessonItem;
-            _dbContext.SaveChanges();
-            return exercise;
-        }
-        else throw new InvalidIdException("Lesson item does not exist.");
-    }
+        var lessonItem = await lessonItemRepository.GetById(lessonItemId)
+            ?? throw new InvalidIdException("Lesson item does not exist.");
 
+        var exercise = mapper.Map<CreateExerciseModel, Exercise>(exerciseModel);
+        exerciseRepository.AddExercise(exercise);
+        exercise.LessonItem = lessonItem;
+        await dbContext.SaveChangesAsync();
+
+        return exercise;
+    }
 }
