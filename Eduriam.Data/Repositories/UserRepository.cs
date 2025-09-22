@@ -32,17 +32,17 @@ public class UserRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) : I
         => await dataContext.Set<User>()
             .Include(u => u.SelectedCourse)
             .FirstOrDefaultAsync(e => e.Id == userId)
-                ?? throw new InvalidIDException("User does not exist.");
+                ?? throw new InvalidIdException("User does not exist.");
 
     public async Task Follow(int userId)
     {
         if (userId == roleGuard.User.Id)
-            throw new InvalidIDException("You cannot follow yourself.");
+            throw new InvalidIdException("You cannot follow yourself.");
 
         var userToFollow = await dataContext.Set<User>()
             .Include(u => u.Followers)
             .FirstOrDefaultAsync(e => e.Id == userId)
-                ?? throw new InvalidIDException("User does not exist.");
+                ?? throw new InvalidIdException("User does not exist.");
 
         userToFollow.Followers.Add(roleGuard.User);
     }
@@ -52,7 +52,7 @@ public class UserRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) : I
         var userToUnfollow = await dataContext.Set<User>()
             .Include(u => u.Followers)
             .FirstOrDefaultAsync(e => e.Id == userId)
-                ?? throw new InvalidIDException("User does not exist.");
+                ?? throw new InvalidIdException("User does not exist.");
 
         userToUnfollow.Followers.Remove(roleGuard.User);
     }
@@ -62,7 +62,7 @@ public class UserRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) : I
         var user = await dataContext.Set<User>()
             .Include(u => u.Following)
             .FirstOrDefaultAsync(e => e.Id == userId)
-                ?? throw new InvalidIDException("User does not exist.");
+                ?? throw new InvalidIdException("User does not exist.");
 
         return user.Following;
     }
@@ -72,7 +72,7 @@ public class UserRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) : I
         var user = await dataContext.Set<User>()
             .Include(u => u.Followers)
             .FirstOrDefaultAsync(e => e.Id == userId)
-            ?? throw new InvalidIDException("User does not exist.");
+            ?? throw new InvalidIdException("User does not exist.");
 
         return user.Followers.Contains(roleGuard.User);
     }
@@ -82,7 +82,7 @@ public class UserRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) : I
         var user = await dataContext.Set<User>()
             .Include(u => u.Followers)
             .FirstOrDefaultAsync(e => e.Id == userId)
-                ?? throw new InvalidIDException("User does not exist.");
+                ?? throw new InvalidIdException("User does not exist.");
 
         return user.Followers;
     }

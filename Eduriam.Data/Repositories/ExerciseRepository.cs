@@ -17,7 +17,7 @@ public class ExerciseRepository(AppDbContenxt dataContext) : RepositoryBase<Exer
         var step = await _dbContext.Set<LearningStep>()
             .Include(s => s.Exercises)
             .FirstOrDefaultAsync(s => s.Id == stepId)
-                ?? throw new InvalidIDException("Learning step does not exist.");
+                ?? throw new InvalidIdException("Learning step does not exist.");
         
         var exercisesInSession = step.ExercisesInSession;
         var exercises = step.Exercises;
@@ -30,7 +30,7 @@ public class ExerciseRepository(AppDbContenxt dataContext) : RepositoryBase<Exer
         var item = await _dbContext.Set<LessonItem>()
             .Include(l => l.Exercises)
             .FirstOrDefaultAsync(l => l.Id == itemId)
-                ?? throw new InvalidIDException("Lesson item does not exist.");
+                ?? throw new InvalidIdException("Lesson item does not exist.");
 
         var exercises = item.Exercises;
         return exercises.OrderBy(x => Random.Shared.Next()).Take(numberOfExercises);

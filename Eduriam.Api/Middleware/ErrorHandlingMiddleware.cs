@@ -26,7 +26,7 @@ public class ErrorHandlingMiddleware(RequestDelegate next)
             SignupErrorException => (int)HttpStatusCode.BadRequest,
             InvalidTokenException => (int)HttpStatusCode.Unauthorized,
             EmailErrorException => (int)HttpStatusCode.InternalServerError,
-            InvalidIDException => (int)HttpStatusCode.BadRequest,
+            InvalidIdException => (int)HttpStatusCode.BadRequest,
             CourseMismatchException => (int)HttpStatusCode.BadRequest,
             UserNotInCourseException => (int)HttpStatusCode.BadRequest,
             LessonItemMismatchException => (int)HttpStatusCode.BadRequest,
