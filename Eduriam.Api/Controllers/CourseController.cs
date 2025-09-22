@@ -1,6 +1,7 @@
 ﻿using Eduriam.Application.Models.Courses;
 using Eduriam.Application.Models.Topics;
 using Eduriam.Application.Services.Contracts;
+using Eduriam.Data.Constants;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Filters;
 using Microsoft.AspNetCore.Authorization;
@@ -18,11 +19,11 @@ public class CourseController : ControllerBase
         _courseService = courseService;
     }
 
-    [HttpPost, Authorize(Roles = "ADMIN")]
+    [HttpPost, Authorize(Roles = RoleNames.Admin)]
     [Route("courses")]
-    public ActionResult CreateCourse(Course course)
+    public async Task<ActionResult> CreateCourse(Course course)
     {
-        _courseService.CreateCourse(course);
+        await _courseService.CreateCourse(course);
         return Ok();
     }
 
@@ -56,7 +57,7 @@ public class CourseController : ControllerBase
         return Ok(await _courseService.GetWithFeaturedTopics(courseId));
     }
 
-    [HttpPost, Authorize(Roles = "ADMIN")]
+    [HttpPost, Authorize(Roles = RoleNames.Admin)]
     [Route("courses/{courseId}/topics")]
     public async Task<ActionResult> CreateTopic(int courseId, CreateTopicModel topic)
     {

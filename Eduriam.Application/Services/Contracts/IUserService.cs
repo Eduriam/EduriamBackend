@@ -11,8 +11,8 @@ public interface IUserService
     Task<IEnumerable<GetFollowerModel>> GetFollowing(int userId);
     Task<IEnumerable<GetFollowerModel>> GetFollowers(int userId);
     GetUserSettingsModel GetSettings();
-    GetUserSettingsModel ChangeSettings(ChangeUserSettingsModel changeSettingsModel);
+    Task<GetUserSettingsModel> ChangeSettings(ChangeUserSettingsModel changeSettingsModel);
     Task<IEnumerable<GetUserBriefModel>> GetUsers(UserFilter filter);
     Task<GetUserPublicModel> GetUserPublicData(int userId);
-    void AccountSetup(AccountSetupModel accountSetupModel);
+    Task AccountSetup(AccountSetupModel accountSetupModel);
 }

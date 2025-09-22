@@ -202,18 +202,18 @@ public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
 
     public async Task InitLessonItemsInCourse(int courseId)
     {
-        var lessonItems = await dataContext.Set<LessonItem>()
+        var lessonItems = await _dbContext.Set<LessonItem>()
             .Where(li => li.Lessons.Any(l => l.CourseId == courseId))
             .ToListAsync();
         var userId = roleGuard.User.Id;
         
         foreach (var item in lessonItems)
         {
-            var userLessonItem = await dataContext.Set<UserLessonItem>()
+            var userLessonItem = await _dbContext.Set<UserLessonItem>()
                 .FirstOrDefaultAsync(uli => uli.LessonItemId == item.Id && uli.UserId == userId);
             if (userLessonItem == null)
             {
-                dataContext.Set<UserLessonItem>().Add(new UserLessonItem 
+                _dbContext.Set<UserLessonItem>().Add(new UserLessonItem 
                 { 
                     LessonItemId = item.Id, 
                     UserId = userId,
@@ -229,15 +229,15 @@ public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
 
     public async Task InitTopicsInCourse(int courseId)
     {
-        var topics = await dataContext.Set<Topic>().Where(t => t.CourseId == courseId).ToListAsync();
+        var topics = await _dbContext.Set<Topic>().Where(t => t.CourseId == courseId).ToListAsync();
         var userId = roleGuard.User.Id;
         
         foreach (var topic in topics)
         {
-            var userTopic = await dataContext.Set<UserTopic>().FirstOrDefaultAsync(ut => ut.TopicId == topic.Id && ut.UserId == userId);
+            var userTopic = await _dbContext.Set<UserTopic>().FirstOrDefaultAsync(ut => ut.TopicId == topic.Id && ut.UserId == userId);
             if (userTopic == null)
             {
-                dataContext.Set<UserTopic>().Add(new UserTopic 
+                _dbContext.Set<UserTopic>().Add(new UserTopic 
                 { 
                     TopicId = topic.Id, 
                     UserId = userId,
