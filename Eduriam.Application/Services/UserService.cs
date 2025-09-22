@@ -129,8 +129,8 @@ public class UserService : IUserService
             if (await _userRepository.IsFollowed(user.Id))
                 userModel.IsFollowed = true;
 
-            userModel.Followers = await _userRepository.CountFollowers(userId);
-            userModel.Following = await _userRepository.CountFollowing(userId);
+            userModel.Followers = await _userRepository.GetUserFollowersCount(userId);
+            userModel.Following = await _userRepository.GetUserFollowingCount(userId);
             return userModel;
         }
         else throw new InvalidIDException("User does not exist.");
