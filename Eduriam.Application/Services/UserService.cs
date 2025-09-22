@@ -10,87 +10,74 @@ using Microsoft.AspNetCore.Identity;
 
 namespace Eduriam.Application.Services;
 
-public class UserService : IUserService
+public class UserService(IUserRepository userRepository, UserManager<User> userManager, AppDbContenxt dbContext, IMapper mapper) : IUserService
 {
-    private readonly IUserRepository _userRepository;
-    private readonly UserManager<User> _userManager;
-    private readonly AppDbContenxt _dbContext;
-    private readonly IMapper _mapper;
-
-    public UserService(IUserRepository userRepository, UserManager<User> userManager, AppDbContenxt dbContext, IMapper mapper)
-    {
-        _userRepository = userRepository;
-        _userManager = userManager;
-        _dbContext = dbContext;
-        _mapper = mapper;
-    }
-
     public async Task FollowUser(int userId)
     {
-        await _userRepository.Follow(userId);
-        _dbContext.SaveChanges();
+        await userRepository.Follow(userId);
+        await dbContext.SaveChangesAsync();
     }
 
     public async Task UnfollowUser(int userId)
     {
-        await _userRepository.Unfollow(userId);
-        _dbContext.SaveChanges();
+        await userRepository.Unfollow(userId);
+        await dbContext.SaveChangesAsync();
     }
 
     public async Task<GetUserModel> GetUser()
     {
-        var user = await _userRepository.GetCurrentUserWithCourse();
-        ResetStreak(user);
+        var user = await userRepository.GetCurrentUserWithCourse();
+        await ResetStreak(user);
 
-        var userModel = _mapper.Map<GetUserModel>(user);
-        userModel.Role = (await _userManager.GetRolesAsync(user)).FirstOrDefault();
+        var userModel = mapper.Map<GetUserModel>(user);
+        userModel.Role = (await userManager.GetRolesAsync(user)).FirstOrDefault();
+        
         return userModel;
     }
 
     public async Task<IEnumerable<GetFollowerModel>> GetFollowing(int userId)
     {
-        var users = await _userRepository.GetFollowing(userId);
-        var userModels = _mapper.Map<List<GetFollowerModel>>(users);
+        var users = await userRepository.GetFollowing(userId);
+        var userModels = mapper.Map<List<GetFollowerModel>>(users);
         foreach (var user in userModels)
         {
-            if (await _userRepository.IsFollowed(user.Id))
+            if (await userRepository.IsFollowed(user.Id))
                 user.IsFollowed = true;
         }
+
         return userModels;
     }
 
     public async Task<IEnumerable<GetFollowerModel>> GetFollowers(int userId)
     {
-        var users = await _userRepository.GetFollowers(userId);
-        var userModels = _mapper.Map<List<GetFollowerModel>>(users);
+        var users = await userRepository.GetFollowers(userId);
+        var userModels = mapper.Map<List<GetFollowerModel>>(users);
         foreach (var user in userModels)
         {
-            if (await _userRepository.IsFollowed(user.Id))
+            if (await userRepository.IsFollowed(user.Id))
                 user.IsFollowed = true;
         }
         return userModels;
     }
 
-    private void ResetStreak(User user)
+    private async Task ResetStreak(User user)
     {
-        if (user.LastSessionDate != null)
+        if (user.LastSessionDate != null && DateTime.Today > user.LastSessionDate.Value.AddDays(1))
         {
-            if (DateTime.Today > user.LastSessionDate.Value.AddDays(1))
-                user.Streak = 0;
+            user.Streak = 0;
+            await dbContext.SaveChangesAsync();
         }
-        _dbContext.SaveChanges();
-
     }
 
     public GetUserSettingsModel GetSettings()
     {
-        var user = _userRepository.GetCurrentUser();
-        return _mapper.Map<GetUserSettingsModel>(user);
+        var user = userRepository.GetCurrentUser();
+        return mapper.Map<GetUserSettingsModel>(user);
     }
 
-    public GetUserSettingsModel ChangeSettings(ChangeUserSettingsModel changeSettingsModel)
+    public async Task<GetUserSettingsModel> ChangeSettings(ChangeUserSettingsModel changeSettingsModel)
     {
-        var user = _userRepository.GetCurrentUser();
+        var user = userRepository.GetCurrentUser();
 
         if (changeSettingsModel.Name != null)
         {
@@ -104,17 +91,18 @@ public class UserService : IUserService
         {
             user.DailyGoalMs = changeSettingsModel.DailyGoal * 60 * 1000;
         }
-        _dbContext.SaveChanges();
-        return _mapper.Map<GetUserSettingsModel>(user);
+
+        await dbContext.SaveChangesAsync();
+        return mapper.Map<GetUserSettingsModel>(user);
     }
 
     public async Task<IEnumerable<GetUserBriefModel>> GetUsers(UserFilter filter)
     {
-        var users = await _userRepository.GetUsers(filter);
-        var userModels = _mapper.Map<List<GetUserBriefModel>>(users);
+        var users = await userRepository.GetUsers(filter);
+        var userModels = mapper.Map<List<GetUserBriefModel>>(users);
         foreach (var user in userModels)
         {
-            if (await _userRepository.IsFollowed(user.Id))
+            if (await userRepository.IsFollowed(user.Id))
                 user.IsFollowed = true;
         }
         return userModels;
@@ -122,28 +110,25 @@ public class UserService : IUserService
 
     public async Task<GetUserPublicModel> GetUserPublicData(int userId)
     {
-        var user = await _userRepository.GetUserPublicData(userId);
-        if (user != null)
-        {
-            var userModel = _mapper.Map<GetUserPublicModel>(user);
-            if (await _userRepository.IsFollowed(user.Id))
-                userModel.IsFollowed = true;
+        var user = await userRepository.GetUserPublicData(userId) ?? throw new InvalidIdException("User does not exist.");
 
-            userModel.Followers = await _userRepository.GetUserFollowersCount(userId);
-            userModel.Following = await _userRepository.GetUserFollowingCount(userId);
-            return userModel;
-        }
-        else throw new InvalidIdException("User does not exist.");
+        var userModel = mapper.Map<GetUserPublicModel>(user);
+        if (await userRepository.IsFollowed(user.Id))
+            userModel.IsFollowed = true;
+
+        userModel.Followers = await userRepository.GetUserFollowersCount(userId);
+        userModel.Following = await userRepository.GetUserFollowingCount(userId);
+        return userModel;
     }
 
-    public void AccountSetup(AccountSetupModel accountSetupModel)
+    public async Task AccountSetup(AccountSetupModel accountSetupModel)
     {
-        var user = _userRepository.GetCurrentUser();
+        var user = userRepository.GetCurrentUser();
         if (accountSetupModel.DailyGoal != null)
         {
             user.DailyGoalMs = accountSetupModel.DailyGoal * 60 * 1000;
         }
         user.AccountInitialized = true;
-        _dbContext.SaveChanges();
+        await dbContext.SaveChangesAsync();
     }
 }

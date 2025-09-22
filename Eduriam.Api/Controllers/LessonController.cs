@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Eduriam.Data.Filters;
 using Eduriam.Application.Services.Contracts;
 using Eduriam.Application.Models.Lessons;
+using Eduriam.Data.Constants;
 
 namespace Eduriam.Api.Controllers;
 
@@ -16,21 +17,21 @@ public class LessonController : ControllerBase
         _lessonService = lessonService;
     }
 
-    [HttpPost, Authorize(Roles = "ADMIN")]
+    [HttpPost, Authorize(Roles = RoleNames.Admin)]
     [Route("courses/{courseId}/lessons")]
     public async Task<ActionResult<CreateLessonRespModel>> CreateBuiltinLesson(CreateBuiltinLessonModel lessonModel, int courseId)
     {
         return Ok(await _lessonService.CreateBuiltinLesson(lessonModel, courseId));
     }
 
-    [HttpPost, Authorize(Roles = "PREMIUM_USER,ADMIN")]
+    [HttpPost, Authorize(Roles = $"{RoleNames.PremiumUser},{RoleNames.Admin}")]
     [Route("user/courses/{courseId}/lessons")]
     public async Task<ActionResult<CreateLessonRespModel>> CreateCustomLesson(CreateCustomLessonModel lessonModel, int courseId)
     {
         return Ok(await _lessonService.CreateCustomLesson(lessonModel, courseId));
     }
 
-    [HttpPut, Authorize(Roles = "ADMIN")]
+    [HttpPut, Authorize(Roles = RoleNames.Admin)]
     [Route("topics/{topicId}/lessons/{lessonId}")]
     public async Task<ActionResult> AddLessonToTopic(int topicId, int lessonId)
     {
@@ -38,7 +39,7 @@ public class LessonController : ControllerBase
         return NoContent();
     }
 
-    [HttpDelete, Authorize(Roles = "ADMIN")]
+    [HttpDelete, Authorize(Roles = RoleNames.Admin)]
     [Route("topics/{topicId}/lessons/{lessonId}")]
     public async Task<ActionResult> RemoveLessonFromTopic(int topicId, int lessonId)
     {
