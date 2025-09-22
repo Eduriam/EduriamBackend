@@ -43,7 +43,7 @@ public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
 
     public async Task<Course> AddUser(int courseId)
     {
-        var course = await GetWithUsers(courseId) ?? throw new InvalidIDException("Course does not exist.");
+        var course = await GetWithUsers(courseId) ?? throw new InvalidIdException("Course does not exist.");
         
         if (!course.Users.Contains(roleGuard.User))
             course.Users.Add(roleGuard.User);
@@ -54,14 +54,14 @@ public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
 
     public async Task<bool> IsEnrolled(int courseId)
     {
-        var course = await GetWithUsers(courseId) ?? throw new InvalidIDException("Course does not exist.");
+        var course = await GetWithUsers(courseId) ?? throw new InvalidIdException("Course does not exist.");
 
         return course.Users.Contains(roleGuard.User);
     }
 
     public async Task AddTopic(int courseId, Topic topic)
     {
-        var course = await GetWithTopics(courseId) ?? throw new InvalidIDException("Course does not exist.");
+        var course = await GetWithTopics(courseId) ?? throw new InvalidIdException("Course does not exist.");
         
         if (!course.Topics.Contains(topic))
         {
@@ -71,7 +71,7 @@ public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
 
     public async Task<IEnumerable<Topic>> GetTopics(int courseId, TopicFilter filter)
     {
-        var course = await GetWithTopics(courseId) ?? throw new InvalidIDException("Course does not exist.");
+        var course = await GetWithTopics(courseId) ?? throw new InvalidIdException("Course does not exist.");
         var topics = course.Topics;
 
         if (filter.IsFeatured != null && filter.Category != null)
@@ -99,7 +99,7 @@ public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
 
     public async Task<IEnumerable<Topic>> GetDefaultTopics(int courseId)
     {
-        var course = await GetWithTopics(courseId) ?? throw new InvalidIDException("Course does not exist.");
+        var course = await GetWithTopics(courseId) ?? throw new InvalidIdException("Course does not exist.");
         return course.Topics.Where(t => t.IsDefault);
     }
 
@@ -161,14 +161,14 @@ public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
     {
         var userCourse = await _dbContext.Set<UserCourse>().Include(uc => uc.SelectedLesson)
             .FirstOrDefaultAsync(e => e.CourseId == courseId && e.UserId == roleGuard.User.Id)
-                ?? throw new InvalidIDException("Course does not exist.");
+                ?? throw new InvalidIdException("Course does not exist.");
 
         return userCourse;
     }
 
     public async Task SelectCourse(int courseId)
     {
-        var course = await GetById(courseId) ?? throw new InvalidIDException("Course does not exist.");
+        var course = await GetById(courseId) ?? throw new InvalidIdException("Course does not exist.");
         
         var user = await _dbContext.Set<User>().Include(u => u.SelectedCourse)
             .FirstAsync(u => u.Id == roleGuard.User.Id);

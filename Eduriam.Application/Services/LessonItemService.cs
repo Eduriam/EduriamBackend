@@ -51,7 +51,7 @@ public class LessonItemService : ILessonItemService
                     await _lessonRepository.AddLessonItemWithOrder(lesson.Id, item, itemModel.OrderInLesson);
                 else throw new LessonTypeMismatchException();
             }
-            else throw new InvalidIDException("Lesson item does not exist.");
+            else throw new InvalidIdException("Lesson item does not exist.");
             var users = await _lessonRepository.GetUsers(lessonId);
             foreach (var user in users)
             {
@@ -60,7 +60,7 @@ public class LessonItemService : ILessonItemService
 
             _dbContext.SaveChanges();
         }
-        else throw new InvalidIDException("Lesson does not exist.");
+        else throw new InvalidIdException("Lesson does not exist.");
     }
 
     public async Task AddWordToCustom(int courseId, int lessonId, int wordId)
@@ -93,7 +93,7 @@ public class LessonItemService : ILessonItemService
                         }
                         
                     }
-                    else throw new InvalidIDException("Word does not exist.");
+                    else throw new InvalidIdException("Word does not exist.");
                     var users = await _lessonRepository.GetUsers(lessonId);
                     foreach (var user in users)
                     {
@@ -104,7 +104,7 @@ public class LessonItemService : ILessonItemService
                 }
                 else throw new AccessDeniedException("You have not created this lesson.");
             }
-            else throw new InvalidIDException("No such lesson in this course.");
+            else throw new InvalidIdException("No such lesson in this course.");
 
         }
         else throw new UserNotInCourseException();
@@ -140,13 +140,13 @@ public class LessonItemService : ILessonItemService
                         }
 
                     }
-                    else throw new InvalidIDException("Word does not exist.");
+                    else throw new InvalidIdException("Word does not exist.");
 
                     _dbContext.SaveChanges();
                 }
                 else throw new AccessDeniedException("You have not created this lesson.");
             }
-            else throw new InvalidIDException("No such lesson in this course.");
+            else throw new InvalidIdException("No such lesson in this course.");
         }
         else throw new UserNotInCourseException();
 
@@ -194,9 +194,9 @@ public class LessonItemService : ILessonItemService
                     
                     return wordModel;
                 }
-                else throw new InvalidIDException("No such word in this course.");
+                else throw new InvalidIdException("No such word in this course.");
             }
-            else throw new InvalidIDException("Word does not exist.");
+            else throw new InvalidIdException("Word does not exist.");
         }
         else throw new UserNotInCourseException();
     }
@@ -238,9 +238,9 @@ public class LessonItemService : ILessonItemService
                     }
                     _dbContext.SaveChanges();
                 }
-                else throw new InvalidIDException("No such word in this course.");
+                else throw new InvalidIdException("No such word in this course.");
             }
-            else throw new InvalidIDException("Word does not exist.");
+            else throw new InvalidIdException("Word does not exist.");
         }
         else throw new UserNotInCourseException();
     }

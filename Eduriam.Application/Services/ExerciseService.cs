@@ -46,12 +46,12 @@ public class ExerciseService : IExerciseService
                     }
                     else throw new LessonItemMismatchException(null);
                 }
-                else throw new InvalidIDException("Exercise " + exerciseModel.Id + " does not exist.");
+                else throw new InvalidIdException("Exercise " + exerciseModel.Id + " does not exist.");
             }
             _dbContext.SaveChanges();
             return learningStep;
         }
-        else throw new InvalidIDException("Lesson item does not exist.");
+        else throw new InvalidIdException("Lesson item does not exist.");
     }
 
     public async Task<Exercise> CreateExercise(CreateExerciseModel exerciseModel, int lessonItemId)
@@ -65,7 +65,7 @@ public class ExerciseService : IExerciseService
             _dbContext.SaveChanges();
             return exercise;
         }
-        else throw new InvalidIDException("Lesson item does not exist.");
+        else throw new InvalidIdException("Lesson item does not exist.");
     }
 
 }

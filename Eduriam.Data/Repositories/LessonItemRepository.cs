@@ -25,7 +25,7 @@ public class LessonItemRepository(AppDbContenxt dataContext, IRoleGuard roleGuar
     public async Task<IEnumerable<LessonItem>> GetNewInLessonOrdered(int lessonId)
     {
         var lesson = await _dbContext.Set<Lesson>()
-            .FirstOrDefaultAsync(l => l.Id == lessonId) ?? throw new InvalidIDException("Lesson does not exist.");
+            .FirstOrDefaultAsync(l => l.Id == lessonId) ?? throw new InvalidIdException("Lesson does not exist.");
 
         var items = await _dbContext.Set<LessonItem>()
             .Include(li => li.Lessons)
@@ -59,7 +59,7 @@ public class LessonItemRepository(AppDbContenxt dataContext, IRoleGuard roleGuar
             .Where(c => c.Id == courseId);
 
         if (course == null)
-            throw new InvalidIDException("Course does not exist.");
+            throw new InvalidIdException("Course does not exist.");
 
         var items = await course.SelectMany(c => c.Lessons)
             .SelectMany(l => l.LessonItems)
@@ -85,7 +85,7 @@ public class LessonItemRepository(AppDbContenxt dataContext, IRoleGuard roleGuar
     {
         var lesson = await _dbContext.Set<Lesson>()
             .FirstOrDefaultAsync(l => l.Id == lessonId)
-                ?? throw new InvalidIDException("Lesson does not exist.");
+                ?? throw new InvalidIdException("Lesson does not exist.");
 
         var items = await _dbContext.Set<UserLessonItem>()
             .Include(ul => ul.LessonItem)
@@ -121,7 +121,7 @@ public class LessonItemRepository(AppDbContenxt dataContext, IRoleGuard roleGuar
     public async Task<UserLessonItem> GetUserLessonItem(int itemId)
         => await _dbContext.Set<UserLessonItem>()
             .FirstOrDefaultAsync(ul => ul.UserId == roleGuard.User.Id && ul.LessonItemId == itemId)
-                ?? throw new InvalidIDException("Lesson item does not exist.");
+                ?? throw new InvalidIdException("Lesson item does not exist.");
 
     public async Task RemoveExercise(int lessonItemId, Exercise exercise)
     {
@@ -130,7 +130,7 @@ public class LessonItemRepository(AppDbContenxt dataContext, IRoleGuard roleGuar
             .FirstOrDefaultAsync(e => e.Id == lessonItemId);
         
         if (item == null || !item.Exercises.Contains(exercise))
-            throw new InvalidIDException("Lesson item does not exist.");
+            throw new InvalidIdException("Lesson item does not exist.");
         
         item.Exercises.Remove(exercise);
     }
@@ -156,7 +156,7 @@ public class LessonItemRepository(AppDbContenxt dataContext, IRoleGuard roleGuar
             .FirstOrDefaultAsync(l => l.Id == lessonItemId);
 
         if (lessonItem == null || lessonItem.Users.Contains(user))
-            throw new InvalidIDException("Lesson item does not exist.");
+            throw new InvalidIdException("Lesson item does not exist.");
         
         lessonItem.Users.Add(user);
     }
@@ -175,7 +175,7 @@ public class LessonItemRepository(AppDbContenxt dataContext, IRoleGuard roleGuar
         var course = await GetById(courseId);
 
         if (course is null)
-            throw new InvalidIDException("Course does not exist.");
+            throw new InvalidIdException("Course does not exist.");
 
         var vocab = await _dbContext.Set<Course>()
             .Where(c => c.Id == courseId)
@@ -208,7 +208,7 @@ public class LessonItemRepository(AppDbContenxt dataContext, IRoleGuard roleGuar
     {
         var userLessonItem = await _dbContext.Set<UserLessonItem>()
             .FirstOrDefaultAsync(e => e.LessonItemId == lessonItemId && e.UserId == roleGuard.User.Id)
-                ?? throw new InvalidIDException("Lesson item does not exist.");
+                ?? throw new InvalidIdException("Lesson item does not exist.");
         
         return userLessonItem.IsFavorite;
     }

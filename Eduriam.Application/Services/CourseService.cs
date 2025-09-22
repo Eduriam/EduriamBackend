@@ -66,7 +66,7 @@ public class CourseService : ICourseService
         {
             return _mapper.Map<CourseWithFeaturedModel>(course);
         }
-        else throw new InvalidIDException("Course does not exist.");
+        else throw new InvalidIdException("Course does not exist.");
     }
 
     public async Task AddUserWithTopics(AddCourseModel courseModel, int courseId)
@@ -115,9 +115,9 @@ public class CourseService : ICourseService
                     await _topicRepository.EnableOwn(topicId);
                     _dbContext.SaveChanges();
                 }
-                else throw new InvalidIDException("No such topic in this course.");
+                else throw new InvalidIdException("No such topic in this course.");
             }
-            else throw new InvalidIDException("Topic does not exist.");
+            else throw new InvalidIdException("Topic does not exist.");
         }
         else throw new UserNotInCourseException();
     }
@@ -134,9 +134,9 @@ public class CourseService : ICourseService
                     await _topicRepository.DisableOwn(topicId);
                     _dbContext.SaveChanges();
                 }
-                else throw new InvalidIDException("No such topic in this course.");
+                else throw new InvalidIdException("No such topic in this course.");
             }
-            else throw new InvalidIDException("Topic does not exist.");
+            else throw new InvalidIdException("Topic does not exist.");
         }
         else throw new UserNotInCourseException();
     }
