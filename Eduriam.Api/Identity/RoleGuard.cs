@@ -7,8 +7,8 @@ namespace Eduriam.Api.Identity;
 
 public class RoleGuard : IRoleGuard
 {
-    public User User { get; }
-    public IList<string> Roles { get; }
+    public User User { get; } = default!;
+    public IList<string> Roles { get; } = [];
     public RoleGuard(IHttpContextAccessor httpContextAccessor, UserManager<User> userManager)
     {
         if (httpContextAccessor.HttpContext.User.Identity.IsAuthenticated)

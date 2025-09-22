@@ -110,7 +110,7 @@ public class UserAuthService(IMapper mapper, IUserRepository userRepository, Use
     {
         var user = userRepository.GetCurrentUser();
         var token = await userManager.GenerateChangeEmailTokenAsync(user, changeEmailModel.NewEmail);
-        emailHelper.SendEmailChangeEmail(user.Email, changeEmailModel.NewEmail, token);
+        emailHelper.SendEmailChangeEmail(user.Email!, changeEmailModel.NewEmail, token);
     }
 
     public async Task ChangeEmailConfirm(ChangeEmailConfirmModel changeEmailConfirmModel)
