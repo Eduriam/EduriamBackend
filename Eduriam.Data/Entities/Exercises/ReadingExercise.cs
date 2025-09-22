@@ -1,6 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
-
-namespace Eduriam.Data.Entities.Exercises;
+﻿namespace Eduriam.Data.Entities.Exercises;
 
 public class ReadingExercise : Exercise
 {

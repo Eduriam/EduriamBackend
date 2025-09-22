@@ -1,6 +1,4 @@
-﻿using System.Text.Json.Serialization;
-
-namespace Eduriam.Data.Entities.Enums;
+﻿namespace Eduriam.Data.Entities.Enums;
 
 public enum TopicCategory
 {

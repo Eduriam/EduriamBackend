@@ -1,6 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
-
-namespace Eduriam.Data.Entities.Relations;
+﻿namespace Eduriam.Data.Entities.Relations;
 
 public class TopicLesson : EntityBase
 {

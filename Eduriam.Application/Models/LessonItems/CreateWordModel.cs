@@ -1,5 +1,3 @@
-using AutoMapper;
-using Eduriam.Data.Entities;
 using System.ComponentModel.DataAnnotations;
 
 namespace Eduriam.Application.Models.LessonItems;

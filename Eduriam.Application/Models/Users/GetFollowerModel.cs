@@ -1,6 +1,3 @@
-using AutoMapper;
-using Eduriam.Data.Entities;
-
 namespace Eduriam.Application.Models.Users;
 
 public class GetFollowerModel

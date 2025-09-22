@@ -1,5 +1,4 @@
 using Eduriam.Data.Entities.Enums;
-using System.Text.Json.Serialization;
 
 namespace Eduriam.Application.Models.LessonItems;
 
