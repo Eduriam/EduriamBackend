@@ -84,7 +84,7 @@ public class LessonService : ILessonService
                 lesson.Type = LessonType.Vocabulary;
                 _lessonRepository.Add(lesson);
                 lesson.Course = course;
-                lesson.AuthorId = _roleGuard.user.Id;
+                lesson.AuthorId = _roleGuard.User.Id;
                 _dbContext.SaveChanges();
                 var userLesson = await _lessonRepository.GetUserLesson(lesson.Id);
                 foreach (var itemModel in customLessonModel.Items)
