@@ -7,15 +7,15 @@ namespace Eduriam.Api.Identity;
 
 public class RoleGuard : IRoleGuard
 {
-    public User user { get; }
-    public IList<string> roles { get; }
+    public User User { get; }
+    public IList<string> Roles { get; }
     public RoleGuard(IHttpContextAccessor httpContextAccessor, UserManager<User> userManager)
     {
         if (httpContextAccessor.HttpContext.User.Identity.IsAuthenticated)
         {
             var id = httpContextAccessor.HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
-            user = userManager.FindByIdAsync(id).Result;
-            roles = userManager.GetRolesAsync(user).Result;
+            User = userManager.FindByIdAsync(id).Result;
+            Roles = userManager.GetRolesAsync(User).Result;
         }
     }
 }

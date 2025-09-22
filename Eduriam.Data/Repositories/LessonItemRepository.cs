@@ -31,7 +31,7 @@ public class LessonItemRepository(AppDbContenxt dataContext, IRoleGuard roleGuar
             .Include(li => li.Lessons)
             .Where(li => li.Lessons.Contains(lesson))
             .SelectMany(li => li.UserLessonItems)
-            .Where(ul => ul.UserId == roleGuard.user.Id && ul.ItemState == LessonItemState.New)
+            .Where(ul => ul.UserId == roleGuard.User.Id && ul.ItemState == LessonItemState.New)
             .Select(ul => ul.LessonItem)
             .Distinct()
             .ToListAsync();
@@ -64,7 +64,7 @@ public class LessonItemRepository(AppDbContenxt dataContext, IRoleGuard roleGuar
         var items = await course.SelectMany(c => c.Lessons)
             .SelectMany(l => l.LessonItems)
             .SelectMany(li => li.UserLessonItems)
-            .Where(ul => ul.UserId == roleGuard.user.Id && ul.ItemState == LessonItemState.Review && ul.DateToReview <= DateTime.Now)
+            .Where(ul => ul.UserId == roleGuard.User.Id && ul.ItemState == LessonItemState.Review && ul.DateToReview <= DateTime.Now)
             .Select(ul => ul.LessonItem)
             .Distinct()
             .ToListAsync();
@@ -90,7 +90,7 @@ public class LessonItemRepository(AppDbContenxt dataContext, IRoleGuard roleGuar
         var items = await _dbContext.Set<UserLessonItem>()
             .Include(ul => ul.LessonItem)
             .ThenInclude(li => li.Lessons)
-            .Where(ul => ul.UserId == roleGuard.user.Id && ul.ItemState == LessonItemState.Review)
+            .Where(ul => ul.UserId == roleGuard.User.Id && ul.ItemState == LessonItemState.Review)
             .Select(ul => ul.LessonItem)
             .Where(li => li.Lessons.Contains(lesson))
             .Distinct()
@@ -120,7 +120,7 @@ public class LessonItemRepository(AppDbContenxt dataContext, IRoleGuard roleGuar
 
     public async Task<UserLessonItem> GetUserLessonItem(int itemId)
         => await _dbContext.Set<UserLessonItem>()
-            .FirstOrDefaultAsync(ul => ul.UserId == roleGuard.user.Id && ul.LessonItemId == itemId)
+            .FirstOrDefaultAsync(ul => ul.UserId == roleGuard.User.Id && ul.LessonItemId == itemId)
                 ?? throw new InvalidIDException("Lesson item does not exist.");
 
     public async Task RemoveExercise(int lessonItemId, Exercise exercise)
@@ -146,7 +146,7 @@ public class LessonItemRepository(AppDbContenxt dataContext, IRoleGuard roleGuar
 
     private async Task<DateTime?> GetDateToReview(int lessonItemId)
         => (await _dbContext.Set<UserLessonItem>()
-            .FirstOrDefaultAsync(ul => ul.UserId == roleGuard.user.Id && ul.LessonItemId == lessonItemId))?
+            .FirstOrDefaultAsync(ul => ul.UserId == roleGuard.User.Id && ul.LessonItemId == lessonItemId))?
             .DateToReview;
 
     public async Task AddToUser(int lessonItemId, User user)
@@ -167,7 +167,7 @@ public class LessonItemRepository(AppDbContenxt dataContext, IRoleGuard roleGuar
             .SelectMany(li => li.Lessons)
             .SelectMany(l => l.UserLessons)
             .Include(l => l.Lesson)
-            .Where(ul => ul.UserId == roleGuard.user.Id)
+            .Where(ul => ul.UserId == roleGuard.User.Id)
             .ToListAsync();
 
     public async Task<IEnumerable<Word>> GetVocabularyInCourse(int courseId, VocabularyFilter filter)
@@ -190,7 +190,7 @@ public class LessonItemRepository(AppDbContenxt dataContext, IRoleGuard roleGuar
 
         if (filter.Favorite != null)
         {
-            vocab = vocab.Where(w => filter.Favorite == w.UserLessonItems.Any(e => e.LessonItemId == w.Id && e.UserId == roleGuard.user.Id))
+            vocab = vocab.Where(w => filter.Favorite == w.UserLessonItems.Any(e => e.LessonItemId == w.Id && e.UserId == roleGuard.User.Id))
                 .ToList();
         }
 
@@ -207,7 +207,7 @@ public class LessonItemRepository(AppDbContenxt dataContext, IRoleGuard roleGuar
     public async Task<bool> IsFavorite(int lessonItemId)
     {
         var userLessonItem = await _dbContext.Set<UserLessonItem>()
-            .FirstOrDefaultAsync(e => e.LessonItemId == lessonItemId && e.UserId == roleGuard.user.Id)
+            .FirstOrDefaultAsync(e => e.LessonItemId == lessonItemId && e.UserId == roleGuard.User.Id)
                 ?? throw new InvalidIDException("Lesson item does not exist.");
         
         return userLessonItem.IsFavorite;

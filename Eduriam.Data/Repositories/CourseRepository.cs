@@ -35,7 +35,7 @@ public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
     }
 
     public async Task<IEnumerable<Course>> GetOwn()
-        => await FindByCondition(c => c.Users.Contains(roleGuard.user));
+        => await FindByCondition(c => c.Users.Contains(roleGuard.User));
 
     public async Task<Course?> GetWithFeaturedTopics(int courseId)
         => await _dbContext.Set<Course>().Include(c => c.Topics.Where(t => t.IsFeatured))
@@ -45,8 +45,8 @@ public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
     {
         var course = await GetWithUsers(courseId) ?? throw new InvalidIDException("Course does not exist.");
         
-        if (!course.Users.Contains(roleGuard.user))
-            course.Users.Add(roleGuard.user);
+        if (!course.Users.Contains(roleGuard.User))
+            course.Users.Add(roleGuard.User);
         
         return course;
 
@@ -56,7 +56,7 @@ public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
     {
         var course = await GetWithUsers(courseId) ?? throw new InvalidIDException("Course does not exist.");
 
-        return course.Users.Contains(roleGuard.user);
+        return course.Users.Contains(roleGuard.User);
     }
 
     public async Task AddTopic(int courseId, Topic topic)
@@ -118,7 +118,7 @@ public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
 
     public async Task<int> GetActiveLessonId(int courseId)
     {
-        var userId = roleGuard.user.Id;
+        var userId = roleGuard.User.Id;
         var userCourse = await GetUserCourse(courseId);
 
         var lessons = await _dbContext.Set<Lesson>()
@@ -134,7 +134,7 @@ public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
         }
         lessons = lessons.Skip(startPosition).ToList();
 
-        if (!roleGuard.roles.Contains("PREMIUM_USER"))
+        if (!roleGuard.Roles.Contains("PREMIUM_USER"))
         {
             lessons = lessons.Where(l => l.Level < Entities.Enums.LessonLevel.C1).ToList();
         }
@@ -160,7 +160,7 @@ public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
     public async Task<UserCourse> GetUserCourse(int courseId)
     {
         var userCourse = await _dbContext.Set<UserCourse>().Include(uc => uc.SelectedLesson)
-            .FirstOrDefaultAsync(e => e.CourseId == courseId && e.UserId == roleGuard.user.Id)
+            .FirstOrDefaultAsync(e => e.CourseId == courseId && e.UserId == roleGuard.User.Id)
                 ?? throw new InvalidIDException("Course does not exist.");
 
         return userCourse;
@@ -171,7 +171,7 @@ public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
         var course = await GetById(courseId) ?? throw new InvalidIDException("Course does not exist.");
         
         var user = await _dbContext.Set<User>().Include(u => u.SelectedCourse)
-            .FirstAsync(u => u.Id == roleGuard.user.Id);
+            .FirstAsync(u => u.Id == roleGuard.User.Id);
 
         user.SelectedCourse = course;
     }
@@ -181,7 +181,7 @@ public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
         var lessons = await _dbContext.Set<Lesson>()
             .Where(l => l.CourseId == courseId)
             .ToListAsync();
-        var userId = roleGuard.user.Id;
+        var userId = roleGuard.User.Id;
         
         foreach (var lesson in lessons)
         {
@@ -205,7 +205,7 @@ public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
         var lessonItems = await dataContext.Set<LessonItem>()
             .Where(li => li.Lessons.Any(l => l.CourseId == courseId))
             .ToListAsync();
-        var userId = roleGuard.user.Id;
+        var userId = roleGuard.User.Id;
         
         foreach (var item in lessonItems)
         {
@@ -230,7 +230,7 @@ public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
     public async Task InitTopicsInCourse(int courseId)
     {
         var topics = await dataContext.Set<Topic>().Where(t => t.CourseId == courseId).ToListAsync();
-        var userId = roleGuard.user.Id;
+        var userId = roleGuard.User.Id;
         
         foreach (var topic in topics)
         {

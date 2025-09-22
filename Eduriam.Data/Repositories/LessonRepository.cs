@@ -123,16 +123,16 @@ public class LessonRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
             if (filter.Custom == false)
                 return lessons.Where(l => !l.IsCustom).ToList();
 
-            return lessons.Where(l => l.IsCustom && l.AuthorId == roleGuard.user.Id).ToList();
+            return lessons.Where(l => l.IsCustom && l.AuthorId == roleGuard.User.Id).ToList();
         }
 
-        return lessons.Where(l => !l.IsCustom || l.IsCustom && l.AuthorId == roleGuard.user.Id).ToList();
+        return lessons.Where(l => !l.IsCustom || l.IsCustom && l.AuthorId == roleGuard.User.Id).ToList();
     }
 
     public async Task<IEnumerable<Lesson>> GetBuiltInLessonsFromCourseOrdered(int courseId, StudyMapFilter filter)
     {
         var lessons = _dbContext.Set<UserLesson>()
-            .Where(ul => ul.UserId == roleGuard.user.Id && ul.IsVisible)
+            .Where(ul => ul.UserId == roleGuard.User.Id && ul.IsVisible)
             .Select(ul => ul.Lesson)
             .Where(l => l.CourseId == courseId && !l.IsCustom
                 && (filter.Level == null || filter.Level == l.Level));
@@ -154,7 +154,7 @@ public class LessonRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
             .FirstOrDefaultAsync(l => l.Id == lessonId)
                 ?? throw new InvalidIDException("Lesson does not exist.");
 
-        if (lesson.IsCustom && lesson.AuthorId!= roleGuard.user.Id)
+        if (lesson.IsCustom && lesson.AuthorId!= roleGuard.User.Id)
             throw new AccessDeniedException("You are not allowed to access this lesson.");
 
         return lesson;
@@ -163,7 +163,7 @@ public class LessonRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
     public async Task<bool> IsFavorite(int lessonId)
     {
         var userLesson = await _dbContext.Set<UserLesson>()
-            .FirstOrDefaultAsync(e => e.LessonId == lessonId && e.UserId == roleGuard.user.Id)
+            .FirstOrDefaultAsync(e => e.LessonId == lessonId && e.UserId == roleGuard.User.Id)
                 ?? throw new InvalidIDException("Lesson does not exist or is not available for this user.");
         return userLesson.IsFavorite;
     }
@@ -171,7 +171,7 @@ public class LessonRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
     public async Task<bool> IsVisibleToSelf(int lessonId)
     {
         var userLesson = await _dbContext.Set<UserLesson>()
-            .FirstOrDefaultAsync(e => e.LessonId == lessonId && e.UserId == roleGuard.user.Id)
+            .FirstOrDefaultAsync(e => e.LessonId == lessonId && e.UserId == roleGuard.User.Id)
                 ?? throw new InvalidIDException("Lesson does not exist or is not available for this user.");
         return userLesson.IsVisible;
     }
@@ -196,14 +196,14 @@ public class LessonRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
         return lesson.Topics.AsQueryable()
             .SelectMany(t => t.UserTopics)
             .Include(ut => ut.Topic)
-            .Where(ut => ut.UserId == roleGuard.user.Id)
+            .Where(ut => ut.UserId == roleGuard.User.Id)
             .ToList();
     }
 
     public async Task<bool> EnableOwn(int lessonId)
     {
         var userLesson = await _dbContext.Set<UserLesson>()
-            .FirstOrDefaultAsync(e => e.LessonId == lessonId && e.UserId == roleGuard.user.Id)
+            .FirstOrDefaultAsync(e => e.LessonId == lessonId && e.UserId == roleGuard.User.Id)
             ?? throw new InvalidIDException("Lesson could not be found.");
         
         if (userLesson.IsVisible)
@@ -232,7 +232,7 @@ public class LessonRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
 
     public async Task<bool> DisableOwn(int lessonId)
     {
-        var userLesson = await _dbContext.Set<UserLesson>().FirstOrDefaultAsync(e => e.LessonId == lessonId && e.UserId == roleGuard.user.Id)
+        var userLesson = await _dbContext.Set<UserLesson>().FirstOrDefaultAsync(e => e.LessonId == lessonId && e.UserId == roleGuard.User.Id)
             ?? throw new InvalidIDException("Lesson could not be found.");
         
         if (!userLesson.IsVisible)
@@ -248,7 +248,7 @@ public class LessonRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
     {
         var userLesson = await _dbContext.Set<UserLesson>()
             .Include(ul => ul.Feedback)
-            .FirstOrDefaultAsync(e => e.LessonId == lessonId && e.UserId == roleGuard.user.Id)
+            .FirstOrDefaultAsync(e => e.LessonId == lessonId && e.UserId == roleGuard.User.Id)
                 ?? throw new InvalidIDException("Lesson does not exist or is not available for this user.");
         
         return userLesson.Feedback;
@@ -258,7 +258,7 @@ public class LessonRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
     {
         var userLesson = await _dbContext.Set<UserLesson>()
             .Include(ul => ul.Feedback)
-            .FirstOrDefaultAsync(e => e.LessonId == lessonId && e.UserId == roleGuard.user.Id)
+            .FirstOrDefaultAsync(e => e.LessonId == lessonId && e.UserId == roleGuard.User.Id)
                 ?? throw new InvalidIDException("Lesson does not exist or is not available for this user.");
         
         userLesson.Feedback = feedback;
@@ -267,7 +267,7 @@ public class LessonRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
     public async Task SetFavorite(int lessonId, bool favorite)
     {
         var userLesson = await _dbContext.Set<UserLesson>()
-            .FirstOrDefaultAsync(e => e.LessonId == lessonId && e.UserId == roleGuard.user.Id)
+            .FirstOrDefaultAsync(e => e.LessonId == lessonId && e.UserId == roleGuard.User.Id)
             ?? throw new InvalidIDException("Lesson could not be found.");
         
         userLesson.IsFavorite = favorite;
@@ -277,7 +277,7 @@ public class LessonRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
     {
         var lesson = await GetById(lessonId) ?? throw new InvalidIDException("Lesson does not exist.");
 
-        if (!lesson.IsCustom || lesson.AuthorId != roleGuard.user.Id)
+        if (!lesson.IsCustom || lesson.AuthorId != roleGuard.User.Id)
             throw new AccessDeniedException("You are not allowed to delete this lesson.");
 
         Remove(lesson);
@@ -292,13 +292,13 @@ public class LessonRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
             .FirstOrDefaultAsync(l => l.Id == lessonId)
                 ?? throw new InvalidIDException("Lesson does not exist.");
 
-        if (!lesson.Users.Contains(roleGuard.user))
-            lesson.Users.Add(roleGuard.user);
+        if (!lesson.Users.Contains(roleGuard.User))
+            lesson.Users.Add(roleGuard.User);
 
         foreach (var item in lesson.LessonItems)
         {
-            if (!item.Users.Contains(roleGuard.user))
-                item.Users.Add(roleGuard.user);
+            if (!item.Users.Contains(roleGuard.User))
+                item.Users.Add(roleGuard.User);
         }
     }
 
@@ -326,12 +326,12 @@ public class LessonRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
         var lesson = await _dbContext.Set<Lesson>().FirstOrDefaultAsync(l => l.Id == lessonId)
             ?? throw new InvalidIDException("Lesson does not exist.");
         
-        if (!roleGuard.roles.Contains(RoleNames.PremiumUser) && lesson.Level >= LessonLevel.C1)
+        if (!roleGuard.Roles.Contains(RoleNames.PremiumUser) && lesson.Level >= LessonLevel.C1)
         {
             return false;
         }
 
-        return !lesson.IsCustom || lesson.AuthorId == roleGuard.user.Id;
+        return !lesson.IsCustom || lesson.AuthorId == roleGuard.User.Id;
     }
 
     public async Task<IEnumerable<User>> GetUsers(int lessonId)
@@ -343,7 +343,7 @@ public class LessonRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
 
     public async Task<UserLesson> GetUserLesson(int lessonId)
         => await _dbContext.Set<UserLesson>()
-            .Where(e => e.LessonId == lessonId && e.UserId == roleGuard.user.Id)
+            .Where(e => e.LessonId == lessonId && e.UserId == roleGuard.User.Id)
             .FirstOrDefaultAsync()
                 ?? throw new InvalidIDException("Lesson does not exist.");
 
