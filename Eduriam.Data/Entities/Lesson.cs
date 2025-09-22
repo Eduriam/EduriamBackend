@@ -15,12 +15,12 @@ public class Lesson : EntityBase
     public double? OrderOnMap {  get; set; }
     public bool IsCustom { get; set; }
     public int ItemsTotal { get; set; }
-    public virtual List<User> Users { get; set; } = new();
-    public virtual List<UserLesson> UserLessons { get; set; } = new();
-    public virtual List<Topic> Topics { get; set; } = new();
-    public virtual List<TopicLesson> TopicLessons { get; set; } = new();
-    public virtual List<LessonItem> LessonItems { get; set; } = new();
-    public virtual List<LessonItemLesson> LessonItemLessons { get; set; } = new();
+    public virtual List<User> Users { get; set; } = [];
+    public virtual List<UserLesson> UserLessons { get; set; } = [];
+    public virtual List<Topic> Topics { get; set; } = [];
+    public virtual List<TopicLesson> TopicLessons { get; set; } = [];
+    public virtual List<LessonItem> LessonItems { get; set; } = [];
+    public virtual List<LessonItemLesson> LessonItemLessons { get; set; } = [];
     public int? CourseId { get; set; }
     public virtual Course? Course { get; set; }
     public int? AuthorId { get; set; }
