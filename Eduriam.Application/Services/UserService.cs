@@ -133,7 +133,7 @@ public class UserService : IUserService
             userModel.Following = await _userRepository.GetUserFollowingCount(userId);
             return userModel;
         }
-        else throw new InvalidIDException("User does not exist.");
+        else throw new InvalidIdException("User does not exist.");
     }
 
     public void AccountSetup(AccountSetupModel accountSetupModel)

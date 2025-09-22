@@ -100,7 +100,7 @@ public class LearningService : ILearningService
             else throw new UserNotInCourseException();
 
         }
-        else throw new InvalidIDException("Course does not exist.");
+        else throw new InvalidIdException("Course does not exist.");
     }
 
     private int GetNumberOfExercises(LessonItem item, bool isNew)
@@ -335,7 +335,7 @@ public class LearningService : ILearningService
                 }
                 else throw new CourseMismatchException("The lesson does not belong to this course.");
             }
-            else throw new InvalidIDException("Lesson does not exist.");
+            else throw new InvalidIdException("Lesson does not exist.");
 
         }
         else throw new UserNotInCourseException();

@@ -57,7 +57,7 @@ public class LessonService : ILessonService
                     else throw new LessonTypeMismatchException();
                 }
                     
-                else throw new InvalidIDException("Item " + itemModel.Id + " does not exist.");
+                else throw new InvalidIdException("Item " + itemModel.Id + " does not exist.");
             }
 
             // add record to the M:N join table
@@ -69,7 +69,7 @@ public class LessonService : ILessonService
             await _dbContext.SaveChangesAsync();
             return _mapper.Map<CreateLessonRespModel>(lesson);
         }
-        else throw new InvalidIDException("Course does not exist.");
+        else throw new InvalidIdException("Course does not exist.");
     }
 
     public async Task<CreateLessonRespModel> CreateCustomLesson(CreateCustomLessonModel customLessonModel, int courseId)
@@ -102,7 +102,7 @@ public class LessonService : ILessonService
                             }
                         }
                     }
-                    else throw new InvalidIDException("Word " + itemModel.Id + " does not exist.");
+                    else throw new InvalidIdException("Word " + itemModel.Id + " does not exist.");
                 }
                 if (userLesson.ItemsDone >= userLesson.Lesson.ItemsTotal)
                 {
@@ -119,7 +119,7 @@ public class LessonService : ILessonService
             }
             else throw new UserNotInCourseException();
         }
-        else throw new InvalidIDException("Course does not exist.");
+        else throw new InvalidIdException("Course does not exist.");
     }
 
     public async Task AddLessonToTopic(int topicId, int lessonId)
@@ -142,7 +142,7 @@ public class LessonService : ILessonService
             topic.LessonsTotal++;
             await _dbContext.SaveChangesAsync();
         }
-        else throw new InvalidIDException("Topic does not exist.");
+        else throw new InvalidIdException("Topic does not exist.");
     }
 
     public async Task RemoveLessonFromTopic(int topicId, int lessonId)
@@ -153,7 +153,7 @@ public class LessonService : ILessonService
             await _lessonRepository.RemoveTopic(lessonId, topic);
             await _dbContext.SaveChangesAsync();
         }
-        else throw new InvalidIDException("Topic does not exist.");
+        else throw new InvalidIdException("Topic does not exist.");
     }
 
     public async Task<IEnumerable<GetLessonBriefModel>> GetLessonsInCourse(int courseId, LessonFilter filter)
@@ -234,9 +234,9 @@ public class LessonService : ILessonService
                     
                     _dbContext.SaveChanges();
                 }
-                else throw new InvalidIDException("No such lesson in this course.");
+                else throw new InvalidIdException("No such lesson in this course.");
             }
-            else throw new InvalidIDException("Lesson does not exist.");
+            else throw new InvalidIdException("Lesson does not exist.");
         }
         else throw new UserNotInCourseException();
     }
@@ -276,7 +276,7 @@ public class LessonService : ILessonService
             }
             _dbContext.SaveChanges();
         }
-        else throw new InvalidIDException("No such lesson in this course.");
+        else throw new InvalidIdException("No such lesson in this course.");
 
     }
 
@@ -301,7 +301,7 @@ public class LessonService : ILessonService
 
                     _dbContext.SaveChanges();
                 }
-                else throw new InvalidIDException("No such lesson in this course.");
+                else throw new InvalidIdException("No such lesson in this course.");
             }
             else throw new AccessDeniedException("You have not created this lesson.");
         }
@@ -316,7 +316,7 @@ public class LessonService : ILessonService
             await _lessonRepository.DeleteCustom(lessonId);
             await _dbContext.SaveChangesAsync();
         }
-        else throw new InvalidIDException("No such lesson in this course.");
+        else throw new InvalidIdException("No such lesson in this course.");
     }
 
     public async Task<GetLessonModel> GetLesson(int courseId, int lessonId)
@@ -342,9 +342,9 @@ public class LessonService : ILessonService
                     }
                     return lessonModel;
                 }
-                else throw new InvalidIDException("No such lesson in this course.");
+                else throw new InvalidIdException("No such lesson in this course.");
             }
-            else throw new InvalidIDException("Lesson does not exist.");
+            else throw new InvalidIdException("Lesson does not exist.");
         }
         else throw new UserNotInCourseException();
     }

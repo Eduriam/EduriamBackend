@@ -15,7 +15,7 @@ public class LearningStepRepository(AppDbContenxt _dataContext) : RepositoryBase
             .FirstOrDefaultAsync(e => e.Id == stepId);
 
         if (step is null || step.Exercises.Contains(exercise))
-            throw new InvalidIDException("Learning step does not exist.");
+            throw new InvalidIdException("Learning step does not exist.");
         
         step.Exercises.Add(exercise);
     }
