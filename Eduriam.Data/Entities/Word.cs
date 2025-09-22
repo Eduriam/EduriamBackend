@@ -7,5 +7,5 @@ public class Word : LessonItem
     public string? Description { get; set; }
     public string? ImageUrl { get; set; }
     public string? AudioUrl { get; set; }
-    public virtual List<WordExample> Examples { get; set; } = new();
+    public virtual List<WordExample> Examples { get; set; } = [];
 }

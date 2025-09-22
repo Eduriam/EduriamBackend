@@ -3,7 +3,7 @@ using Eduriam.Data.Entities.Relations;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Eduriam.Data.Configs;
+namespace Eduriam.Data.Configuration;
 
 public class UserConfiguration : IEntityTypeConfiguration<User>
 {

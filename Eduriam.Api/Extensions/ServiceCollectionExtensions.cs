@@ -39,7 +39,7 @@ public static class ServiceCollectionExtensions
 
     private static IServiceCollection AddIdentityServices(this IServiceCollection serviceCollection)
     {
-        serviceCollection.AddIdentity<User, IdentityRole>(options =>
+        serviceCollection.AddIdentity<User, Role>(options =>
         {
             options.SignIn.RequireConfirmedAccount = false;
             options.User.RequireUniqueEmail = true;

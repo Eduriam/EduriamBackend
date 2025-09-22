@@ -2,7 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Eduriam.Data.Configs;
+namespace Eduriam.Data.Configuration;
 
 public class UserCourseConfiguration : IEntityTypeConfiguration<UserCourse>
 {
