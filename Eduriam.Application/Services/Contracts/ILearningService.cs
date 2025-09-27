@@ -7,8 +7,8 @@ namespace Eduriam.Application.Services.Contracts;
 
 public interface ILearningService
 {
-    Task ChangeSelectedLesson(int courseId, int lessonId);
-    Task<IEnumerable<GetMapLessonModel>> GetStudyMap(int courseId, StudyMapFilter filter);
-    Task<IEnumerable<GetExerciseModel>> GetStudySession(int courseId, SessionFilter filter);
-    Task<PostSessionRespModel> PostStudySessionResults(IEnumerable<ExerciseAnswerModel> exerciseAnswers, int courseId);
+    Task ChangeSelectedLessonAsync(int courseId, int lessonId);
+    Task<IEnumerable<GetMapLessonModel>> GetStudyMapAsync(int courseId, StudyMapFilter filter);
+    Task<IEnumerable<GetExerciseModel>> GetStudySessionAsync(int courseId, SessionFilter filter);
+    Task<PostSessionRespModel> PostStudySessionResultsAsync(IEnumerable<ExerciseAnswerModel> exerciseAnswers, int courseId);
 }

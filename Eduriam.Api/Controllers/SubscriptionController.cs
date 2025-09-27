@@ -15,26 +15,26 @@ public class SubscriptionController(ISubscriptionService subscriptionService, IO
     [HttpPost("trial"), Authorize]
     public async Task<ActionResult> StartTrial()
     {
-        await subscriptionService.StartTrial();
+        await subscriptionService.StartTrialAsync();
         return Ok();
     }
 
     [HttpPost, Authorize]
     public async Task<ActionResult<CreateSubscriptionRespModel>> StartSubscription()
     {
-        return Ok(await subscriptionService.StartSubscription());
+        return Ok(await subscriptionService.StartSubscriptionAsync());
     }
 
     [HttpDelete("user"), Authorize]
     public async Task<ActionResult<GetSubscriptionModel>> CancelSubscription(CancelSubscriptionModel cancelSubscriptionModel)
     {
-        return Ok(await subscriptionService.CancelSubscription(cancelSubscriptionModel));
+        return Ok(await subscriptionService.CancelSubscriptionAsync(cancelSubscriptionModel));
     }
 
     [HttpGet("user"), Authorize]
     public async Task<ActionResult<GetSubscriptionModel>> GetSubscription()
     {
-        return Ok(await subscriptionService.GetSubscription());
+        return Ok(await subscriptionService.GetSubscriptionAsync());
     }
 
     [HttpPost("stripe-webhook")]
@@ -53,7 +53,7 @@ public class SubscriptionController(ISubscriptionService subscriptionService, IO
                 var subscription = stripeEvent.Data.Object as Subscription;
                 if (subscription != null)
                 {
-                    await subscriptionService.UpdateStatus(subscription);
+                    await subscriptionService.UpdateStatusAsync(subscription);
                 }
 
             }
@@ -62,7 +62,7 @@ public class SubscriptionController(ISubscriptionService subscriptionService, IO
                 var subscription = stripeEvent.Data.Object as Subscription;
                 if (subscription != null && stripeEvent.Data.PreviousAttributes["status"] != "paused")
                 {
-                    await subscriptionService.UpdateStatus(subscription);
+                    await subscriptionService.UpdateStatusAsync(subscription);
                 }
 
             }

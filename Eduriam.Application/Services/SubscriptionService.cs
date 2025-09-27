@@ -19,10 +19,10 @@ public class SubscriptionService(IUserRepository userRepository, UserManager<Use
 {
     private readonly SubscriptionOptions _configuration = configuration.Value;
 
-    public async Task<CreateSubscriptionRespModel> StartSubscription()
+    public async Task<CreateSubscriptionRespModel> StartSubscriptionAsync()
     {
         StripeConfiguration.ApiKey = _configuration.StripeApiKey;
-        var user = await userRepository.GetCurrentUserWithSubscription();
+        var user = await userRepository.GetCurrentUserWithSubscriptionAsync();
         
         var responseModel = (user.Subscription?.Status) switch
         {
@@ -36,10 +36,10 @@ public class SubscriptionService(IUserRepository userRepository, UserManager<Use
         return responseModel;
     }
 
-    public async Task StartTrial()
+    public async Task StartTrialAsync()
     {
         StripeConfiguration.ApiKey = _configuration.StripeApiKey;
-        var user = await userRepository.GetCurrentUserWithSubscription();
+        var user = await userRepository.GetCurrentUserWithSubscriptionAsync();
         
         if (user?.Subscription != null)
             throw new SubscriptionErrorException("You are not eligible for a trial period anymore.");
@@ -72,11 +72,11 @@ public class SubscriptionService(IUserRepository userRepository, UserManager<Use
         }
     }
 
-    public async Task<GetSubscriptionModel> CancelSubscription(CancelSubscriptionModel cancelSubscriptionModel)
+    public async Task<GetSubscriptionModel> CancelSubscriptionAsync(CancelSubscriptionModel cancelSubscriptionModel)
     {
         StripeConfiguration.ApiKey = _configuration.StripeApiKey;
         var service = new Stripe.SubscriptionService();
-        var user = await userRepository.GetCurrentUserWithSubscription();
+        var user = await userRepository.GetCurrentUserWithSubscriptionAsync();
         
         if (user?.Subscription == null)
             throw new SubscriptionErrorException("You have no active subscription.");
@@ -103,11 +103,11 @@ public class SubscriptionService(IUserRepository userRepository, UserManager<Use
         };
     }
 
-    public async Task<GetSubscriptionModel> GetSubscription()
+    public async Task<GetSubscriptionModel> GetSubscriptionAsync()
     {
         StripeConfiguration.ApiKey = _configuration.StripeApiKey;
         var service = new Stripe.SubscriptionService();
-        var user = await userRepository.GetCurrentUserWithSubscription();
+        var user = await userRepository.GetCurrentUserWithSubscriptionAsync();
         
         if (user.Subscription == null)
             throw new SubscriptionErrorException("You have no active subscription.");
@@ -120,9 +120,9 @@ public class SubscriptionService(IUserRepository userRepository, UserManager<Use
         };
     }
 
-    public async Task UpdateStatus(Stripe.Subscription subscription)
+    public async Task UpdateStatusAsync(Stripe.Subscription subscription)
     {
-        var user = await userRepository.GetUserByStripeSubscriptionId(subscription.Id);
+        var user = await userRepository.GetUserByStripeSubscriptionIdAsync(subscription.Id);
         
         if (user.Subscription.Status == SubscriptionStatus.ScheduledToCancel && subscription.Status != SubscriptionStatusNames.Canceled)
             return;

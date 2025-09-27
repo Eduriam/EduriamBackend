@@ -10,7 +10,7 @@ namespace Eduriam.Data.Repositories;
 
 public class TopicRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) : RepositoryBase<Topic>(dataContext), ITopicRepository
 {
-    public async Task<UserTopic> GetUserTopic(int topicId)
+    public async Task<UserTopic> GetUserTopicAsync(int topicId)
     {
         var userTopic = await _dbContext.Set<UserTopic>()
             .Include(ut => ut.Topic)
@@ -19,16 +19,16 @@ public class TopicRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) : 
         return userTopic ?? throw new InvalidIdException("Topic does not exist.");
     }
 
-    public async Task<IEnumerable<UserTopic>> GetUserTopics(int topicId)
+    public async Task<IEnumerable<UserTopic>> GetUserTopicsAsync(int topicId)
         => await _dbContext.Set<UserTopic>()
             .Include(ut => ut.Topic)
             .Where(e => e.TopicId == topicId)
             .ToListAsync();
 
-    public async Task<IEnumerable<Topic>> GetOwn()
-        => await FindByCondition(c => c.Users.Contains(roleGuard.User));
+    public async Task<IEnumerable<Topic>> GetOwnAsync()
+        => await FindByConditionAsync(c => c.Users.Contains(roleGuard.User));
 
-    public async Task<bool> IsEnabled(int topicId)
+    public async Task<bool> IsEnabledAsync(int topicId)
     {
         var topic = await _dbContext.Set<Topic>()
             .Include(t => t.Users)
@@ -38,16 +38,16 @@ public class TopicRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) : 
         if (!topic.Users.Contains(roleGuard.User))
             return false;
 
-        var userTopic = await GetUserTopic(topicId);
+        var userTopic = await GetUserTopicAsync(topicId);
         return userTopic.IsEnabled;
     }
 
-    public async Task<Topic?> GetWithCourse(int topicId)
+    public async Task<Topic?> GetWithCourseAsync(int topicId)
         => await _dbContext.Set<Topic>()
             .Include(t => t.Course)
             .FirstOrDefaultAsync(e => e.Id == topicId);
 
-    public async Task<IEnumerable<UserLesson>> GetUserLessons(int topicId)
+    public async Task<IEnumerable<UserLesson>> GetUserLessonsAsync(int topicId)
     {
         var topic = await _dbContext.Set<Topic>()
             .Include(t => t.Lessons)
@@ -62,7 +62,7 @@ public class TopicRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) : 
             .ToList();
     }
 
-    public async Task AddToSelf(int topicId)
+    public async Task AddToSelfAsync(int topicId)
     {
         var topic = await _dbContext.Set<Topic>()
             .Include(t => t.Users)
@@ -73,12 +73,12 @@ public class TopicRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) : 
             topic.Users.Add(roleGuard.User);
     }
 
-    public async Task<IEnumerable<Topic>> GetTopicsFromCourse(int courseId)
+    public async Task<IEnumerable<Topic>> GetTopicsFromCourseAsync(int courseId)
         => await _dbContext.Set<Topic>()
             .Where(t => t.CourseId == courseId && t.Users.Any(u => u.Id == roleGuard.User.Id))
             .ToListAsync();
 
-    public async Task<Topic> GetForUser(int topicId)
+    public async Task<Topic> GetForUserAsync(int topicId)
     {
         var topic = await _dbContext.Set<Topic>()
             .Include(t => t.Users)
@@ -91,13 +91,13 @@ public class TopicRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) : 
         return topic;
     }
 
-    public async Task<bool> IsInCourse(int topicId, int courseId)
+    public async Task<bool> IsInCourseAsync(int topicId, int courseId)
     {
-        var topic = await GetById(topicId);
+        var topic = await GetByIdAsync(topicId);
         return topic?.CourseId == courseId;
     }
 
-    public async Task EnableOwn(int topicId)
+    public async Task EnableOwnAsync(int topicId)
     {
         var userTopic = await _dbContext.Set<UserTopic>()
             .FirstOrDefaultAsync(ut => ut.TopicId == topicId && ut.UserId == roleGuard.User.Id)
@@ -106,7 +106,7 @@ public class TopicRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) : 
         userTopic.IsEnabled = true;
     }
 
-    public async Task DisableOwn(int topicId)
+    public async Task DisableOwnAsync(int topicId)
     {
         var userTopic = await _dbContext.Set<UserTopic>()
             .FirstOrDefaultAsync(ut => ut.TopicId == topicId && ut.UserId == roleGuard.User.Id)

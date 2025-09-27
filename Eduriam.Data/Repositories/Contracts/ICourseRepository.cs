@@ -6,22 +6,22 @@ namespace Eduriam.Data.Repositories.Contracts;
 
 public interface ICourseRepository : IRepositoryBase<Course>
 {
-    Task<IEnumerable<Course>> FindByFilter(CourseFilter filter);
-    Task<IEnumerable<Course>> GetOwn();
-    Task<Course> AddUser(int courseId);
-    Task<IEnumerable<Topic>> GetTopics(int courseId, TopicFilter filter);
-    Task<IEnumerable<Topic>> GetTopics(int courseId);
-    Task<IEnumerable<Lesson>> GetBuiltinLessons(int courseId);
-    Task AddTopic(int courseId, Topic topic);
-    Task<bool> IsEnrolled(int courseId);
-    Task<Course?> GetWithFeaturedTopics(int courseId);
-    Task<IEnumerable<Topic>> GetDefaultTopics(int courseId);
-    Task<IEnumerable<User>> GetUsersWithTopics(int courseId);
-    Task<IEnumerable<User>> GetUsers(int courseId);
-    Task<int> GetActiveLessonId(int courseId);
-    Task<UserCourse> GetUserCourse(int courseId);
-    Task SelectCourse(int courseId);
-    Task InitLessonsInCourse(int courseId);
-    Task InitLessonItemsInCourse(int courseId);
-    Task InitTopicsInCourse(int courseId);
+    Task<IEnumerable<Course>> FindByFilterAsync(CourseFilter filter);
+    Task<IEnumerable<Course>> GetOwnAsync();
+    Task<Course> AddUserAsync(int courseId);
+    Task<IEnumerable<Topic>> GetTopicsAsync(int courseId, TopicFilter filter);
+    Task<IEnumerable<Topic>> GetTopicsAsync(int courseId);
+    Task<IEnumerable<Lesson>> GetBuiltinLessonsAsync(int courseId);
+    Task AddTopicAsync(int courseId, Topic topic);
+    Task<bool> IsEnrolledAsync(int courseId);
+    Task<Course?> GetWithFeaturedTopicsAsync(int courseId);
+    Task<IEnumerable<Topic>> GetDefaultTopicsAsync(int courseId);
+    Task<IEnumerable<User>> GetUsersWithTopicsAsync(int courseId);
+    Task<IEnumerable<User>> GetUsersAsync(int courseId);
+    Task<int> GetActiveLessonIdAsync(int courseId);
+    Task<UserCourse> GetUserCourseAsync(int courseId);
+    Task SelectCourseAsync(int courseId);
+    Task InitLessonsInCourseAsync(int courseId);
+    Task InitLessonItemsInCourseAsync(int courseId);
+    Task InitTopicsInCourseAsync(int courseId);
 }

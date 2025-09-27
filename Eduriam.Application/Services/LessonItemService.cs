@@ -25,34 +25,34 @@ public class LessonItemService(ILessonItemRepository lessonItemRepository, ILess
         return mapper.Map<CreateItemRespModel>(item);
     }
 
-    public async Task AddLessonItem(AddItemModel itemModel, int lessonId, int lessonItemId)
+    public async Task AddLessonItemAsync(AddItemModel itemModel, int lessonId, int lessonItemId)
     {
-        var lesson = await lessonRepository.GetById(lessonId) 
+        var lesson = await lessonRepository.GetByIdAsync(lessonId) 
             ?? throw new InvalidIdException("Lesson does not exist.");
 
-        var item = await lessonItemRepository.GetById(lessonItemId) 
+        var item = await lessonItemRepository.GetByIdAsync(lessonItemId) 
             ?? throw new InvalidIdException("Lesson item does not exist.");
 
         if (item.Type != lesson.Type)
             throw new LessonTypeMismatchException();
 
-        await lessonRepository.AddLessonItemWithOrder(lesson.Id, item, itemModel.OrderInLesson);
+        await lessonRepository.AddLessonItemWithOrderAsync(lesson.Id, item, itemModel.OrderInLesson);
 
-        var users = await lessonRepository.GetUsers(lessonId);
+        var users = await lessonRepository.GetUsersAsync(lessonId);
         foreach (var user in users)
         {
-            await lessonItemRepository.AddToUser(lessonItemId, user);
+            await lessonItemRepository.AddToUserAsync(lessonItemId, user);
         }
 
         await dbContext.SaveChangesAsync();
     }
 
-    public async Task AddWordToCustom(int courseId, int lessonId, int wordId)
+    public async Task AddWordToCustomAsync(int courseId, int lessonId, int wordId)
     {
-        if (!await courseRepository.IsEnrolled(courseId))
+        if (!await courseRepository.IsEnrolledAsync(courseId))
             throw new UserNotInCourseException();
 
-        var lesson = await lessonRepository.GetForUser(lessonId);
+        var lesson = await lessonRepository.GetForUserAsync(lessonId);
         
         if (lesson.CourseId != courseId)
             throw new InvalidIdException("No such lesson in this course.");
@@ -60,13 +60,13 @@ public class LessonItemService(ILessonItemRepository lessonItemRepository, ILess
         if (!lesson.IsCustom)
             throw new AccessDeniedException("You have not created this lesson.");
 
-        var item = await lessonItemRepository.GetWordById(wordId) 
+        var item = await lessonItemRepository.GetWordByIdAsync(wordId) 
             ?? throw new InvalidIdException("Word does not exist.");
 
-        if (await lessonRepository.AddLessonItem(lessonId, item))
+        if (await lessonRepository.AddLessonItemAsync(lessonId, item))
         {
-            var userItem = await lessonItemRepository.GetUserLessonItem(item.Id);
-            var userLesson = await lessonRepository.GetUserLesson(lesson.Id);
+            var userItem = await lessonItemRepository.GetUserLessonItemAsync(item.Id);
+            var userLesson = await lessonRepository.GetUserLessonAsync(lesson.Id);
             
             if (userItem?.ItemState == LessonItemState.Review)
             {
@@ -76,21 +76,21 @@ public class LessonItemService(ILessonItemRepository lessonItemRepository, ILess
             userLesson.IsLearned = userLesson.ItemsDone >= userLesson.Lesson.ItemsTotal;
         }
 
-        var users = await lessonRepository.GetUsers(lessonId);
+        var users = await lessonRepository.GetUsersAsync(lessonId);
         foreach (var user in users)
         {
-            await lessonItemRepository.AddToUser(wordId, user);
+            await lessonItemRepository.AddToUserAsync(wordId, user);
         }
 
         await dbContext.SaveChangesAsync();
     }
 
-    public async Task RemoveWordFromCustom(int courseId, int lessonId, int wordId)
+    public async Task RemoveWordFromCustomAsync(int courseId, int lessonId, int wordId)
     {
-        if (!await courseRepository.IsEnrolled(courseId))
+        if (!await courseRepository.IsEnrolledAsync(courseId))
             throw new UserNotInCourseException();
 
-        var lesson = await lessonRepository.GetForUser(lessonId);
+        var lesson = await lessonRepository.GetForUserAsync(lessonId);
         
         if (lesson.CourseId != courseId)
             throw new InvalidIdException("No such lesson in this course.");
@@ -98,13 +98,13 @@ public class LessonItemService(ILessonItemRepository lessonItemRepository, ILess
         if (!lesson.IsCustom)
             throw new AccessDeniedException("You have not created this lesson.");
 
-        var item = await lessonItemRepository.GetWordById(wordId) 
+        var item = await lessonItemRepository.GetWordByIdAsync(wordId) 
             ?? throw new InvalidIdException("Word does not exist.");
 
-        if (await lessonRepository.RemoveWord(lessonId, item))
+        if (await lessonRepository.RemoveWordAsync(lessonId, item))
         {
-            var userItem = await lessonItemRepository.GetUserLessonItem(item.Id);
-            var userLesson = await lessonRepository.GetUserLesson(lesson.Id);
+            var userItem = await lessonItemRepository.GetUserLessonItemAsync(item.Id);
+            var userLesson = await lessonRepository.GetUserLessonAsync(lesson.Id);
             
             if (userItem?.ItemState == LessonItemState.Review)
             {
@@ -127,32 +127,32 @@ public class LessonItemService(ILessonItemRepository lessonItemRepository, ILess
         return mapper.Map<CreateWordRespModel>(word);
     }
 
-    public async Task<IEnumerable<GetWordBriefModel>> GetVocabularyInCourse(int courseId, VocabularyFilter filter)
+    public async Task<IEnumerable<GetWordBriefModel>> GetVocabularyInCourseAsync(int courseId, VocabularyFilter filter)
     {
-        if (!await courseRepository.IsEnrolled(courseId))
+        if (!await courseRepository.IsEnrolledAsync(courseId))
             throw new UserNotInCourseException();
 
-        var vocab = await lessonItemRepository.GetVocabularyInCourse(courseId, filter);
+        var vocab = await lessonItemRepository.GetVocabularyInCourseAsync(courseId, filter);
         return mapper.Map<List<GetWordBriefModel>>(vocab);
     }
 
-    public async Task<GetWordModel> GetWordDetails(int courseId, int wordId)
+    public async Task<GetWordModel> GetWordDetailsAsync(int courseId, int wordId)
     {
-        if (!await courseRepository.IsEnrolled(courseId))
+        if (!await courseRepository.IsEnrolledAsync(courseId))
             throw new UserNotInCourseException();
 
-        var word = await lessonItemRepository.GetWordWithExamples(wordId) 
+        var word = await lessonItemRepository.GetWordWithExamplesAsync(wordId) 
             ?? throw new InvalidIdException("Word does not exist.");
 
-        if (!await lessonItemRepository.WordInCourse(wordId, courseId))
+        if (!await lessonItemRepository.WordInCourseAsync(wordId, courseId))
             throw new InvalidIdException("No such word in this course.");
 
         var wordModel = mapper.Map<GetWordModel>(word);
 
-        if (await lessonItemRepository.IsFavorite(wordId))
+        if (await lessonItemRepository.IsFavoriteAsync(wordId))
             wordModel.Favorite = true;
 
-        var userLessonItem = await lessonItemRepository.GetUserLessonItem(wordId);
+        var userLessonItem = await lessonItemRepository.GetUserLessonItemAsync(wordId);
         wordModel.LearningState = userLessonItem.ItemState;
         
         if (userLessonItem.ItemState == LessonItemState.Review)
@@ -163,18 +163,18 @@ public class LessonItemService(ILessonItemRepository lessonItemRepository, ILess
         return wordModel;
     }
 
-    public async Task ModifyWordStatus(int courseId, int wordId, LessonItemStatusModel lessonItemStatusModel)
+    public async Task ModifyWordStatusAsync(int courseId, int wordId, LessonItemStatusModel lessonItemStatusModel)
     {
-        if (!await courseRepository.IsEnrolled(courseId))
+        if (!await courseRepository.IsEnrolledAsync(courseId))
             throw new UserNotInCourseException();
 
-        var word = await lessonItemRepository.GetWordById(wordId) 
+        var word = await lessonItemRepository.GetWordByIdAsync(wordId) 
             ?? throw new InvalidIdException("Word does not exist.");
 
-        if (!await lessonItemRepository.WordInCourse(wordId, courseId))
+        if (!await lessonItemRepository.WordInCourseAsync(wordId, courseId))
             throw new InvalidIdException("No such word in this course.");
 
-        var userLessonItem = await lessonItemRepository.GetUserLessonItem(wordId);
+        var userLessonItem = await lessonItemRepository.GetUserLessonItemAsync(wordId);
         
         if (lessonItemStatusModel.Favorite != null)
         {
@@ -191,7 +191,7 @@ public class LessonItemService(ILessonItemRepository lessonItemRepository, ILess
 
             if (userLessonItem.ItemState == LessonItemState.New)
             {
-                var userLessons = await lessonItemRepository.GetUserLessons(wordId);
+                var userLessons = await lessonItemRepository.GetUserLessonsAsync(wordId);
                 foreach (var userLesson in userLessons)
                 {
                     if (++userLesson.ItemsDone >= userLesson.Lesson.ItemsTotal)

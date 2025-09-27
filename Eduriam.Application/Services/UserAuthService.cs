@@ -21,7 +21,7 @@ public class UserAuthService(IMapper mapper, IUserRepository userRepository, Use
 {
     private readonly SecurityOptions _configuration = configuration.Value;
 
-    public async Task<AuthUserRespModel> RegisterUser(CreateUserModel userModel)
+    public async Task<AuthUserRespModel> RegisterUserAsync(CreateUserModel userModel)
     {
         var result = await userManager.CreateAsync(new User()
         {
@@ -38,7 +38,7 @@ public class UserAuthService(IMapper mapper, IUserRepository userRepository, Use
 
         var roles = await userManager.GetRolesAsync(user);
         var resp = new AuthUserRespModel();
-        var userFull = await userRepository.GetUserWithCourse(user.Id);
+        var userFull = await userRepository.GetUserWithCourseAsync(user.Id);
         var model = mapper.Map<GetUserModel>(userFull);
         model.Role = roles.FirstOrDefault();
         resp.User = model;
@@ -49,7 +49,7 @@ public class UserAuthService(IMapper mapper, IUserRepository userRepository, Use
         return resp;
     }
 
-    public async Task<AuthUserRespModel> LoginUser(LoginUserModel loginUserModel)
+    public async Task<AuthUserRespModel> LoginUserAsync(LoginUserModel loginUserModel)
     {
         var user = await userManager.FindByEmailAsync(loginUserModel.Email);
         if (user == null || !await userManager.CheckPasswordAsync(user, loginUserModel.Password))
@@ -57,7 +57,7 @@ public class UserAuthService(IMapper mapper, IUserRepository userRepository, Use
 
         var roles = await userManager.GetRolesAsync(user);
         var resp = new AuthUserRespModel();
-        var userFull = await userRepository.GetUserWithCourse(user.Id);
+        var userFull = await userRepository.GetUserWithCourseAsync(user.Id);
         var userModel = mapper.Map<GetUserModel>(userFull);
         userModel.Role = roles.FirstOrDefault();
         resp.User = userModel;
@@ -68,10 +68,10 @@ public class UserAuthService(IMapper mapper, IUserRepository userRepository, Use
         return resp;
     }
 
-    public async Task<RefreshTokenRespModel> RefreshToken(string refreshToken)
+    public async Task<RefreshTokenRespModel> RefreshTokenAsync(string refreshToken)
     {
         var tokenHash = HashToken(refreshToken);
-        var user = await userRepository.GetUserByRefreshTokenHash(tokenHash);
+        var user = await userRepository.GetUserByRefreshTokenHashAsync(tokenHash);
 
         if (user == null || !(user.RefreshTokenExpirationDate >= DateTime.Now))
             throw new InvalidTokenException("Invalid refresh token.");
@@ -85,7 +85,7 @@ public class UserAuthService(IMapper mapper, IUserRepository userRepository, Use
         return resp;
     }
 
-    public async Task ResetPasswordToken(ResetPasswordModel emailModel)
+    public async Task ResetPasswordTokenAsync(ResetPasswordModel emailModel)
     {
         var user = await userManager.FindByEmailAsync(emailModel.Email)
             ?? throw new SignupErrorException("WRONG_EMAIL");
@@ -94,7 +94,7 @@ public class UserAuthService(IMapper mapper, IUserRepository userRepository, Use
         emailHelper.SendEmailPasswordReset(emailModel.Email, token);
     }
 
-    public async Task ChangePassword(ChangePasswordModel resetPasswordModel)
+    public async Task ChangePasswordAsync(ChangePasswordModel resetPasswordModel)
     {
         var user = await userManager.FindByEmailAsync(resetPasswordModel.Email)
             ?? throw new SignupErrorException("WRONG_EMAIL");
@@ -106,14 +106,14 @@ public class UserAuthService(IMapper mapper, IUserRepository userRepository, Use
             throw new SignupErrorException(result.Errors.First().Code);
     }
 
-    public async Task ChangeEmail(ChangeEmailModel changeEmailModel)
+    public async Task ChangeEmailAsync(ChangeEmailModel changeEmailModel)
     {
         var user = userRepository.GetCurrentUser();
         var token = await userManager.GenerateChangeEmailTokenAsync(user, changeEmailModel.NewEmail);
         emailHelper.SendEmailChangeEmail(user.Email!, changeEmailModel.NewEmail, token);
     }
 
-    public async Task ChangeEmailConfirm(ChangeEmailConfirmModel changeEmailConfirmModel)
+    public async Task ChangeEmailConfirmAsync(ChangeEmailConfirmModel changeEmailConfirmModel)
     {
         var user = await userManager.FindByEmailAsync(changeEmailConfirmModel.OldEmail)
             ?? throw new SignupErrorException("WRONG_EMAIL");

@@ -12,9 +12,9 @@ namespace Eduriam.Application.Services;
 public class ExerciseService(IExerciseRepository exerciseRepository, ILessonItemRepository lessonItemRepository,
     ILearningStepRepository learningStepRepository, AppDbContenxt dbContext, IMapper mapper) : IExerciseService
 {
-    public async Task<LearningStep> CreateLearningStep(CreateLearningStepModel createLearningStepModel, int lessonItemId)
+    public async Task<LearningStep> CreateLearningStepAsync(CreateLearningStepModel createLearningStepModel, int lessonItemId)
     {
-        var lessonItem = await lessonItemRepository.GetById(lessonItemId)
+        var lessonItem = await lessonItemRepository.GetByIdAsync(lessonItemId)
             ?? throw new InvalidIdException("Lesson item does not exist.");
 
         var learningStep = mapper.Map<LearningStep>(createLearningStepModel);
@@ -26,13 +26,13 @@ public class ExerciseService(IExerciseRepository exerciseRepository, ILessonItem
         {
             foreach (var exerciseId in createLearningStepModel.ExercisesId.Select(exerciseModel => exerciseModel.Id))
             {
-                var exercise = await exerciseRepository.GetById(exerciseId)
+                var exercise = await exerciseRepository.GetByIdAsync(exerciseId)
                     ?? throw new InvalidIdException($"Exercise {exerciseId} does not exist.");
 
                 if (exercise.LessonItemId != lessonItemId)
                     throw new LessonItemMismatchException(null);
 
-                await learningStepRepository.AddExercise(learningStep.Id, exercise);
+                await learningStepRepository.AddExerciseAsync(learningStep.Id, exercise);
             }
         }
 
@@ -40,9 +40,9 @@ public class ExerciseService(IExerciseRepository exerciseRepository, ILessonItem
         return learningStep;
     }
 
-    public async Task<Exercise> CreateExercise(CreateExerciseModel exerciseModel, int lessonItemId)
+    public async Task<Exercise> CreateExerciseAsync(CreateExerciseModel exerciseModel, int lessonItemId)
     {
-        var lessonItem = await lessonItemRepository.GetById(lessonItemId)
+        var lessonItem = await lessonItemRepository.GetByIdAsync(lessonItemId)
             ?? throw new InvalidIdException("Lesson item does not exist.");
 
         var exercise = mapper.Map<CreateExerciseModel, Exercise>(exerciseModel);
