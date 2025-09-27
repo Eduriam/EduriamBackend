@@ -12,31 +12,32 @@ public class SubscriptionController(ISubscriptionService subscriptionService, IO
 {
     private readonly SubscriptionOptions _configuration = configuration.Value;
 
-    [HttpPost("trial"), Authorize]
+    [HttpPost("trial")]
     public async Task<ActionResult> StartTrial()
     {
         await subscriptionService.StartTrialAsync();
         return Ok();
     }
 
-    [HttpPost, Authorize]
+    [HttpPost]
     public async Task<ActionResult<CreateSubscriptionRespModel>> StartSubscription()
     {
         return Ok(await subscriptionService.StartSubscriptionAsync());
     }
 
-    [HttpDelete("user"), Authorize]
+    [HttpDelete("user")]
     public async Task<ActionResult<GetSubscriptionModel>> CancelSubscription(CancelSubscriptionModel cancelSubscriptionModel)
     {
         return Ok(await subscriptionService.CancelSubscriptionAsync(cancelSubscriptionModel));
     }
 
-    [HttpGet("user"), Authorize]
+    [HttpGet("user")]
     public async Task<ActionResult<GetSubscriptionModel>> GetSubscription()
     {
         return Ok(await subscriptionService.GetSubscriptionAsync());
     }
 
+    [AllowAnonymous]
     [HttpPost("stripe-webhook")]
     public async Task<IActionResult> Webhook()
     {
