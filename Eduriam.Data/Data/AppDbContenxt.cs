@@ -12,6 +12,9 @@ public class AppDbContenxt(DbContextOptions<AppDbContenxt> options) : IdentityDb
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+        
+        builder.ApplyConfigurationsFromAssembly(typeof(AppDbContenxt).Assembly);
+        
         DataSeeder.SeedData(builder);
     }
 
