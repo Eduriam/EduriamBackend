@@ -8,43 +8,30 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Eduriam.Api.Controllers;
 
-[ApiController]
-public class LearningController : ControllerBase
+public class LearningController(ILearningService learningService) : BaseApiController
 {
-    private readonly ILearningService _learningService;
-
-    public LearningController(ILearningService learningService)
-    {
-        _learningService = learningService;
-    }
-
-    [HttpGet, Authorize]
-    [Route("/user/courses/{courseId}/study-session")]
+    [HttpGet("study-sessions/courses/{courseId}"), Authorize]
     public async Task<ActionResult<IEnumerable<GetExerciseModel>>> GetStudySession(int courseId, [FromQuery] SessionFilter filter)
     {
-        return Ok(await _learningService.GetStudySession(courseId, filter));
+        return Ok(await learningService.GetStudySession(courseId, filter));
     }
 
-    [HttpPost, Authorize]
-    [Route("/user/courses/{courseId}/study-session")]
+    [HttpPost("study-sessions/courses/{courseId}/results"), Authorize]
     public async Task<ActionResult<PostSessionRespModel>> PostStudySessionResults(IEnumerable<ExerciseAnswerModel> exerciseAnswers, int courseId)
     {
-        return Ok(await _learningService.PostStudySessionResults(exerciseAnswers, courseId));
+        return Ok(await learningService.PostStudySessionResults(exerciseAnswers, courseId));
     }
 
-    [HttpGet, Authorize]
-    [Route("/user/courses/{courseId}/study-map")]
+    [HttpGet("study-maps/courses/{courseId}"), Authorize]
     public async Task<ActionResult<IEnumerable<GetMapLessonModel>>> GetStudyMap(int courseId, [FromQuery] StudyMapFilter filter)
     {
-        return Ok(await _learningService.GetStudyMap(courseId, filter));
+        return Ok(await learningService.GetStudyMap(courseId, filter));
     }
 
-    [HttpPut, Authorize]
-    [Route("/user/courses/{courseId}/study-map/active/{lessonId}")]
+    [HttpPut("study-maps/courses/{courseId}/active-lesson/{lessonId}"), Authorize]
     public async Task<ActionResult> ChangeActiveLesson(int courseId, int lessonId)
     {
-        await _learningService.ChangeSelectedLesson(courseId, lessonId);
+        await learningService.ChangeSelectedLesson(courseId, lessonId);
         return NoContent();
     }
-
 }

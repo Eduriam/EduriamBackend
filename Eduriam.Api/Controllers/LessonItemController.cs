@@ -1,79 +1,63 @@
 ﻿using Eduriam.Application.Models.LessonItems;
 using Eduriam.Application.Services.Contracts;
+using Eduriam.Data.Constants;
 using Eduriam.Data.Filters;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Eduriam.Api.Controllers;
 
-[ApiController]
-public class LessonItemController : ControllerBase
+public class LessonItemController(ILessonItemService lessonItemService) : BaseApiController
 {
-    private readonly ILessonItemService _lessonItemService;
-
-    public LessonItemController(ILessonItemService lessonItemService)
-    {
-        _lessonItemService = lessonItemService;
-    }
-
-    [HttpPost, Authorize(Roles = "ADMIN")]
-    [Route("lesson-items")]
+    [HttpPost, Authorize(Roles = RoleNames.Admin)]
     public ActionResult<CreateItemRespModel> CreateLessonItem(CreateItemModel createItemModel)
     {
-        return Ok(_lessonItemService.CreateLessonItem(createItemModel));
+        return Ok(lessonItemService.CreateLessonItem(createItemModel));
     }
 
-    [HttpPut, Authorize(Roles = "ADMIN")]
-    [Route("lessons/{lessonId}/lesson-items/{lessonItemId}")]
+    [HttpPut("{lessonItemId}/lessons/{lessonId}"), Authorize(Roles = RoleNames.Admin)]
     public async Task<ActionResult> AddLessonItem(AddItemModel itemModel, int lessonId, int lessonItemId)
     {
-        await _lessonItemService.AddLessonItem(itemModel, lessonId, lessonItemId);
+        await lessonItemService.AddLessonItem(itemModel, lessonId, lessonItemId);
         return NoContent();
     }
 
-    [HttpPost, Authorize(Roles = "ADMIN")]
-    [Route("lesson-items/vocabulary")]
+    [HttpPost("vocabulary"), Authorize(Roles = RoleNames.Admin)]
     public ActionResult<CreateWordRespModel> CreateWord(CreateWordModel createWordModel)
     {
-        return Ok(_lessonItemService.CreateWord(createWordModel));
+        return Ok(lessonItemService.CreateWord(createWordModel));
     }
 
-    [HttpGet, Authorize]
-    [Route("/user/courses/{courseId}/vocabulary")]
+    [HttpGet("vocabulary/courses/{courseId}"), Authorize]
     public async Task<ActionResult<IEnumerable<GetWordBriefModel>>> GetVocabularyInCourse(int courseId, [FromQuery] VocabularyFilter filter)
     {
-        return Ok(await _lessonItemService.GetVocabularyInCourse(courseId, filter));
+        return Ok(await lessonItemService.GetVocabularyInCourse(courseId, filter));
     }
 
-    [HttpGet, Authorize]
-    [Route("/user/courses/{courseId}/vocabulary/{wordId}")]
+    [HttpGet("vocabulary/{wordId}/courses/{courseId}"), Authorize]
     public async Task<ActionResult<GetWordModel>> GetWordDetails(int courseId, int wordId)
     {
-        return Ok(await _lessonItemService.GetWordDetails(courseId, wordId));
+        return Ok(await lessonItemService.GetWordDetails(courseId, wordId));
     }
 
-    [HttpPatch, Authorize]
-    [Route("/user/courses/{courseId}/vocabulary/{wordId}")]
+    [HttpPatch("vocabulary/{wordId}/courses/{courseId}/status"), Authorize]
     public async Task<ActionResult<GetWordModel>> ModifyWordStatus(int courseId, int wordId, LessonItemStatusModel lessonItemStatusModel)
     {
-        await _lessonItemService.ModifyWordStatus(courseId, wordId, lessonItemStatusModel);
-        return Ok(await _lessonItemService.GetWordDetails(courseId, wordId));
+        await lessonItemService.ModifyWordStatus(courseId, wordId, lessonItemStatusModel);
+        return Ok(await lessonItemService.GetWordDetails(courseId, wordId));
     }
 
-    [HttpPut, Authorize]
-    [Route("user/courses/{courseId}/lessons/{lessonId}/lesson-items/{lessonItemId}")]
+    [HttpPut("{lessonItemId}/courses/{courseId}/lessons/{lessonId}"), Authorize]
     public async Task<ActionResult> AddWordToCustom(int courseId, int lessonId, int lessonItemId)
     {
-        await _lessonItemService.AddWordToCustom(courseId, lessonId, lessonItemId);
+        await lessonItemService.AddWordToCustom(courseId, lessonId, lessonItemId);
         return NoContent();
     }
 
-    [HttpDelete, Authorize]
-    [Route("user/courses/{courseId}/lessons/{lessonId}/lesson-items/{lessonItemId}")]
+    [HttpDelete("{lessonItemId}/courses/{courseId}/lessons/{lessonId}"), Authorize]
     public async Task<ActionResult> RemoveWordFromCustom(int courseId, int lessonId, int lessonItemId)
     {
-        await _lessonItemService.RemoveWordFromCustom(courseId, lessonId, lessonItemId);
+        await lessonItemService.RemoveWordFromCustom(courseId, lessonId, lessonItemId);
         return NoContent();
     }
-
 }

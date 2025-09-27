@@ -8,52 +8,38 @@ using Stripe;
 
 namespace Eduriam.Api.Controllers;
 
-[ApiController]
-public class SubscriptionController : ControllerBase
+public class SubscriptionController(ISubscriptionService subscriptionService, IOptions<SubscriptionOptions> configuration) : BaseApiController
 {
-    private readonly ISubscriptionService _subscriptionService;
-    private readonly SubscriptionOptions _configuration;
+    private readonly SubscriptionOptions _configuration = configuration.Value;
 
-    public SubscriptionController(ISubscriptionService subscriptionService, IOptions<SubscriptionOptions> configuration)
-    {
-        _subscriptionService = subscriptionService;
-        _configuration = configuration.Value;
-    }
-
-    [HttpPost, Authorize]
-    [Route("user/subscription/trial")]
+    [HttpPost("trial"), Authorize]
     public async Task<ActionResult> StartTrial()
     {
-        await _subscriptionService.StartTrial();
+        await subscriptionService.StartTrial();
         return Ok();
     }
 
     [HttpPost, Authorize]
-    [Route("user/subscription")]
     public async Task<ActionResult<CreateSubscriptionRespModel>> StartSubscription()
     {
-        return Ok(await _subscriptionService.StartSubscription());
+        return Ok(await subscriptionService.StartSubscription());
     }
 
-    [HttpDelete, Authorize]
-    [Route("user/subscription")]
+    [HttpDelete("user"), Authorize]
     public async Task<ActionResult<GetSubscriptionModel>> CancelSubscription(CancelSubscriptionModel cancelSubscriptionModel)
     {
-        return Ok(await _subscriptionService.CancelSubscription(cancelSubscriptionModel));
+        return Ok(await subscriptionService.CancelSubscription(cancelSubscriptionModel));
     }
 
-    [HttpGet, Authorize]
-    [Route("user/subscription")]
+    [HttpGet("user"), Authorize]
     public async Task<ActionResult<GetSubscriptionModel>> GetSubscription()
     {
-        return Ok(await _subscriptionService.GetSubscription());
+        return Ok(await subscriptionService.GetSubscription());
     }
 
-    [HttpPost]
-    [Route("stripe-webhook")]
+    [HttpPost("stripe-webhook")]
     public async Task<IActionResult> Webhook()
     {
-
         StripeConfiguration.ApiKey = _configuration.StripeApiKey;
         var json = await new StreamReader(HttpContext.Request.Body).ReadToEndAsync();
 
@@ -67,7 +53,7 @@ public class SubscriptionController : ControllerBase
                 var subscription = stripeEvent.Data.Object as Subscription;
                 if (subscription != null)
                 {
-                    await _subscriptionService.UpdateStatus(subscription);
+                    await subscriptionService.UpdateStatus(subscription);
                 }
 
             }
@@ -76,7 +62,7 @@ public class SubscriptionController : ControllerBase
                 var subscription = stripeEvent.Data.Object as Subscription;
                 if (subscription != null && stripeEvent.Data.PreviousAttributes["status"] != "paused")
                 {
-                    await _subscriptionService.UpdateStatus(subscription);
+                    await subscriptionService.UpdateStatus(subscription);
                 }
 
             }
