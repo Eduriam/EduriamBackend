@@ -28,33 +28,33 @@ public class LessonItemController(ILessonItemService lessonItemService) : BaseAp
         return Ok(lessonItemService.CreateWord(createWordModel));
     }
 
-    [HttpGet("vocabulary/courses/{courseId}"), Authorize]
+    [HttpGet("vocabulary/courses/{courseId}")]
     public async Task<ActionResult<IEnumerable<GetWordBriefModel>>> GetVocabularyInCourse(int courseId, [FromQuery] VocabularyFilter filter)
     {
         return Ok(await lessonItemService.GetVocabularyInCourseAsync(courseId, filter));
     }
 
-    [HttpGet("vocabulary/{wordId}/courses/{courseId}"), Authorize]
+    [HttpGet("vocabulary/{wordId}/courses/{courseId}")]
     public async Task<ActionResult<GetWordModel>> GetWordDetails(int courseId, int wordId)
     {
         return Ok(await lessonItemService.GetWordDetailsAsync(courseId, wordId));
     }
 
-    [HttpPatch("vocabulary/{wordId}/courses/{courseId}/status"), Authorize]
+    [HttpPatch("vocabulary/{wordId}/courses/{courseId}/status")]
     public async Task<ActionResult<GetWordModel>> ModifyWordStatus(int courseId, int wordId, LessonItemStatusModel lessonItemStatusModel)
     {
         await lessonItemService.ModifyWordStatusAsync(courseId, wordId, lessonItemStatusModel);
         return Ok(await lessonItemService.GetWordDetailsAsync(courseId, wordId));
     }
 
-    [HttpPut("{lessonItemId}/courses/{courseId}/lessons/{lessonId}"), Authorize]
+    [HttpPut("{lessonItemId}/courses/{courseId}/lessons/{lessonId}")]
     public async Task<ActionResult> AddWordToCustom(int courseId, int lessonId, int lessonItemId)
     {
         await lessonItemService.AddWordToCustomAsync(courseId, lessonId, lessonItemId);
         return NoContent();
     }
 
-    [HttpDelete("{lessonItemId}/courses/{courseId}/lessons/{lessonId}"), Authorize]
+    [HttpDelete("{lessonItemId}/courses/{courseId}/lessons/{lessonId}")]
     public async Task<ActionResult> RemoveWordFromCustom(int courseId, int lessonId, int lessonItemId)
     {
         await lessonItemService.RemoveWordFromCustomAsync(courseId, lessonId, lessonItemId);

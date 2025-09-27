@@ -35,40 +35,40 @@ public class LessonController(ILessonService lessonService) : BaseApiController
         return NoContent();
     }
 
-    [HttpGet("in-course/{courseId}"), Authorize]
+    [HttpGet("in-course/{courseId}")]
     public async Task<ActionResult<IEnumerable<GetLessonBriefModel>>> GetLessons(int courseId, [FromQuery] LessonFilter filter)
     {
         return Ok(await lessonService.GetLessonsInCourseAsync(courseId, filter));
     }
 
-    [HttpGet("{lessonId}/in-course/{courseId}"), Authorize]
+    [HttpGet("{lessonId}/in-course/{courseId}")]
     public async Task<ActionResult<GetLessonModel>> GetLesson(int courseId, int lessonId)
     {
         return Ok(await lessonService.GetLessonAsync(courseId, lessonId));
     }
 
-    [HttpPatch("{lessonId}/in-course/{courseId}/status"), Authorize]
+    [HttpPatch("{lessonId}/in-course/{courseId}/status")]
     public async Task<ActionResult<GetLessonModel>> ModifyLessonStatus(int courseId, int lessonId, LessonStatusModel lessonStatusModel)
     {
         await lessonService.ModifyLessonStatusAsync(courseId, lessonId, lessonStatusModel);
         return Ok(await lessonService.GetLessonAsync(courseId, lessonId));
     }
 
-    [HttpDelete("{lessonId}/in-course/{courseId}"), Authorize]
+    [HttpDelete("{lessonId}/in-course/{courseId}")]
     public async Task<ActionResult> DeleteCustomLesson(int courseId, int lessonId)
     {
         await lessonService.DeleteCustomLessonAsync(courseId, lessonId);
         return NoContent();
     }
 
-    [HttpPut("{lessonId}/in-course/{courseId}"), Authorize]
+    [HttpPut("{lessonId}/in-course/{courseId}")]
     public async Task<ActionResult<GetLessonModel>> ModifyCustomLesson(int courseId, int lessonId, ModifyLessonModel modifyLessonModel)
     {
         await lessonService.ModifyCustomLessonAsync(courseId, lessonId, modifyLessonModel);
         return Ok(await lessonService.GetLessonAsync(courseId, lessonId));
     }
 
-    [HttpPut("{lessonId}/in-course/{courseId}/feedback"), Authorize]
+    [HttpPut("{lessonId}/in-course/{courseId}/feedback")]
     public async Task<ActionResult<GetLessonModel>> ChangeFeedback(int courseId, int lessonId, LessonFeedbackModel feedbackModel)
     {
         await lessonService.ChangeFeedbackAsync(courseId, lessonId, feedbackModel);

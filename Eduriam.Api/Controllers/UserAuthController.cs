@@ -8,6 +8,7 @@ namespace Eduriam.Api.Controllers;
 
 public class UserAuthController(IUserAuthService userService) : BaseApiController
 {
+    [AllowAnonymous]
     [HttpPost("signup")]
     public async Task<ActionResult<AuthUserRespModel>> RegisterUser(CreateUserModel user)
     {
@@ -15,6 +16,7 @@ public class UserAuthController(IUserAuthService userService) : BaseApiControlle
         return Ok(resp);
     }
 
+    [AllowAnonymous]
     [HttpPost("login")]
     public async Task<ActionResult<AuthUserRespModel>> LoginUser(LoginUserModel user)
     {
@@ -22,6 +24,7 @@ public class UserAuthController(IUserAuthService userService) : BaseApiControlle
         return Ok(resp);
     }
 
+    [AllowAnonymous]
     [HttpPost("reset-password")]
     public async Task<ActionResult> ResetPassword(ResetPasswordModel emailModel)
     {
@@ -29,6 +32,7 @@ public class UserAuthController(IUserAuthService userService) : BaseApiControlle
         return Ok();
     }
 
+    [AllowAnonymous]
     [HttpPost("change-password")]
     public async Task<ActionResult> ChangePassword(ChangePasswordModel changePassword)
     {
@@ -36,13 +40,14 @@ public class UserAuthController(IUserAuthService userService) : BaseApiControlle
         return Ok();
     }
 
-    [HttpPost("change-email"), Authorize]
+    [HttpPost("change-email")]
     public async Task<ActionResult> ChangeEmail(ChangeEmailModel changeEmailModel)
     {
         await userService.ChangeEmailAsync(changeEmailModel);
         return Ok();
     }
 
+    [AllowAnonymous]
     [HttpPost("change-email-confirm")]
     public async Task<ActionResult> ChangeEmailConfirm(ChangeEmailConfirmModel changeEmailConfirmModel)
     {
@@ -50,6 +55,7 @@ public class UserAuthController(IUserAuthService userService) : BaseApiControlle
         return Ok();
     }
 
+    [AllowAnonymous]
     [HttpPost("refresh-token")]
     public async Task<ActionResult<RefreshTokenRespModel>> RefreshToken(RefreshTokenModel tokenModel)
     {
