@@ -140,8 +140,11 @@ public class LessonRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
         if (filter.Page != null && filter.Page > 0 && filter.Limit != null && filter.Limit > 0)
         {
             var skip = (filter.Page.Value - 1) * filter.Limit.Value;
-            lessons = lessons.OrderBy(l => l.OrderOnMap).Skip(skip).Take(filter.Limit.Value);
+            lessons = lessons.OrderBy(l => l.OrderOnMap)
+                .Skip(skip)
+                .Take(filter.Limit.Value);
         }
+
         return await lessons.OrderBy(l => l.OrderOnMap).ToListAsync();
 
     }
@@ -165,6 +168,7 @@ public class LessonRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
         var userLesson = await _dbContext.Set<UserLesson>()
             .FirstOrDefaultAsync(e => e.LessonId == lessonId && e.UserId == roleGuard.User.Id)
                 ?? throw new InvalidIdException("Lesson does not exist or is not available for this user.");
+
         return userLesson.IsFavorite;
     }
 
@@ -173,6 +177,7 @@ public class LessonRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
         var userLesson = await _dbContext.Set<UserLesson>()
             .FirstOrDefaultAsync(e => e.LessonId == lessonId && e.UserId == roleGuard.User.Id)
                 ?? throw new InvalidIdException("Lesson does not exist or is not available for this user.");
+
         return userLesson.IsVisible;
     }
 
@@ -193,11 +198,11 @@ public class LessonRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
             .FirstOrDefaultAsync(e => e.Id == lessonId)
                 ?? throw new InvalidIdException("Lesson does not exist.");
         
-        return lesson.Topics.AsQueryable()
+        return await lesson.Topics.AsQueryable()
             .SelectMany(t => t.UserTopics)
             .Include(ut => ut.Topic)
             .Where(ut => ut.UserId == roleGuard.User.Id)
-            .ToList();
+            .ToListAsync();
     }
 
     public async Task<bool> EnableOwnAsync(int lessonId)
