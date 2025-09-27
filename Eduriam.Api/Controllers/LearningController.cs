@@ -10,25 +10,25 @@ namespace Eduriam.Api.Controllers;
 
 public class LearningController(ILearningService learningService) : BaseApiController
 {
-    [HttpGet("study-sessions/courses/{courseId}"), Authorize]
+    [HttpGet("study-sessions/courses/{courseId}")]
     public async Task<ActionResult<IEnumerable<GetExerciseModel>>> GetStudySession(int courseId, [FromQuery] SessionFilter filter)
     {
         return Ok(await learningService.GetStudySessionAsync(courseId, filter));
     }
 
-    [HttpPost("study-sessions/courses/{courseId}/results"), Authorize]
+    [HttpPost("study-sessions/courses/{courseId}/results")]
     public async Task<ActionResult<PostSessionRespModel>> PostStudySessionResults(IEnumerable<ExerciseAnswerModel> exerciseAnswers, int courseId)
     {
         return Ok(await learningService.PostStudySessionResultsAsync(exerciseAnswers, courseId));
     }
 
-    [HttpGet("study-maps/courses/{courseId}"), Authorize]
+    [HttpGet("study-maps/courses/{courseId}")]
     public async Task<ActionResult<IEnumerable<GetMapLessonModel>>> GetStudyMap(int courseId, [FromQuery] StudyMapFilter filter)
     {
         return Ok(await learningService.GetStudyMapAsync(courseId, filter));
     }
 
-    [HttpPut("study-maps/courses/{courseId}/active-lesson/{lessonId}"), Authorize]
+    [HttpPut("study-maps/courses/{courseId}/active-lesson/{lessonId}")]
     public async Task<ActionResult> ChangeActiveLesson(int courseId, int lessonId)
     {
         await learningService.ChangeSelectedLessonAsync(courseId, lessonId);

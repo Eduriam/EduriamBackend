@@ -18,26 +18,26 @@ public class CourseController(ICourseService courseService) : BaseApiController
         return Ok();
     }
 
-    [HttpGet, Authorize]
+    [HttpGet]
     public async Task<ActionResult<IEnumerable<GetCourseModel>>> GetCourses([FromQuery] CourseFilter filter)
     {                      
         return Ok(await courseService.GetCoursesAsync(filter));
     }
 
-    [HttpGet("my-courses"), Authorize]
+    [HttpGet("my-courses")]
     public async Task<ActionResult<IEnumerable<GetCourseModel>>> GetUserCourses()
     {
         return Ok(await courseService.GetUserCoursesAsync());
     }
 
-    [HttpPut("{courseId}/enroll"), Authorize]
+    [HttpPut("{courseId}/enroll")]
     public async Task<ActionResult> AddCourse(AddCourseModel course, int courseId)
     {
         await courseService.AddUserWithTopicsAsync(course, courseId);
         return NoContent();
     }
 
-    [HttpGet("{courseId}"), Authorize]
+    [HttpGet("{courseId}")]
     public async Task<ActionResult<CourseWithFeaturedModel>> GetCourseWithFeaturedTopics(int courseId)
     {
         return Ok(await courseService.GetWithFeaturedTopicsAsync(courseId));
@@ -50,27 +50,27 @@ public class CourseController(ICourseService courseService) : BaseApiController
         return Ok();
     }
 
-    [HttpGet("{courseId}/my-topics"), Authorize]
+    [HttpGet("{courseId}/my-topics")]
     public async Task<ActionResult<IEnumerable<TopicRespModel>>> GetTopics(int courseId, [FromQuery] TopicFilter filter)
     {
         return Ok(await courseService.GetTopicsAsync(courseId, filter));
     }
 
-    [HttpPut("{courseId}/topics/{topicId}/enable"), Authorize]
+    [HttpPut("{courseId}/topics/{topicId}/enable")]
     public async Task<ActionResult> AddTopicToUser(int courseId, int topicId)
     {
         await courseService.EnableTopicInCourseAsync(courseId, topicId);
         return NoContent();
     }
 
-    [HttpDelete("{courseId}/topics/{topicId}/enable"), Authorize]
+    [HttpDelete("{courseId}/topics/{topicId}/enable")]
     public async Task<ActionResult> RemoveTopicFromUser(int courseId, int topicId)
     {
         await courseService.DisableTopicInCourseAsync(courseId, topicId);
         return NoContent();
     }
 
-    [HttpPut("{courseId}/select"), Authorize]
+    [HttpPut("{courseId}/select")]
     public async Task<ActionResult> SelectCourse(int courseId)
     {
         await courseService.SelectCourseAsync(courseId);
