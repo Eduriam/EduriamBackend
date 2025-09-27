@@ -15,7 +15,7 @@ public class ExerciseConfiguration : IEntityTypeConfiguration<Exercise>, IEntity
     {
         builder.HasMany(e => e.LearningSteps)
             .WithMany(l => l.Exercises)
-            .UsingEntity<LearningStepExercise>(l => l.HasOne(e => e.LearningStep).WithMany(e => e.LearningStepExercises), r => r.HasOne(e => e.Exercise).WithMany(e => e.LearningStepExercises));
+            .UsingEntity<LearningStepExercise>(l => l.HasOne(e => e.LearningStep).WithMany(e => e.LearningStepExercises),r => r.HasOne(e => e.Exercise).WithMany(e => e.LearningStepExercises));
     }
 
     public void Configure(EntityTypeBuilder<TextExercise> builder)
@@ -43,7 +43,7 @@ public class ExerciseConfiguration : IEntityTypeConfiguration<Exercise>, IEntity
         .HasConversion(
             v => string.Join("|", v.Select(array => string.Join(",", array))),
             v => v.Split('|', StringSplitOptions.RemoveEmptyEntries)
-                .Select(substring => substring.Split(',', StringSplitOptions.RemoveEmptyEntries)).ToArray()
+                .Select(substring => substring.Split(',', StringSplitOptions.RemoveEmptyEntries))
                 .Select(innerArray => innerArray.Select(int.Parse).ToArray()).ToArray());
     }
 
@@ -73,8 +73,8 @@ public class ExerciseConfiguration : IEntityTypeConfiguration<Exercise>, IEntity
     public void Configure(EntityTypeBuilder<BuildWordExercise> builder)
     {
         builder.Property(e => e.Letters)
-        .HasConversion(
-            v => string.Join(',', v),
-            v => v.Split(',', StringSplitOptions.RemoveEmptyEntries));
+            .HasConversion(
+                v => string.Join(',', v),
+                v => v.Split(',', StringSplitOptions.RemoveEmptyEntries));
     }
 }

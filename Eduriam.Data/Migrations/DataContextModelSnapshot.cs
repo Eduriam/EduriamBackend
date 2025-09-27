@@ -8,1473 +8,1460 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
-namespace DAL.Migrations;
-
-[DbContext(typeof(AppDbContenxt))]
-partial class DataContextModelSnapshot : ModelSnapshot
+namespace DAL.Migrations
 {
-    protected override void BuildModel(ModelBuilder modelBuilder)
+    [DbContext(typeof(AppDbContenxt))]
+    partial class DataContextModelSnapshot : ModelSnapshot
     {
+        protected override void BuildModel(ModelBuilder modelBuilder)
+        {
 #pragma warning disable 612, 618
-        modelBuilder
-            .HasAnnotation("ProductVersion", "8.0.2")
-            .HasAnnotation("Relational:MaxIdentifierLength", 128);
+            modelBuilder
+                .HasAnnotation("ProductVersion", "8.0.2")
+                .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
-        SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+            SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-        modelBuilder.Entity("DAL.Entities.Course", b =>
-            {
-                b.Property<long>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("bigint");
+            modelBuilder.Entity("Eduriam.Data.Entities.Course", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                b.Property<string>("Language1")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<string>("Language1")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                b.Property<string>("Language2")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<string>("Language2")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                b.Property<string>("Name")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                b.Property<string>("ThumbnailUrl")
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<string>("ThumbnailUrl")
+                        .HasColumnType("nvarchar(max)");
 
-                b.HasKey("Id");
+                    b.HasKey("Id");
 
-                b.ToTable("Course");
-            });
+                    b.ToTable("Courses");
+                });
 
-        modelBuilder.Entity("DAL.Entities.Exercise", b =>
-            {
-                b.Property<long>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("bigint");
+            modelBuilder.Entity("Eduriam.Data.Entities.Exercise", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                b.Property<string>("Discriminator")
-                    .IsRequired()
-                    .HasMaxLength(34)
-                    .HasColumnType("nvarchar(34)");
+                    b.Property<string>("Discriminator")
+                        .IsRequired()
+                        .HasMaxLength(34)
+                        .HasColumnType("nvarchar(34)");
 
-                b.Property<long>("EstimatedTimeMs")
-                    .HasColumnType("bigint");
+                    b.Property<int>("EstimatedTimeMs")
+                        .HasColumnType("int");
 
-                b.Property<long?>("LessonItemId")
-                    .HasColumnType("bigint");
+                    b.Property<int?>("LessonItemId")
+                        .HasColumnType("int");
 
-                b.HasKey("Id");
+                    b.HasKey("Id");
 
-                b.HasIndex("LessonItemId");
+                    b.HasIndex("LessonItemId");
 
-                b.ToTable("Exercise");
+                    b.ToTable("Exercises");
 
-                b.HasDiscriminator<string>("Discriminator").HasValue("Exercise");
+                    b.HasDiscriminator<string>("Discriminator").HasValue("Exercise");
 
-                b.UseTphMappingStrategy();
-            });
+                    b.UseTphMappingStrategy();
+                });
 
-        modelBuilder.Entity("DAL.Entities.LearningStat", b =>
-            {
-                b.Property<long>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("bigint");
+            modelBuilder.Entity("Eduriam.Data.Entities.LearningStat", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                b.Property<DateTime>("Date")
-                    .HasColumnType("Date");
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime2");
 
-                b.Property<long>("Points")
-                    .HasColumnType("bigint");
+                    b.Property<int>("Points")
+                        .HasColumnType("int");
 
-                b.Property<string>("UserId")
-                    .HasColumnType("nvarchar(450)");
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(max)");
 
-                b.HasKey("Id");
+                    b.Property<int?>("UserId1")
+                        .HasColumnType("int");
 
-                b.HasIndex("UserId");
+                    b.HasKey("Id");
 
-                b.ToTable("LearningStat");
-            });
+                    b.HasIndex("UserId1");
 
-        modelBuilder.Entity("DAL.Entities.LearningStep", b =>
-            {
-                b.Property<long>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("bigint");
+                    b.ToTable("LearningStat");
+                });
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+            modelBuilder.Entity("Eduriam.Data.Entities.LearningStep", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
 
-                b.Property<int>("ExercisesInSession")
-                    .HasColumnType("int");
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                b.Property<long?>("LessonItemId")
-                    .HasColumnType("bigint");
+                    b.Property<int>("ExercisesInSession")
+                        .HasColumnType("int");
 
-                b.Property<int>("ToInterval")
-                    .HasColumnType("int");
+                    b.Property<int?>("LessonItemId")
+                        .HasColumnType("int");
 
-                b.HasKey("Id");
+                    b.Property<int>("ToInterval")
+                        .HasColumnType("int");
 
-                b.HasIndex("LessonItemId");
+                    b.HasKey("Id");
 
-                b.ToTable("LearningStep");
-            });
+                    b.HasIndex("LessonItemId");
 
-        modelBuilder.Entity("DAL.Entities.Lesson", b =>
-            {
-                b.Property<long>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("bigint");
+                    b.ToTable("LearningSteps");
+                });
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+            modelBuilder.Entity("Eduriam.Data.Entities.Lesson", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
 
-                b.Property<string>("AuthorId")
-                    .HasColumnType("nvarchar(450)");
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                b.Property<string>("BackgroundImageUrl")
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<int?>("AuthorId")
+                        .HasColumnType("int");
 
-                b.Property<long?>("CourseId")
-                    .HasColumnType("bigint");
+                    b.Property<string>("BackgroundImageUrl")
+                        .HasColumnType("nvarchar(max)");
 
-                b.Property<string>("Description")
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<int?>("CourseId")
+                        .HasColumnType("int");
 
-                b.Property<string>("Icon")
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
 
-                b.Property<bool>("IsCustom")
-                    .HasColumnType("bit");
+                    b.Property<string>("Icon")
+                        .HasColumnType("nvarchar(max)");
 
-                b.Property<long>("ItemsTotal")
-                    .HasColumnType("bigint");
+                    b.Property<bool>("IsCustom")
+                        .HasColumnType("bit");
 
-                b.Property<int?>("Level")
-                    .HasColumnType("int");
+                    b.Property<int>("ItemsTotal")
+                        .HasColumnType("int");
 
-                b.Property<string>("Name")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<int?>("Level")
+                        .HasColumnType("int");
 
-                b.Property<double?>("OrderOnMap")
-                    .HasColumnType("float");
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                b.Property<int?>("Type")
-                    .HasColumnType("int");
+                    b.Property<double?>("OrderOnMap")
+                        .HasColumnType("float");
 
-                b.Property<string>("VideoId")
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<int?>("Type")
+                        .HasColumnType("int");
 
-                b.HasKey("Id");
+                    b.Property<string>("VideoId")
+                        .HasColumnType("nvarchar(max)");
 
-                b.HasIndex("AuthorId");
+                    b.HasKey("Id");
 
-                b.HasIndex("CourseId");
+                    b.HasIndex("AuthorId");
 
-                b.ToTable("Lesson");
-            });
+                    b.HasIndex("CourseId");
 
-        modelBuilder.Entity("DAL.Entities.LessonFeedback", b =>
-            {
-                b.Property<long>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("bigint");
+                    b.ToTable("Lessons");
+                });
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+            modelBuilder.Entity("Eduriam.Data.Entities.LessonFeedback", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
 
-                b.Property<int?>("State")
-                    .HasColumnType("int");
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                b.Property<string>("Text")
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<int>("State")
+                        .HasColumnType("int");
 
-                b.HasKey("Id");
+                    b.Property<string>("Text")
+                        .HasColumnType("nvarchar(max)");
 
-                b.ToTable("LessonFeedback");
-            });
+                    b.HasKey("Id");
 
-        modelBuilder.Entity("DAL.Entities.LessonItem", b =>
-            {
-                b.Property<long>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("bigint");
+                    b.ToTable("LessonFeedback");
+                });
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+            modelBuilder.Entity("Eduriam.Data.Entities.LessonItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
 
-                b.Property<string>("Discriminator")
-                    .IsRequired()
-                    .HasMaxLength(13)
-                    .HasColumnType("nvarchar(13)");
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                b.Property<int>("Type")
-                    .HasColumnType("int");
+                    b.Property<string>("Discriminator")
+                        .IsRequired()
+                        .HasMaxLength(13)
+                        .HasColumnType("nvarchar(13)");
 
-                b.HasKey("Id");
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
 
-                b.ToTable("LessonItem");
+                    b.HasKey("Id");
 
-                b.HasDiscriminator<string>("Discriminator").HasValue("LessonItem");
+                    b.ToTable("LessonItems");
 
-                b.UseTphMappingStrategy();
-            });
+                    b.HasDiscriminator<string>("Discriminator").HasValue("LessonItem");
 
-        modelBuilder.Entity("DAL.Entities.Relations.Following", b =>
-            {
-                b.Property<long>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("bigint");
+                    b.UseTphMappingStrategy();
+                });
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+            modelBuilder.Entity("Eduriam.Data.Entities.Relations.Following", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
 
-                b.Property<string>("FolloweeId")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(450)");
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                b.Property<string>("FollowerId")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(450)");
+                    b.Property<int>("FolloweeId")
+                        .HasColumnType("int");
 
-                b.HasKey("Id");
+                    b.Property<int>("FollowerId")
+                        .HasColumnType("int");
 
-                b.HasIndex("FolloweeId");
+                    b.HasKey("Id");
 
-                b.HasIndex("FollowerId");
+                    b.HasIndex("FolloweeId");
 
-                b.ToTable("Following");
-            });
+                    b.HasIndex("FollowerId");
 
-        modelBuilder.Entity("DAL.Entities.Relations.LearningStepExercise", b =>
-            {
-                b.Property<long>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("bigint");
+                    b.ToTable("Following");
+                });
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+            modelBuilder.Entity("Eduriam.Data.Entities.Relations.LearningStepExercise", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
 
-                b.Property<long>("ExerciseId")
-                    .HasColumnType("bigint");
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                b.Property<long>("LearningStepId")
-                    .HasColumnType("bigint");
+                    b.Property<int>("ExerciseId")
+                        .HasColumnType("int");
 
-                b.HasKey("Id");
+                    b.Property<int>("LearningStepId")
+                        .HasColumnType("int");
 
-                b.HasIndex("ExerciseId");
+                    b.HasKey("Id");
 
-                b.HasIndex("LearningStepId");
+                    b.HasIndex("ExerciseId");
 
-                b.ToTable("LearningStepExercise");
-            });
+                    b.HasIndex("LearningStepId");
 
-        modelBuilder.Entity("DAL.Entities.Relations.LessonItemLesson", b =>
-            {
-                b.Property<long>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("bigint");
+                    b.ToTable("LearningStepExercises");
+                });
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+            modelBuilder.Entity("Eduriam.Data.Entities.Relations.LessonItemLesson", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
 
-                b.Property<long>("LessonId")
-                    .HasColumnType("bigint");
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                b.Property<long>("LessonItemId")
-                    .HasColumnType("bigint");
+                    b.Property<int>("LessonId")
+                        .HasColumnType("int");
 
-                b.Property<double?>("OrderInLesson")
-                    .HasColumnType("float");
+                    b.Property<int>("LessonItemId")
+                        .HasColumnType("int");
 
-                b.HasKey("Id");
+                    b.Property<int?>("OrderInLesson")
+                        .HasColumnType("int");
 
-                b.HasIndex("LessonId");
+                    b.HasKey("Id");
 
-                b.HasIndex("LessonItemId");
+                    b.HasIndex("LessonId");
 
-                b.ToTable("LessonItemLesson");
-            });
+                    b.HasIndex("LessonItemId");
 
-        modelBuilder.Entity("DAL.Entities.Relations.TopicLesson", b =>
-            {
-                b.Property<long>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("bigint");
+                    b.ToTable("LessonItemsLessons");
+                });
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+            modelBuilder.Entity("Eduriam.Data.Entities.Relations.TopicLesson", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
 
-                b.Property<long>("LessonId")
-                    .HasColumnType("bigint");
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                b.Property<long>("TopicId")
-                    .HasColumnType("bigint");
+                    b.Property<int>("LessonId")
+                        .HasColumnType("int");
 
-                b.HasKey("Id");
+                    b.Property<int>("TopicId")
+                        .HasColumnType("int");
 
-                b.HasIndex("LessonId");
+                    b.HasKey("Id");
 
-                b.HasIndex("TopicId");
+                    b.HasIndex("LessonId");
 
-                b.ToTable("TopicLesson");
-            });
+                    b.HasIndex("TopicId");
 
-        modelBuilder.Entity("DAL.Entities.Relations.UserCourse", b =>
-            {
-                b.Property<long>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("bigint");
+                    b.ToTable("TopicLessons");
+                });
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+            modelBuilder.Entity("Eduriam.Data.Entities.Relations.UserCourse", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
 
-                b.Property<long>("CourseId")
-                    .HasColumnType("bigint");
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                b.Property<long?>("SelectedLessonId")
-                    .HasColumnType("bigint");
+                    b.Property<int>("CourseId")
+                        .HasColumnType("int");
 
-                b.Property<string>("UserId")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(450)");
+                    b.Property<int?>("SelectedLessonId")
+                        .HasColumnType("int");
 
-                b.HasKey("Id");
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
 
-                b.HasIndex("CourseId");
+                    b.HasKey("Id");
 
-                b.HasIndex("SelectedLessonId");
+                    b.HasIndex("CourseId");
 
-                b.HasIndex("UserId");
+                    b.HasIndex("SelectedLessonId");
 
-                b.ToTable("UserCourse");
-            });
+                    b.HasIndex("UserId");
 
-        modelBuilder.Entity("DAL.Entities.Relations.UserLesson", b =>
-            {
-                b.Property<long>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("bigint");
+                    b.ToTable("UserCourses");
+                });
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+            modelBuilder.Entity("Eduriam.Data.Entities.Relations.UserLesson", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
 
-                b.Property<long?>("FeedbackId")
-                    .HasColumnType("bigint");
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                b.Property<bool>("IsFavorite")
-                    .HasColumnType("bit");
+                    b.Property<int?>("FeedbackId")
+                        .HasColumnType("int");
 
-                b.Property<bool>("IsLearned")
-                    .HasColumnType("bit");
+                    b.Property<bool>("IsFavorite")
+                        .HasColumnType("bit");
 
-                b.Property<bool>("IsVisible")
-                    .HasColumnType("bit");
+                    b.Property<bool>("IsLearned")
+                        .HasColumnType("bit");
 
-                b.Property<long>("ItemsDone")
-                    .HasColumnType("bigint");
+                    b.Property<bool>("IsVisible")
+                        .HasColumnType("bit");
 
-                b.Property<long>("LessonId")
-                    .HasColumnType("bigint");
+                    b.Property<int>("ItemsDone")
+                        .HasColumnType("int");
 
-                b.Property<string>("UserId")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(450)");
+                    b.Property<int>("LessonId")
+                        .HasColumnType("int");
 
-                b.HasKey("Id");
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
 
-                b.HasIndex("FeedbackId");
+                    b.HasKey("Id");
 
-                b.HasIndex("LessonId");
+                    b.HasIndex("FeedbackId");
 
-                b.HasIndex("UserId");
+                    b.HasIndex("LessonId");
 
-                b.ToTable("UserLesson");
-            });
+                    b.HasIndex("UserId");
 
-        modelBuilder.Entity("DAL.Entities.Relations.UserLessonItem", b =>
-            {
-                b.Property<long>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("bigint");
+                    b.ToTable("UserLessons");
+                });
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+            modelBuilder.Entity("Eduriam.Data.Entities.Relations.UserLessonItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
 
-                b.Property<DateTime?>("DateToReview")
-                    .HasColumnType("Date");
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                b.Property<double>("Easiness")
-                    .HasColumnType("float");
+                    b.Property<DateTime?>("DateToReview")
+                        .HasColumnType("datetime2");
 
-                b.Property<int>("Interval")
-                    .HasColumnType("int");
+                    b.Property<double>("Easiness")
+                        .HasColumnType("float");
 
-                b.Property<bool>("IsFavorite")
-                    .HasColumnType("bit");
+                    b.Property<int>("Interval")
+                        .HasColumnType("int");
 
-                b.Property<int>("ItemState")
-                    .HasColumnType("int");
+                    b.Property<bool>("IsFavorite")
+                        .HasColumnType("bit");
 
-                b.Property<long>("LessonItemId")
-                    .HasColumnType("bigint");
+                    b.Property<int>("ItemState")
+                        .HasColumnType("int");
 
-                b.Property<int>("Repetitions")
-                    .HasColumnType("int");
+                    b.Property<int>("LessonItemId")
+                        .HasColumnType("int");
 
-                b.Property<string>("UserId")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(450)");
+                    b.Property<int>("Repetitions")
+                        .HasColumnType("int");
 
-                b.HasKey("Id");
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
 
-                b.HasIndex("LessonItemId");
+                    b.HasKey("Id");
 
-                b.HasIndex("UserId");
+                    b.HasIndex("LessonItemId");
 
-                b.ToTable("UserLessonItem");
-            });
+                    b.HasIndex("UserId");
 
-        modelBuilder.Entity("DAL.Entities.Relations.UserTopic", b =>
-            {
-                b.Property<long>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("bigint");
+                    b.ToTable("UserLessonItems");
+                });
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+            modelBuilder.Entity("Eduriam.Data.Entities.Relations.UserTopic", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
 
-                b.Property<bool>("IsEnabled")
-                    .HasColumnType("bit");
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                b.Property<long>("LessonsActive")
-                    .HasColumnType("bigint");
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("bit");
 
-                b.Property<long>("TopicId")
-                    .HasColumnType("bigint");
+                    b.Property<int>("LessonsActive")
+                        .HasColumnType("int");
 
-                b.Property<string>("UserId")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(450)");
+                    b.Property<int>("TopicId")
+                        .HasColumnType("int");
 
-                b.HasKey("Id");
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
 
-                b.HasIndex("TopicId");
+                    b.HasKey("Id");
 
-                b.HasIndex("UserId");
+                    b.HasIndex("TopicId");
 
-                b.ToTable("UserTopic");
-            });
+                    b.HasIndex("UserId");
 
-        modelBuilder.Entity("DAL.Entities.Subscription", b =>
-            {
-                b.Property<long>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("bigint");
+                    b.ToTable("UserTopics");
+                });
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+            modelBuilder.Entity("Eduriam.Data.Entities.Role", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
 
-                b.Property<int?>("Status")
-                    .HasColumnType("int");
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                b.Property<string>("StripeCustomerId")
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .HasColumnType("nvarchar(max)");
 
-                b.Property<string>("StripeSubscriptionId")
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<string>("Name")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
 
-                b.Property<string>("UserId")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(450)");
+                    b.Property<string>("NormalizedName")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
 
-                b.HasKey("Id");
+                    b.HasKey("Id");
 
-                b.HasIndex("UserId")
-                    .IsUnique();
+                    b.HasIndex("NormalizedName")
+                        .IsUnique()
+                        .HasDatabaseName("RoleNameIndex")
+                        .HasFilter("[NormalizedName] IS NOT NULL");
 
-                b.ToTable("Subscription");
-            });
+                    b.ToTable("AspNetRoles", (string)null);
 
-        modelBuilder.Entity("DAL.Entities.Topic", b =>
-            {
-                b.Property<long>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("bigint");
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "User",
+                            NormalizedName = "USER"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "PremiumUser",
+                            NormalizedName = "PREMIUMUSER"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Admin",
+                            NormalizedName = "ADMIN"
+                        });
+                });
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+            modelBuilder.Entity("Eduriam.Data.Entities.Subscription", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
 
-                b.Property<int?>("Category")
-                    .HasColumnType("int");
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                b.Property<long>("CourseId")
-                    .HasColumnType("bigint");
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
 
-                b.Property<bool>("IsDefault")
-                    .HasColumnType("bit");
+                    b.Property<string>("StripeCustomerId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                b.Property<bool>("IsFeatured")
-                    .HasColumnType("bit");
+                    b.Property<string>("StripeSubscriptionId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                b.Property<long>("LessonsTotal")
-                    .HasColumnType("bigint");
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
 
-                b.Property<string>("Name")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    b.HasKey("Id");
 
-                b.Property<string>("ThumbnailUrl")
-                    .HasColumnType("nvarchar(max)");
+                    b.HasIndex("UserId")
+                        .IsUnique();
 
-                b.HasKey("Id");
+                    b.ToTable("Subscription");
+                });
 
-                b.HasIndex("CourseId");
+            modelBuilder.Entity("Eduriam.Data.Entities.Topic", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
 
-                b.ToTable("Topic");
-            });
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-        modelBuilder.Entity("DAL.Entities.User", b =>
-            {
-                b.Property<string>("Id")
-                    .HasColumnType("nvarchar(450)");
+                    b.Property<int?>("Category")
+                        .HasColumnType("int");
 
-                b.Property<int>("AccessFailedCount")
-                    .HasColumnType("int");
+                    b.Property<int>("CourseId")
+                        .HasColumnType("int");
 
-                b.Property<bool?>("AccountInitialized")
-                    .IsRequired()
-                    .HasColumnType("bit");
+                    b.Property<bool>("IsDefault")
+                        .HasColumnType("bit");
 
-                b.Property<long?>("Balance")
-                    .HasColumnType("bigint");
+                    b.Property<bool>("IsFeatured")
+                        .HasColumnType("bit");
 
-                b.Property<string>("ConcurrencyStamp")
-                    .IsConcurrencyToken()
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<int>("LessonsTotal")
+                        .HasColumnType("int");
 
-                b.Property<long?>("DailyGoalMs")
-                    .HasColumnType("bigint");
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                b.Property<string>("Email")
-                    .HasMaxLength(256)
-                    .HasColumnType("nvarchar(256)");
+                    b.Property<string>("ThumbnailUrl")
+                        .HasColumnType("nvarchar(max)");
 
-                b.Property<bool>("EmailConfirmed")
-                    .HasColumnType("bit");
+                    b.HasKey("Id");
 
-                b.Property<DateTime?>("LastSessionDate")
-                    .HasColumnType("Date");
+                    b.HasIndex("CourseId");
 
-                b.Property<int>("Level")
-                    .HasColumnType("int");
+                    b.ToTable("Topics");
+                });
 
-                b.Property<bool>("LockoutEnabled")
-                    .HasColumnType("bit");
+            modelBuilder.Entity("Eduriam.Data.Entities.User", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
 
-                b.Property<DateTimeOffset?>("LockoutEnd")
-                    .HasColumnType("datetimeoffset");
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                b.Property<string>("Name")
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<int>("AccessFailedCount")
+                        .HasColumnType("int");
 
-                b.Property<string>("NormalizedEmail")
-                    .HasMaxLength(256)
-                    .HasColumnType("nvarchar(256)");
+                    b.Property<bool>("AccountInitialized")
+                        .HasColumnType("bit");
 
-                b.Property<string>("NormalizedUserName")
-                    .HasMaxLength(256)
-                    .HasColumnType("nvarchar(256)");
+                    b.Property<int?>("Balance")
+                        .HasColumnType("int");
 
-                b.Property<string>("PasswordHash")
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .HasColumnType("nvarchar(max)");
 
-                b.Property<string>("PhoneNumber")
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<int?>("DailyGoalMs")
+                        .HasColumnType("int");
 
-                b.Property<bool>("PhoneNumberConfirmed")
-                    .HasColumnType("bit");
+                    b.Property<string>("Email")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
 
-                b.Property<string>("ProfileImageUrl")
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<bool>("EmailConfirmed")
+                        .HasColumnType("bit");
 
-                b.Property<string>("RefreshToken")
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<DateTime?>("LastSessionDate")
+                        .HasColumnType("datetime2");
 
-                b.Property<DateTime?>("RefreshTokenExpirationDate")
-                    .HasColumnType("datetime2");
+                    b.Property<int>("Level")
+                        .HasColumnType("int");
 
-                b.Property<string>("SecurityStamp")
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<bool>("LockoutEnabled")
+                        .HasColumnType("bit");
 
-                b.Property<long?>("SelectedCourseId")
-                    .HasColumnType("bigint");
+                    b.Property<DateTimeOffset?>("LockoutEnd")
+                        .HasColumnType("datetimeoffset");
 
-                b.Property<long?>("Streak")
-                    .HasColumnType("bigint");
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
 
-                b.Property<bool>("TwoFactorEnabled")
-                    .HasColumnType("bit");
+                    b.Property<string>("NormalizedEmail")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
 
-                b.Property<string>("UserName")
-                    .HasMaxLength(256)
-                    .HasColumnType("nvarchar(256)");
+                    b.Property<string>("NormalizedUserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
 
-                b.Property<long>("Xp")
-                    .HasColumnType("bigint");
+                    b.Property<string>("PasswordHash")
+                        .HasColumnType("nvarchar(max)");
 
-                b.HasKey("Id");
+                    b.Property<string>("PhoneNumber")
+                        .HasColumnType("nvarchar(max)");
 
-                b.HasIndex("NormalizedEmail")
-                    .HasDatabaseName("EmailIndex");
+                    b.Property<bool>("PhoneNumberConfirmed")
+                        .HasColumnType("bit");
 
-                b.HasIndex("NormalizedUserName")
-                    .IsUnique()
-                    .HasDatabaseName("UserNameIndex")
-                    .HasFilter("[NormalizedUserName] IS NOT NULL");
+                    b.Property<string>("ProfileImageUrl")
+                        .HasColumnType("nvarchar(max)");
 
-                b.HasIndex("SelectedCourseId");
+                    b.Property<string>("RefreshToken")
+                        .HasColumnType("nvarchar(max)");
 
-                b.ToTable("AspNetUsers", (string)null);
-            });
+                    b.Property<DateTime?>("RefreshTokenExpirationDate")
+                        .HasColumnType("datetime2");
 
-        modelBuilder.Entity("DAL.Entities.WordExample", b =>
-            {
-                b.Property<long>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("bigint");
+                    b.Property<string>("SecurityStamp")
+                        .HasColumnType("nvarchar(max)");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+                    b.Property<int?>("SelectedCourseId")
+                        .HasColumnType("int");
 
-                b.Property<string>("AudioUrl")
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<int>("Streak")
+                        .HasColumnType("int");
 
-                b.Property<string>("TextL1")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<bool>("TwoFactorEnabled")
+                        .HasColumnType("bit");
 
-                b.Property<string>("TextL2")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<string>("UserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
 
-                b.Property<long?>("WordId")
-                    .HasColumnType("bigint");
+                    b.Property<int>("Xp")
+                        .HasColumnType("int");
 
-                b.HasKey("Id");
+                    b.HasKey("Id");
 
-                b.HasIndex("WordId");
+                    b.HasIndex("NormalizedEmail")
+                        .HasDatabaseName("EmailIndex");
 
-                b.ToTable("WordExample");
-            });
+                    b.HasIndex("NormalizedUserName")
+                        .IsUnique()
+                        .HasDatabaseName("UserNameIndex")
+                        .HasFilter("[NormalizedUserName] IS NOT NULL");
 
-        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
-            {
-                b.Property<string>("Id")
-                    .HasColumnType("nvarchar(450)");
+                    b.HasIndex("SelectedCourseId");
 
-                b.Property<string>("ConcurrencyStamp")
-                    .IsConcurrencyToken()
-                    .HasColumnType("nvarchar(max)");
+                    b.ToTable("AspNetUsers", (string)null);
+                });
 
-                b.Property<string>("Name")
-                    .HasMaxLength(256)
-                    .HasColumnType("nvarchar(256)");
+            modelBuilder.Entity("Eduriam.Data.Entities.WordExample", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
 
-                b.Property<string>("NormalizedName")
-                    .HasMaxLength(256)
-                    .HasColumnType("nvarchar(256)");
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                b.HasKey("Id");
+                    b.Property<string>("AudioUrl")
+                        .HasColumnType("nvarchar(max)");
 
-                b.HasIndex("NormalizedName")
-                    .IsUnique()
-                    .HasDatabaseName("RoleNameIndex")
-                    .HasFilter("[NormalizedName] IS NOT NULL");
+                    b.Property<string>("TextL1")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                b.ToTable("AspNetRoles", (string)null);
+                    b.Property<string>("TextL2")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                b.HasData(
-                    new
-                    {
-                        Id = "3cf4378a-3fca-45d5-8782-db69e9bd5259",
-                        Name = "USER",
-                        NormalizedName = "USER"
-                    },
-                    new
-                    {
-                        Id = "d05744d9-00ed-4cb8-8224-eb1e4abf31ba",
-                        Name = "PREMIUM_USER",
-                        NormalizedName = "PREMIUM_USER"
-                    },
-                    new
-                    {
-                        Id = "7521910b-749d-4fbd-bf8e-dfddb9aa4fd6",
-                        Name = "ADMIN",
-                        NormalizedName = "ADMIN"
-                    });
-            });
+                    b.Property<int?>("WordId")
+                        .HasColumnType("int");
 
-        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
-            {
-                b.Property<int>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    b.HasKey("Id");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                    b.HasIndex("WordId");
 
-                b.Property<string>("ClaimType")
-                    .HasColumnType("nvarchar(max)");
+                    b.ToTable("WordExample");
+                });
 
-                b.Property<string>("ClaimValue")
-                    .HasColumnType("nvarchar(max)");
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
 
-                b.Property<string>("RoleId")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(450)");
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                b.HasKey("Id");
+                    b.Property<string>("ClaimType")
+                        .HasColumnType("nvarchar(max)");
 
-                b.HasIndex("RoleId");
+                    b.Property<string>("ClaimValue")
+                        .HasColumnType("nvarchar(max)");
 
-                b.ToTable("AspNetRoleClaims", (string)null);
-            });
+                    b.Property<int>("RoleId")
+                        .HasColumnType("int");
 
-        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
-            {
-                b.Property<int>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    b.HasKey("Id");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                    b.HasIndex("RoleId");
 
-                b.Property<string>("ClaimType")
-                    .HasColumnType("nvarchar(max)");
+                    b.ToTable("AspNetRoleClaims", (string)null);
+                });
 
-                b.Property<string>("ClaimValue")
-                    .HasColumnType("nvarchar(max)");
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<int>", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
 
-                b.Property<string>("UserId")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(450)");
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                b.HasKey("Id");
+                    b.Property<string>("ClaimType")
+                        .HasColumnType("nvarchar(max)");
 
-                b.HasIndex("UserId");
+                    b.Property<string>("ClaimValue")
+                        .HasColumnType("nvarchar(max)");
 
-                b.ToTable("AspNetUserClaims", (string)null);
-            });
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
 
-        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
-            {
-                b.Property<string>("LoginProvider")
-                    .HasColumnType("nvarchar(450)");
+                    b.HasKey("Id");
 
-                b.Property<string>("ProviderKey")
-                    .HasColumnType("nvarchar(450)");
+                    b.HasIndex("UserId");
 
-                b.Property<string>("ProviderDisplayName")
-                    .HasColumnType("nvarchar(max)");
+                    b.ToTable("AspNetUserClaims", (string)null);
+                });
 
-                b.Property<string>("UserId")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(450)");
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<int>", b =>
+                {
+                    b.Property<string>("LoginProvider")
+                        .HasColumnType("nvarchar(450)");
 
-                b.HasKey("LoginProvider", "ProviderKey");
+                    b.Property<string>("ProviderKey")
+                        .HasColumnType("nvarchar(450)");
 
-                b.HasIndex("UserId");
+                    b.Property<string>("ProviderDisplayName")
+                        .HasColumnType("nvarchar(max)");
 
-                b.ToTable("AspNetUserLogins", (string)null);
-            });
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
 
-        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<string>", b =>
-            {
-                b.Property<string>("UserId")
-                    .HasColumnType("nvarchar(450)");
+                    b.HasKey("LoginProvider", "ProviderKey");
 
-                b.Property<string>("RoleId")
-                    .HasColumnType("nvarchar(450)");
+                    b.HasIndex("UserId");
 
-                b.HasKey("UserId", "RoleId");
+                    b.ToTable("AspNetUserLogins", (string)null);
+                });
 
-                b.HasIndex("RoleId");
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<int>", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
 
-                b.ToTable("AspNetUserRoles", (string)null);
-            });
+                    b.Property<int>("RoleId")
+                        .HasColumnType("int");
 
-        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
-            {
-                b.Property<string>("UserId")
-                    .HasColumnType("nvarchar(450)");
+                    b.HasKey("UserId", "RoleId");
 
-                b.Property<string>("LoginProvider")
-                    .HasColumnType("nvarchar(450)");
+                    b.HasIndex("RoleId");
 
-                b.Property<string>("Name")
-                    .HasColumnType("nvarchar(450)");
+                    b.ToTable("AspNetUserRoles", (string)null);
+                });
 
-                b.Property<string>("Value")
-                    .HasColumnType("nvarchar(max)");
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<int>", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
 
-                b.HasKey("UserId", "LoginProvider", "Name");
+                    b.Property<string>("LoginProvider")
+                        .HasColumnType("nvarchar(450)");
 
-                b.ToTable("AspNetUserTokens", (string)null);
-            });
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(450)");
 
-        modelBuilder.Entity("DAL.Entities.BuildWordExercise", b =>
-            {
-                b.HasBaseType("DAL.Entities.Exercise");
+                    b.Property<string>("Value")
+                        .HasColumnType("nvarchar(max)");
 
-                b.Property<string>("ImageUrl")
-                    .HasColumnType("nvarchar(max)");
+                    b.HasKey("UserId", "LoginProvider", "Name");
 
-                b.Property<string>("Letters")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    b.ToTable("AspNetUserTokens", (string)null);
+                });
 
-                b.Property<string>("WordL1")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+            modelBuilder.Entity("Eduriam.Data.Entities.Exercises.BuildWordExercise", b =>
+                {
+                    b.HasBaseType("Eduriam.Data.Entities.Exercise");
 
-                b.Property<string>("WordL2")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<string>("ImageUrl")
+                        .HasColumnType("nvarchar(max)");
 
-                b.Property<string>("WordL2AudioUrl")
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<string>("Letters")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                b.ToTable("Exercise");
+                    b.Property<string>("WordL1")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                b.HasDiscriminator().HasValue("BuildWordExercise");
-            });
+                    b.Property<string>("WordL2")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-        modelBuilder.Entity("DAL.Entities.FillInSentenceExercise", b =>
-            {
-                b.HasBaseType("DAL.Entities.Exercise");
+                    b.Property<string>("WordL2AudioUrl")
+                        .HasColumnType("nvarchar(max)");
 
-                b.Property<string>("BlankIndexes")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    b.HasDiscriminator().HasValue("BuildWordExercise");
+                });
 
-                b.Property<string>("ImageUrl")
-                    .HasColumnType("nvarchar(max)");
+            modelBuilder.Entity("Eduriam.Data.Entities.Exercises.FillInSentenceExercise", b =>
+                {
+                    b.HasBaseType("Eduriam.Data.Entities.Exercise");
 
-                b.Property<string>("Options")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<string>("BlankIndexes")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                b.Property<string>("TextL1")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<string>("ImageUrl")
+                        .HasColumnType("nvarchar(max)");
 
-                b.Property<string>("TextL2")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<string>("Options")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                b.ToTable("Exercise", t =>
-                    {
-                        t.Property("ImageUrl")
-                            .HasColumnName("FillInSentenceExercise_ImageUrl");
-                    });
+                    b.Property<string>("TextL1")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                b.HasDiscriminator().HasValue("FillInSentenceExercise");
-            });
+                    b.Property<string>("TextL2")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-        modelBuilder.Entity("DAL.Entities.FillInTableExercise", b =>
-            {
-                b.HasBaseType("DAL.Entities.Exercise");
+                    b.ToTable("Exercises", t =>
+                        {
+                            t.Property("ImageUrl")
+                                .HasColumnName("FillInSentenceExercise_ImageUrl");
+                        });
 
-                b.Property<string>("BlankCellCoords")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    b.HasDiscriminator().HasValue("FillInSentenceExercise");
+                });
 
-                b.Property<string>("QuestionL2")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+            modelBuilder.Entity("Eduriam.Data.Entities.Exercises.FillInTableExercise", b =>
+                {
+                    b.HasBaseType("Eduriam.Data.Entities.Exercise");
 
-                b.Property<string>("TableRows")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<string>("BlankCellCoords")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                b.ToTable("Exercise");
+                    b.Property<string>("QuestionL2")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                b.HasDiscriminator().HasValue("FillInTableExercise");
-            });
+                    b.Property<string>("TableRows")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-        modelBuilder.Entity("DAL.Entities.ListeningExercise", b =>
-            {
-                b.HasBaseType("DAL.Entities.Exercise");
+                    b.HasDiscriminator().HasValue("FillInTableExercise");
+                });
 
-                b.Property<string>("AnswerL2")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+            modelBuilder.Entity("Eduriam.Data.Entities.Exercises.ListeningExercise", b =>
+                {
+                    b.HasBaseType("Eduriam.Data.Entities.Exercise");
 
-                b.Property<string>("AudioUrl")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<string>("AnswerL2")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                b.Property<string>("ImageUrl")
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<string>("AudioUrl")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                b.Property<string>("QuestionL2")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<string>("ImageUrl")
+                        .HasColumnType("nvarchar(max)");
 
-                b.ToTable("Exercise", t =>
-                    {
-                        t.Property("ImageUrl")
-                            .HasColumnName("ListeningExercise_ImageUrl");
+                    b.Property<string>("QuestionL2")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                        t.Property("QuestionL2")
-                            .HasColumnName("ListeningExercise_QuestionL2");
-                    });
+                    b.ToTable("Exercises", t =>
+                        {
+                            t.Property("ImageUrl")
+                                .HasColumnName("ListeningExercise_ImageUrl");
 
-                b.HasDiscriminator().HasValue("ListeningExercise");
-            });
+                            t.Property("QuestionL2")
+                                .HasColumnName("ListeningExercise_QuestionL2");
+                        });
 
-        modelBuilder.Entity("DAL.Entities.ReadAloudExercise", b =>
-            {
-                b.HasBaseType("DAL.Entities.Exercise");
+                    b.HasDiscriminator().HasValue("ListeningExercise");
+                });
 
-                b.Property<string>("ImageUrl")
-                    .HasColumnType("nvarchar(max)");
+            modelBuilder.Entity("Eduriam.Data.Entities.Exercises.ReadAloudExercise", b =>
+                {
+                    b.HasBaseType("Eduriam.Data.Entities.Exercise");
 
-                b.Property<string>("TextL2")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<string>("ImageUrl")
+                        .HasColumnType("nvarchar(max)");
 
-                b.ToTable("Exercise", t =>
-                    {
-                        t.Property("ImageUrl")
-                            .HasColumnName("ReadAloudExercise_ImageUrl");
+                    b.Property<string>("TextL2")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                        t.Property("TextL2")
-                            .HasColumnName("ReadAloudExercise_TextL2");
-                    });
+                    b.ToTable("Exercises", t =>
+                        {
+                            t.Property("ImageUrl")
+                                .HasColumnName("ReadAloudExercise_ImageUrl");
 
-                b.HasDiscriminator().HasValue("ReadAloudExercise");
-            });
+                            t.Property("TextL2")
+                                .HasColumnName("ReadAloudExercise_TextL2");
+                        });
 
-        modelBuilder.Entity("DAL.Entities.ReadingExercise", b =>
-            {
-                b.HasBaseType("DAL.Entities.Exercise");
+                    b.HasDiscriminator().HasValue("ReadAloudExercise");
+                });
 
-                b.Property<string>("AnswerL2")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+            modelBuilder.Entity("Eduriam.Data.Entities.Exercises.ReadingExercise", b =>
+                {
+                    b.HasBaseType("Eduriam.Data.Entities.Exercise");
 
-                b.Property<string>("Article")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<string>("AnswerL2")
+                        .HasColumnType("nvarchar(max)");
 
-                b.Property<string>("ImageUrl")
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<string>("Article")
+                        .HasColumnType("nvarchar(max)");
 
-                b.Property<string>("QuestionL2")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<string>("ImageUrl")
+                        .HasColumnType("nvarchar(max)");
 
-                b.ToTable("Exercise", t =>
-                    {
-                        t.Property("AnswerL2")
-                            .HasColumnName("ReadingExercise_AnswerL2");
+                    b.Property<string>("QuestionL2")
+                        .HasColumnType("nvarchar(max)");
 
-                        t.Property("ImageUrl")
-                            .HasColumnName("ReadingExercise_ImageUrl");
+                    b.ToTable("Exercises", t =>
+                        {
+                            t.Property("AnswerL2")
+                                .HasColumnName("ReadingExercise_AnswerL2");
 
-                        t.Property("QuestionL2")
-                            .HasColumnName("ReadingExercise_QuestionL2");
-                    });
+                            t.Property("ImageUrl")
+                                .HasColumnName("ReadingExercise_ImageUrl");
 
-                b.HasDiscriminator().HasValue("ReadingExercise");
-            });
+                            t.Property("QuestionL2")
+                                .HasColumnName("ReadingExercise_QuestionL2");
+                        });
 
-        modelBuilder.Entity("DAL.Entities.RepeatAudioExercise", b =>
-            {
-                b.HasBaseType("DAL.Entities.Exercise");
+                    b.HasDiscriminator().HasValue("ReadingExercise");
+                });
 
-                b.Property<string>("AudioUrl")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+            modelBuilder.Entity("Eduriam.Data.Entities.Exercises.RepeatAudioExercise", b =>
+                {
+                    b.HasBaseType("Eduriam.Data.Entities.Exercise");
 
-                b.Property<string>("TextL2")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<string>("AudioUrl")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                b.ToTable("Exercise", t =>
-                    {
-                        t.Property("AudioUrl")
-                            .HasColumnName("RepeatAudioExercise_AudioUrl");
+                    b.Property<string>("TextL2")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                        t.Property("TextL2")
-                            .HasColumnName("RepeatAudioExercise_TextL2");
-                    });
+                    b.ToTable("Exercises", t =>
+                        {
+                            t.Property("AudioUrl")
+                                .HasColumnName("RepeatAudioExercise_AudioUrl");
 
-                b.HasDiscriminator().HasValue("RepeatAudioExercise");
-            });
+                            t.Property("TextL2")
+                                .HasColumnName("RepeatAudioExercise_TextL2");
+                        });
 
-        modelBuilder.Entity("DAL.Entities.ShortListeningExercise", b =>
-            {
-                b.HasBaseType("DAL.Entities.Exercise");
+                    b.HasDiscriminator().HasValue("RepeatAudioExercise");
+                });
 
-                b.Property<string>("TextL2")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+            modelBuilder.Entity("Eduriam.Data.Entities.Exercises.ShortListeningExercise", b =>
+                {
+                    b.HasBaseType("Eduriam.Data.Entities.Exercise");
 
-                b.Property<string>("TextL2AudioUrl")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<string>("TextL2")
+                        .HasColumnType("nvarchar(max)");
 
-                b.ToTable("Exercise", t =>
-                    {
-                        t.Property("TextL2")
-                            .HasColumnName("ShortListeningExercise_TextL2");
-                    });
+                    b.Property<string>("TextL2AudioUrl")
+                        .HasColumnType("nvarchar(max)");
 
-                b.HasDiscriminator().HasValue("ShortListeningExercise");
-            });
+                    b.ToTable("Exercises", t =>
+                        {
+                            t.Property("TextL2")
+                                .HasColumnName("ShortListeningExercise_TextL2");
+                        });
 
-        modelBuilder.Entity("DAL.Entities.SpeechExercise", b =>
-            {
-                b.HasBaseType("DAL.Entities.Exercise");
+                    b.HasDiscriminator().HasValue("ShortListeningExercise");
+                });
 
-                b.Property<string>("AssignmentTopicL2")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+            modelBuilder.Entity("Eduriam.Data.Entities.Exercises.SpeechExercise", b =>
+                {
+                    b.HasBaseType("Eduriam.Data.Entities.Exercise");
 
-                b.Property<string>("Questions")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<string>("AssignmentTopicL2")
+                        .HasColumnType("nvarchar(max)");
 
-                b.Property<int>("TimeMs")
-                    .HasColumnType("int");
+                    b.Property<string>("Questions")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                b.ToTable("Exercise");
+                    b.Property<int>("TimeMs")
+                        .HasColumnType("int");
 
-                b.HasDiscriminator().HasValue("SpeechExercise");
-            });
+                    b.HasDiscriminator().HasValue("SpeechExercise");
+                });
 
-        modelBuilder.Entity("DAL.Entities.TextExercise", b =>
-            {
-                b.HasBaseType("DAL.Entities.Exercise");
+            modelBuilder.Entity("Eduriam.Data.Entities.Exercises.TextExercise", b =>
+                {
+                    b.HasBaseType("Eduriam.Data.Entities.Exercise");
 
-                b.Property<string>("Explanation")
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<string>("Explanation")
+                        .HasColumnType("nvarchar(max)");
 
-                b.Property<string>("ImageUrl")
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<string>("ImageUrl")
+                        .HasColumnType("nvarchar(max)");
 
-                b.Property<string>("TextL1")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<string>("TextL1")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                b.Property<string>("TextL2")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<string>("TextL2")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                b.Property<string>("TextL2AudioUrl")
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<string>("TextL2AudioUrl")
+                        .HasColumnType("nvarchar(max)");
 
-                b.ToTable("Exercise", t =>
-                    {
-                        t.Property("ImageUrl")
-                            .HasColumnName("TextExercise_ImageUrl");
+                    b.ToTable("Exercises", t =>
+                        {
+                            t.Property("ImageUrl")
+                                .HasColumnName("TextExercise_ImageUrl");
 
-                        t.Property("TextL1")
-                            .HasColumnName("TextExercise_TextL1");
+                            t.Property("TextL1")
+                                .HasColumnName("TextExercise_TextL1");
 
-                        t.Property("TextL2")
-                            .HasColumnName("TextExercise_TextL2");
+                            t.Property("TextL2")
+                                .HasColumnName("TextExercise_TextL2");
 
-                        t.Property("TextL2AudioUrl")
-                            .HasColumnName("TextExercise_TextL2AudioUrl");
-                    });
+                            t.Property("TextL2AudioUrl")
+                                .HasColumnName("TextExercise_TextL2AudioUrl");
+                        });
 
-                b.HasDiscriminator().HasValue("TextExercise");
-            });
+                    b.HasDiscriminator().HasValue("TextExercise");
+                });
 
-        modelBuilder.Entity("DAL.Entities.Word", b =>
-            {
-                b.HasBaseType("DAL.Entities.LessonItem");
+            modelBuilder.Entity("Eduriam.Data.Entities.Word", b =>
+                {
+                    b.HasBaseType("Eduriam.Data.Entities.LessonItem");
 
-                b.Property<string>("AudioUrl")
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<string>("AudioUrl")
+                        .HasColumnType("nvarchar(max)");
 
-                b.Property<string>("Description")
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
 
-                b.Property<string>("ImageUrl")
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<string>("ImageUrl")
+                        .HasColumnType("nvarchar(max)");
 
-                b.Property<string>("NameL1")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<string>("NameL1")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                b.Property<string>("NameL2")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<string>("NameL2")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                b.ToTable("LessonItem");
+                    b.HasDiscriminator().HasValue("Word");
+                });
 
-                b.HasDiscriminator().HasValue("Word");
-            });
+            modelBuilder.Entity("Eduriam.Data.Entities.Exercise", b =>
+                {
+                    b.HasOne("Eduriam.Data.Entities.LessonItem", "LessonItem")
+                        .WithMany("Exercises")
+                        .HasForeignKey("LessonItemId");
 
-        modelBuilder.Entity("DAL.Entities.Exercise", b =>
-            {
-                b.HasOne("DAL.Entities.LessonItem", "LessonItem")
-                    .WithMany("Exercises")
-                    .HasForeignKey("LessonItemId");
+                    b.Navigation("LessonItem");
+                });
 
-                b.Navigation("LessonItem");
-            });
+            modelBuilder.Entity("Eduriam.Data.Entities.LearningStat", b =>
+                {
+                    b.HasOne("Eduriam.Data.Entities.User", "User")
+                        .WithMany("LearningStats")
+                        .HasForeignKey("UserId1");
 
-        modelBuilder.Entity("DAL.Entities.LearningStat", b =>
-            {
-                b.HasOne("DAL.Entities.User", "User")
-                    .WithMany("LearningStats")
-                    .HasForeignKey("UserId");
+                    b.Navigation("User");
+                });
 
-                b.Navigation("User");
-            });
+            modelBuilder.Entity("Eduriam.Data.Entities.LearningStep", b =>
+                {
+                    b.HasOne("Eduriam.Data.Entities.LessonItem", "LessonItem")
+                        .WithMany("LearningSteps")
+                        .HasForeignKey("LessonItemId");
 
-        modelBuilder.Entity("DAL.Entities.LearningStep", b =>
-            {
-                b.HasOne("DAL.Entities.LessonItem", "LessonItem")
-                    .WithMany("LearningSteps")
-                    .HasForeignKey("LessonItemId");
+                    b.Navigation("LessonItem");
+                });
 
-                b.Navigation("LessonItem");
-            });
+            modelBuilder.Entity("Eduriam.Data.Entities.Lesson", b =>
+                {
+                    b.HasOne("Eduriam.Data.Entities.User", "Author")
+                        .WithMany("LessonsCreated")
+                        .HasForeignKey("AuthorId");
 
-        modelBuilder.Entity("DAL.Entities.Lesson", b =>
-            {
-                b.HasOne("DAL.Entities.User", "Author")
-                    .WithMany("LessonsCreated")
-                    .HasForeignKey("AuthorId");
+                    b.HasOne("Eduriam.Data.Entities.Course", "Course")
+                        .WithMany("Lessons")
+                        .HasForeignKey("CourseId");
 
-                b.HasOne("DAL.Entities.Course", "Course")
-                    .WithMany("Lessons")
-                    .HasForeignKey("CourseId");
+                    b.Navigation("Author");
 
-                b.Navigation("Author");
+                    b.Navigation("Course");
+                });
 
-                b.Navigation("Course");
-            });
+            modelBuilder.Entity("Eduriam.Data.Entities.Relations.Following", b =>
+                {
+                    b.HasOne("Eduriam.Data.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("FolloweeId")
+                        .OnDelete(DeleteBehavior.ClientCascade)
+                        .IsRequired();
 
-        modelBuilder.Entity("DAL.Entities.Relations.Following", b =>
-            {
-                b.HasOne("DAL.Entities.User", null)
-                    .WithMany()
-                    .HasForeignKey("FolloweeId")
-                    .OnDelete(DeleteBehavior.ClientCascade)
-                    .IsRequired();
+                    b.HasOne("Eduriam.Data.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("FollowerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
 
-                b.HasOne("DAL.Entities.User", null)
-                    .WithMany()
-                    .HasForeignKey("FollowerId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-            });
+            modelBuilder.Entity("Eduriam.Data.Entities.Relations.LearningStepExercise", b =>
+                {
+                    b.HasOne("Eduriam.Data.Entities.Exercise", "Exercise")
+                        .WithMany("LearningStepExercises")
+                        .HasForeignKey("ExerciseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-        modelBuilder.Entity("DAL.Entities.Relations.LearningStepExercise", b =>
-            {
-                b.HasOne("DAL.Entities.Exercise", "Exercise")
-                    .WithMany("LearningStepExercises")
-                    .HasForeignKey("ExerciseId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
+                    b.HasOne("Eduriam.Data.Entities.LearningStep", "LearningStep")
+                        .WithMany("LearningStepExercises")
+                        .HasForeignKey("LearningStepId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-                b.HasOne("DAL.Entities.LearningStep", "LearningStep")
-                    .WithMany("LearningStepExercises")
-                    .HasForeignKey("LearningStepId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
+                    b.Navigation("Exercise");
 
-                b.Navigation("Exercise");
+                    b.Navigation("LearningStep");
+                });
 
-                b.Navigation("LearningStep");
-            });
+            modelBuilder.Entity("Eduriam.Data.Entities.Relations.LessonItemLesson", b =>
+                {
+                    b.HasOne("Eduriam.Data.Entities.Lesson", "Lesson")
+                        .WithMany("LessonItemLessons")
+                        .HasForeignKey("LessonId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-        modelBuilder.Entity("DAL.Entities.Relations.LessonItemLesson", b =>
-            {
-                b.HasOne("DAL.Entities.Lesson", "Lesson")
-                    .WithMany("LessonItemLessons")
-                    .HasForeignKey("LessonId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
+                    b.HasOne("Eduriam.Data.Entities.LessonItem", "LessonItem")
+                        .WithMany("LessonItemLessons")
+                        .HasForeignKey("LessonItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-                b.HasOne("DAL.Entities.LessonItem", "LessonItem")
-                    .WithMany("LessonItemLessons")
-                    .HasForeignKey("LessonItemId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
+                    b.Navigation("Lesson");
 
-                b.Navigation("Lesson");
+                    b.Navigation("LessonItem");
+                });
 
-                b.Navigation("LessonItem");
-            });
+            modelBuilder.Entity("Eduriam.Data.Entities.Relations.TopicLesson", b =>
+                {
+                    b.HasOne("Eduriam.Data.Entities.Lesson", "Lesson")
+                        .WithMany("TopicLessons")
+                        .HasForeignKey("LessonId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-        modelBuilder.Entity("DAL.Entities.Relations.TopicLesson", b =>
-            {
-                b.HasOne("DAL.Entities.Lesson", "Lesson")
-                    .WithMany("TopicLessons")
-                    .HasForeignKey("LessonId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
+                    b.HasOne("Eduriam.Data.Entities.Topic", "Topic")
+                        .WithMany("TopicLessons")
+                        .HasForeignKey("TopicId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-                b.HasOne("DAL.Entities.Topic", "Topic")
-                    .WithMany("TopicLessons")
-                    .HasForeignKey("TopicId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
+                    b.Navigation("Lesson");
 
-                b.Navigation("Lesson");
+                    b.Navigation("Topic");
+                });
 
-                b.Navigation("Topic");
-            });
+            modelBuilder.Entity("Eduriam.Data.Entities.Relations.UserCourse", b =>
+                {
+                    b.HasOne("Eduriam.Data.Entities.Course", "Course")
+                        .WithMany("UserCourses")
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-        modelBuilder.Entity("DAL.Entities.Relations.UserCourse", b =>
-            {
-                b.HasOne("DAL.Entities.Course", "Course")
-                    .WithMany("UserCourses")
-                    .HasForeignKey("CourseId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
+                    b.HasOne("Eduriam.Data.Entities.Lesson", "SelectedLesson")
+                        .WithMany()
+                        .HasForeignKey("SelectedLessonId");
 
-                b.HasOne("DAL.Entities.Lesson", "SelectedLesson")
-                    .WithMany()
-                    .HasForeignKey("SelectedLessonId");
+                    b.HasOne("Eduriam.Data.Entities.User", "User")
+                        .WithMany("UserCourses")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-                b.HasOne("DAL.Entities.User", "User")
-                    .WithMany("UserCourses")
-                    .HasForeignKey("UserId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
+                    b.Navigation("Course");
 
-                b.Navigation("Course");
+                    b.Navigation("SelectedLesson");
 
-                b.Navigation("SelectedLesson");
+                    b.Navigation("User");
+                });
 
-                b.Navigation("User");
-            });
+            modelBuilder.Entity("Eduriam.Data.Entities.Relations.UserLesson", b =>
+                {
+                    b.HasOne("Eduriam.Data.Entities.LessonFeedback", "Feedback")
+                        .WithMany()
+                        .HasForeignKey("FeedbackId");
 
-        modelBuilder.Entity("DAL.Entities.Relations.UserLesson", b =>
-            {
-                b.HasOne("DAL.Entities.LessonFeedback", "Feedback")
-                    .WithMany()
-                    .HasForeignKey("FeedbackId");
+                    b.HasOne("Eduriam.Data.Entities.Lesson", "Lesson")
+                        .WithMany("UserLessons")
+                        .HasForeignKey("LessonId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-                b.HasOne("DAL.Entities.Lesson", "Lesson")
-                    .WithMany("UserLessons")
-                    .HasForeignKey("LessonId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
+                    b.HasOne("Eduriam.Data.Entities.User", "User")
+                        .WithMany("UserLessons")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-                b.HasOne("DAL.Entities.User", "User")
-                    .WithMany("UserLessons")
-                    .HasForeignKey("UserId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
+                    b.Navigation("Feedback");
 
-                b.Navigation("Feedback");
+                    b.Navigation("Lesson");
 
-                b.Navigation("Lesson");
+                    b.Navigation("User");
+                });
 
-                b.Navigation("User");
-            });
+            modelBuilder.Entity("Eduriam.Data.Entities.Relations.UserLessonItem", b =>
+                {
+                    b.HasOne("Eduriam.Data.Entities.LessonItem", "LessonItem")
+                        .WithMany("UserLessonItems")
+                        .HasForeignKey("LessonItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-        modelBuilder.Entity("DAL.Entities.Relations.UserLessonItem", b =>
-            {
-                b.HasOne("DAL.Entities.LessonItem", "LessonItem")
-                    .WithMany("UserLessonItems")
-                    .HasForeignKey("LessonItemId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
+                    b.HasOne("Eduriam.Data.Entities.User", "User")
+                        .WithMany("UserLessonItems")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-                b.HasOne("DAL.Entities.User", "User")
-                    .WithMany("UserLessonItems")
-                    .HasForeignKey("UserId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
+                    b.Navigation("LessonItem");
 
-                b.Navigation("LessonItem");
+                    b.Navigation("User");
+                });
 
-                b.Navigation("User");
-            });
+            modelBuilder.Entity("Eduriam.Data.Entities.Relations.UserTopic", b =>
+                {
+                    b.HasOne("Eduriam.Data.Entities.Topic", "Topic")
+                        .WithMany("UserTopics")
+                        .HasForeignKey("TopicId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-        modelBuilder.Entity("DAL.Entities.Relations.UserTopic", b =>
-            {
-                b.HasOne("DAL.Entities.Topic", "Topic")
-                    .WithMany("UserTopics")
-                    .HasForeignKey("TopicId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
+                    b.HasOne("Eduriam.Data.Entities.User", "User")
+                        .WithMany("UserTopics")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-                b.HasOne("DAL.Entities.User", "User")
-                    .WithMany("UserTopics")
-                    .HasForeignKey("UserId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
+                    b.Navigation("Topic");
 
-                b.Navigation("Topic");
+                    b.Navigation("User");
+                });
 
-                b.Navigation("User");
-            });
+            modelBuilder.Entity("Eduriam.Data.Entities.Subscription", b =>
+                {
+                    b.HasOne("Eduriam.Data.Entities.User", "User")
+                        .WithOne("Subscription")
+                        .HasForeignKey("Eduriam.Data.Entities.Subscription", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-        modelBuilder.Entity("DAL.Entities.Subscription", b =>
-            {
-                b.HasOne("DAL.Entities.User", "User")
-                    .WithOne("Subscription")
-                    .HasForeignKey("DAL.Entities.Subscription", "UserId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
+                    b.Navigation("User");
+                });
 
-                b.Navigation("User");
-            });
+            modelBuilder.Entity("Eduriam.Data.Entities.Topic", b =>
+                {
+                    b.HasOne("Eduriam.Data.Entities.Course", "Course")
+                        .WithMany("Topics")
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-        modelBuilder.Entity("DAL.Entities.Topic", b =>
-            {
-                b.HasOne("DAL.Entities.Course", "Course")
-                    .WithMany("Topics")
-                    .HasForeignKey("CourseId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
+                    b.Navigation("Course");
+                });
 
-                b.Navigation("Course");
-            });
+            modelBuilder.Entity("Eduriam.Data.Entities.User", b =>
+                {
+                    b.HasOne("Eduriam.Data.Entities.Course", "SelectedCourse")
+                        .WithMany()
+                        .HasForeignKey("SelectedCourseId");
 
-        modelBuilder.Entity("DAL.Entities.User", b =>
-            {
-                b.HasOne("DAL.Entities.Course", "SelectedCourse")
-                    .WithMany()
-                    .HasForeignKey("SelectedCourseId");
+                    b.Navigation("SelectedCourse");
+                });
 
-                b.Navigation("SelectedCourse");
-            });
+            modelBuilder.Entity("Eduriam.Data.Entities.WordExample", b =>
+                {
+                    b.HasOne("Eduriam.Data.Entities.Word", "Word")
+                        .WithMany("Examples")
+                        .HasForeignKey("WordId");
 
-        modelBuilder.Entity("DAL.Entities.WordExample", b =>
-            {
-                b.HasOne("DAL.Entities.Word", "Word")
-                    .WithMany("Examples")
-                    .HasForeignKey("WordId");
+                    b.Navigation("Word");
+                });
 
-                b.Navigation("Word");
-            });
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
+                {
+                    b.HasOne("Eduriam.Data.Entities.Role", null)
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
 
-        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
-            {
-                b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
-                    .WithMany()
-                    .HasForeignKey("RoleId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-            });
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<int>", b =>
+                {
+                    b.HasOne("Eduriam.Data.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
 
-        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
-            {
-                b.HasOne("DAL.Entities.User", null)
-                    .WithMany()
-                    .HasForeignKey("UserId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-            });
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<int>", b =>
+                {
+                    b.HasOne("Eduriam.Data.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
 
-        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
-            {
-                b.HasOne("DAL.Entities.User", null)
-                    .WithMany()
-                    .HasForeignKey("UserId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-            });
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<int>", b =>
+                {
+                    b.HasOne("Eduriam.Data.Entities.Role", null)
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<string>", b =>
-            {
-                b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
-                    .WithMany()
-                    .HasForeignKey("RoleId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
+                    b.HasOne("Eduriam.Data.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
 
-                b.HasOne("DAL.Entities.User", null)
-                    .WithMany()
-                    .HasForeignKey("UserId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-            });
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<int>", b =>
+                {
+                    b.HasOne("Eduriam.Data.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
 
-        modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
-            {
-                b.HasOne("DAL.Entities.User", null)
-                    .WithMany()
-                    .HasForeignKey("UserId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-            });
+            modelBuilder.Entity("Eduriam.Data.Entities.Course", b =>
+                {
+                    b.Navigation("Lessons");
 
-        modelBuilder.Entity("DAL.Entities.Course", b =>
-            {
-                b.Navigation("Lessons");
+                    b.Navigation("Topics");
 
-                b.Navigation("Topics");
+                    b.Navigation("UserCourses");
+                });
 
-                b.Navigation("UserCourses");
-            });
+            modelBuilder.Entity("Eduriam.Data.Entities.Exercise", b =>
+                {
+                    b.Navigation("LearningStepExercises");
+                });
 
-        modelBuilder.Entity("DAL.Entities.Exercise", b =>
-            {
-                b.Navigation("LearningStepExercises");
-            });
+            modelBuilder.Entity("Eduriam.Data.Entities.LearningStep", b =>
+                {
+                    b.Navigation("LearningStepExercises");
+                });
 
-        modelBuilder.Entity("DAL.Entities.LearningStep", b =>
-            {
-                b.Navigation("LearningStepExercises");
-            });
+            modelBuilder.Entity("Eduriam.Data.Entities.Lesson", b =>
+                {
+                    b.Navigation("LessonItemLessons");
 
-        modelBuilder.Entity("DAL.Entities.Lesson", b =>
-            {
-                b.Navigation("LessonItemLessons");
+                    b.Navigation("TopicLessons");
 
-                b.Navigation("TopicLessons");
+                    b.Navigation("UserLessons");
+                });
 
-                b.Navigation("UserLessons");
-            });
+            modelBuilder.Entity("Eduriam.Data.Entities.LessonItem", b =>
+                {
+                    b.Navigation("Exercises");
 
-        modelBuilder.Entity("DAL.Entities.LessonItem", b =>
-            {
-                b.Navigation("Exercises");
+                    b.Navigation("LearningSteps");
 
-                b.Navigation("LearningSteps");
+                    b.Navigation("LessonItemLessons");
 
-                b.Navigation("LessonItemLessons");
+                    b.Navigation("UserLessonItems");
+                });
 
-                b.Navigation("UserLessonItems");
-            });
+            modelBuilder.Entity("Eduriam.Data.Entities.Topic", b =>
+                {
+                    b.Navigation("TopicLessons");
 
-        modelBuilder.Entity("DAL.Entities.Topic", b =>
-            {
-                b.Navigation("TopicLessons");
+                    b.Navigation("UserTopics");
+                });
 
-                b.Navigation("UserTopics");
-            });
+            modelBuilder.Entity("Eduriam.Data.Entities.User", b =>
+                {
+                    b.Navigation("LearningStats");
 
-        modelBuilder.Entity("DAL.Entities.User", b =>
-            {
-                b.Navigation("LearningStats");
+                    b.Navigation("LessonsCreated");
 
-                b.Navigation("LessonsCreated");
+                    b.Navigation("Subscription");
 
-                b.Navigation("Subscription");
+                    b.Navigation("UserCourses");
 
-                b.Navigation("UserCourses");
+                    b.Navigation("UserLessonItems");
 
-                b.Navigation("UserLessonItems");
+                    b.Navigation("UserLessons");
 
-                b.Navigation("UserLessons");
+                    b.Navigation("UserTopics");
+                });
 
-                b.Navigation("UserTopics");
-            });
-
-        modelBuilder.Entity("DAL.Entities.Word", b =>
-            {
-                b.Navigation("Examples");
-            });
+            modelBuilder.Entity("Eduriam.Data.Entities.Word", b =>
+                {
+                    b.Navigation("Examples");
+                });
 #pragma warning restore 612, 618
+        }
     }
 }
