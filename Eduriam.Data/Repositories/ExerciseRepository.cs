@@ -12,7 +12,7 @@ public class ExerciseRepository(AppDbContenxt dataContext) : RepositoryBase<Exer
         _dbContext.Set<Exercise>()
             .Add(exercise);
 
-    public async Task<IEnumerable<Exercise>> GetFromStep(int stepId)
+    public async Task<IEnumerable<Exercise>> GetFromStepAsync(int stepId)
     {
         var step = await _dbContext.Set<LearningStep>()
             .Include(s => s.Exercises)
@@ -25,7 +25,7 @@ public class ExerciseRepository(AppDbContenxt dataContext) : RepositoryBase<Exer
             .Take(exercisesInSession);
     }
 
-    public async Task<IEnumerable<Exercise>> GetRandomFromItem(int itemId, int numberOfExercises)
+    public async Task<IEnumerable<Exercise>> GetRandomFromItemAsync(int itemId, int numberOfExercises)
     {
         var item = await _dbContext.Set<LessonItem>()
             .Include(l => l.Exercises)

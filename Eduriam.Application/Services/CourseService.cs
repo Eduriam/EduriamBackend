@@ -13,19 +13,19 @@ namespace Eduriam.Application.Services;
 public class CourseService(ICourseRepository courseRepository, ITopicRepository topicRepository, ILessonRepository lessonRepository,
     AppDbContenxt dbContext, IMapper mapper) : ICourseService
 {
-    public async Task CreateCourse(Course createCourse)
+    public async Task CreateCourseAsync(Course createCourse)
     {
         courseRepository.Add(createCourse);
         await dbContext.SaveChangesAsync();
     }
 
-    public async Task CreateTopic(int courseId, CreateTopicModel createTopicModel)
+    public async Task CreateTopicAsync(int courseId, CreateTopicModel createTopicModel)
     {
         var topic = mapper.Map<Topic>(createTopicModel);
         topicRepository.Add(topic);
-        await courseRepository.AddTopic(courseId, topic);
+        await courseRepository.AddTopicAsync(courseId, topic);
         
-        var users = await courseRepository.GetUsersWithTopics(courseId);
+        var users = await courseRepository.GetUsersWithTopicsAsync(courseId);
         foreach (var user in users)
         {
             user.Topics.Add(topic);
@@ -33,92 +33,92 @@ public class CourseService(ICourseRepository courseRepository, ITopicRepository 
         await dbContext.SaveChangesAsync();
     }
 
-    public async Task<IEnumerable<GetCourseModel>> GetCourses(CourseFilter filter)
+    public async Task<IEnumerable<GetCourseModel>> GetCoursesAsync(CourseFilter filter)
     {
-        var res = await courseRepository.FindByFilter(filter);
+        var res = await courseRepository.FindByFilterAsync(filter);
         return mapper.Map<List<GetCourseModel>>(res);
     }
 
-    public async Task<IEnumerable<GetCourseModel>> GetUserCourses()
+    public async Task<IEnumerable<GetCourseModel>> GetUserCoursesAsync()
     {
-        var res = await courseRepository.GetOwn();
+        var res = await courseRepository.GetOwnAsync();
         return mapper.Map<List<GetCourseModel>>(res);
     }
 
-    public async Task<CourseWithFeaturedModel> GetWithFeaturedTopics(int courseId)
+    public async Task<CourseWithFeaturedModel> GetWithFeaturedTopicsAsync(int courseId)
     {
-        var course = await courseRepository.GetWithFeaturedTopics(courseId);
+        var course = await courseRepository.GetWithFeaturedTopicsAsync(courseId);
         return course != null 
             ? mapper.Map<CourseWithFeaturedModel>(course)
             : throw new InvalidIdException("Course does not exist.");
     }
 
-    public async Task AddUserWithTopics(AddCourseModel courseModel, int courseId)
+    public async Task AddUserWithTopicsAsync(AddCourseModel courseModel, int courseId)
     {
-        await InitAllInCourse(courseId);
+        await InitAllInCourseAsync(courseId);
         await dbContext.SaveChangesAsync();
         
         if (courseModel.StartingLevel == null) 
             return;
 
-        var lesson = await lessonRepository.GetFirstInCourseByLevel(courseId, courseModel.StartingLevel.Value);
+        var lesson = await lessonRepository.GetFirstInCourseByLevelAsync(courseId, courseModel.StartingLevel.Value);
         if (lesson == null) 
             return;
 
-        var userCourse = await courseRepository.GetUserCourse(courseId);
+        var userCourse = await courseRepository.GetUserCourseAsync(courseId);
         userCourse.SelectedLesson = lesson;
         await dbContext.SaveChangesAsync();
     }
 
-    private async Task InitAllInCourse(int courseId)
+    private async Task InitAllInCourseAsync(int courseId)
     {
-        await courseRepository.InitLessonsInCourse(courseId);
-        await courseRepository.InitLessonItemsInCourse(courseId);
-        await courseRepository.InitTopicsInCourse(courseId);
+        await courseRepository.InitLessonsInCourseAsync(courseId);
+        await courseRepository.InitLessonItemsInCourseAsync(courseId);
+        await courseRepository.InitTopicsInCourseAsync(courseId);
     }
 
-    public async Task<IEnumerable<TopicRespModel>> GetTopics(int courseId, TopicFilter filter)
+    public async Task<IEnumerable<TopicRespModel>> GetTopicsAsync(int courseId, TopicFilter filter)
     {
-        if (!await courseRepository.IsEnrolled(courseId))
+        if (!await courseRepository.IsEnrolledAsync(courseId))
             throw new UserNotInCourseException();
 
-        var courseTopics = await topicRepository.GetTopicsFromCourse(courseId);
+        var courseTopics = await topicRepository.GetTopicsFromCourseAsync(courseId);
         return mapper.Map<List<TopicRespModel>>(courseTopics);
     }
 
-    public async Task EnableTopicInCourse(int courseId, int topicId)
+    public async Task EnableTopicInCourseAsync(int courseId, int topicId)
     {
-        if (!await courseRepository.IsEnrolled(courseId))
+        if (!await courseRepository.IsEnrolledAsync(courseId))
             throw new UserNotInCourseException();
 
-        var topic = await topicRepository.GetById(topicId)
+        var topic = await topicRepository.GetByIdAsync(topicId)
             ?? throw new InvalidIdException("Topic does not exist.");
 
-        if (!await topicRepository.IsInCourse(topicId, courseId))
+        if (!await topicRepository.IsInCourseAsync(topicId, courseId))
             throw new InvalidIdException("No such topic in this course.");
 
-        await topicRepository.EnableOwn(topicId);
+        await topicRepository.EnableOwnAsync(topicId);
         await dbContext.SaveChangesAsync();
     }
 
-    public async Task DisableTopicInCourse(int courseId, int topicId)
+    public async Task DisableTopicInCourseAsync(int courseId, int topicId)
     {
-        if (!await courseRepository.IsEnrolled(courseId))
+        if (!await courseRepository.IsEnrolledAsync(courseId))
             throw new UserNotInCourseException();
 
-        var topic = await topicRepository.GetById(topicId)
+        var topic = await topicRepository.GetByIdAsync(topicId)
             ?? throw new InvalidIdException("Topic does not exist.");
 
-        if (!await topicRepository.IsInCourse(topicId, courseId))
+        if (!await topicRepository.IsInCourseAsync(topicId, courseId))
             throw new InvalidIdException("No such topic in this course.");
 
-        await topicRepository.DisableOwn(topicId);
+        await topicRepository.DisableOwnAsync(topicId);
         await dbContext.SaveChangesAsync();
     }
 
-    public async Task SelectCourse(int courseId)
+    public async Task SelectCourseAsync(int courseId)
     {
-        await courseRepository.SelectCourse(courseId);
+        await courseRepository.SelectCourseAsync(courseId);
         await dbContext.SaveChangesAsync();
     }
 }

@@ -21,13 +21,13 @@ public class RepositoryBase<TEntity> : IRepositoryBase<TEntity> where TEntity : 
     public void AddRange(IEnumerable<TEntity> entities)
         => _dbContext.Set<TEntity>().AddRange(entities);
 
-    public async Task<IEnumerable<TEntity>> FindByCondition(Expression<Func<TEntity, bool>> condition)
+    public async Task<IEnumerable<TEntity>> FindByConditionAsync(Expression<Func<TEntity, bool>> condition)
         => await _dbContext.Set<TEntity>().Where(condition).ToListAsync();
 
-    public async Task<IEnumerable<TEntity>> GetAll()
+    public async Task<IEnumerable<TEntity>> GetAllAsync()
         => await _dbContext.Set<TEntity>().ToListAsync();
 
-    public async Task<TEntity?> GetById(int id)
+    public async Task<TEntity?> GetByIdAsync(int id)
         => await _dbContext.Set<TEntity>().FirstOrDefaultAsync(e => e.Id == id);
 
     public void Remove(TEntity entity)
