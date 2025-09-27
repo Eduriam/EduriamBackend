@@ -74,7 +74,8 @@ public class LearningService(ICourseRepository courseRepository, ILessonReposito
             exerciseModels.AddRange((await GetExercisesForOrderedItemsAsync(itemsToReview, totalTimeReview, false)).Item1);
         }
 
-        exerciseModels.Shuffle();
+        var exerciseModelsArray = exerciseModels.ToArray();
+        Random.Shared.Shuffle(exerciseModelsArray);
         return exerciseModels;
     }
 
