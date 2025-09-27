@@ -5,16 +5,16 @@ namespace Eduriam.Data.Repositories.Contracts;
 
 public interface ITopicRepository : IRepositoryBase<Topic>
 {
-    Task<IEnumerable<Topic>> GetOwn();
-    Task<bool> IsEnabled(int topicId);
-    Task<Topic?> GetWithCourse(int topicId);
-    Task<UserTopic> GetUserTopic(int topicId);
-    Task<IEnumerable<UserLesson>> GetUserLessons(int topicId);
-    Task<IEnumerable<UserTopic>> GetUserTopics(int topicId);
-    Task AddToSelf(int topicId);
-    Task<IEnumerable<Topic>> GetTopicsFromCourse(int courseId);
-    Task<Topic> GetForUser(int topicId);
-    Task<bool> IsInCourse(int topicId, int courseId);
-    Task EnableOwn(int topicId);
-    Task DisableOwn(int topicId);
+    Task<IEnumerable<Topic>> GetOwnAsync();
+    Task<bool> IsEnabledAsync(int topicId);
+    Task<Topic?> GetWithCourseAsync(int topicId);
+    Task<UserTopic> GetUserTopicAsync(int topicId);
+    Task<IEnumerable<UserLesson>> GetUserLessonsAsync(int topicId);
+    Task<IEnumerable<UserTopic>> GetUserTopicsAsync(int topicId);
+    Task AddToSelfAsync(int topicId);
+    Task<IEnumerable<Topic>> GetTopicsFromCourseAsync(int courseId);
+    Task<Topic> GetForUserAsync(int topicId);
+    Task<bool> IsInCourseAsync(int topicId, int courseId);
+    Task EnableOwnAsync(int topicId);
+    Task DisableOwnAsync(int topicId);
 }

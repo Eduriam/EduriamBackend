@@ -7,14 +7,14 @@ namespace Eduriam.Application.Services.Contracts;
 
 public interface ICourseService
 {
-    Task CreateCourse(Course createCourseModel);
-    public Task<IEnumerable<GetCourseModel>> GetCourses(CourseFilter filter);
-    public Task<IEnumerable<GetCourseModel>> GetUserCourses();
-    public Task CreateTopic(int id, CreateTopicModel createTopicModel);
-    public Task AddUserWithTopics(AddCourseModel courseModel, int courseId);
-    public Task<IEnumerable<TopicRespModel>> GetTopics(int courseId, TopicFilter filter);
-    public Task EnableTopicInCourse(int courseId, int topicId);
-    public Task DisableTopicInCourse(int courseId, int topicId);
-    public Task<CourseWithFeaturedModel> GetWithFeaturedTopics(int courseId);
-    Task SelectCourse(int courseId);
+    Task CreateCourseAsync(Course createCourseModel);
+    Task<IEnumerable<GetCourseModel>> GetCoursesAsync(CourseFilter filter);
+    Task<IEnumerable<GetCourseModel>> GetUserCoursesAsync();
+    Task CreateTopicAsync(int id, CreateTopicModel createTopicModel);
+    Task AddUserWithTopicsAsync(AddCourseModel courseModel, int courseId);
+    Task<IEnumerable<TopicRespModel>> GetTopicsAsync(int courseId, TopicFilter filter);
+    Task EnableTopicInCourseAsync(int courseId, int topicId);
+    Task DisableTopicInCourseAsync(int courseId, int topicId);
+    Task<CourseWithFeaturedModel> GetWithFeaturedTopicsAsync(int courseId);
+    Task SelectCourseAsync(int courseId);
 }

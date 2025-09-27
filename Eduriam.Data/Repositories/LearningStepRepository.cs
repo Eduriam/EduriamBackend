@@ -8,7 +8,7 @@ namespace Eduriam.Data.Repositories;
 
 public class LearningStepRepository(AppDbContenxt _dataContext) : RepositoryBase<LearningStep>(_dataContext), ILearningStepRepository
 {
-    public async Task AddExercise(int stepId, Exercise exercise)
+    public async Task AddExerciseAsync(int stepId, Exercise exercise)
     {
         var step = await _dbContext.Set<LearningStep>()
             .Include(l => l.Exercises)

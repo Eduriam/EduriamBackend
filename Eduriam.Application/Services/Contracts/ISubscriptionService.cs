@@ -5,9 +5,9 @@ namespace Eduriam.Application.Services.Contracts;
 
 public interface ISubscriptionService
 {
-    Task<GetSubscriptionModel> CancelSubscription(CancelSubscriptionModel cancelSubscriptionModel);
-    Task<GetSubscriptionModel> GetSubscription();
-    Task<CreateSubscriptionRespModel> StartSubscription();
-    Task StartTrial();
-    Task UpdateStatus(Subscription subscription);
+    Task<GetSubscriptionModel> CancelSubscriptionAsync(CancelSubscriptionModel cancelSubscriptionModel);
+    Task<GetSubscriptionModel> GetSubscriptionAsync();
+    Task<CreateSubscriptionRespModel> StartSubscriptionAsync();
+    Task StartTrialAsync();
+    Task UpdateStatusAsync(Subscription subscription);
 }

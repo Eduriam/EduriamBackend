@@ -5,11 +5,11 @@ namespace Eduriam.Application.Services.Contracts;
 
 public interface IUserAuthService
 {
-    Task<AuthUserRespModel> RegisterUser(CreateUserModel userModel);
-    Task<AuthUserRespModel> LoginUser(LoginUserModel loginUserModel);
-    Task ResetPasswordToken(ResetPasswordModel emailModel);
-    Task ChangePassword(ChangePasswordModel resetPasswordModel);
-    Task ChangeEmail(ChangeEmailModel changeEmailModel);
-    Task ChangeEmailConfirm(ChangeEmailConfirmModel changeEmailConfirmModel);
-    Task<RefreshTokenRespModel> RefreshToken(string refreshToken);
+    Task<AuthUserRespModel> RegisterUserAsync(CreateUserModel userModel);
+    Task<AuthUserRespModel> LoginUserAsync(LoginUserModel loginUserModel);
+    Task ResetPasswordTokenAsync(ResetPasswordModel emailModel);
+    Task ChangePasswordAsync(ChangePasswordModel resetPasswordModel);
+    Task ChangeEmailAsync(ChangeEmailModel changeEmailModel);
+    Task ChangeEmailConfirmAsync(ChangeEmailConfirmModel changeEmailConfirmModel);
+    Task<RefreshTokenRespModel> RefreshTokenAsync(string refreshToken);
 }
