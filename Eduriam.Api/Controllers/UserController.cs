@@ -6,86 +6,68 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Eduriam.Api.Controllers;
 
-[ApiController]
-public class UserController : ControllerBase
+public class UserController(IUserService userService) : BaseApiController
 {
-    private readonly IUserService _userService;
-
-    public UserController(IUserService userService)
-    {
-        _userService = userService;
-    }
-
-    [HttpGet, Authorize]
-    [Route("user")]
+    [HttpGet("me"), Authorize]
     public async Task<ActionResult<GetUserModel>> GetUser()
     {
-        return Ok(await _userService.GetUser());
+        return Ok(await userService.GetUser());
     }
 
-    [HttpPut, Authorize]
-    [Route("user/following/{userId}")]
+    [HttpPut("me/following/{userId}"), Authorize]
     public async Task<ActionResult> FollowUser(int userId)
     {
-        await _userService.FollowUser(userId);
+        await userService.FollowUser(userId);
         return NoContent();
     }
 
-    [HttpDelete, Authorize]
-    [Route("user/following/{userId}")]
+    [HttpDelete("me/following/{userId}"), Authorize]
     public async Task<ActionResult> UnfollowUser(int userId)
     {
-        await _userService.UnfollowUser(userId);
+        await userService.UnfollowUser(userId);
         return NoContent();
     }
 
-    [HttpGet, Authorize]
-    [Route("users/{userId}/following")]
+    [HttpGet("{userId}/following"), Authorize]
     public async Task<ActionResult<IEnumerable<GetFollowerModel>>> GetFollowing(int userId)
     {
-        return Ok(await _userService.GetFollowing(userId));
+        return Ok(await userService.GetFollowing(userId));
     }
 
-    [HttpGet, Authorize]
-    [Route("users/{userId}/followers")]
+    [HttpGet("{userId}/followers"), Authorize]
     public async Task<ActionResult<IEnumerable<GetFollowerModel>>> GetFollowers(int userId)
     {
-        return Ok(await _userService.GetFollowers(userId));
+        return Ok(await userService.GetFollowers(userId));
     }
 
-    [HttpGet, Authorize]
-    [Route("user/settings")]
+    [HttpGet("me/settings"), Authorize]
     public ActionResult<GetUserSettingsModel> GetSettings()
     {
-        return Ok(_userService.GetSettings());
+        return Ok(userService.GetSettings());
     }
 
-    [HttpPatch, Authorize]
-    [Route("user/settings")]
-    public ActionResult<GetUserSettingsModel> ChangeSettings(ChangeUserSettingsModel changeSettingsModel)
+    [HttpPatch("me/settings"), Authorize]
+    public async Task<ActionResult<GetUserSettingsModel>> ChangeSettings(ChangeUserSettingsModel changeSettingsModel)
     {
-        return Ok(_userService.ChangeSettings(changeSettingsModel));
+        return Ok(await userService.ChangeSettings(changeSettingsModel));
     }
 
     [HttpGet, Authorize]
-    [Route("users")]
     public async Task<ActionResult<IEnumerable<GetUserBriefModel>>> GetUsers([FromQuery] UserFilter filter)
     {
-        return Ok(await _userService.GetUsers(filter));
+        return Ok(await userService.GetUsers(filter));
     }
 
-    [HttpGet, Authorize]
-    [Route("users/{userId}")]
+    [HttpGet("{userId}"), Authorize]
     public async Task<ActionResult<GetUserPublicModel>> GetUserPublic(int userId)
     {
-        return Ok(await _userService.GetUserPublicData(userId));
+        return Ok(await userService.GetUserPublicData(userId));
     }
 
-    [HttpPost, Authorize]
-    [Route("user/account-setup")]
-    public ActionResult AccountSetup(AccountSetupModel accountSetupModel)
+    [HttpPost("me/account-setup"), Authorize]
+    public async Task<ActionResult> AccountSetup(AccountSetupModel accountSetupModel)
     {
-        _userService.AccountSetup(accountSetupModel);
+        await userService.AccountSetup(accountSetupModel);
         return Ok();
     }
 }

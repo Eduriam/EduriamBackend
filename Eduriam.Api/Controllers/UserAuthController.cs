@@ -6,71 +6,53 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Eduriam.Api.Controllers;
 
-[ApiController]
-public class UserAuthController : ControllerBase
+public class UserAuthController(IUserAuthService userService) : BaseApiController
 {
-    private readonly ILogger<UserAuthController> _logger;
-    private readonly IUserAuthService _userService;
-
-    public UserAuthController(ILogger<UserAuthController> logger, IUserAuthService userService)
-    {
-        _logger = logger;
-        _userService = userService;
-    }
-
-    [HttpPost]
-    [Route("signup")]
+    [HttpPost("signup")]
     public async Task<ActionResult<AuthUserRespModel>> RegisterUser(CreateUserModel user)
     {
-        var resp = await _userService.RegisterUser(user);
+        var resp = await userService.RegisterUser(user);
         return Ok(resp);
     }
 
-    [HttpPost]
-    [Route("login")]
+    [HttpPost("login")]
     public async Task<ActionResult<AuthUserRespModel>> LoginUser(LoginUserModel user)
     {
-        var resp = await _userService.LoginUser(user);
+        var resp = await userService.LoginUser(user);
         return Ok(resp);
     }
 
-    [HttpPost]
-    [Route("reset-password")]
+    [HttpPost("reset-password")]
     public async Task<ActionResult> ResetPassword(ResetPasswordModel emailModel)
     {
-        await _userService.ResetPasswordToken(emailModel);
+        await userService.ResetPasswordToken(emailModel);
         return Ok();
     }
 
-    [HttpPost]
-    [Route("change-password")]
+    [HttpPost("change-password")]
     public async Task<ActionResult> ChangePassword(ChangePasswordModel changePassword)
     {
-        await _userService.ChangePassword(changePassword);
+        await userService.ChangePassword(changePassword);
         return Ok();
     }
 
-    [Authorize]
-    [HttpPost]
-    [Route("change-email")]
+    [HttpPost("change-email"), Authorize]
     public async Task<ActionResult> ChangeEmail(ChangeEmailModel changeEmailModel)
     {
-        await _userService.ChangeEmail(changeEmailModel);
+        await userService.ChangeEmail(changeEmailModel);
         return Ok();
     }
 
-    [HttpPost]
-    [Route("change-email-confirm")]
+    [HttpPost("change-email-confirm")]
     public async Task<ActionResult> ChangeEmailConfirm(ChangeEmailConfirmModel changeEmailConfirmModel)
     {
-        await _userService.ChangeEmailConfirm(changeEmailConfirmModel);
+        await userService.ChangeEmailConfirm(changeEmailConfirmModel);
         return Ok();
     }
 
-    [HttpPost]
-    [Route("refresh-token")]
-    public async Task<ActionResult<RefreshTokenRespModel>> RefreshToken(string token)
+    [HttpPost("refresh-token")]
+    public async Task<ActionResult<RefreshTokenRespModel>> RefreshToken(RefreshTokenModel tokenModel)
     {
-        return Ok(await _userService.RefreshToken(token));
+        return Ok(await userService.RefreshToken(tokenModel.Token));
     }
 }
