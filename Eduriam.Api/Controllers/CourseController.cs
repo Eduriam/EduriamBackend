@@ -9,90 +9,71 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Eduriam.Api.Controllers;
 
-[ApiController]
-public class CourseController : ControllerBase
+public class CourseController(ICourseService courseService) : BaseApiController
 {
-    private readonly ICourseService _courseService;
-
-    public CourseController(ICourseService courseService)
-    {
-        _courseService = courseService;
-    }
-
     [HttpPost, Authorize(Roles = RoleNames.Admin)]
-    [Route("courses")]
     public async Task<ActionResult> CreateCourse(Course course)
     {
-        await _courseService.CreateCourse(course);
+        await courseService.CreateCourse(course);
         return Ok();
     }
 
     [HttpGet, Authorize]
-    [Route("courses")]
     public async Task<ActionResult<IEnumerable<GetCourseModel>>> GetCourses([FromQuery] CourseFilter filter)
     {                      
-        return Ok(await _courseService.GetCourses(filter));
+        return Ok(await courseService.GetCourses(filter));
     }
 
-    [HttpGet, Authorize]
-    [Route("user/courses")]
+    [HttpGet("my-courses"), Authorize]
     public async Task<ActionResult<IEnumerable<GetCourseModel>>> GetUserCourses()
     {
-        return Ok(await _courseService.GetUserCourses());
+        return Ok(await courseService.GetUserCourses());
     }
 
-
-    [HttpPut, Authorize]
-    [Route("user/courses/{courseId}")]
+    [HttpPut("{courseId}/enroll"), Authorize]
     public async Task<ActionResult> AddCourse(AddCourseModel course, int courseId)
     {
-        await _courseService.AddUserWithTopics(course, courseId);
+        await courseService.AddUserWithTopics(course, courseId);
         return NoContent();
     }
 
-    [HttpGet, Authorize]
-    [Route("courses/{courseId}")]
+    [HttpGet("{courseId}"), Authorize]
     public async Task<ActionResult<CourseWithFeaturedModel>> GetCourseWithFeaturedTopics(int courseId)
     {
-        return Ok(await _courseService.GetWithFeaturedTopics(courseId));
+        return Ok(await courseService.GetWithFeaturedTopics(courseId));
     }
 
-    [HttpPost, Authorize(Roles = RoleNames.Admin)]
-    [Route("courses/{courseId}/topics")]
+    [HttpPost("{courseId}/topics"), Authorize(Roles = RoleNames.Admin)]
     public async Task<ActionResult> CreateTopic(int courseId, CreateTopicModel topic)
     {
-        await _courseService.CreateTopic(courseId, topic);
+        await courseService.CreateTopic(courseId, topic);
         return Ok();
     }
 
-    [HttpGet, Authorize]
-    [Route("user/courses/{courseId}/topics")]
+    [HttpGet("{courseId}/my-topics"), Authorize]
     public async Task<ActionResult<IEnumerable<TopicRespModel>>> GetTopics(int courseId, [FromQuery] TopicFilter filter)
     {
-        return Ok(await _courseService.GetTopics(courseId, filter));
+        return Ok(await courseService.GetTopics(courseId, filter));
     }
 
-    [HttpPut, Authorize]
-    [Route("user/courses/{courseId}/topics/{topicId}")]
+    [HttpPut("{courseId}/topics/{topicId}/enable"), Authorize]
     public async Task<ActionResult> AddTopicToUser(int courseId, int topicId)
     {
-        await _courseService.EnableTopicInCourse(courseId, topicId);
+        await courseService.EnableTopicInCourse(courseId, topicId);
         return NoContent();
     }
 
-    [HttpDelete, Authorize]
-    [Route("user/courses/{courseId}/topics/{topicId}")]
+    [HttpDelete("{courseId}/topics/{topicId}/enable"), Authorize]
     public async Task<ActionResult> RemoveTopicFromUser(int courseId, int topicId)
     {
-        await _courseService.DisableTopicInCourse(courseId, topicId);
+        await courseService.DisableTopicInCourse(courseId, topicId);
         return NoContent();
     }
 
-    [HttpPut, Authorize]
-    [Route("/user/courses/{courseId}/select-course")]
+    [HttpPut("{courseId}/select"), Authorize]
     public async Task<ActionResult> SelectCourse(int courseId)
     {
-        await _courseService.SelectCourse(courseId);
+        await courseService.SelectCourse(courseId);
         return NoContent();
     }
 }
