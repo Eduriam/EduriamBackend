@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 env:
-  DOCKERFILE_PATH: API/Dockerfile
+  DOCKERFILE_PATH: Eduriam.Api/Dockerfile
 
 jobs:
   build:
