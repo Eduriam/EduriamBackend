@@ -1,5 +1,6 @@
 ﻿using System.Text;
 using Eduriam.Api.Identity;
+using Eduriam.Api.Middleware;
 using Eduriam.Application.Extensions;
 using Eduriam.Application.Options;
 using Eduriam.Data.Data;
@@ -7,9 +8,9 @@ using Eduriam.Data.Entities;
 using Eduriam.Data.Extensions;
 using Eduriam.Data.Identity;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 
@@ -27,12 +28,14 @@ public static class ServiceCollectionExtensions
     private static IServiceCollection AddApiServices(this IServiceCollection serviceCollection, IConfiguration configuration)
         => serviceCollection.AddDatabase(configuration)
             .AddIdentityServices()
-            .AddAuthenticationServices()
+            .AddAuthenticationServices(configuration)
             .AddConfiguration(configuration)
             .AddMapping()
             .AddSwagger()
             .AddRoleGuard()
-            .AddCustomCors();
+            .AddCustomCors(configuration)
+            .AddExternalServices()
+            .AddExceptionHandlers();
 
     private static IServiceCollection AddDatabase(this IServiceCollection serviceCollection, IConfiguration configuration)
         => serviceCollection.AddDbContext<AppDbContenxt>(o => o.UseSqlServer(configuration.GetConnectionString("Default")));
@@ -55,7 +58,7 @@ public static class ServiceCollectionExtensions
         return serviceCollection;
     }
 
-    private static IServiceCollection AddAuthenticationServices(this IServiceCollection serviceCollection)
+    private static IServiceCollection AddAuthenticationServices(this IServiceCollection serviceCollection, IConfiguration configuration)
     {
         serviceCollection.Configure<DataProtectionTokenProviderOptions>(opts => opts.TokenLifespan = TimeSpan.FromHours(10));
 
@@ -66,19 +69,19 @@ public static class ServiceCollectionExtensions
         })
         .AddJwtBearer(options =>
         {
-            using var scope = serviceCollection.BuildServiceProvider().CreateScope();
-            var configService = scope.ServiceProvider.GetRequiredService<IOptions<SecurityOptions>>()!.Value;
-
+            var securitySection = configuration.GetSection(SecurityOptions.SectionName);
+            var securityOptions = securitySection.Get<SecurityOptions>()!;
+            
             options.TokenValidationParameters = new TokenValidationParameters()
             {
                 ValidateIssuer = true,
                 ValidateAudience = true,
                 ValidateLifetime = true,
                 ValidateIssuerSigningKey = true,
-                ValidAudience = configService.Audience,
-                ValidIssuer = configService.Issuer,
+                ValidAudience = securityOptions.Audience,
+                ValidIssuer = securityOptions.Issuer,
                 IssuerSigningKey = new SymmetricSecurityKey(
-                    Encoding.UTF8.GetBytes(configService.Issuer)
+                    Encoding.UTF8.GetBytes(securityOptions.Key)
                 )
             };
         });
@@ -125,20 +128,36 @@ public static class ServiceCollectionExtensions
                });
            });
 
-    private static IServiceCollection AddCustomCors(this IServiceCollection serviceCollection)
+    private static IServiceCollection AddCustomCors(this IServiceCollection serviceCollection, IConfiguration configuration)
         => serviceCollection.AddCors(options =>
             {
-                using var scope = serviceCollection.BuildServiceProvider().CreateScope();
-                var frontend = scope.ServiceProvider.GetRequiredService<IOptions<FrontendOptions>>()!.Value;
+                var frontendSection = configuration.GetSection(FrontendOptions.SectionName);
+                var frontendOptions = frontendSection.Get<FrontendOptions>()!;
 
                 options.AddPolicy(CorsPolicyName,
                     x =>
                     {
-                        x.WithOrigins(frontend.Url);
+                        x.WithOrigins(frontendOptions.Url);
                     });
             });
 
     private static IServiceCollection AddRoleGuard(this IServiceCollection serviceCollection)
         => serviceCollection.AddScoped<IRoleGuard, RoleGuard>();
 
+    private static IServiceCollection AddExternalServices(this IServiceCollection serviceCollection)
+        => serviceCollection.AddProblemDetails(options =>
+            {
+                options.CustomizeProblemDetails = context =>
+                {
+                    context.ProblemDetails.Instance = $"{context.HttpContext.Request.Method} {context.HttpContext.Request.Path}";
+
+                    context.ProblemDetails.Extensions.TryAdd("requestId", context.HttpContext.TraceIdentifier);
+
+                    var activity = context.HttpContext.Features.Get<IHttpActivityFeature>()?.Activity;
+                    context.ProblemDetails.Extensions.TryAdd("traceId", activity?.Id);
+                };
+            });
+
+    private static IServiceCollection AddExceptionHandlers(this IServiceCollection serviceCollection)
+        => serviceCollection.AddExceptionHandler<CustomExceptionHandler>();
 }

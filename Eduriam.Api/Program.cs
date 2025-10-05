@@ -19,7 +19,8 @@ if (builder.Environment.IsProduction())
 }
 
 var app = builder.Build();
-app.UseMiddleware<ErrorHandlingMiddleware>();
+app.UseExceptionHandler();
+app.UseStatusCodePages();
 
 app.UseSwagger();
 app.UseSwaggerUI();
