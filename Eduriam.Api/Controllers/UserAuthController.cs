@@ -25,10 +25,10 @@ public class UserAuthController(IUserAuthService userService) : BaseApiControlle
     }
 
     [AllowAnonymous]
-    [HttpPost("reset-password")]
+    [HttpPost("forgotten-password")]
     public async Task<ActionResult> ResetPassword(ResetPasswordModel emailModel)
     {
-        await userService.ResetPasswordTokenAsync(emailModel);
+        await userService.SendForgottenPasswordAsync(emailModel);
         return Ok();
     }
 

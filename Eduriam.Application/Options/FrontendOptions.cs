@@ -3,5 +3,8 @@ public class FrontendOptions
 {
     public const string SectionName = "Frontend";
 
-    public string Url { get; set; } = default!;
+    public string BaseUrl { get; set; } = default!;
+    public string RegistrationConfirmationPath { get; set; } = default!;
+    public string ForgottenPasswordPath { get; set; } = default!;
+    public string ChangeEmailPath { get; set; } = default!;
 }
