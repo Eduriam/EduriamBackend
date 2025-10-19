@@ -13,7 +13,6 @@ using Eduriam.Application.Options;
 using Microsoft.AspNetCore.Identity;
 using Eduriam.Data.Constants;
 
-
 namespace Eduriam.Application.Services;
 
 public class UserAuthService(IMapper mapper, IUserRepository userRepository, UserManager<User> userManager, AppDbContenxt dbContext,
@@ -21,7 +20,7 @@ public class UserAuthService(IMapper mapper, IUserRepository userRepository, Use
 {
     private readonly SecurityOptions _configuration = configuration.Value;
 
-    public async Task<AuthUserRespModel> RegisterUserAsync(CreateUserModel userModel)
+    public async Task RegisterUserAsync(CreateUserModel userModel)
     {
         var result = await userManager.CreateAsync(new User()
         {
@@ -33,20 +32,26 @@ public class UserAuthService(IMapper mapper, IUserRepository userRepository, Use
             throw new SignupErrorException(result.Errors.First().Code);
 
         var user = await userManager.FindByNameAsync(userModel.Username);
-        await userManager.AddToRoleAsync(user!, RoleNames.User);
         user!.Name = GenerateRandomName();
 
-        var roles = await userManager.GetRolesAsync(user);
-        var resp = new AuthUserRespModel();
-        var userFull = await userRepository.GetUserWithCourseAsync(user.Id);
-        var model = mapper.Map<GetUserModel>(userFull);
-        model.Role = roles.FirstOrDefault();
-        resp.User = model;
-        resp.IdToken = jwtService.CreateAccessToken(user, roles.ToList());
-        resp.RefreshToken = CreateAndSaveRefreshToken(user);
-
         await dbContext.SaveChangesAsync();
-        return resp;
+
+        var confirmationToken = await userManager.GenerateEmailConfirmationTokenAsync(user);
+
+        await emailService.SendRegistrationEmailAsync(user.Email!, confirmationToken);
+    }
+
+    public async Task ConfirmRegistrationAsync(RegistrationConfirmModel registrationConfirmModel)
+    {
+        var user = await userManager.FindByEmailAsync(registrationConfirmModel.Email)
+            ?? throw new SignupErrorException("WRONG_EMAIL");
+
+        var result = await userManager.ConfirmEmailAsync(user, registrationConfirmModel.ConfirmationToken);
+
+        if (!result.Succeeded)
+            throw new SignupErrorException(result.Errors.First().Code);
+
+        await userManager.AddToRoleAsync(user, RoleNames.User);
     }
 
     public async Task<AuthUserRespModel> LoginUserAsync(LoginUserModel loginUserModel)

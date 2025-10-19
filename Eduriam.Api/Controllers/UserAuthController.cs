@@ -10,19 +10,24 @@ public class UserAuthController(IUserAuthService userService) : BaseApiControlle
 {
     [AllowAnonymous]
     [HttpPost("signup")]
-    public async Task<ActionResult<AuthUserRespModel>> RegisterUser(CreateUserModel user)
+    public async Task<ActionResult> RegisterUser(CreateUserModel user)
     {
-        var resp = await userService.RegisterUserAsync(user);
-        return Ok(resp);
+        await userService.RegisterUserAsync(user);
+        return Ok();
+    }
+
+    [AllowAnonymous]
+    [HttpPost("signup-confirmation")]
+    public async Task<ActionResult> ConfirmRegistration(RegistrationConfirmModel registrationConfirm)
+    {
+        await userService.ConfirmRegistrationAsync(registrationConfirm);
+        return Ok();
     }
 
     [AllowAnonymous]
     [HttpPost("login")]
     public async Task<ActionResult<AuthUserRespModel>> LoginUser(LoginUserModel user)
-    {
-        var resp = await userService.LoginUserAsync(user);
-        return Ok(resp);
-    }
+        => Ok(await userService.LoginUserAsync(user));
 
     [AllowAnonymous]
     [HttpPost("forgotten-password")]
@@ -58,7 +63,5 @@ public class UserAuthController(IUserAuthService userService) : BaseApiControlle
     [AllowAnonymous]
     [HttpPost("refresh-token")]
     public async Task<ActionResult<RefreshTokenRespModel>> RefreshToken(RefreshTokenModel tokenModel)
-    {
-        return Ok(await userService.RefreshTokenAsync(tokenModel.Token));
-    }
+        => Ok(await userService.RefreshTokenAsync(tokenModel.Token));
 }

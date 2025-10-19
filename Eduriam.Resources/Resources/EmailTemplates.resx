@@ -116,4 +116,13 @@
 	<data name="EmailChangeHtmlBody" xml:space="preserve">
 		<value>&lt;html&gt;&lt;body&gt;&lt;h2&gt;Email Change Confirmation&lt;/h2&gt;&lt;p&gt;You have requested to change your email address from &lt;strong&gt;{0}&lt;/strong&gt; to &lt;strong&gt;{1}&lt;/strong&gt;.&lt;/p&gt;&lt;p&gt;Click the button below to confirm this change:&lt;/p&gt;&lt;a href="{2}" style="display: inline-block; padding: 10px 20px; background-color: #28a745; color: white; text-decoration: none; border-radius: 5px;"&gt;Confirm Email Change&lt;/a&gt;&lt;p&gt;If the button doesn't work, copy and paste this link into your browser:&lt;/p&gt;&lt;p&gt;{2}&lt;/p&gt;&lt;p&gt;If you didn't request this email change, please ignore this email and your email address will remain unchanged.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</value>
 	</data>
+	<data name="RegistrationSubject" xml:space="preserve">
+		<value>Welcome! Please Confirm Your Email</value>
+	</data>
+	<data name="RegistrationBody" xml:space="preserve">
+		<value>Thank you for registering! Click the following link to confirm your email address: {0}</value>
+	</data>
+	<data name="RegistrationHtmlBody" xml:space="preserve">
+		<value>&lt;html&gt;&lt;body&gt;&lt;h2&gt;Welcome to Eduriam!&lt;/h2&gt;&lt;p&gt;Thank you for registering. To complete your registration, please confirm your email address by clicking the button below:&lt;/p&gt;&lt;a href="{0}" style="display: inline-block; padding: 10px 20px; background-color: #007bff; color: white; text-decoration: none; border-radius: 5px;"&gt;Confirm Email&lt;/a&gt;&lt;p&gt;If the button doesn't work, copy and paste this link into your browser:&lt;/p&gt;&lt;p&gt;{0}&lt;/p&gt;&lt;p&gt;If you didn't create an account, please ignore this email.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</value>
+	</data>
 </root>
