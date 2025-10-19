@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <PackageReference Include="AutoMapper" />
+    <PackageReference Include="brevo_csharp" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
     <PackageReference Include="Microsoft.Extensions.Identity.Core" />
     <PackageReference Include="Stripe.net" />
@@ -10,6 +11,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Eduriam.Data\Eduriam.Data.csproj" />
+    <ProjectReference Include="..\Eduriam.Resources\Eduriam.Resources.csproj" />
   </ItemGroup>
 
 </Project>

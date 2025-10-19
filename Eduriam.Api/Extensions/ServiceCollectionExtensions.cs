@@ -137,7 +137,7 @@ public static class ServiceCollectionExtensions
                 options.AddPolicy(CorsPolicyName,
                     x =>
                     {
-                        x.WithOrigins(frontendOptions.Url);
+                        x.WithOrigins(frontendOptions.BaseUrl);
                     });
             });
 
