@@ -25,20 +25,18 @@ public class UserAuthService(IMapper mapper, IUserRepository userRepository, Use
         var result = await userManager.CreateAsync(new User()
         {
             UserName = userModel.Username,
-            Email = userModel.Email
+            Email = userModel.Email,
+            Identifier = UserIdentifierService.GenerateRandomIdentifier()
         }, userModel.Password);
 
         if (!result.Succeeded)
             throw new SignupErrorException(result.Errors.First().Code);
 
         var user = await userManager.FindByEmailAsync(userModel.Email);
-        user!.Identifier = UserIdentifierService.GenerateRandomIdentifier();
 
-        await dbContext.SaveChangesAsync();
+        var confirmationToken = await userManager.GenerateEmailConfirmationTokenAsync(user!);
 
-        var confirmationToken = await userManager.GenerateEmailConfirmationTokenAsync(user);
-
-        await emailService.SendRegistrationEmailAsync(user.Email!, confirmationToken);
+        await emailService.SendRegistrationEmailAsync(user!.Email!, confirmationToken);
     }
 
     public async Task ConfirmRegistrationAsync(RegistrationConfirmModel registrationConfirmModel)

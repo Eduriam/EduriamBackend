@@ -44,7 +44,7 @@ public static class ServiceCollectionExtensions
     {
         serviceCollection.AddIdentity<User, Role>(options =>
         {
-            options.SignIn.RequireConfirmedAccount = false;
+            options.SignIn.RequireConfirmedAccount = true;
             options.User.RequireUniqueEmail = true;
             options.Password.RequireDigit = true;
             options.Password.RequiredLength = 12;
