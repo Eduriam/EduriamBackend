@@ -31,8 +31,8 @@ public class UserAuthService(IMapper mapper, IUserRepository userRepository, Use
         if (!result.Succeeded)
             throw new SignupErrorException(result.Errors.First().Code);
 
-        var user = await userManager.FindByNameAsync(userModel.Username);
-        user!.Name = GenerateRandomName();
+        var user = await userManager.FindByEmailAsync(userModel.Email);
+        user!.Identifier = UserIdentifierService.GenerateRandomIdentifier();
 
         await dbContext.SaveChangesAsync();
 
@@ -144,21 +144,5 @@ public class UserAuthService(IMapper mapper, IUserRepository userRepository, Use
         var inputBytes = Encoding.UTF8.GetBytes(token);
         var inputHash = SHA256.HashData(inputBytes);
         return Convert.ToHexString(inputHash);
-    }
-
-    private static string GenerateRandomName()
-    {
-        const int nameLength = 10;
-        const string chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-
-        var random = new Random();
-        var stringChars = new char[nameLength];
-
-        for (var i = 0; i < stringChars.Length; i++)
-        {
-            stringChars[i] = chars[random.Next(chars.Length)];
-        }
-
-        return new string(stringChars);
     }
 }

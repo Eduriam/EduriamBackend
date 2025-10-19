@@ -81,7 +81,7 @@ public class UserService(IUserRepository userRepository, UserManager<User> userM
 
         if (changeSettingsModel.Name != null)
         {
-            user.Name = changeSettingsModel.Name;
+            user.Identifier = changeSettingsModel.Name;
         }
         if (changeSettingsModel.Username != null)
         {
