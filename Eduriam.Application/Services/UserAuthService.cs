@@ -17,7 +17,7 @@ using Eduriam.Data.Constants;
 namespace Eduriam.Application.Services;
 
 public class UserAuthService(IMapper mapper, IUserRepository userRepository, UserManager<User> userManager, AppDbContenxt dbContext,
-    IJwtService jwtService, EmailService emailHelper, IOptions<SecurityOptions> configuration) : IUserAuthService
+    IJwtService jwtService, IEmailService emailService, IOptions<SecurityOptions> configuration) : IUserAuthService
 {
     private readonly SecurityOptions _configuration = configuration.Value;
 
@@ -85,13 +85,13 @@ public class UserAuthService(IMapper mapper, IUserRepository userRepository, Use
         return resp;
     }
 
-    public async Task ResetPasswordTokenAsync(ResetPasswordModel emailModel)
+    public async Task SendForgottenPasswordAsync(ResetPasswordModel emailModel)
     {
         var user = await userManager.FindByEmailAsync(emailModel.Email)
             ?? throw new SignupErrorException("WRONG_EMAIL");
 
         var token = await userManager.GeneratePasswordResetTokenAsync(user);
-        emailHelper.SendEmailPasswordReset(emailModel.Email, token);
+        await emailService.SendEmailForgottenPasswordAsync(emailModel.Email, token);
     }
 
     public async Task ChangePasswordAsync(ChangePasswordModel resetPasswordModel)
@@ -110,7 +110,7 @@ public class UserAuthService(IMapper mapper, IUserRepository userRepository, Use
     {
         var user = userRepository.GetCurrentUser();
         var token = await userManager.GenerateChangeEmailTokenAsync(user, changeEmailModel.NewEmail);
-        emailHelper.SendEmailChangeEmail(user.Email!, changeEmailModel.NewEmail, token);
+        await emailService.SendEmailChangeEmailAsync(user.Email!, changeEmailModel.NewEmail, token);
     }
 
     public async Task ChangeEmailConfirmAsync(ChangeEmailConfirmModel changeEmailConfirmModel)

@@ -1,4 +1,3 @@
-using Eduriam.Api.Middleware;
 using Eduriam.Api.Extensions;
 using Microsoft.ApplicationInsights.AspNetCore.Extensions;
 
