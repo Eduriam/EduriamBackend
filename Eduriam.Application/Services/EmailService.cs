@@ -31,7 +31,7 @@ public class EmailService : IEmailService
         var subject = EmailTemplates.ForgottenPasswordSubject;
         var body = string.Format(EmailTemplates.ForgottenPasswordBody, uri);
         var htmlBody = string.Format(EmailTemplates.ForgottenPasswordHtmlBody, uri);
-        
+
         await SendEmailAsync(userEmail, subject, body, htmlBody);
     }
 
@@ -45,15 +45,14 @@ public class EmailService : IEmailService
         var subject = EmailTemplates.EmailChangeSubject;
         var body = string.Format(EmailTemplates.EmailChangeBody, oldEmail, newEmail, uri);
         var htmlBody = string.Format(EmailTemplates.EmailChangeHtmlBody, oldEmail, newEmail, uri);
-        
+
         await SendEmailAsync(newEmail, subject, body, htmlBody);
     }
 
     private async Task SendEmailAsync(string recipient, string subject, string body, string? htmlBody = null)
     {
-        try
-        {
-            var apiInstance = new TransactionalEmailsApi();
+
+        var apiInstance = new TransactionalEmailsApi();
         var sendSmtpEmail = new SendSmtpEmail
         {
             Sender = new SendSmtpEmailSender
@@ -63,7 +62,7 @@ public class EmailService : IEmailService
             },
             To = new List<SendSmtpEmailTo>
             {
-                new SendSmtpEmailTo(email: recipient)
+                new(email: recipient)
             },
             Subject = subject,
             TextContent = body
@@ -74,11 +73,6 @@ public class EmailService : IEmailService
             sendSmtpEmail.HtmlContent = htmlBody;
         }
 
-            var result = await apiInstance.SendTransacEmailAsync(sendSmtpEmail);
-        }
-        catch (Exception ex)
-        {
-
-        }
+        await apiInstance.SendTransacEmailAsync(sendSmtpEmail);
     }
 }
