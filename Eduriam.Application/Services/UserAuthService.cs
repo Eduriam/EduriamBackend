@@ -12,10 +12,11 @@ using System.Text;
 using Eduriam.Application.Options;
 using Microsoft.AspNetCore.Identity;
 using Eduriam.Data.Constants;
+using Eduriam.Application.Mappers;
 
 namespace Eduriam.Application.Services;
 
-public class UserAuthService(IMapper mapper, IUserRepository userRepository, UserManager<User> userManager, AppDbContenxt dbContext,
+public class UserAuthService(UserMapper userMapper, IUserRepository userRepository, UserManager<User> userManager, AppDbContenxt dbContext,
     IJwtService jwtService, IEmailService emailService, IOptions<SecurityOptions> configuration) : IUserAuthService
 {
     private readonly SecurityOptions _configuration = configuration.Value;
@@ -55,13 +56,13 @@ public class UserAuthService(IMapper mapper, IUserRepository userRepository, Use
     public async Task<AuthUserRespModel> LoginUserAsync(LoginUserModel loginUserModel)
     {
         var user = await userManager.FindByEmailAsync(loginUserModel.Email);
-        if (user == null || !await userManager.CheckPasswordAsync(user, loginUserModel.Password))
+        if (user is null || !await userManager.CheckPasswordAsync(user, loginUserModel.Password))
             throw new SignupErrorException("WRONG_EMAIL_OR_PASSWORD");
 
         var roles = await userManager.GetRolesAsync(user);
         var resp = new AuthUserRespModel();
         var userFull = await userRepository.GetUserWithCourseAsync(user.Id);
-        var userModel = mapper.Map<GetUserModel>(userFull);
+        var userModel = userMapper.ToGetUserModel(userFull!);
         userModel.Role = roles.FirstOrDefault();
         resp.User = userModel;
         resp.IdToken = jwtService.CreateAccessToken(user, roles.ToList());
@@ -76,7 +77,7 @@ public class UserAuthService(IMapper mapper, IUserRepository userRepository, Use
         var tokenHash = HashToken(refreshToken);
         var user = await userRepository.GetUserByRefreshTokenHashAsync(tokenHash);
 
-        if (user == null || !(user.RefreshTokenExpirationDate >= DateTime.Now))
+        if (user is null || user.RefreshTokenExpirationDate < DateTime.UtcNow)
             throw new InvalidTokenException("Invalid refresh token.");
 
         var resp = new RefreshTokenRespModel();
@@ -103,7 +104,6 @@ public class UserAuthService(IMapper mapper, IUserRepository userRepository, Use
             ?? throw new SignupErrorException("WRONG_EMAIL");
 
         var result = await userManager.ResetPasswordAsync(user, resetPasswordModel.ResetToken, resetPasswordModel.Password);
-        await dbContext.SaveChangesAsync();
 
         if (!result.Succeeded)
             throw new SignupErrorException(result.Errors.First().Code);

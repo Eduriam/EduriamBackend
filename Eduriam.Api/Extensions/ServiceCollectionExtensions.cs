@@ -2,6 +2,7 @@
 using Eduriam.Api.Identity;
 using Eduriam.Api.Middleware;
 using Eduriam.Application.Extensions;
+using Eduriam.Application.Mappers;
 using Eduriam.Application.Options;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
@@ -98,7 +99,11 @@ public static class ServiceCollectionExtensions
             .Configure<FrontendOptions>(configuration.GetSection(FrontendOptions.SectionName));
 
     private static IServiceCollection AddMapping(this IServiceCollection serviceCollection)
-        => serviceCollection.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
+    {
+        serviceCollection.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
+        serviceCollection.AddSingleton<UserMapper>();
+        return serviceCollection;
+    }
 
     private static IServiceCollection AddSwagger(this IServiceCollection serviceCollection)
         => serviceCollection.AddSwaggerGen(option =>

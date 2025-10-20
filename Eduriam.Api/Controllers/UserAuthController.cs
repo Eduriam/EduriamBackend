@@ -38,7 +38,7 @@ public class UserAuthController(IUserAuthService userService) : BaseApiControlle
     }
 
     [AllowAnonymous]
-    [HttpPost("change-password")]
+    [HttpPost("reset-password")]
     public async Task<ActionResult> ChangePassword(ChangePasswordModel changePassword)
     {
         await userService.ChangePasswordAsync(changePassword);
@@ -53,7 +53,7 @@ public class UserAuthController(IUserAuthService userService) : BaseApiControlle
     }
 
     [AllowAnonymous]
-    [HttpPost("change-email-confirm")]
+    [HttpPost("change-email-confirmation")]
     public async Task<ActionResult> ChangeEmailConfirm(ChangeEmailConfirmModel changeEmailConfirmModel)
     {
         await userService.ChangeEmailConfirmAsync(changeEmailConfirmModel);

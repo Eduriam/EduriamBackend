@@ -14,6 +14,5 @@ public class GetUserModel
     public int Xp { get; set; }
     public int Level { get; set; }
     public DateTime? LastSessionDate { get; set; }
-    public bool AccountInitialized { get; set; }
     public GetCourseModel? SelectedCourse { get; set; }
 }
