@@ -3,5 +3,6 @@
 public interface IEmailService
 {
     Task SendEmailChangeEmailAsync(string oldEmail, string newEmail, string token);
-    Task SendEmailForgottenPasswordAsync(string userEmail, string token);
+    Task SendEmailForgottenPasswordAsync(string email, string token);
+    Task SendRegistrationEmailAsync(string email, string confirmationToken);
 }

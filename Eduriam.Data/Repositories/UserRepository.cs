@@ -90,7 +90,7 @@ public class UserRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) : I
     public async Task<IEnumerable<User>> GetUsersAsync(UserFilter filter)
         => await dataContext.Set<User>()
             .Where(u => filter.SearchName == null
-                || (u.Name != null && u.Name.Contains(filter.SearchName))
+                || (u.Identifier != null && u.Identifier.Contains(filter.SearchName))
                 || (u.UserName != null && u.UserName.StartsWith(filter.SearchName)))
             .ToListAsync();
 
