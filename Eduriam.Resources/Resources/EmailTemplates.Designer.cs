@@ -113,5 +113,32 @@ namespace Eduriam.Resources.Resources {
                 return ResourceManager.GetString("ForgottenPasswordSubject", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Thank you for registering! Click the following link to confirm your email address: {0}.
+        /// </summary>
+        public static string RegistrationBody {
+            get {
+                return ResourceManager.GetString("RegistrationBody", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to &lt;html&gt;&lt;body&gt;&lt;h2&gt;Welcome to Eduriam!&lt;/h2&gt;&lt;p&gt;Thank you for registering. To complete your registration, please confirm your email address by clicking the button below:&lt;/p&gt;&lt;a href=&quot;{0}&quot; style=&quot;display: inline-block; padding: 10px 20px; background-color: #007bff; color: white; text-decoration: none; border-radius: 5px;&quot;&gt;Confirm Email&lt;/a&gt;&lt;p&gt;If the button doesn&apos;t work, copy and paste this link into your browser:&lt;/p&gt;&lt;p&gt;{0}&lt;/p&gt;&lt;p&gt;If you didn&apos;t create an account, please ignore this email.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;.
+        /// </summary>
+        public static string RegistrationHtmlBody {
+            get {
+                return ResourceManager.GetString("RegistrationHtmlBody", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Welcome! Please Confirm Your Email.
+        /// </summary>
+        public static string RegistrationSubject {
+            get {
+                return ResourceManager.GetString("RegistrationSubject", resourceCulture);
+            }
+        }
     }
 }

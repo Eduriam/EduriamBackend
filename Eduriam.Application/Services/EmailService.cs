@@ -21,18 +21,18 @@ public class EmailService : IEmailService
         _frontendOptions = frontendOptions.Value;
     }
 
-    public async Task SendEmailForgottenPasswordAsync(string userEmail, string token)
+    public async Task SendEmailForgottenPasswordAsync(string email, string token)
     {
         var uri = new UriBuilder(_frontendOptions.BaseUrl + _frontendOptions.ForgottenPasswordPath)
         {
-            Query = $"resetToken={Uri.EscapeDataString(token)}&email={Uri.EscapeDataString(userEmail)}"
+            Query = $"resetToken={Uri.EscapeDataString(token)}&email={Uri.EscapeDataString(email)}"
         }.ToString();
 
         var subject = EmailTemplates.ForgottenPasswordSubject;
         var body = string.Format(EmailTemplates.ForgottenPasswordBody, uri);
         var htmlBody = string.Format(EmailTemplates.ForgottenPasswordHtmlBody, uri);
 
-        await SendEmailAsync(userEmail, subject, body, htmlBody);
+        await SendEmailAsync(email, subject, body, htmlBody);
     }
 
     public async Task SendEmailChangeEmailAsync(string oldEmail, string newEmail, string token)
@@ -48,6 +48,19 @@ public class EmailService : IEmailService
 
         await SendEmailAsync(newEmail, subject, body, htmlBody);
     }
+
+    public Task SendRegistrationEmailAsync(string email, string confirmationToken)
+    {
+        var uri = new UriBuilder(_frontendOptions.BaseUrl + _frontendOptions.RegistrationConfirmationPath)
+        {
+            Query = $"confirmationToken={Uri.EscapeDataString(confirmationToken)}&email={Uri.EscapeDataString(email)}"
+        }.ToString();
+        var subject = EmailTemplates.RegistrationSubject;
+        var body = string.Format(EmailTemplates.RegistrationBody, uri);
+        var htmlBody = string.Format(EmailTemplates.RegistrationHtmlBody, uri);
+        return SendEmailAsync(email, subject, body, htmlBody);
+    }
+
 
     private async Task SendEmailAsync(string recipient, string subject, string body, string? htmlBody = null)
     {
