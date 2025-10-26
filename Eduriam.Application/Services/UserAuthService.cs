@@ -1,5 +1,4 @@
-﻿using AutoMapper;
-using Eduriam.Application.Models.Auth;
+﻿using Eduriam.Application.Models.Auth;
 using Eduriam.Application.Models.Users;
 using Eduriam.Application.Exceptions.Auth;
 using Eduriam.Application.Services.Contracts;
