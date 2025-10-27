@@ -1,5 +1,4 @@
-﻿using AutoMapper;
-using Microsoft.Extensions.Options;
+﻿using Microsoft.Extensions.Options;
 using Stripe;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Entities.Enums;

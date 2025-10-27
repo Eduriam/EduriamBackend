@@ -1,5 +1,3 @@
-using Eduriam.Data.Entities;
-
 namespace Eduriam.Application.Models.LessonItems;
 
 public class CreateWordRespModel
@@ -10,5 +8,4 @@ public class CreateWordRespModel
     public string? Description { get; set; }
     public string? ImageUrl { get; set; }
     public string? AudioUrl { get; set; }
-    public List<WordExample>? Examples { get; set; }
 }

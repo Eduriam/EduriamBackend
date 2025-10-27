@@ -10,6 +10,5 @@ public class Course : EntityBase
     public string? ThumbnailUrl { get; set; }
     public virtual List<User> Users { get; set; } = [];
     public virtual List<UserCourse> UserCourses { get; set; } = [];
-    public virtual List<Topic> Topics { get; set; } = [];
     public virtual List<Lesson> Lessons { get; set; } = [];
 }

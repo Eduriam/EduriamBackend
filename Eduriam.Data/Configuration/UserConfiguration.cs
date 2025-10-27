@@ -13,11 +13,6 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             .WithMany(c => c.Users)
             .UsingEntity<UserCourse>();
 
-        builder.HasMany(u => u.Topics)
-            .WithMany(t => t.Users)
-            .UsingEntity<UserTopic>(
-                l => l.HasOne(e => e.Topic).WithMany(e => e.UserTopics), r => r.HasOne(e => e.User).WithMany(e => e.UserTopics));
-        
         builder.HasMany(u => u.Followers)
             .WithMany(u => u.Following)
             .UsingEntity<Following>(

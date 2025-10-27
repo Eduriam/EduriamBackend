@@ -11,5 +11,4 @@ public class LessonItem : EntityBase
     public virtual List<User> Users { get; set; } = [];
     public virtual List<UserLessonItem> UserLessonItems { get; set; } = [];
     public virtual List<Exercise> Exercises { get; set; } = [];
-    public virtual List<LearningStep> LearningSteps { get; set; } = [];
 }

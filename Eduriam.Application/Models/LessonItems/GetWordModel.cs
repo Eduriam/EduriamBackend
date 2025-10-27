@@ -1,4 +1,3 @@
-using Eduriam.Data.Entities;
 using Eduriam.Data.Entities.Enums;
 
 namespace Eduriam.Application.Models.LessonItems;
@@ -11,8 +10,6 @@ public class GetWordModel
     public string? Description { get; set; }
     public string? ImageUrl { get; set; }
     public string? AudioUrl { get; set; }
-    public bool Favorite { get; set; } = false;
     public LessonItemState? LearningState { get; set; }
     public DateTime? DateToReview { get; set; }
-    public List<WordExample> Examples { get; set; } = default!;
 }

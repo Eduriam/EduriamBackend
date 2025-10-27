@@ -101,28 +101,8 @@ public class LearningService(ICourseRepository courseRepository, ILessonReposito
             List<Exercise> exercises = new();
             var progress = await lessonItemRepository.GetUserLessonItemAsync(item.Id);
 
-            // learning steps defined
-            if (item.LearningSteps.Count > 0)
-            {
-                var step = item.LearningSteps
-                    .OrderBy(ls => ls.ToInterval)
-                    .FirstOrDefault(ls => ls.ToInterval >= progress.Interval);
-
-                if (step != null)
-                {
-                    exercises.AddRange(await exerciseRepository.GetFromStepAsync(step.Id));
-                }
-                else
-                {
-                    var numberOfExercises = GetNumberOfExercises(item, isNew);
-                    exercises.AddRange(await exerciseRepository.GetRandomFromItemAsync(item.Id, numberOfExercises));
-                }
-            }
-            else
-            {
-                var numberOfExercises = GetNumberOfExercises(item, isNew);
-                exercises.AddRange(await exerciseRepository.GetRandomFromItemAsync(item.Id, numberOfExercises));
-            }
+            var numberOfExercises = GetNumberOfExercises(item, isNew);
+            exercises.AddRange(await exerciseRepository.GetRandomFromItemAsync(item.Id, numberOfExercises));
 
             var itemTime = exercises.Sum(exercise => exercise.EstimatedTimeMs);
             
@@ -286,7 +266,7 @@ public class LearningService(ICourseRepository courseRepository, ILessonReposito
         var lesson = await lessonRepository.GetByIdAsync(lessonId) 
             ?? throw new InvalidIdException("Lesson does not exist.");
 
-        if (lesson.CourseId != courseId || lesson.IsCustom)
+        if (lesson.CourseId != courseId)
             throw new CourseMismatchException("The lesson does not belong to this course.");
 
         var userCourse = await courseRepository.GetUserCourseAsync(courseId);

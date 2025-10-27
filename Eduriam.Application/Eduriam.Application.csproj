@@ -15,4 +15,8 @@
     <ProjectReference Include="..\Eduriam.Resources\Eduriam.Resources.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Models\LearningSteps\" />
+  </ItemGroup>
+
 </Project>

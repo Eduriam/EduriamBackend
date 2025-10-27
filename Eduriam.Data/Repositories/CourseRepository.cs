@@ -12,11 +12,6 @@ namespace Eduriam.Data.Repositories;
 
 public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) : RepositoryBase<Course>(dataContext), ICourseRepository
 {
-    private async Task<Course?> GetWithTopicsAsync(int courseId)
-        => await _dbContext.Set<Course>()
-            .Include(c => c.Topics)
-            .FirstOrDefaultAsync(e => e.Id == courseId);
-
     private async Task<Course?> GetWithUsersAsync(int courseId)
         => await _dbContext.Set<Course>()
             .Include(c => c.Users)
@@ -37,10 +32,6 @@ public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
     public async Task<IEnumerable<Course>> GetOwnAsync()
         => await FindByConditionAsync(c => c.Users.Contains(roleGuard.User));
 
-    public async Task<Course?> GetWithFeaturedTopicsAsync(int courseId)
-        => await _dbContext.Set<Course>().Include(c => c.Topics.Where(t => t.IsFeatured))
-            .FirstOrDefaultAsync(e => e.Id == courseId);
-
     public async Task<Course> AddUserAsync(int courseId)
     {
         var course = await GetWithUsersAsync(courseId) ?? throw new InvalidIdException("Course does not exist.");
@@ -49,7 +40,6 @@ public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
             course.Users.Add(roleGuard.User);
         
         return course;
-
     }
 
     public async Task<bool> IsEnrolledAsync(int courseId)
@@ -58,57 +48,6 @@ public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
 
         return course.Users.Contains(roleGuard.User);
     }
-
-    public async Task AddTopicAsync(int courseId, Topic topic)
-    {
-        var course = await GetWithTopicsAsync(courseId) ?? throw new InvalidIdException("Course does not exist.");
-        
-        if (!course.Topics.Contains(topic))
-        {
-            course.Topics.Add(topic);
-        }
-    }
-
-    public async Task<IEnumerable<Topic>> GetTopicsAsync(int courseId, TopicFilter filter)
-    {
-        var course = await GetWithTopicsAsync(courseId) ?? throw new InvalidIdException("Course does not exist.");
-        var topics = course.Topics;
-
-        if (filter.IsFeatured != null && filter.Category != null)
-            return topics.AsQueryable().Where(c => c.IsFeatured == filter.IsFeatured && c.Category == filter.Category);
-        if (filter.IsFeatured != null)
-            return topics.AsQueryable().Where(c => c.IsFeatured == filter.IsFeatured);
-        if (filter.Category != null)
-            return topics.AsQueryable().Where(c => c.Category == filter.Category);
-
-        return topics;
-    }
-
-    public async Task<IEnumerable<Topic>> GetTopicsAsync(int courseId)
-        => await _dbContext.Set<Course>().Include(c => c.Topics)
-            .Where(e => e.Id == courseId)
-            .SelectMany(c => c.Topics)
-            .ToListAsync();
-
-    public async Task<IEnumerable<Lesson>> GetBuiltinLessonsAsync(int courseId)
-        => await _dbContext.Set<Course>().Include(c => c.Lessons)
-            .Where(e => e.Id == courseId)
-            .SelectMany(c => c.Lessons)
-            .Where(l => !l.IsCustom)
-            .ToListAsync();
-
-    public async Task<IEnumerable<Topic>> GetDefaultTopicsAsync(int courseId)
-    {
-        var course = await GetWithTopicsAsync(courseId) ?? throw new InvalidIdException("Course does not exist.");
-        return course.Topics.Where(t => t.IsDefault);
-    }
-
-    public async Task<IEnumerable<User>> GetUsersWithTopicsAsync(int courseId)
-        => await _dbContext.Set<Course>().Where(e => e.Id == courseId)
-            .Include(c => c.Users)
-            .ThenInclude(u => u.Topics)
-            .SelectMany(c => c.Users)
-            .ToListAsync();
 
     public async Task<IEnumerable<User>> GetUsersAsync(int courseId)
         => await _dbContext.Set<Course>().Where(e => e.Id == courseId)
@@ -122,7 +61,7 @@ public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
         var userCourse = await GetUserCourseAsync(courseId);
 
         var lessons = await _dbContext.Set<Lesson>()
-            .Where(l => !l.IsCustom && l.CourseId == courseId)
+            .Where(l => l.CourseId == courseId)
             .OrderBy(l => l.OrderOnMap)
             .ToListAsync();
 
@@ -140,9 +79,9 @@ public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
         }
 
         var visibleUnlearnedLessons = await _dbContext.Set<UserLesson>()
-            .Where(ul => ul.UserId == userId && ul.IsVisible && !ul.IsLearned)
+            .Where(ul => ul.UserId == userId && !ul.IsLearned)
             .Select(ul => ul.Lesson)
-            .Where(l => !l.IsCustom && l.CourseId == courseId)
+            .Where(l => l.CourseId == courseId)
             .ToListAsync();
 
         var availableLessons = lessons.Intersect(visibleUnlearnedLessons)
@@ -192,8 +131,7 @@ public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
                 _dbContext.Set<UserLesson>().Add(new UserLesson 
                 { 
                     LessonId = lesson.Id, 
-                    UserId = userId, 
-                    IsVisible = !lesson.IsCustom,
+                    UserId = userId,
                     IsLearned = false,
                     ItemsDone = 0
                 });
@@ -222,31 +160,7 @@ public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
                     ItemState = Entities.Enums.LessonItemState.New,
                     Easiness = 2.5,
                     Interval = 0,
-                    Repetitions = 0,
-                    IsFavorite = false
-                });
-            }
-        }
-    }
-
-    public async Task InitTopicsInCourseAsync(int courseId)
-    {
-        var topics = await _dbContext.Set<Topic>().Where(t => t.CourseId == courseId).ToListAsync();
-        var userId = roleGuard.User.Id;
-        
-        foreach (var topic in topics)
-        {
-            var userTopic = await _dbContext.Set<UserTopic>()
-                .FirstOrDefaultAsync(ut => ut.TopicId == topic.Id && ut.UserId == userId);
-
-            if (userTopic == null)
-            {
-                _dbContext.Set<UserTopic>().Add(new UserTopic 
-                { 
-                    TopicId = topic.Id, 
-                    UserId = userId,
-                    IsEnabled = topic.IsDefault,
-                    LessonsActive = 0
+                    Repetitions = 0
                 });
             }
         }

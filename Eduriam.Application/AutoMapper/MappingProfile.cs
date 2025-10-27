@@ -40,9 +40,6 @@ public class MappingProfile : Profile
         CreateMap<CreateSpeechExerciseModel, SpeechExercise>();
         CreateMap<CreateTextExerciseModel, TextExercise>();
 
-        CreateMap<LessonItem, GetLessonItemInLessonModel>()
-            .Include<Word, GetWordInLessonModel>();
-
-        CreateMap<Word, GetWordInLessonModel>();
+        CreateMap<LessonItem, GetLessonItemInLessonModel>();
     }
 }

@@ -18,9 +18,6 @@ public class GetLessonModel
     public string? VideoId { get; set; }
     public string? Icon { get; set; }
     public double? OrderOnMap { get; set; }
-    public bool IsCustom { get; set; } = false;
-    public bool Visible { get; set; } = false;
-    public bool Favorite { get; set; } = false;
     public LessonFeedbackModel? Feedback { get; set; }
     [SourceMember(nameof(Lesson.LessonItems))]
     public List<GetLessonItemInLessonModel> LessonItems { get; set; } = default!;

@@ -12,19 +12,6 @@ public class ExerciseRepository(AppDbContenxt dataContext) : RepositoryBase<Exer
         _dbContext.Set<Exercise>()
             .Add(exercise);
 
-    public async Task<IEnumerable<Exercise>> GetFromStepAsync(int stepId)
-    {
-        var step = await _dbContext.Set<LearningStep>()
-            .Include(s => s.Exercises)
-            .FirstOrDefaultAsync(s => s.Id == stepId)
-                ?? throw new InvalidIdException("Learning step does not exist.");
-        
-        var exercisesInSession = step.ExercisesInSession;
-        var exercises = step.Exercises;
-        return exercises.OrderBy(x => Random.Shared.Next())
-            .Take(exercisesInSession);
-    }
-
     public async Task<IEnumerable<Exercise>> GetRandomFromItemAsync(int itemId, int numberOfExercises)
     {
         var item = await _dbContext.Set<LessonItem>()

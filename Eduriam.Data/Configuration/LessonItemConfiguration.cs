@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Eduriam.Data.Configuration;
 
-public class LessonItemConfiguration : IEntityTypeConfiguration<LessonItem>, IEntityTypeConfiguration<Word>
+public class LessonItemConfiguration : IEntityTypeConfiguration<LessonItem>
 {
     public void Configure(EntityTypeBuilder<LessonItem> builder)
     {
@@ -14,7 +14,4 @@ public class LessonItemConfiguration : IEntityTypeConfiguration<LessonItem>, IEn
             .UsingEntity<UserLessonItem>(l => l.HasOne(e => e.User).WithMany(e => e.UserLessonItems),
                 r => r.HasOne(e => e.LessonItem).WithMany(e => e.UserLessonItems));
     }
-
-    public void Configure(EntityTypeBuilder<Word> builder)
-    { }
 }

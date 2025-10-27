@@ -1,23 +1,14 @@
-﻿using Eduriam.Data.Entities;
-using Eduriam.Data.Entities.Exercises;
-using Eduriam.Data.Entities.Relations;
+﻿using Eduriam.Data.Entities.Exercises;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Eduriam.Data.Configuration;
 
-public class ExerciseConfiguration : IEntityTypeConfiguration<Exercise>, IEntityTypeConfiguration<TextExercise>,
+public class ExerciseConfiguration : IEntityTypeConfiguration<TextExercise>,
     IEntityTypeConfiguration<BuildWordExercise>, IEntityTypeConfiguration<FillInSentenceExercise>, IEntityTypeConfiguration<FillInTableExercise>,
     IEntityTypeConfiguration<ListeningExercise>, IEntityTypeConfiguration<ReadAloudExercise>, IEntityTypeConfiguration<ReadingExercise>,
     IEntityTypeConfiguration<RepeatAudioExercise>, IEntityTypeConfiguration<ShortListeningExercise>, IEntityTypeConfiguration<SpeechExercise>
 {
-    public void Configure(EntityTypeBuilder<Exercise> builder)
-    {
-        builder.HasMany(e => e.LearningSteps)
-            .WithMany(l => l.Exercises)
-            .UsingEntity<LearningStepExercise>(l => l.HasOne(e => e.LearningStep).WithMany(e => e.LearningStepExercises),r => r.HasOne(e => e.Exercise).WithMany(e => e.LearningStepExercises));
-    }
-
     public void Configure(EntityTypeBuilder<TextExercise> builder)
     { }
 

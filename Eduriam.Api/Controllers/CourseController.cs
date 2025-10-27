@@ -1,5 +1,4 @@
 ﻿using Eduriam.Application.Models.Courses;
-using Eduriam.Application.Models.Topics;
 using Eduriam.Application.Services.Contracts;
 using Eduriam.Data.Constants;
 using Eduriam.Data.Entities;
@@ -34,39 +33,6 @@ public class CourseController(ICourseService courseService) : BaseApiController
     public async Task<ActionResult> AddCourse(AddCourseModel course, int courseId)
     {
         await courseService.AddUserWithTopicsAsync(course, courseId);
-        return NoContent();
-    }
-
-    [HttpGet("{courseId}")]
-    public async Task<ActionResult<CourseWithFeaturedModel>> GetCourseWithFeaturedTopics(int courseId)
-    {
-        return Ok(await courseService.GetWithFeaturedTopicsAsync(courseId));
-    }
-
-    [HttpPost("{courseId}/topics"), Authorize(Roles = RoleNames.Admin)]
-    public async Task<ActionResult> CreateTopic(int courseId, CreateTopicModel topic)
-    {
-        await courseService.CreateTopicAsync(courseId, topic);
-        return Ok();
-    }
-
-    [HttpGet("{courseId}/my-topics")]
-    public async Task<ActionResult<IEnumerable<TopicRespModel>>> GetTopics(int courseId, [FromQuery] TopicFilter filter)
-    {
-        return Ok(await courseService.GetTopicsAsync(courseId, filter));
-    }
-
-    [HttpPut("{courseId}/topics/{topicId}/enable")]
-    public async Task<ActionResult> AddTopicToUser(int courseId, int topicId)
-    {
-        await courseService.EnableTopicInCourseAsync(courseId, topicId);
-        return NoContent();
-    }
-
-    [HttpDelete("{courseId}/topics/{topicId}/enable")]
-    public async Task<ActionResult> RemoveTopicFromUser(int courseId, int topicId)
-    {
-        await courseService.DisableTopicInCourseAsync(courseId, topicId);
         return NoContent();
     }
 

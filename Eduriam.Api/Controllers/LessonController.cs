@@ -15,26 +15,6 @@ public class LessonController(ILessonService lessonService) : BaseApiController
         return Ok(await lessonService.CreateBuiltinLessonAsync(lessonModel, courseId));
     }
 
-    [HttpPost("custom"), Authorize(Roles = $"{RoleNames.PremiumUser},{RoleNames.Admin}")]
-    public async Task<ActionResult<CreateLessonRespModel>> CreateCustomLesson(CreateCustomLessonModel lessonModel, [FromQuery] int courseId)
-    {
-        return Ok(await lessonService.CreateCustomLessonAsync(lessonModel, courseId));
-    }
-
-    [HttpPut("{lessonId}/topics/{topicId}"), Authorize(Roles = RoleNames.Admin)]
-    public async Task<ActionResult> AddLessonToTopic(int topicId, int lessonId)
-    {
-        await lessonService.AddLessonToTopicAsync(topicId, lessonId);
-        return NoContent();
-    }
-
-    [HttpDelete("{lessonId}/topics/{topicId}"), Authorize(Roles = RoleNames.Admin)]
-    public async Task<ActionResult> RemoveLessonFromTopic(int topicId, int lessonId)
-    {
-        await lessonService.RemoveLessonFromTopicAsync(topicId, lessonId);
-        return NoContent();
-    }
-
     [HttpGet("in-course/{courseId}")]
     public async Task<ActionResult<IEnumerable<GetLessonBriefModel>>> GetLessons(int courseId, [FromQuery] LessonFilter filter)
     {
@@ -51,20 +31,6 @@ public class LessonController(ILessonService lessonService) : BaseApiController
     public async Task<ActionResult<GetLessonModel>> ModifyLessonStatus(int courseId, int lessonId, LessonStatusModel lessonStatusModel)
     {
         await lessonService.ModifyLessonStatusAsync(courseId, lessonId, lessonStatusModel);
-        return Ok(await lessonService.GetLessonAsync(courseId, lessonId));
-    }
-
-    [HttpDelete("{lessonId}/in-course/{courseId}")]
-    public async Task<ActionResult> DeleteCustomLesson(int courseId, int lessonId)
-    {
-        await lessonService.DeleteCustomLessonAsync(courseId, lessonId);
-        return NoContent();
-    }
-
-    [HttpPut("{lessonId}/in-course/{courseId}")]
-    public async Task<ActionResult<GetLessonModel>> ModifyCustomLesson(int courseId, int lessonId, ModifyLessonModel modifyLessonModel)
-    {
-        await lessonService.ModifyCustomLessonAsync(courseId, lessonId, modifyLessonModel);
         return Ok(await lessonService.GetLessonAsync(courseId, lessonId));
     }
 

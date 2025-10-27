@@ -1,5 +1,4 @@
 ﻿using Eduriam.Application.Models.Exercises.Inbound;
-using Eduriam.Application.Models.LearningSteps;
 using Eduriam.Application.Services.Contracts;
 using Eduriam.Data.Constants;
 using Eduriam.Data.Entities;
@@ -10,12 +9,6 @@ namespace Eduriam.Api.Controllers;
 
 public class ExerciseController(IExerciseService exerciseService) : BaseApiController
 {
-    [HttpPost("learning-steps"), Authorize(Roles = RoleNames.Admin)]
-    public async Task<ActionResult<LearningStep>> CreateLearningStep(CreateLearningStepModel createLearningStepModel, [FromQuery] int lessonItemId)
-    {
-        return Ok(await exerciseService.CreateLearningStepAsync(createLearningStepModel, lessonItemId));
-    }
-
     [HttpPost("text"), Authorize(Roles = RoleNames.Admin)]
     public async Task<ActionResult<Exercise>> CreateTextExercise(CreateTextExerciseModel exerciseModel, [FromQuery] int lessonItemId)
     {

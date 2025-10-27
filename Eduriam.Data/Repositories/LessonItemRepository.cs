@@ -3,7 +3,6 @@ using Eduriam.Data.Entities;
 using Eduriam.Data.Entities.Enums;
 using Eduriam.Data.Entities.Relations;
 using Eduriam.Data.Exceptions;
-using Eduriam.Data.Filters;
 using Eduriam.Data.Identity;
 using Eduriam.Data.Repositories.Contracts;
 using Microsoft.EntityFrameworkCore;
@@ -12,11 +11,6 @@ namespace Eduriam.Data.Repositories;
 
 public class LessonItemRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) : RepositoryBase<LessonItem>(dataContext), ILessonItemRepository
 {
-    public void AddWord(Word word)
-    {
-        _dbContext.Set<Word>().Add(word);
-        word.Type = LessonType.Vocabulary;
-    }
 
     public void AddItem(LessonItem item)
         => _dbContext.Set<LessonItem>()
@@ -41,7 +35,6 @@ public class LessonItemRepository(AppDbContenxt dataContext, IRoleGuard roleGuar
         foreach (var item in items)
         {
             res.Add(await _dbContext.Set<LessonItem>()
-                .Include(li => li.LearningSteps)
                 .Include(li => li.Lessons)
                 .FirstAsync(li => li.Id == item.Id));
         }
@@ -73,7 +66,6 @@ public class LessonItemRepository(AppDbContenxt dataContext, IRoleGuard roleGuar
         foreach (var item in items)
         {
             res.Add(await _dbContext.Set<LessonItem>()
-                .Include(li => li.LearningSteps)
                 .Include(li => li.Lessons)
                 .FirstAsync(li => li.Id == item.Id));
         }
@@ -100,7 +92,6 @@ public class LessonItemRepository(AppDbContenxt dataContext, IRoleGuard roleGuar
         foreach (var item in items)
         {
             res.Add(await _dbContext.Set<LessonItem>()
-                .Include(li => li.LearningSteps)
                 .Include(li => li.Lessons)
                 .FirstAsync(li => li.Id == item.Id));
         }
@@ -108,15 +99,6 @@ public class LessonItemRepository(AppDbContenxt dataContext, IRoleGuard roleGuar
         return res.OrderBy(li => GetDateToReviewAsync(li.Id))
             .ToList();
     }
-
-    public async Task<Word?> GetWordByIdAsync(int wordId)
-        => await _dbContext.Set<Word>()
-            .FirstOrDefaultAsync(e => e.Id == wordId);
-
-    public async Task<Word?> GetWordWithExamplesAsync(int wordId)
-        => await _dbContext.Set<Word>()
-            .Include(w => w.Examples)
-            .FirstOrDefaultAsync(e => e.Id == wordId);
 
     public async Task<UserLessonItem> GetUserLessonItemAsync(int itemId)
         => await _dbContext.Set<UserLessonItem>()
@@ -169,47 +151,4 @@ public class LessonItemRepository(AppDbContenxt dataContext, IRoleGuard roleGuar
             .Include(l => l.Lesson)
             .Where(ul => ul.UserId == roleGuard.User.Id)
             .ToListAsync();
-
-    public async Task<IEnumerable<Word>> GetVocabularyInCourseAsync(int courseId, VocabularyFilter filter)
-    {
-        var course = await GetByIdAsync(courseId);
-
-        if (course is null)
-            throw new InvalidIdException("Course does not exist.");
-
-        var vocab = await _dbContext.Set<Course>()
-            .Where(c => c.Id == courseId)
-            .SelectMany(c => c.Lessons)
-            .SelectMany(l => l.LessonItems)
-            .OfType<Word>()
-            .Distinct()
-            .Where(w => filter.SearchName == null
-                || w.NameL1 != null && w.NameL1.StartsWith(filter.SearchName)
-                || w.NameL2 != null && w.NameL2.StartsWith(filter.SearchName))
-            .ToListAsync();
-
-        if (filter.Favorite != null)
-        {
-            vocab = vocab.Where(w => filter.Favorite == w.UserLessonItems.Any(e => e.LessonItemId == w.Id && e.UserId == roleGuard.User.Id))
-                .ToList();
-        }
-
-        return vocab;
-    }
-
-    public async Task<bool> WordInCourseAsync(int wordId, int courseId)
-    {
-        var lessons = await _dbContext.Set<Word>().Where(li => li.Id == wordId).SelectMany(li => li.Lessons).ToListAsync();
-
-        return lessons.Any(lessons => lessons.CourseId == courseId);
-    }
-
-    public async Task<bool> IsFavoriteAsync(int lessonItemId)
-    {
-        var userLessonItem = await _dbContext.Set<UserLessonItem>()
-            .FirstOrDefaultAsync(e => e.LessonItemId == lessonItemId && e.UserId == roleGuard.User.Id)
-                ?? throw new InvalidIdException("Lesson item does not exist.");
-        
-        return userLessonItem.IsFavorite;
-    }
 }

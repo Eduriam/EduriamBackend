@@ -23,8 +23,6 @@ public class User : IdentityUser<int>
     public virtual List<UserCourse> UserCourses { get; set; } = [];
     public int? SelectedCourseId { get; set; }
     public virtual Course? SelectedCourse { get; set; }
-    public virtual List<Topic> Topics { get; set; } = [];
-    public virtual List<UserTopic> UserTopics { get; set; } = [];
     public virtual List<Lesson> Lessons { get; set; } = [];
     public virtual List<UserLesson> UserLessons { get; set; } = [];
     public virtual List<Lesson> LessonsCreated { get; set; } = [];

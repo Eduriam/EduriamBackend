@@ -13,10 +13,6 @@ public class LessonConfiguration : IEntityTypeConfiguration<Lesson>
             .WithMany(u => u.Lessons)
             .UsingEntity<UserLesson>(l => l.HasOne(e => e.User).WithMany(e => e.UserLessons),
                 r => r.HasOne(e => e.Lesson).WithMany(e => e.UserLessons));
-        builder.HasMany(l => l.Topics)
-            .WithMany(t => t.Lessons)
-            .UsingEntity<TopicLesson>(l => l.HasOne(e => e.Topic).WithMany(e => e.TopicLessons),
-                r => r.HasOne(e => e.Lesson).WithMany(e => e.TopicLessons));
         builder.HasMany(l => l.LessonItems)
             .WithMany(i => i.Lessons)
             .UsingEntity<LessonItemLesson>();

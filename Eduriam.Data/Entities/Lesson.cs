@@ -13,12 +13,9 @@ public class Lesson : EntityBase
     public string? VideoId { get; set; }
     public string? Icon { get; set; }
     public double? OrderOnMap {  get; set; }
-    public bool IsCustom { get; set; }
     public int ItemsTotal { get; set; }
     public virtual List<User> Users { get; set; } = [];
     public virtual List<UserLesson> UserLessons { get; set; } = [];
-    public virtual List<Topic> Topics { get; set; } = [];
-    public virtual List<TopicLesson> TopicLessons { get; set; } = [];
     public virtual List<LessonItem> LessonItems { get; set; } = [];
     public virtual List<LessonItemLesson> LessonItemLessons { get; set; } = [];
     public int? CourseId { get; set; }
