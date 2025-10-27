@@ -1,10 +1,13 @@
-using Eduriam.Api.Middleware;
+using Eduriam.Api.Conventions;
 using Eduriam.Api.Extensions;
 using Microsoft.ApplicationInsights.AspNetCore.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+builder.Services.AddControllers(options =>
+{
+    options.Conventions.Add(new KebabCaseControllerModelConvention());
+});
 
 builder.Services.AddServices(builder.Configuration);
 

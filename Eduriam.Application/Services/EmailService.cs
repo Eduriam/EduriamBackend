@@ -1,84 +1,91 @@
-﻿using Eduriam.Application.Exceptions.Auth;
+﻿using brevo_csharp.Api;
+using brevo_csharp.Model;
 using Eduriam.Application.Options;
+using Eduriam.Application.Services.Contracts;
+using Eduriam.Resources.Resources;
 using Microsoft.Extensions.Options;
-using System.Net.Mail;
+using Task = System.Threading.Tasks.Task;
 
 namespace Eduriam.Application.Services;
 
-public class EmailService(IOptions<EmailOptions> configuration)
+public class EmailService : IEmailService
 {
-    private readonly EmailOptions _configuration = configuration.Value;
+    private const string _apiKey = "api-key";
+    private readonly EmailOptions _configuration;
+    private readonly FrontendOptions _frontendOptions;
 
-    public void SendEmailPasswordReset(string userEmail, string token)
+    public EmailService(IOptions<EmailOptions> configuration, IOptions<FrontendOptions> frontendOptions)
     {
-        var builder = new UriBuilder(_configuration.ResetPasswordUrl)
-        {
-            Query = $"resetToken={Uri.EscapeDataString(token)}&email={Uri.EscapeDataString(userEmail)}"
-        };
-        var link = builder.ToString();
-
-        var mailMessage = new MailMessage
-        {
-            From = new MailAddress(_configuration.Address),
-            Subject = "Password Reset",
-            IsBodyHtml = true,
-            Body = link
-        };
-
-        mailMessage.To.Add(new MailAddress(userEmail));
-
-
-        var client = new SmtpClient
-        {
-            Credentials = new System.Net.NetworkCredential(_configuration.Address, _configuration.Password),
-            Host = _configuration.Host,
-            Port = _configuration.Port,
-            EnableSsl = true
-        };
-
-        try
-        {
-            client.Send(mailMessage);
-        }
-        catch (Exception)
-        {
-            throw new EmailErrorException("Oops, something went wrong while sending the e-mail.");
-        }
+        _configuration = configuration.Value;
+        brevo_csharp.Client.Configuration.Default.AddApiKey(_apiKey, _configuration.ApiKey);
+        _frontendOptions = frontendOptions.Value;
     }
 
-    public void SendEmailChangeEmail(string oldEmail, string newEmail, string token)
+    public async Task SendEmailForgottenPasswordAsync(string email, string token)
     {
-        var builder = new UriBuilder(_configuration.ChangeEmailUrl)
+        var uri = new UriBuilder(_frontendOptions.BaseUrl + _frontendOptions.ForgottenPasswordPath)
+        {
+            Query = $"resetToken={Uri.EscapeDataString(token)}&email={Uri.EscapeDataString(email)}"
+        }.ToString();
+
+        var subject = EmailTemplates.ForgottenPasswordSubject;
+        var body = string.Format(EmailTemplates.ForgottenPasswordBody, uri);
+        var htmlBody = string.Format(EmailTemplates.ForgottenPasswordHtmlBody, uri);
+
+        await SendEmailAsync(email, subject, body, htmlBody);
+    }
+
+    public async Task SendEmailChangeEmailAsync(string oldEmail, string newEmail, string token)
+    {
+        var uri = new UriBuilder(_frontendOptions.BaseUrl + _frontendOptions.ChangeEmailPath)
         {
             Query = $"token={Uri.EscapeDataString(token)}&oldEmail={Uri.EscapeDataString(oldEmail)}&newEmail={Uri.EscapeDataString(newEmail)}"
-        };
-        var link = builder.ToString();
+        }.ToString();
 
-        var mailMessage = new MailMessage
+        var subject = EmailTemplates.EmailChangeSubject;
+        var body = string.Format(EmailTemplates.EmailChangeBody, oldEmail, newEmail, uri);
+        var htmlBody = string.Format(EmailTemplates.EmailChangeHtmlBody, oldEmail, newEmail, uri);
+
+        await SendEmailAsync(newEmail, subject, body, htmlBody);
+    }
+
+    public Task SendRegistrationEmailAsync(string email, string confirmationToken)
+    {
+        var uri = new UriBuilder(_frontendOptions.BaseUrl + _frontendOptions.RegistrationConfirmationPath)
         {
-            From = new MailAddress(_configuration.Address),
-            Subject = "Confirm Email Change",
-            IsBodyHtml = true,
-            Body = link
+            Query = $"confirmationToken={Uri.EscapeDataString(confirmationToken)}&email={Uri.EscapeDataString(email)}"
+        }.ToString();
+        var subject = EmailTemplates.RegistrationSubject;
+        var body = string.Format(EmailTemplates.RegistrationBody, uri);
+        var htmlBody = string.Format(EmailTemplates.RegistrationHtmlBody, uri);
+        return SendEmailAsync(email, subject, body, htmlBody);
+    }
+
+
+    private async Task SendEmailAsync(string recipient, string subject, string body, string? htmlBody = null)
+    {
+
+        var apiInstance = new TransactionalEmailsApi();
+        var sendSmtpEmail = new SendSmtpEmail
+        {
+            Sender = new SendSmtpEmailSender
+            {
+                Email = _configuration.SenderEmail,
+                Name = _configuration.SenderName
+            },
+            To = new List<SendSmtpEmailTo>
+            {
+                new(email: recipient)
+            },
+            Subject = subject,
+            TextContent = body
         };
 
-        mailMessage.To.Add(new MailAddress(newEmail));       
-
-        var client = new SmtpClient
+        if (!string.IsNullOrEmpty(htmlBody))
         {
-            Credentials = new System.Net.NetworkCredential(_configuration.Address, _configuration.Password),
-            Host = _configuration.Host,
-            Port = _configuration.Port,
-            EnableSsl = true
-        };
-
-        try
-        {
-            client.Send(mailMessage);
+            sendSmtpEmail.HtmlContent = htmlBody;
         }
-        catch (Exception)
-        {
-            throw new EmailErrorException("Oops, something went wrong while sending the e-mail.");
-        }
+
+        await apiInstance.SendTransacEmailAsync(sendSmtpEmail);
     }
 }

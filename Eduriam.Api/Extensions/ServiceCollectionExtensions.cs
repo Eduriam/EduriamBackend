@@ -2,6 +2,7 @@
 using Eduriam.Api.Identity;
 using Eduriam.Api.Middleware;
 using Eduriam.Application.Extensions;
+using Eduriam.Application.Mappers;
 using Eduriam.Application.Options;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
@@ -44,7 +45,7 @@ public static class ServiceCollectionExtensions
     {
         serviceCollection.AddIdentity<User, Role>(options =>
         {
-            options.SignIn.RequireConfirmedAccount = false;
+            options.SignIn.RequireConfirmedAccount = true;
             options.User.RequireUniqueEmail = true;
             options.Password.RequireDigit = true;
             options.Password.RequiredLength = 12;
@@ -98,7 +99,11 @@ public static class ServiceCollectionExtensions
             .Configure<FrontendOptions>(configuration.GetSection(FrontendOptions.SectionName));
 
     private static IServiceCollection AddMapping(this IServiceCollection serviceCollection)
-        => serviceCollection.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
+    {
+        serviceCollection.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
+        serviceCollection.AddSingleton<UserMapper>();
+        return serviceCollection;
+    }
 
     private static IServiceCollection AddSwagger(this IServiceCollection serviceCollection)
         => serviceCollection.AddSwaggerGen(option =>
@@ -137,7 +142,7 @@ public static class ServiceCollectionExtensions
                 options.AddPolicy(CorsPolicyName,
                     x =>
                     {
-                        x.WithOrigins(frontendOptions.Url);
+                        x.WithOrigins(frontendOptions.BaseUrl);
                     });
             });
 

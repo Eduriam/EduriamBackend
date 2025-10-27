@@ -10,30 +10,35 @@ public class UserAuthController(IUserAuthService userService) : BaseApiControlle
 {
     [AllowAnonymous]
     [HttpPost("signup")]
-    public async Task<ActionResult<AuthUserRespModel>> RegisterUser(CreateUserModel user)
+    public async Task<ActionResult> RegisterUser(CreateUserModel user)
     {
-        var resp = await userService.RegisterUserAsync(user);
-        return Ok(resp);
+        await userService.RegisterUserAsync(user);
+        return Ok();
+    }
+
+    [AllowAnonymous]
+    [HttpPost("signup-confirmation")]
+    public async Task<ActionResult> ConfirmRegistration(RegistrationConfirmModel registrationConfirm)
+    {
+        await userService.ConfirmRegistrationAsync(registrationConfirm);
+        return Ok();
     }
 
     [AllowAnonymous]
     [HttpPost("login")]
     public async Task<ActionResult<AuthUserRespModel>> LoginUser(LoginUserModel user)
-    {
-        var resp = await userService.LoginUserAsync(user);
-        return Ok(resp);
-    }
+        => Ok(await userService.LoginUserAsync(user));
 
     [AllowAnonymous]
-    [HttpPost("reset-password")]
+    [HttpPost("forgotten-password")]
     public async Task<ActionResult> ResetPassword(ResetPasswordModel emailModel)
     {
-        await userService.ResetPasswordTokenAsync(emailModel);
+        await userService.SendForgottenPasswordAsync(emailModel);
         return Ok();
     }
 
     [AllowAnonymous]
-    [HttpPost("change-password")]
+    [HttpPost("reset-password")]
     public async Task<ActionResult> ChangePassword(ChangePasswordModel changePassword)
     {
         await userService.ChangePasswordAsync(changePassword);
@@ -48,7 +53,7 @@ public class UserAuthController(IUserAuthService userService) : BaseApiControlle
     }
 
     [AllowAnonymous]
-    [HttpPost("change-email-confirm")]
+    [HttpPost("change-email-confirmation")]
     public async Task<ActionResult> ChangeEmailConfirm(ChangeEmailConfirmModel changeEmailConfirmModel)
     {
         await userService.ChangeEmailConfirmAsync(changeEmailConfirmModel);
@@ -58,7 +63,5 @@ public class UserAuthController(IUserAuthService userService) : BaseApiControlle
     [AllowAnonymous]
     [HttpPost("refresh-token")]
     public async Task<ActionResult<RefreshTokenRespModel>> RefreshToken(RefreshTokenModel tokenModel)
-    {
-        return Ok(await userService.RefreshTokenAsync(tokenModel.Token));
-    }
+        => Ok(await userService.RefreshTokenAsync(tokenModel.Token));
 }
