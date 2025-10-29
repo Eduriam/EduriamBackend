@@ -1,5 +1,5 @@
-﻿using Eduriam.Data.Entities.Enums;
-using Eduriam.Data.Entities.Relations;
+﻿using Eduriam.Data.Data;
+using Eduriam.Data.Enums;
 
 namespace Eduriam.Data.Entities;
 

@@ -1,5 +1,4 @@
 ﻿using Eduriam.Data.Entities;
-using Eduriam.Data.Entities.Relations;
 using Eduriam.Data.Filters;
 
 namespace Eduriam.Data.Repositories.Contracts;

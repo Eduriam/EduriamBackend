@@ -1,6 +1,5 @@
 ﻿using Eduriam.Data.Entities;
 using Eduriam.Data.Entities.Exercises;
-using Eduriam.Data.Entities.Relations;
 using Eduriam.Data.Services;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;

@@ -1,4 +1,4 @@
-using Eduriam.Data.Entities.Enums;
+using Eduriam.Data.Enums;
 
 namespace Eduriam.Application.Models.Lessons;
 

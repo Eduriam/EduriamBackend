@@ -1,6 +1,6 @@
 ﻿using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
-using Eduriam.Data.Entities.Relations;
+using Eduriam.Data.Enums;
 using Eduriam.Data.Exceptions;
 using Eduriam.Data.Filters;
 using Eduriam.Data.Identity;
@@ -75,7 +75,7 @@ public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
 
         if (!roleGuard.Roles.Contains("PREMIUM_USER"))
         {
-            lessons = lessons.Where(l => l.Level < Entities.Enums.LessonLevel.C1).ToList();
+            lessons = lessons.Where(l => l.Level < LessonLevel.C1).ToList();
         }
 
         var visibleUnlearnedLessons = await _dbContext.Set<UserLesson>()
@@ -157,7 +157,7 @@ public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
                 {
                     LessonItemId = itemId,
                     UserId = userId,
-                    ItemState = Entities.Enums.LessonItemState.New,
+                    ItemState = LessonItemState.New,
                     Easiness = 2.5,
                     Interval = 0,
                     Repetitions = 0

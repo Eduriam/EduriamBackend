@@ -1,6 +1,6 @@
-﻿using Eduriam.Data.Entities.Enums;
+﻿using Eduriam.Data.Enums;
 
-namespace Eduriam.Data.Entities.Relations;
+namespace Eduriam.Data.Entities;
 
 public class UserLessonItem : EntityBase
 {

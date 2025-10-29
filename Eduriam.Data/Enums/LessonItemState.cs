@@ -1,4 +1,4 @@
-﻿namespace Eduriam.Data.Entities.Enums;
+﻿namespace Eduriam.Data.Enums;
 
 public enum LessonItemState
 {

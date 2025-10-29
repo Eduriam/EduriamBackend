@@ -2,7 +2,7 @@ using AutoMapper;
 using AutoMapper.Configuration.Annotations;
 using Eduriam.Application.Models.LessonItems;
 using Eduriam.Data.Entities;
-using Eduriam.Data.Entities.Enums;
+using Eduriam.Data.Enums;
 
 namespace Eduriam.Application.Models.Lessons;
 

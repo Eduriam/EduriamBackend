@@ -1,5 +1,5 @@
 using System.Text.Json.Serialization;
-using Eduriam.Data.Entities.Enums;
+using Eduriam.Data.Enums;
 
 namespace Eduriam.Application.Models.Exercises.Outbound;
 

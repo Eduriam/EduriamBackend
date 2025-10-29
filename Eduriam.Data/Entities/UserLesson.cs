@@ -1,4 +1,4 @@
-﻿namespace Eduriam.Data.Entities.Relations;
+﻿namespace Eduriam.Data.Entities;
 
 public class UserLesson : EntityBase
 {

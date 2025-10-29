@@ -1,7 +1,6 @@
 ﻿using Microsoft.Extensions.Options;
 using Stripe;
 using Eduriam.Data.Entities;
-using Eduriam.Data.Entities.Enums;
 using Eduriam.Application.Models.Subscriptions;
 using Eduriam.Application.Services.Contracts;
 using Eduriam.Data.Exceptions;
@@ -10,6 +9,7 @@ using Eduriam.Application.Options;
 using Eduriam.Data.Data;
 using Microsoft.AspNetCore.Identity;
 using Eduriam.Data.Constants;
+using Eduriam.Data.Enums;
 
 namespace Eduriam.Application.Services;
 

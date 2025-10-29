@@ -1,4 +1,6 @@
-﻿namespace Eduriam.Data.Entities.Relations;
+﻿using Eduriam.Data.Entities;
+
+namespace Eduriam.Data.Data;
 
 public class LessonItemLesson : EntityBase
 {

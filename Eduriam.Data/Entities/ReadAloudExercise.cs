@@ -1,4 +1,4 @@
-﻿namespace Eduriam.Data.Entities.Exercises;
+﻿namespace Eduriam.Data.Entities;
 
 public class ReadAloudExercise : Exercise
 {

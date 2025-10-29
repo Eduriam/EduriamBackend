@@ -1,5 +1,4 @@
 ﻿using Eduriam.Data.Entities;
-using Eduriam.Data.Entities.Relations;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
