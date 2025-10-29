@@ -128,7 +128,6 @@ public class UserService(IUserRepository userRepository, UserManager<User> userM
         {
             user.DailyGoalMs = accountSetupModel.DailyGoal * 60 * 1000;
         }
-        user.AccountInitialized = true;
         await dbContext.SaveChangesAsync();
     }
 }

@@ -29,24 +29,6 @@ public class LessonService(ILessonRepository lessonRepository, ICourseRepository
         lesson.Course = course;
         await dbContext.SaveChangesAsync();
 
-        foreach (var itemModel in builtinLessonModel.Items)
-        {
-            var item = await lessonItemRepository.GetByIdAsync(itemModel.Id) 
-                ?? throw new InvalidIdException($"Item {itemModel.Id} does not exist.");
-
-            if (item.Type != lesson.Type)
-                throw new LessonTypeMismatchException();
-
-            await lessonRepository.AddLessonItemWithOrderAsync(lesson.Id, item, itemModel.OrderInLesson);
-        }
-
-        var users = await courseRepository.GetUsersAsync(courseId);
-        foreach (var user in users)
-        {
-            await lessonRepository.AddToUserAsync(lesson.Id, user);
-        }
-
-        await dbContext.SaveChangesAsync();
         return mapper.Map<CreateLessonRespModel>(lesson);
     }
 
@@ -109,7 +91,7 @@ public class LessonService(ILessonRepository lessonRepository, ICourseRepository
         
         if (lessonStatusModel.MarkAsLearned == true)
         {
-            foreach (var item in lesson.LessonItems)
+            foreach (var item in lesson.LessonAtoms)
             {
                 var userLessonItem = await lessonItemRepository.GetUserLessonItemAsync(item.Id);
 
@@ -121,8 +103,7 @@ public class LessonService(ILessonRepository lessonRepository, ICourseRepository
             }
             
             var userLesson = await lessonRepository.GetUserLessonAsync(lessonId);
-            userLesson.ItemsDone = lesson.ItemsTotal;
-            userLesson.IsLearned = true;
+            userLesson.IsCompleted = true;
         }
         
         await dbContext.SaveChangesAsync();

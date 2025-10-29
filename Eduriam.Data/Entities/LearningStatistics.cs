@@ -1,6 +1,6 @@
 ﻿namespace Eduriam.Data.Entities;
 
-public class LearningStat : EntityBase
+public class LearningStatistics : EntityBase
 {
     public DateTime Date { get; set; }
     public int Points { get; set; }

@@ -2,12 +2,12 @@
 
 namespace Eduriam.Data.Entities;
 
-public class UserLessonItem : EntityBase
+public class UserAtomProgress : EntityBase
 {
     public int UserId { get; set; }
     public virtual User User { get; set; } = default!;
-    public int LessonItemId { get; set; }
-    public virtual LessonItem LessonItem { get; set; } = default!;
+    public int AtomId { get; set; }
+    public virtual Atom Atom { get; set; } = default!;
     public int Repetitions { get; set; }
     public int Interval { get; set; }
     public DateTime? DateToReview { get; set; }

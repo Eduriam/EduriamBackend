@@ -33,9 +33,6 @@ public class LearningService(ICourseRepository courseRepository, ILessonReposito
         // study specific lesson
         if (filter.LessonId != null)
         {
-            if (!await lessonRepository.UserHasAccessAsync(filter.LessonId.Value))
-                throw new AccessDeniedException("You have no access to this lesson.");
-
             // new
             var totalTimeNew = (int)(_configuration.SessionLengthMs * _configuration.TimeForNewItems);
             var itemsNew = await lessonItemRepository.GetNewInLessonOrderedAsync(filter.LessonId.Value);
@@ -78,19 +75,16 @@ public class LearningService(ICourseRepository courseRepository, ILessonReposito
         return exerciseModels;
     }
 
-    private int GetNumberOfExercises(LessonItem item, bool isNew)
+    private int GetNumberOfExercises(Atom item, bool isNew)
     {
-        var enumName = Enum.GetName(typeof(LessonType), item.Type) 
-            ?? throw new MyBadException(null);
-
-        var typeStr = enumName + (isNew ? "_NEW" : "_REVIEW");
+        var typeStr = (isNew ? "_NEW" : "_REVIEW");
 
         return _configuration.ExercisesInSession.TryGetValue(typeStr, out var value)
             ? value
             : throw new MyBadException("Lesson item type not found in config.");
     }
 
-    private async Task<(IEnumerable<GetExerciseModel>, int)> GetExercisesForOrderedItemsAsync(IEnumerable<LessonItem> itemsAll, int limitTime, bool isNew)
+    private async Task<(IEnumerable<GetExerciseModel>, int)> GetExercisesForOrderedItemsAsync(IEnumerable<Atom> itemsAll, int limitTime, bool isNew)
     {
         List<GetExerciseModel> exercisesAll = new();
         var totalTime = 0;
@@ -101,7 +95,6 @@ public class LearningService(ICourseRepository courseRepository, ILessonReposito
             var progress = await lessonItemRepository.GetUserLessonItemAsync(item.Id);
 
             var numberOfExercises = GetNumberOfExercises(item, isNew);
-            exercises.AddRange(await exerciseRepository.GetRandomFromItemAsync(item.Id, numberOfExercises));
 
             var itemTime = exercises.Sum(exercise => exercise.EstimatedTimeMs);
             
@@ -111,10 +104,6 @@ public class LearningService(ICourseRepository courseRepository, ILessonReposito
             totalTime += itemTime;
 
             var exerciseModels = mapper.Map<IEnumerable<Exercise>, List<GetExerciseModel>>(exercises);
-            foreach (var exercise in exerciseModels)
-            {
-                exercise.LessonItemType = item.Type;
-            }
 
             exercisesAll.AddRange(exerciseModels);
         }
@@ -136,20 +125,6 @@ public class LearningService(ICourseRepository courseRepository, ILessonReposito
         {
             var userLessonItem = await lessonItemRepository.GetUserLessonItemAsync(itemResult.lessonItemId);
             
-            if (userLessonItem.ItemState == LessonItemState.New)
-            {
-                var userLessons = await lessonItemRepository.GetUserLessonsAsync(itemResult.lessonItemId);
-                foreach (var userLesson in userLessons)
-                {
-                    if (userLesson.Lesson.CourseId != courseId)
-                        throw new CourseMismatchException("Lesson item does not belong to this course.");
-                    
-                    if (++userLesson.ItemsDone >= userLesson.Lesson.ItemsTotal)
-                    {
-                        userLesson.IsLearned = true;
-                    }
-                }
-            }
             UpdateUserProgress(userLessonItem, itemResult.averageRating);
         }
 
@@ -177,7 +152,7 @@ public class LearningService(ICourseRepository courseRepository, ILessonReposito
         return new PostSessionRespModel { Reward = coins };
     }
 
-    private static void UpdateUserProgress(UserLessonItem progress, double averageRating)
+    private static void UpdateUserProgress(UserAtomProgress progress, double averageRating)
     {
         var responseQuality = (int)Math.Round(averageRating / 20.0);
         
@@ -229,7 +204,7 @@ public class LearningService(ICourseRepository courseRepository, ILessonReposito
         }
         else
         {
-            user.LearningStats.Add(new LearningStat { Date = DateTime.Today, Points = exerciseCount });
+            user.LearningStats.Add(new LearningStatistics { Date = DateTime.Today, Points = exerciseCount });
         }
     }
 
@@ -264,9 +239,6 @@ public class LearningService(ICourseRepository courseRepository, ILessonReposito
 
         var lesson = await lessonRepository.GetByIdAsync(lessonId) 
             ?? throw new InvalidIdException("Lesson does not exist.");
-
-        if (lesson.CourseId != courseId)
-            throw new CourseMismatchException("The lesson does not belong to this course.");
 
         var userCourse = await courseRepository.GetUserCourseAsync(courseId);
         userCourse.SelectedLesson = lesson;

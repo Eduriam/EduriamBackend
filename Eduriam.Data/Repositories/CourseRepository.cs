@@ -1,4 +1,5 @@
-﻿using Eduriam.Data.Data;
+﻿using Eduriam.Data.Constants;
+using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Enums;
 using Eduriam.Data.Exceptions;
@@ -14,30 +15,16 @@ public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
 {
     private async Task<Course?> GetWithUsersAsync(int courseId)
         => await _dbContext.Set<Course>()
-            .Include(c => c.Users)
             .FirstOrDefaultAsync(e => e.Id == courseId);
 
     public async Task<IEnumerable<Course>> FindByFilterAsync(CourseFilter filter)
     {
-        if (filter.Language1 != null && filter.Language2 != null)
-            return await FindByConditionAsync(c => c.Language1 == filter.Language1 && c.Language2 == filter.Language2);
-        if (filter.Language1 != null)
-            return await FindByConditionAsync(c => c.Language1 == filter.Language1);
-        if (filter.Language2 != null)
-            return await FindByConditionAsync(c => c.Language2 == filter.Language2);
-
         return await GetAllAsync();
     }
-
-    public async Task<IEnumerable<Course>> GetOwnAsync()
-        => await FindByConditionAsync(c => c.Users.Contains(roleGuard.User));
 
     public async Task<Course> AddUserAsync(int courseId)
     {
         var course = await GetWithUsersAsync(courseId) ?? throw new InvalidIdException("Course does not exist.");
-        
-        if (!course.Users.Contains(roleGuard.User))
-            course.Users.Add(roleGuard.User);
         
         return course;
     }
@@ -46,14 +33,8 @@ public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
     {
         var course = await GetWithUsersAsync(courseId) ?? throw new InvalidIdException("Course does not exist.");
 
-        return course.Users.Contains(roleGuard.User);
+        return course.UserCourses.Any(x => x.UserId == roleGuard.User.Id);
     }
-
-    public async Task<IEnumerable<User>> GetUsersAsync(int courseId)
-        => await _dbContext.Set<Course>().Where(e => e.Id == courseId)
-            .Include(c => c.Users)
-            .SelectMany(c => c.Users)
-            .ToListAsync();
 
     public async Task<int> GetActiveLessonIdAsync(int courseId)
     {
@@ -62,7 +43,7 @@ public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
 
         var lessons = await _dbContext.Set<Lesson>()
             .Where(l => l.CourseId == courseId)
-            .OrderBy(l => l.OrderOnMap)
+            .OrderBy(l => l.Order)
             .ToListAsync();
 
         var startPosition = -1;
@@ -73,13 +54,8 @@ public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
         }
         lessons = lessons.Skip(startPosition).ToList();
 
-        if (!roleGuard.Roles.Contains("PREMIUM_USER"))
-        {
-            lessons = lessons.Where(l => l.Level < LessonLevel.C1).ToList();
-        }
-
         var visibleUnlearnedLessons = await _dbContext.Set<UserLesson>()
-            .Where(ul => ul.UserId == userId && !ul.IsLearned)
+            .Where(ul => ul.UserId == userId && !ul.IsCompleted)
             .Select(ul => ul.Lesson)
             .Where(l => l.CourseId == courseId)
             .ToListAsync();
@@ -87,7 +63,7 @@ public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
         var availableLessons = lessons.Intersect(visibleUnlearnedLessons)
             .ToList();
 
-        availableLessons = availableLessons.OrderBy(l => l.OrderOnMap)
+        availableLessons = availableLessons.OrderBy(l => l.Order)
             .ToList();
 
         var currentLesson = availableLessons.FirstOrDefault()
@@ -132,8 +108,7 @@ public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
                 { 
                     LessonId = lesson.Id, 
                     UserId = userId,
-                    IsLearned = false,
-                    ItemsDone = 0
+                    IsCompleted = false,
                 });
             }
         }
@@ -141,21 +116,20 @@ public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
 
     public async Task InitLessonItemsInCourseAsync(int courseId)
     {
-        var lessonItemIds = await _dbContext.Set<LessonItem>()
-            .Where(li => li.Lessons.Any(l => l.CourseId == courseId))
+        var lessonItemIds = await _dbContext.Set<Atom>()
             .Select(li => li.Id)
             .ToListAsync();
         var userId = roleGuard.User.Id;
 
         foreach (var itemId in lessonItemIds)
         {
-            var userLessonItem = await _dbContext.Set<UserLessonItem>()
-                .FirstOrDefaultAsync(uli => uli.LessonItemId == itemId && uli.UserId == userId);
+            var userLessonItem = await _dbContext.Set<UserAtomProgress>()
+                .FirstOrDefaultAsync(uli => uli.AtomId == itemId && uli.UserId == userId);
             if (userLessonItem == null)
             {
-                _dbContext.Set<UserLessonItem>().Add(new UserLessonItem
+                _dbContext.Set<UserAtomProgress>().Add(new UserAtomProgress
                 {
-                    LessonItemId = itemId,
+                    AtomId = itemId,
                     UserId = userId,
                     ItemState = LessonItemState.New,
                     Easiness = 2.5,

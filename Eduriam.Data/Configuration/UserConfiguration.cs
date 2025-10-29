@@ -8,13 +8,9 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
 {
     public void Configure(EntityTypeBuilder<User> builder)
     {
-        builder.HasMany(u => u.Courses)
-            .WithMany(c => c.Users)
-            .UsingEntity<UserCourse>();
-
         builder.HasMany(u => u.Followers)
             .WithMany(u => u.Following)
-            .UsingEntity<Following>(
+            .UsingEntity<UserFollow>(
                 l => l.HasOne<User>().WithMany().HasForeignKey(e => e.FollowerId),
                 r => r.HasOne<User>().WithMany().HasForeignKey(e => e.FolloweeId));
 

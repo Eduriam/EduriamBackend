@@ -6,7 +6,6 @@ public class UserLesson : EntityBase
     public virtual User User { get; set; } = default!;
     public int LessonId { get; set; }
     public virtual Lesson Lesson { get; set; } = default!;
-    public int ItemsDone { get; set; }
-    public bool IsLearned { get; set; }
-    public LessonFeedback? Feedback { get; set; }
+    public bool IsCompleted { get; set; }
+    public virtual LessonFeedback? Feedback { get; set; }
 }

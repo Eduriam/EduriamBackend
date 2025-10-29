@@ -2,14 +2,10 @@
 
 namespace Eduriam.Data.Repositories.Contracts;
 
-public interface ILessonItemRepository : IRepositoryBase<LessonItem>
+public interface ILessonItemRepository : IRepositoryBase<Atom>
 {
-    void AddItem(LessonItem item);
-    Task<IEnumerable<LessonItem>> GetNewInLessonOrderedAsync(int lessonId);
-    Task<IEnumerable<LessonItem>> GetOverdueToReviewInCourseOrderedAsync(int courseId);
-    Task<IEnumerable<LessonItem>> GetToReviewInLessonOrderedAsync(int lessonId);
-    Task<UserLessonItem> GetUserLessonItemAsync(int itemId);
-    Task RemoveExerciseAsync(int lessonItemId, Exercise exercise);
-    Task AddToUserAsync(int lessonItemId, User user);
-    Task<IEnumerable<UserLesson>> GetUserLessonsAsync(int lessonItemId);
+    Task<IEnumerable<Atom>> GetNewInLessonOrderedAsync(int lessonId);
+    Task<IEnumerable<Atom>> GetOverdueToReviewInCourseOrderedAsync(int courseId);
+    Task<IEnumerable<Atom>> GetToReviewInLessonOrderedAsync(int lessonId);
+    Task<UserAtomProgress> GetUserLessonItemAsync(int itemId);
 }

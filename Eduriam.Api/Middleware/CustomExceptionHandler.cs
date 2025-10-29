@@ -47,7 +47,6 @@ internal sealed class CustomExceptionHandler(
             // Validation & Business Logic
             SignupErrorException => (400, "Registration Error", "https://httpstatuses.com/400"),
             InvalidIdException => (400, "Invalid Resource", "https://httpstatuses.com/400"),
-            CourseMismatchException => (400, "Course Mismatch", "https://httpstatuses.com/400"),
             UserNotInCourseException => (400, "User Not Enrolled", "https://httpstatuses.com/400"),
             LessonItemMismatchException => (400, "Lesson Item Mismatch", "https://httpstatuses.com/400"),
             LessonTypeMismatchException => (400, "Lesson Type Mismatch", "https://httpstatuses.com/400"),
@@ -68,7 +67,6 @@ internal sealed class CustomExceptionHandler(
             InvalidTokenException or
             AccessDeniedException or
             InvalidIdException or
-            CourseMismatchException or
             UserNotInCourseException or
             LessonItemMismatchException or
             LessonTypeMismatchException or

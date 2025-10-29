@@ -1,26 +1,17 @@
-﻿using Eduriam.Data.Data;
-using Eduriam.Data.Enums;
-
+﻿
 namespace Eduriam.Data.Entities;
 
 public class Lesson : EntityBase
 {
     public string Name { get; set; } = default!;
     public string? Description { get; set; }
-    public LessonType? Type { get; set; }
-    public LessonLevel? Level { get; set; }
     public string? BackgroundImageUrl {  get; set; }
-    public string? VideoId { get; set; }
     public string? Icon { get; set; }
-    public double? OrderOnMap {  get; set; }
-    public int ItemsTotal { get; set; }
-    public virtual List<User> Users { get; set; } = [];
-    public virtual List<UserLesson> UserLessons { get; set; } = [];
-    public virtual List<LessonItem> LessonItems { get; set; } = [];
-    public virtual List<LessonItemLesson> LessonItemLessons { get; set; } = [];
-    public int? CourseId { get; set; }
-    public virtual Course? Course { get; set; }
-    public int? AuthorId { get; set; }
-    public virtual User? Author { get; set; }
+    public int? Order {  get; set; }
+    public int CourseId { get; set; }
+    public virtual Course Course { get; set; } = default!;
 
+    public virtual ICollection<LessonAtoms> LessonAtoms { get; set; } = [];
+    public virtual CourseLevel? CourseLevel { get; set; }
+    public virtual ICollection<UserLesson> UserLessons { get; set; } = [];
 }

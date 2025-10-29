@@ -9,8 +9,6 @@ public class GetMapLessonModel
 {
     public int Id { get; set; }
     public string? Name { get; set; }
-    public LessonType? Type { get; set; }
-    public LessonLevel? Level { get; set; }
     public string? Icon { get; set; }
     public double? OrderOnMap { get; set; }
     public bool IsActive { get; set; } = false;

@@ -2,11 +2,10 @@
 
 public class Course : EntityBase
 {
-    public string Language1 { get; set; } = default!;
-    public string Language2 { get; set; } = default!;
     public string Name { get; set; } = default!;
+    public string Description { get; set; } = default!;
     public string? ThumbnailUrl { get; set; }
-    public virtual List<User> Users { get; set; } = [];
-    public virtual List<UserCourse> UserCourses { get; set; } = [];
-    public virtual List<Lesson> Lessons { get; set; } = [];
+    public virtual ICollection<UserCourse> UserCourses { get; set; } = [];
+    public virtual ICollection<CourseLevel> CourseLevels { get; set; } = [];
+    public virtual ICollection<Lesson> Lessons { get; set; } = [];
 }

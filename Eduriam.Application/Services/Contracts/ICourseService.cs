@@ -8,7 +8,5 @@ public interface ICourseService
 {
     Task CreateCourseAsync(Course createCourseModel);
     Task<IEnumerable<GetCourseModel>> GetCoursesAsync(CourseFilter filter);
-    Task<IEnumerable<GetCourseModel>> GetUserCoursesAsync();
-    Task AddUserWithTopicsAsync(AddCourseModel courseModel, int courseId);
     Task SelectCourseAsync(int courseId);
 }

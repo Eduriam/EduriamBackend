@@ -23,19 +23,6 @@ public class CourseController(ICourseService courseService) : BaseApiController
         return Ok(await courseService.GetCoursesAsync(filter));
     }
 
-    [HttpGet("my-courses")]
-    public async Task<ActionResult<IEnumerable<GetCourseModel>>> GetUserCourses()
-    {
-        return Ok(await courseService.GetUserCoursesAsync());
-    }
-
-    [HttpPut("{courseId}/enroll")]
-    public async Task<ActionResult> AddCourse(AddCourseModel course, int courseId)
-    {
-        await courseService.AddUserWithTopicsAsync(course, courseId);
-        return NoContent();
-    }
-
     [HttpPut("{courseId}/select")]
     public async Task<ActionResult> SelectCourse(int courseId)
     {

@@ -4,13 +4,9 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Eduriam.Data.Configuration;
 
-public class LessonItemConfiguration : IEntityTypeConfiguration<LessonItem>
+public class LessonItemConfiguration : IEntityTypeConfiguration<Atom>
 {
-    public void Configure(EntityTypeBuilder<LessonItem> builder)
+    public void Configure(EntityTypeBuilder<Atom> builder)
     {
-        builder.HasMany(l => l.Users)
-            .WithMany(u => u.LessonItems)
-            .UsingEntity<UserLessonItem>(l => l.HasOne(e => e.User).WithMany(e => e.UserLessonItems),
-                r => r.HasOne(e => e.LessonItem).WithMany(e => e.UserLessonItems));
     }
 }
