@@ -1,6 +1,3 @@
-using System.Text.Json.Serialization;
-using Eduriam.Data.Enums;
-
 namespace Eduriam.Application.Models.Exercises.Outbound;
 
 public class GetExerciseModel

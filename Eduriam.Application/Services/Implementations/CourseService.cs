@@ -1,12 +1,11 @@
 ﻿using AutoMapper;
 using Eduriam.Application.Models.Courses;
-using Eduriam.Application.Services.Contracts;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Filters;
 using Eduriam.Data.Repositories.Contracts;
 
-namespace Eduriam.Application.Services;
+namespace Eduriam.Application.Services.Implementations;
 
 public class CourseService(ICourseRepository courseRepository, AppDbContenxt dbContext, IMapper mapper) : ICourseService
 {

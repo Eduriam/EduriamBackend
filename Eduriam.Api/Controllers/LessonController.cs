@@ -1,9 +1,9 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Eduriam.Data.Filters;
-using Eduriam.Application.Services.Contracts;
 using Eduriam.Application.Models.Lessons;
 using Eduriam.Data.Constants;
+using Eduriam.Application.Services;
 
 namespace Eduriam.Api.Controllers;
 

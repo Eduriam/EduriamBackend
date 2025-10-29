@@ -1,5 +1,5 @@
 ﻿using Eduriam.Application.Models.Courses;
-using Eduriam.Application.Services.Contracts;
+using Eduriam.Application.Services;
 using Eduriam.Data.Constants;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Filters;

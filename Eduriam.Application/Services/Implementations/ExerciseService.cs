@@ -1,12 +1,11 @@
 ﻿using AutoMapper;
 using Eduriam.Application.Models.Exercises.Inbound;
-using Eduriam.Application.Services.Contracts;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Exceptions;
 using Eduriam.Data.Repositories.Contracts;
 
-namespace Eduriam.Application.Services;
+namespace Eduriam.Application.Services.Implementations;
 
 public class ExerciseService(IExerciseRepository exerciseRepository, ILessonItemRepository lessonItemRepository, AppDbContenxt dbContext,
     IMapper mapper) : IExerciseService

@@ -3,7 +3,7 @@ using Eduriam.Application.Models.Exercises.Outbound;
 using Eduriam.Application.Models.Lessons;
 using Eduriam.Data.Filters;
 
-namespace Eduriam.Application.Services.Contracts;
+namespace Eduriam.Application.Services;
 
 public interface ILearningService
 {

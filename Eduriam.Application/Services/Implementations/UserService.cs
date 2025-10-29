@@ -1,6 +1,5 @@
 ﻿using AutoMapper;
 using Eduriam.Application.Models.Users;
-using Eduriam.Application.Services.Contracts;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Exceptions;
@@ -8,7 +7,7 @@ using Eduriam.Data.Filters;
 using Eduriam.Data.Repositories.Contracts;
 using Microsoft.AspNetCore.Identity;
 
-namespace Eduriam.Application.Services;
+namespace Eduriam.Application.Services.Implementations;
 
 public class UserService(IUserRepository userRepository, UserManager<User> userManager, AppDbContenxt dbContext, IMapper mapper) : IUserService
 {
@@ -40,10 +39,8 @@ public class UserService(IUserRepository userRepository, UserManager<User> userM
         var users = await userRepository.GetFollowingAsync(userId);
         var userModels = mapper.Map<List<GetFollowerModel>>(users);
         foreach (var user in userModels)
-        {
             if (await userRepository.IsFollowedAsync(user.Id))
                 user.IsFollowed = true;
-        }
 
         return userModels;
     }
@@ -53,10 +50,8 @@ public class UserService(IUserRepository userRepository, UserManager<User> userM
         var users = await userRepository.GetFollowersAsync(userId);
         var userModels = mapper.Map<List<GetFollowerModel>>(users);
         foreach (var user in userModels)
-        {
             if (await userRepository.IsFollowedAsync(user.Id))
                 user.IsFollowed = true;
-        }
         return userModels;
     }
 
@@ -80,17 +75,11 @@ public class UserService(IUserRepository userRepository, UserManager<User> userM
         var user = userRepository.GetCurrentUser();
 
         if (changeSettingsModel.Name != null)
-        {
             user.Identifier = changeSettingsModel.Name;
-        }
         if (changeSettingsModel.Username != null)
-        {
             user.UserName = changeSettingsModel.Username;
-        }
         if (changeSettingsModel.DailyGoal != null)
-        {
             user.DailyGoalMs = changeSettingsModel.DailyGoal * 60 * 1000;
-        }
 
         await dbContext.SaveChangesAsync();
         return mapper.Map<GetUserSettingsModel>(user);
@@ -101,10 +90,8 @@ public class UserService(IUserRepository userRepository, UserManager<User> userM
         var users = await userRepository.GetUsersAsync(filter);
         var userModels = mapper.Map<List<GetUserBriefModel>>(users);
         foreach (var user in userModels)
-        {
             if (await userRepository.IsFollowedAsync(user.Id))
                 user.IsFollowed = true;
-        }
         return userModels;
     }
 
@@ -125,9 +112,7 @@ public class UserService(IUserRepository userRepository, UserManager<User> userM
     {
         var user = userRepository.GetCurrentUser();
         if (accountSetupModel.DailyGoal != null)
-        {
             user.DailyGoalMs = accountSetupModel.DailyGoal * 60 * 1000;
-        }
         await dbContext.SaveChangesAsync();
     }
 }

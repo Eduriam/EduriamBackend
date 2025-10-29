@@ -3,7 +3,6 @@ using Eduriam.Application.Models;
 using Eduriam.Application.Models.Exercises.Outbound;
 using Eduriam.Application.Models.Lessons;
 using Eduriam.Application.Options;
-using Eduriam.Application.Services.Contracts;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Enums;
@@ -12,7 +11,7 @@ using Eduriam.Data.Filters;
 using Eduriam.Data.Repositories.Contracts;
 using Microsoft.Extensions.Options;
 
-namespace Eduriam.Application.Services;
+namespace Eduriam.Application.Services.Implementations;
 
 public class LearningService(ICourseRepository courseRepository, ILessonRepository lessonRepository, ILessonItemRepository lessonItemRepository,
     IExerciseRepository exerciseRepository, IUserRepository userRepository, AppDbContenxt dbContext, IMapper mapper,
@@ -77,7 +76,7 @@ public class LearningService(ICourseRepository courseRepository, ILessonReposito
 
     private int GetNumberOfExercises(Atom item, bool isNew)
     {
-        var typeStr = (isNew ? "_NEW" : "_REVIEW");
+        var typeStr = isNew ? "_NEW" : "_REVIEW";
 
         return _configuration.ExercisesInSession.TryGetValue(typeStr, out var value)
             ? value
@@ -138,13 +137,9 @@ public class LearningService(ICourseRepository courseRepository, ILessonReposito
 
         // last session was before yesterday
         if (user.LastSessionDate == null || user.LastSessionDate < DateTime.Today.AddDays(-1))
-        {
             user.Streak = 1;
-        }
         else
-        {
             user.Streak++;
-        }
         
         user.LastSessionDate = DateTime.Today;
         await dbContext.SaveChangesAsync();
@@ -174,9 +169,7 @@ public class LearningService(ICourseRepository courseRepository, ILessonReposito
         }
 
         if (progress.ItemState == LessonItemState.New)
-        {
             progress.ItemState = LessonItemState.Review;
-        }
         
         progress.DateToReview = DateTime.Today.AddDays(progress.Interval);
     }
@@ -184,13 +177,11 @@ public class LearningService(ICourseRepository courseRepository, ILessonReposito
     private void UpdateUserLevel(User user)
     {
         for (var i = 0; i < _configuration.LevelThresholds.Count; i++)
-        {
             if (user.Xp < _configuration.LevelThresholds[i])
             {
                 user.Level = i + 1;
                 return;
             }
-        }
     }
 
     private async Task UpdateUserStatsAsync(int userId, int exerciseCount)
@@ -199,13 +190,9 @@ public class LearningService(ICourseRepository courseRepository, ILessonReposito
         var todayStats = user.LearningStats.FirstOrDefault(ls => ls.Date.Date == DateTime.Today);
         
         if (todayStats != null)
-        {
             todayStats.Points += exerciseCount;
-        }
         else
-        {
             user.LearningStats.Add(new LearningStatistics { Date = DateTime.Today, Points = exerciseCount });
-        }
     }
 
     public async Task<IEnumerable<GetMapLessonModel>> GetStudyMapAsync(int courseId, StudyMapFilter filter)
@@ -220,10 +207,8 @@ public class LearningService(ICourseRepository courseRepository, ILessonReposito
         {
             var activeLessonId = await courseRepository.GetActiveLessonIdAsync(courseId);
             foreach (var lessonModel in lessonModels)
-            {
                 if (lessonModel.Id == activeLessonId)
                     lessonModel.IsActive = true;
-            }
             return lessonModels;
         }
         catch (MyBadException)

@@ -1,12 +1,11 @@
 ﻿using brevo_csharp.Api;
 using brevo_csharp.Model;
 using Eduriam.Application.Options;
-using Eduriam.Application.Services.Contracts;
 using Eduriam.Resources.Resources;
 using Microsoft.Extensions.Options;
 using Task = System.Threading.Tasks.Task;
 
-namespace Eduriam.Application.Services;
+namespace Eduriam.Application.Services.Implementations;
 
 public class EmailService : IEmailService
 {
@@ -82,9 +81,7 @@ public class EmailService : IEmailService
         };
 
         if (!string.IsNullOrEmpty(htmlBody))
-        {
             sendSmtpEmail.HtmlContent = htmlBody;
-        }
 
         await apiInstance.SendTransacEmailAsync(sendSmtpEmail);
     }

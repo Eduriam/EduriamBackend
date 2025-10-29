@@ -1,6 +1,6 @@
 ﻿using Eduriam.Application.Models.LessonItems;
 
-namespace Eduriam.Application.Services.Contracts;
+namespace Eduriam.Application.Services;
 
 public interface ILessonItemService
 {

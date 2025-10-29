@@ -1,7 +1,7 @@
 ﻿using Eduriam.Application.Models.Users;
 using Eduriam.Data.Filters;
 
-namespace Eduriam.Application.Services.Contracts;
+namespace Eduriam.Application.Services;
 
 public interface IUserService
 {

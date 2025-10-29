@@ -1,7 +1,5 @@
-﻿using Eduriam.Data.Constants;
-using Eduriam.Data.Data;
+﻿using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
-using Eduriam.Data.Enums;
 using Eduriam.Data.Exceptions;
 using Eduriam.Data.Filters;
 using Eduriam.Data.Identity;

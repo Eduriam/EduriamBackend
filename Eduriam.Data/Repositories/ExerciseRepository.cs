@@ -1,6 +1,5 @@
 ﻿using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
-using Eduriam.Data.Exceptions;
 using Eduriam.Data.Repositories.Contracts;
 
 namespace Eduriam.Data.Repositories;

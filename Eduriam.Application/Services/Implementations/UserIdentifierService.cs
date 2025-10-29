@@ -1,4 +1,4 @@
-﻿namespace Eduriam.Application.Services;
+﻿namespace Eduriam.Application.Services.Implementations;
 public static class UserIdentifierService
 {
     private const int _identifierLength = 10;
@@ -9,9 +9,7 @@ public static class UserIdentifierService
         var stringChars = new char[_identifierLength];
 
         for (var i = 0; i < stringChars.Length; i++)
-        {
             stringChars[i] = _allowedCharacters[Random.Shared.Next(_allowedCharacters.Length)];
-        }
 
         return new string(stringChars);
     }

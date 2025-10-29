@@ -1,7 +1,4 @@
-﻿using Eduriam.Data.Data;
-using Eduriam.Data.Enums;
-
-namespace Eduriam.Data.Entities;
+﻿namespace Eduriam.Data.Entities;
 
 public class Atom : EntityBase
 {

@@ -1,5 +1,3 @@
-using Eduriam.Data.Enums;
-
 namespace Eduriam.Application.Models.LessonItems;
 
 public class CreateItemRespModel

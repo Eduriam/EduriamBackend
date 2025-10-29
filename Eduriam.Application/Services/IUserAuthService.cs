@@ -1,7 +1,7 @@
 ﻿using Eduriam.Application.Models.Auth;
 using Eduriam.Application.Models.Users;
 
-namespace Eduriam.Application.Services.Contracts;
+namespace Eduriam.Application.Services;
 
 public interface IUserAuthService
 {

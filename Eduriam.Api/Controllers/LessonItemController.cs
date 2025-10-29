@@ -1,5 +1,5 @@
 ﻿using Eduriam.Application.Models.LessonItems;
-using Eduriam.Application.Services.Contracts;
+using Eduriam.Application.Services;
 using Eduriam.Data.Constants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;

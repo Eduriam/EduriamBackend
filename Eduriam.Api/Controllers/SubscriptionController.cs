@@ -1,6 +1,6 @@
 ﻿using Eduriam.Application.Models.Subscriptions;
 using Eduriam.Application.Options;
-using Eduriam.Application.Services.Contracts;
+using Eduriam.Application.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;

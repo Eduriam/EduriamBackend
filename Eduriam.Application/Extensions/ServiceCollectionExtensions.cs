@@ -1,5 +1,5 @@
 ﻿using Eduriam.Application.Services;
-using Eduriam.Application.Services.Contracts;
+using Eduriam.Application.Services.Implementations;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Eduriam.Application.Extensions;

@@ -1,7 +1,6 @@
 ﻿using Eduriam.Application.Models.Auth;
 using Eduriam.Application.Models.Users;
 using Eduriam.Application.Exceptions.Auth;
-using Eduriam.Application.Services.Contracts;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Repositories.Contracts;
@@ -13,7 +12,7 @@ using Microsoft.AspNetCore.Identity;
 using Eduriam.Data.Constants;
 using Eduriam.Application.Mappers;
 
-namespace Eduriam.Application.Services;
+namespace Eduriam.Application.Services.Implementations;
 
 public class UserAuthService(UserMapper userMapper, IUserRepository userRepository, UserManager<User> userManager, AppDbContenxt dbContext,
     IJwtService jwtService, IEmailService emailService, IOptions<SecurityOptions> configuration) : IUserAuthService

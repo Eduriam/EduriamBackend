@@ -2,7 +2,6 @@
 using Stripe;
 using Eduriam.Data.Entities;
 using Eduriam.Application.Models.Subscriptions;
-using Eduriam.Application.Services.Contracts;
 using Eduriam.Data.Exceptions;
 using Eduriam.Data.Repositories.Contracts;
 using Eduriam.Application.Options;
@@ -11,7 +10,7 @@ using Microsoft.AspNetCore.Identity;
 using Eduriam.Data.Constants;
 using Eduriam.Data.Enums;
 
-namespace Eduriam.Application.Services;
+namespace Eduriam.Application.Services.Implementations;
 
 public class SubscriptionService(IUserRepository userRepository, UserManager<User> userManager, AppDbContenxt dbContext, 
      IOptions<SubscriptionOptions> configuration) : ISubscriptionService
@@ -86,9 +85,7 @@ public class SubscriptionService(IUserRepository userRepository, UserManager<Use
         };
         
         if (cancelSubscriptionModel.UnsubscribeReason != null)
-        {
             options.CancellationDetails = new() { Comment = cancelSubscriptionModel.UnsubscribeReason };
-        }
 
         var subscription = await service.UpdateAsync(user.Subscription.StripeSubscriptionId, options);
         user.Subscription.StripeSubscriptionId = subscription.Id;

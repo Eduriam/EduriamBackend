@@ -1,7 +1,7 @@
 ﻿using Eduriam.Application.Models.Subscriptions;
 using Stripe;
 
-namespace Eduriam.Application.Services.Contracts;
+namespace Eduriam.Application.Services;
 
 public interface ISubscriptionService
 {

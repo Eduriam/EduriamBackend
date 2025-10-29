@@ -1,7 +1,6 @@
 ﻿using AutoMapper;
 using Eduriam.Application.Models.Lessons;
 using Eduriam.Application.Options;
-using Eduriam.Application.Services.Contracts;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Enums;
@@ -11,7 +10,7 @@ using Eduriam.Data.Identity;
 using Eduriam.Data.Repositories.Contracts;
 using Microsoft.Extensions.Options;
 
-namespace Eduriam.Application.Services;
+namespace Eduriam.Application.Services.Implementations;
 
 public class LessonService(ILessonRepository lessonRepository, ICourseRepository courseRepository, ILessonItemRepository lessonItemRepository,
     AppDbContenxt dbContext, IMapper mapper, IOptions<LearningOptions> configuration,
@@ -58,25 +57,17 @@ public class LessonService(ILessonRepository lessonRepository, ICourseRepository
         {
             var newFeedback = new LessonFeedback();
             if (feedbackModel.State != null)
-            {
                 newFeedback.State = feedbackModel.State.Value;
-            }
             if (feedbackModel.Text != null)
-            {
                 newFeedback.Text = feedbackModel.Text;
-            }
             await lessonRepository.AddFeedbackAsync(lessonId, newFeedback);
         }
         else
         {
             if (feedbackModel.State != null)
-            {
                 feedback.State = feedbackModel.State.Value;
-            }
             if (feedbackModel.Text != null)
-            {
                 feedback.Text = feedbackModel.Text;
-            }
         }
 
         await dbContext.SaveChangesAsync();
@@ -124,9 +115,7 @@ public class LessonService(ILessonRepository lessonRepository, ICourseRepository
 
         var feedback = await lessonRepository.GetFeedbackAsync(lessonId);
         if (feedback != null)
-        {
             lessonModel.Feedback = mapper.Map<LessonFeedbackModel>(feedback);
-        }
         
         return lessonModel;
     }

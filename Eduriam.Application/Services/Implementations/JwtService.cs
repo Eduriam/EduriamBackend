@@ -1,5 +1,4 @@
 ﻿using Eduriam.Application.Options;
-using Eduriam.Application.Services.Contracts;
 using Eduriam.Data.Entities;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
@@ -8,7 +7,7 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Eduriam.Application.Services;
+namespace Eduriam.Application.Services.Implementations;
 
 public class JwtService(IOptions<SecurityOptions> configuration) : IJwtService
 {

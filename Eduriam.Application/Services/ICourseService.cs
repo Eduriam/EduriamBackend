@@ -2,7 +2,7 @@
 using Eduriam.Data.Entities;
 using Eduriam.Data.Filters;
 
-namespace Eduriam.Application.Services.Contracts;
+namespace Eduriam.Application.Services;
 
 public interface ICourseService
 {

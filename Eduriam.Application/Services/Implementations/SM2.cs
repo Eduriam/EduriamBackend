@@ -1,4 +1,4 @@
-﻿namespace Eduriam.Application.Services;
+﻿namespace Eduriam.Application.Services.Implementations;
 
 static internal class SM2
 {

@@ -1,6 +1,6 @@
 using Eduriam.Application.Models.Auth;
 using Eduriam.Application.Models.Users;
-using Eduriam.Application.Services.Contracts;
+using Eduriam.Application.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

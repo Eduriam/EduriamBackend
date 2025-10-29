@@ -1,7 +1,6 @@
 using AutoMapper;
 using Eduriam.Application.Models.LessonItems;
 using Eduriam.Data.Entities;
-using Eduriam.Data.Enums;
 
 namespace Eduriam.Application.Models.Lessons;
 

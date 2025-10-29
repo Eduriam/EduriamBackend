@@ -1,6 +1,6 @@
 ﻿using Eduriam.Data.Entities;
 
-namespace Eduriam.Application.Services.Contracts;
+namespace Eduriam.Application.Services;
 
 public interface IJwtService
 {

@@ -1,5 +1,5 @@
 ﻿using Eduriam.Application.Models.Users;
-using Eduriam.Application.Services.Contracts;
+using Eduriam.Application.Services;
 using Eduriam.Data.Filters;
 using Microsoft.AspNetCore.Mvc;
 
