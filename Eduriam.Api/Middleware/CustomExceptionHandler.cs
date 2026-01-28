@@ -49,7 +49,6 @@ internal sealed class CustomExceptionHandler(
             InvalidIdException => (400, "Invalid Resource", "https://httpstatuses.com/400"),
             UserNotInCourseException => (400, "User Not Enrolled", "https://httpstatuses.com/400"),
             LessonItemMismatchException => (400, "Lesson Item Mismatch", "https://httpstatuses.com/400"),
-            LessonTypeMismatchException => (400, "Lesson Type Mismatch", "https://httpstatuses.com/400"),
             SubscriptionErrorException => (400, "Subscription Error", "https://httpstatuses.com/400"),
             
             // Server Errors
@@ -69,7 +68,6 @@ internal sealed class CustomExceptionHandler(
             InvalidIdException or
             UserNotInCourseException or
             LessonItemMismatchException or
-            LessonTypeMismatchException or
             SubscriptionErrorException => exception.Message,
 
             _ => "An unexpected error occurred. Please try again later."
