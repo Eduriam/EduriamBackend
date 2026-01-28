@@ -1,7 +1,7 @@
 ﻿using Eduriam.Application.Options;
 using Microsoft.Extensions.Options;
 
-namespace Eduriam.Api.Middleware;
+namespace Eduriam.Api.Middlewares;
 
 public class SwaggerAuthorizedMiddleware(RequestDelegate next, IOptions<SwaggerOptions> configuration)
 {

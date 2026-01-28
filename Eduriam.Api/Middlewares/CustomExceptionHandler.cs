@@ -3,7 +3,7 @@ using Eduriam.Data.Exceptions;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Eduriam.Api.Middleware;
+namespace Eduriam.Api.Middlewares;
 
 internal sealed class CustomExceptionHandler(
     IProblemDetailsService problemDetailsService,

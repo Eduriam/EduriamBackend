@@ -1,6 +1,6 @@
 ﻿using System.Text;
 using Eduriam.Api.Identity;
-using Eduriam.Api.Middleware;
+using Eduriam.Api.Middlewares;
 using Eduriam.Application.Extensions;
 using Eduriam.Application.Mappers;
 using Eduriam.Application.Options;
