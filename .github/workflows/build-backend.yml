@@ -2,7 +2,7 @@ name: Build Backend
 
 on:
   push:
-    branches: [ stage ]
+    branches: [stage]
   workflow_dispatch:
 
 env:
@@ -12,37 +12,46 @@ jobs:
   build:
     runs-on: ubuntu-latest
     permissions:
-      packages: write
       contents: read
+      id-token: write
+    outputs:
+      version_tag: ${{ steps.build.outputs.version_tag }}
 
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v3
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
         with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - name: Set up Google Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Configure Docker for Artifact Registry
+        run: gcloud auth configure-docker ${{ vars.GCP_REGION }}-docker.pkg.dev --quiet
 
       - name: Build and Push Docker image
         id: build
         run: |
           DATE=$(date +'%Y%m%d')
           VERSION_TAG="$DATE-${{ github.run_number }}"
+          IMAGE="${{ vars.AR_REPOSITORY }}/eduriam-api"
 
-          IMAGE_NAME=${{ vars.IMAGE_NAME }}
+          echo "Building image: $IMAGE:$VERSION_TAG"
+          docker build -f $DOCKERFILE_PATH -t $IMAGE:latest -t $IMAGE:$VERSION_TAG .
 
-          echo "Building image: $IMAGE_NAME:$VERSION_TAG"
-          docker build -f $DOCKERFILE_PATH -t $IMAGE_NAME:latest -t $IMAGE_NAME:$VERSION_TAG .
-          
-          docker push $IMAGE_NAME:latest
-          docker push $IMAGE_NAME:$VERSION_TAG
-          
+          docker push $IMAGE:latest
+          docker push $IMAGE:$VERSION_TAG
+
           echo "version_tag=$VERSION_TAG" >> $GITHUB_OUTPUT
 
-      - name: Expose build metadata
-        run: |
-          echo "IMAGE_NAME=${{ vars.IMAGE_NAME }}" >> $GITHUB_ENV
-          echo "VERSION_TAG=${{ steps.build.outputs.version_tag }}" >> $GITHUB_ENV
+  deploy-stage:
+    needs: build
+    uses: ./.github/workflows/deploy-backend.yml
+    with:
+      environment: staging
+      tag: ${{ needs.build.outputs.version_tag }}
+    secrets: inherit
