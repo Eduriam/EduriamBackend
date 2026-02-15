@@ -1,37 +1,52 @@
 name: Deploy Backend
 
 on:
+  workflow_call:
+    inputs:
+      environment:
+        description: "Deployment environment"
+        required: true
+        type: string
+      tag:
+        description: "Docker image tag to deploy"
+        required: true
+        type: string
+
   workflow_dispatch:
     inputs:
       environment:
-        description: "Select deployment environment (staging/production)"
+        description: "Select deployment environment"
         required: true
-        default: "staging"
+        type: choice
+        options:
+          - staging
+          - production
+        default: staging
       tag:
-        description: "Docker image tag to deploy (e.g. 20250907-123)"
+        description: "Docker image tag to deploy (e.g. 20260215-42)"
         required: true
+        type: string
 
 permissions:
   contents: read
-  packages: read
+  id-token: write
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment: ${{ github.event.inputs.environment }}
+    environment: ${{ inputs.environment }}
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v3
-
-      - name: Azure Login via Service Principal
-        uses: azure/login@v2
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
         with:
-          auth-type: SERVICE_PRINCIPAL
-          creds: ${{ secrets.AZURE_CREDENTIALS }}
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
 
-      - name: Deploy to Azure Web App
-        uses: azure/webapps-deploy@v2
+      - name: Deploy to Cloud Run
+        uses: google-github-actions/deploy-cloudrun@v2
         with:
-          app-name: ${{ vars.AZURE_WEBAPP_NAME }}
-          images: ${{ vars.IMAGE_NAME }}:${{ github.event.inputs.tag }}
+          service: ${{ vars.CLOUD_RUN_SERVICE }}
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          region: ${{ vars.GCP_REGION }}
+          image: ${{ vars.AR_REPOSITORY }}/eduriam-api:${{ inputs.tag }}
