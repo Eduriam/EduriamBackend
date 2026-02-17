@@ -13,21 +13,23 @@ using Microsoft.Extensions.Options;
 
 namespace Eduriam.Application.Services.Implementations;
 
-public class LearningService(ICourseRepository courseRepository, ILessonRepository lessonRepository, ILessonItemRepository lessonItemRepository,
-    IExerciseRepository exerciseRepository, IUserRepository userRepository, AppDbContenxt dbContext, IMapper mapper,
+public class LearningService(ICourseRepository courseRepository, ILessonRepository lessonRepository,
+    ILessonItemRepository lessonItemRepository, IUserRepository userRepository, AppDbContenxt dbContext, IMapper mapper,
     IOptions<LearningOptions> configuration) : ILearningService
 {
     private readonly LearningOptions _configuration = configuration.Value;
 
     public async Task<IEnumerable<GetExerciseModel>> GetStudySessionAsync(int courseId, SessionFilter filter)
     {
-        var course = await courseRepository.GetByIdAsync(courseId) 
-            ?? throw new InvalidIdException("Course does not exist.");
+        if (await courseRepository.GetByIdAsync(courseId) is not null)
+        {
+            throw new InvalidIdException("Course does not exist.");
+        }
 
         if (!await courseRepository.IsEnrolledAsync(courseId))
             throw new UserNotInCourseException();
 
-        List<GetExerciseModel> exerciseModels = new();
+        List<GetExerciseModel> exerciseModels;
 
         // study specific lesson
         if (filter.LessonId != null)
@@ -74,7 +76,7 @@ public class LearningService(ICourseRepository courseRepository, ILessonReposito
         return exerciseModels;
     }
 
-    private int GetNumberOfExercises(Atom item, bool isNew)
+    private int GetNumberOfExercises(bool isNew)
     {
         var typeStr = isNew ? "_NEW" : "_REVIEW";
 
@@ -93,7 +95,7 @@ public class LearningService(ICourseRepository courseRepository, ILessonReposito
             List<Exercise> exercises = new();
             var progress = await lessonItemRepository.GetUserLessonItemAsync(item.Id);
 
-            var numberOfExercises = GetNumberOfExercises(item, isNew);
+            var numberOfExercises = GetNumberOfExercises(isNew);
 
             var itemTime = exercises.Sum(exercise => exercise.EstimatedTimeMs);
             

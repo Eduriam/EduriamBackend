@@ -9,14 +9,14 @@ namespace Eduriam.Application.Services.Implementations;
 
 public class EmailService : IEmailService
 {
-    private const string _apiKey = "api-key";
+    private const string ApiKey = "api-key";
     private readonly EmailOptions _configuration;
     private readonly FrontendOptions _frontendOptions;
 
     public EmailService(IOptions<EmailOptions> configuration, IOptions<FrontendOptions> frontendOptions)
     {
         _configuration = configuration.Value;
-        brevo_csharp.Client.Configuration.Default.AddApiKey(_apiKey, _configuration.ApiKey);
+        brevo_csharp.Client.Configuration.Default.AddApiKey(ApiKey, _configuration.ApiKey);
         _frontendOptions = frontendOptions.Value;
     }
 

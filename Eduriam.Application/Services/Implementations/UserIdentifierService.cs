@@ -1,4 +1,7 @@
-﻿namespace Eduriam.Application.Services.Implementations;
+﻿using System.Security.Cryptography;
+
+namespace Eduriam.Application.Services.Implementations;
+
 public static class UserIdentifierService
 {
     private const int _identifierLength = 10;
@@ -6,11 +9,6 @@ public static class UserIdentifierService
 
     public static string GenerateRandomIdentifier()
     {
-        var stringChars = new char[_identifierLength];
-
-        for (var i = 0; i < stringChars.Length; i++)
-            stringChars[i] = _allowedCharacters[Random.Shared.Next(_allowedCharacters.Length)];
-
-        return new string(stringChars);
+        return RandomNumberGenerator.GetString(_allowedCharacters, _identifierLength);
     }
 }
