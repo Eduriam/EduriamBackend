@@ -9,7 +9,7 @@ namespace Eduriam.Api.Controllers;
 public class LessonItemController(ILessonItemService lessonItemService) : BaseApiController
 {
     [HttpPut("{lessonItemId}/lessons/{lessonId}"), Authorize(Roles = RoleNames.Admin)]
-    public async Task<ActionResult> AddLessonItem(AddItemModel itemModel, int lessonId, int lessonItemId)
+    public async Task<ActionResult> AddLessonItem(int lessonId, int lessonItemId, [FromBody] AddItemModel itemModel)
     {
         await lessonItemService.AddLessonItemAsync(itemModel, lessonId, lessonItemId);
         return NoContent();

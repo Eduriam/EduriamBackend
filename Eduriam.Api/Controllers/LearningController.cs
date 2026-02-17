@@ -16,7 +16,7 @@ public class LearningController(ILearningService learningService) : BaseApiContr
     }
 
     [HttpPost("study-sessions/courses/{courseId}/results")]
-    public async Task<ActionResult<PostSessionRespModel>> PostStudySessionResults(IEnumerable<ExerciseAnswerModel> exerciseAnswers, int courseId)
+    public async Task<ActionResult<PostSessionRespModel>> PostStudySessionResults(int courseId, IEnumerable<ExerciseAnswerModel> exerciseAnswers)
     {
         return Ok(await learningService.PostStudySessionResultsAsync(exerciseAnswers, courseId));
     }
