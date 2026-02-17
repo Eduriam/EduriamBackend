@@ -49,7 +49,7 @@ public class SubscriptionController(ISubscriptionService subscriptionService, IO
             var stripeEvent = EventUtility.ConstructEvent(json,
                 Request.Headers["Stripe-Signature"], _configuration.WebhookSecret);
 
-            if (stripeEvent.Type == Events.CustomerSubscriptionCreated || stripeEvent.Type == Events.CustomerSubscriptionPaused || stripeEvent.Type == Events.CustomerSubscriptionDeleted || stripeEvent.Type == Events.CustomerSubscriptionResumed)
+            if (stripeEvent.Type == EventTypes.CustomerSubscriptionCreated || stripeEvent.Type == EventTypes.CustomerSubscriptionPaused || stripeEvent.Type == EventTypes.CustomerSubscriptionDeleted || stripeEvent.Type == EventTypes.CustomerSubscriptionResumed)
             {
                 var subscription = stripeEvent.Data.Object as Subscription;
                 if (subscription != null)
@@ -58,10 +58,10 @@ public class SubscriptionController(ISubscriptionService subscriptionService, IO
                 }
 
             }
-            else if (stripeEvent.Type == Events.CustomerSubscriptionUpdated)
+            else if (stripeEvent.Type == EventTypes.CustomerSubscriptionUpdated)
             {
                 var subscription = stripeEvent.Data.Object as Subscription;
-                if (subscription != null && stripeEvent.Data.PreviousAttributes["status"] != "paused")
+                if (subscription != null && stripeEvent.Data.RawJObject["previous_attributes"]?["status"]?.ToString() != "paused")
                 {
                     await subscriptionService.UpdateStatusAsync(subscription);
                 }

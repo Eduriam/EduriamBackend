@@ -27,13 +27,6 @@ public class LessonController(ILessonService lessonService) : BaseApiController
         return Ok(await lessonService.GetLessonAsync(courseId, lessonId));
     }
 
-    [HttpPatch("{lessonId}/in-course/{courseId}/status")]
-    public async Task<ActionResult<GetLessonModel>> ModifyLessonStatus(int courseId, int lessonId, LessonStatusModel lessonStatusModel)
-    {
-        await lessonService.ModifyLessonStatusAsync(courseId, lessonId, lessonStatusModel);
-        return Ok(await lessonService.GetLessonAsync(courseId, lessonId));
-    }
-
     [HttpPut("{lessonId}/in-course/{courseId}/feedback")]
     public async Task<ActionResult<GetLessonModel>> ChangeFeedback(int courseId, int lessonId, LessonFeedbackModel feedbackModel)
     {

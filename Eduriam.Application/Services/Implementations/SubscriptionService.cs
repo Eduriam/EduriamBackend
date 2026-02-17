@@ -95,7 +95,7 @@ public class SubscriptionService(IUserRepository userRepository, UserManager<Use
         return new GetSubscriptionModel 
         { 
             Status = user.Subscription.Status, 
-            CurrentPeriodEnd = subscription.CurrentPeriodEnd 
+            CurrentPeriodEnd = subscription.Items?.Data?.FirstOrDefault()?.CurrentPeriodEnd 
         };
     }
 
@@ -112,7 +112,7 @@ public class SubscriptionService(IUserRepository userRepository, UserManager<Use
         return new GetSubscriptionModel 
         { 
             Status = user.Subscription.Status, 
-            CurrentPeriodEnd = subscription.CurrentPeriodEnd 
+            CurrentPeriodEnd = subscription.Items?.Data?.FirstOrDefault()?.CurrentPeriodEnd 
         };
     }
 
@@ -154,7 +154,7 @@ public class SubscriptionService(IUserRepository userRepository, UserManager<Use
             PaymentSettings = new() { SaveDefaultPaymentMethod = "on_subscription" },
             PaymentBehavior = "default_incomplete"
         };
-        options.AddExpand("latest_invoice.payment_intent");
+        options.AddExpand("latest_invoice.confirmation_secret");
         options.AddExpand("pending_setup_intent");
 
         try
@@ -170,7 +170,7 @@ public class SubscriptionService(IUserRepository userRepository, UserManager<Use
                 : new CreateSubscriptionRespModel
                 {
                     Type = "payment",
-                    ClientSecret = subscription.LatestInvoice.PaymentIntent.ClientSecret,
+                    ClientSecret = subscription.LatestInvoice.ConfirmationSecret.ClientSecret,
                 };
 
             user.Subscription.StripeSubscriptionId = subscription.Id;
@@ -188,7 +188,7 @@ public class SubscriptionService(IUserRepository userRepository, UserManager<Use
     {
         var service = new Stripe.SubscriptionService();
         var options = new SubscriptionGetOptions();
-        options.AddExpand("latest_invoice.payment_intent");
+        options.AddExpand("latest_invoice.confirmation_secret");
         options.AddExpand("pending_setup_intent");
         
         var subscription = service.Get(user.Subscription.StripeSubscriptionId, options)
@@ -215,7 +215,7 @@ public class SubscriptionService(IUserRepository userRepository, UserManager<Use
         {
             BillingCycleAnchor = SubscriptionBillingCycleAnchor.Now,
         };
-        options.AddExpand("latest_invoice.payment_intent");
+        options.AddExpand("latest_invoice.confirmation_secret");
         options.AddExpand("pending_setup_intent");
         
         try
@@ -228,7 +228,7 @@ public class SubscriptionService(IUserRepository userRepository, UserManager<Use
                 resp = new CreateSubscriptionRespModel
                 {
                     Type = "payment",
-                    ClientSecret = subscription.LatestInvoice.PaymentIntent.ClientSecret,
+                    ClientSecret = subscription.LatestInvoice.ConfirmationSecret.ClientSecret,
                 };
             else
                 resp = subscription.PendingSetupIntent != null

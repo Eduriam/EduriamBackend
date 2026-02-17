@@ -13,7 +13,7 @@ using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 
 namespace Eduriam.Api.Extensions;
 
@@ -100,7 +100,10 @@ public static class ServiceCollectionExtensions
 
     private static IServiceCollection AddMapping(this IServiceCollection serviceCollection)
     {
-        serviceCollection.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
+        serviceCollection.AddAutoMapper(cfg =>
+        {
+            cfg.AddMaps(AppDomain.CurrentDomain.GetAssemblies());
+        });
         serviceCollection.AddSingleton<UserMapper>();
         return serviceCollection;
     }
@@ -117,18 +120,11 @@ public static class ServiceCollectionExtensions
                    BearerFormat = "JWT",
                    Scheme = "Bearer"
                });
-               option.AddSecurityRequirement(new OpenApiSecurityRequirement()
+               option.AddSecurityRequirement(_ => new OpenApiSecurityRequirement
                {
                    {
-                       new OpenApiSecurityScheme
-                       {
-                            Reference = new OpenApiReference
-                            {
-                                Type = ReferenceType.SecurityScheme,
-                                Id = "Bearer"
-                            }
-                       },
-                       Array.Empty<string>()
+                       new OpenApiSecuritySchemeReference("Bearer"),
+                       new List<string>()
                    }
                });
            });
