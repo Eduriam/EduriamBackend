@@ -4,11 +4,11 @@ namespace Eduriam.Application.Services.Implementations;
 
 public static class UserIdentifierService
 {
-    private const int _identifierLength = 10;
-    private const string _allowedCharacters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+    private const int IdentifierLength = 10;
+    private const string AllowedCharacters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 
     public static string GenerateRandomIdentifier()
     {
-        return RandomNumberGenerator.GetString(_allowedCharacters, _identifierLength);
+        return RandomNumberGenerator.GetString(AllowedCharacters, IdentifierLength);
     }
 }
