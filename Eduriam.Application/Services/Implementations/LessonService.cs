@@ -1,22 +1,16 @@
 ﻿using AutoMapper;
 using Eduriam.Application.Models.Lessons;
-using Eduriam.Application.Options;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
-using Eduriam.Data.Enums;
 using Eduriam.Data.Exceptions;
 using Eduriam.Data.Filters;
-using Eduriam.Data.Identity;
 using Eduriam.Data.Repositories.Contracts;
-using Microsoft.Extensions.Options;
 
 namespace Eduriam.Application.Services.Implementations;
 
-public class LessonService(ILessonRepository lessonRepository, ICourseRepository courseRepository, ILessonItemRepository lessonItemRepository,
-    AppDbContenxt dbContext, IMapper mapper, IOptions<LearningOptions> configuration,
-    IRoleGuard roleGuard) : ILessonService
+public class LessonService(ILessonRepository lessonRepository, ICourseRepository courseRepository,
+    AppDbContenxt dbContext, IMapper mapper) : ILessonService
 {
-    private readonly LearningOptions _configuration = configuration.Value;
 
     public async Task<CreateLessonRespModel> CreateBuiltinLessonAsync(CreateBuiltinLessonModel builtinLessonModel, int courseId)
     {
@@ -70,33 +64,6 @@ public class LessonService(ILessonRepository lessonRepository, ICourseRepository
                 feedback.Text = feedbackModel.Text;
         }
 
-        await dbContext.SaveChangesAsync();
-    }
-
-    public async Task ModifyLessonStatusAsync(int courseId, int lessonId, LessonStatusModel lessonStatusModel)
-    {
-        var lesson = await lessonRepository.GetWithItemsAsync(lessonId);
-        
-        if (lesson?.CourseId != courseId)
-            throw new InvalidIdException("No such lesson in this course.");
-        
-        if (lessonStatusModel.MarkAsLearned == true)
-        {
-            foreach (var item in lesson.LessonAtoms)
-            {
-                var userLessonItem = await lessonItemRepository.GetUserLessonItemAsync(item.Id);
-
-                userLessonItem.Easiness = _configuration.BoostEasiness;
-                userLessonItem.Interval = _configuration.BoostInterval;
-                userLessonItem.Repetitions = _configuration.BoostRepetitions;
-                userLessonItem.DateToReview = DateTime.Today.AddDays(userLessonItem.Interval);
-                userLessonItem.ItemState = LessonItemState.Review;
-            }
-            
-            var userLesson = await lessonRepository.GetUserLessonAsync(lessonId);
-            userLesson.IsCompleted = true;
-        }
-        
         await dbContext.SaveChangesAsync();
     }
 

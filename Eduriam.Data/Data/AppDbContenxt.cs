@@ -13,7 +13,7 @@ public class AppDbContenxt(DbContextOptions<AppDbContenxt> options) : IdentityDb
         
         builder.ApplyConfigurationsFromAssembly(typeof(AppDbContenxt).Assembly);
         
-        DataSeeder.SeedData(builder);
+        builder.Seed();
     }
 
     public DbSet<UserFollow> Following { get; set; }

@@ -1,6 +1,6 @@
 ﻿namespace Eduriam.Application.Services.Implementations;
 
-static internal class SM2
+internal static class SM2
 {
     public static double ComputeEF(double oldEF, int responseQuality)
     {

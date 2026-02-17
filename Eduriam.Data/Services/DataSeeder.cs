@@ -3,13 +3,14 @@ using Eduriam.Data.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace Eduriam.Data.Services;
-static internal class DataSeeder
+internal static class DataSeeder
 {
-    public static void SeedData(ModelBuilder builder)
-        => SeedRoles(builder);
+    public static ModelBuilder Seed(this ModelBuilder builder)
+        => builder.SeedRoles();
 
-    private static void SeedRoles(ModelBuilder builder)
-        => builder.Entity<Role>()
+    private static ModelBuilder SeedRoles(this ModelBuilder builder)
+    {
+        builder.Entity<Role>()
             .HasData(
                 new Role
                 {
@@ -30,4 +31,6 @@ static internal class DataSeeder
                     NormalizedName = RoleNames.Admin.ToUpper()
                 }
             );
+        return builder;
+    }
 }
