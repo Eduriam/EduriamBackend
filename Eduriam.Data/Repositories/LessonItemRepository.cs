@@ -7,18 +7,18 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Eduriam.Data.Repositories;
 
-public class LessonItemRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) : RepositoryBase<Atom>(dataContext), ILessonItemRepository
+public class LessonItemRepository(AppDbContext dataContext, IRoleGuard roleGuard) : RepositoryBase<Atom>(dataContext), ILessonItemRepository
 {
     public void AddItem(Atom item)
-        => _dbContext.Set<Atom>()
+        => _dbContext.Atoms
             .Add(item);
 
     public async Task<IEnumerable<Atom>> GetNewInLessonOrderedAsync(int lessonId)
     {
-        var lesson = await _dbContext.Set<Lesson>()
+        var lesson = await _dbContext.Lessons
             .FirstOrDefaultAsync(l => l.Id == lessonId) ?? throw new InvalidIdException("Lesson does not exist.");
 
-        var items = await _dbContext.Set<Atom>()
+        var items = await _dbContext.Atoms
             .Distinct()
             .ToListAsync();
 
@@ -26,7 +26,7 @@ public class LessonItemRepository(AppDbContenxt dataContext, IRoleGuard roleGuar
 
         foreach (var item in items)
         {
-            res.Add(await _dbContext.Set<Atom>()
+            res.Add(await _dbContext.Atoms
                 .FirstAsync(li => li.Id == item.Id));
         }
 
@@ -36,7 +36,7 @@ public class LessonItemRepository(AppDbContenxt dataContext, IRoleGuard roleGuar
 
     public async Task<IEnumerable<Atom>> GetOverdueToReviewInCourseOrderedAsync(int courseId)
     {
-        //var course = _dbContext.Set<Course>()
+        //var course = _dbContext.Courses
         //    .Include(c => c.Lessons)
         //    .ThenInclude(li => li.UserLessonItems)
         //    .Where(c => c.Id == courseId);
@@ -54,7 +54,7 @@ public class LessonItemRepository(AppDbContenxt dataContext, IRoleGuard roleGuar
         //List<Atom> res = new();
         //foreach (var item in items)
         //{
-        //    res.Add(await _dbContext.Set<Atom>()
+        //    res.Add(await _dbContext.Atoms
         //        .Include(li => li.Lessons)
         //        .FirstAsync(li => li.Id == item.Id));
         //}
@@ -66,11 +66,11 @@ public class LessonItemRepository(AppDbContenxt dataContext, IRoleGuard roleGuar
 
     public async Task<IEnumerable<Atom>> GetToReviewInLessonOrderedAsync(int lessonId)
     {
-        //var lesson = await _dbContext.Set<Lesson>()
+        //var lesson = await _dbContext.Lessons
         //    .FirstOrDefaultAsync(l => l.Id == lessonId)
         //        ?? throw new InvalidIdException("Lesson does not exist.");
 
-        //var items = await _dbContext.Set<UserAtomProgress>()
+        //var items = await _dbContext.UserAtomProgress
         //    .Include(ul => ul.Atom)
         //    .Where(ul => ul.UserId == roleGuard.User.Id && ul.ItemState == LessonItemState.Review)
         //    .Select(ul => ul.Ato)
@@ -81,7 +81,7 @@ public class LessonItemRepository(AppDbContenxt dataContext, IRoleGuard roleGuar
         //List<Atom> res = new();
         //foreach (var item in items)
         //{
-        //    res.Add(await _dbContext.Set<Atom>()
+        //    res.Add(await _dbContext.Atoms
         //        .FirstAsync(li => li.Id == item.Id));
         //}
 
@@ -92,12 +92,12 @@ public class LessonItemRepository(AppDbContenxt dataContext, IRoleGuard roleGuar
     }
 
     public async Task<UserAtomProgress> GetUserLessonItemAsync(int itemId)
-        => await _dbContext.Set<UserAtomProgress>()
+        => await _dbContext.UserAtomProgress
             .FirstOrDefaultAsync(ul => ul.UserId == roleGuard.User.Id && ul.AtomId == itemId)
                 ?? throw new InvalidIdException("Lesson item does not exist.");
 
     private async Task<DateTime?> GetDateToReviewAsync(int lessonItemId)
-        => (await _dbContext.Set<UserAtomProgress>()
+        => (await _dbContext.UserAtomProgress
             .FirstOrDefaultAsync(ul => ul.UserId == roleGuard.User.Id && ul.AtomId == lessonItemId))?
             .DateToReview;
 }

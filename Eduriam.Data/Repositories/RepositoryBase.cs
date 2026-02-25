@@ -8,9 +8,9 @@ namespace Eduriam.Data.Repositories;
 
 public class RepositoryBase<TEntity> : IRepositoryBase<TEntity> where TEntity : EntityBase
 {
-    readonly protected AppDbContenxt _dbContext;
+    readonly protected AppDbContext _dbContext;
 
-    public RepositoryBase(AppDbContenxt dataContext)
+    public RepositoryBase(AppDbContext dataContext)
     {
         _dbContext = dataContext;
     }

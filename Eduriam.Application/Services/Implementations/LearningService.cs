@@ -14,7 +14,7 @@ using Microsoft.Extensions.Options;
 namespace Eduriam.Application.Services.Implementations;
 
 public class LearningService(ICourseRepository courseRepository, ILessonRepository lessonRepository,
-    ILessonItemRepository lessonItemRepository, IUserRepository userRepository, AppDbContenxt dbContext, IMapper mapper,
+    ILessonItemRepository lessonItemRepository, IUserRepository userRepository, AppDbContext dbContext, IMapper mapper,
     IOptions<LearningOptions> configuration) : ILearningService
 {
     private readonly LearningOptions _configuration = configuration.Value;

@@ -12,7 +12,7 @@ using Eduriam.Data.Enums;
 
 namespace Eduriam.Application.Services.Implementations;
 
-public class SubscriptionService(IUserRepository userRepository, UserManager<User> userManager, AppDbContenxt dbContext, 
+public class SubscriptionService(IUserRepository userRepository, UserManager<User> userManager, AppDbContext dbContext, 
      IOptions<SubscriptionOptions> configuration) : ISubscriptionService
 {
     private readonly SubscriptionOptions _configuration = configuration.Value;

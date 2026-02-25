@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace Eduriam.Data.Migrations
 {
-    [DbContext(typeof(AppDbContenxt))]
+    [DbContext(typeof(AppDbContext))]
     [Migration("20251019102537_Init")]
     partial class Init
     {

@@ -14,7 +14,7 @@ using Eduriam.Application.Mappers;
 
 namespace Eduriam.Application.Services.Implementations;
 
-public class UserAuthService(UserMapper userMapper, IUserRepository userRepository, UserManager<User> userManager, AppDbContenxt dbContext,
+public class UserAuthService(UserMapper userMapper, IUserRepository userRepository, UserManager<User> userManager, AppDbContext dbContext,
     IJwtService jwtService, IEmailService emailService, IOptions<SecurityOptions> configuration) : IUserAuthService
 {
     private readonly SecurityOptions _configuration = configuration.Value;

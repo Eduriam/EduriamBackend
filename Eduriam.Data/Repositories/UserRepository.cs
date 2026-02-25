@@ -8,28 +8,28 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Eduriam.Data.Repositories;
 
-public class UserRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) : IUserRepository
+public class UserRepository(AppDbContext dataContext, IRoleGuard roleGuard) : IUserRepository
 {
     public User GetCurrentUser() => roleGuard.User;
 
     public async Task<User?> GetCurrentUserWithCourseAsync()
-        => await dataContext.Set<User>()
+        => await dataContext.Users
             .Include(u => u.SelectedCourse)
             .FirstOrDefaultAsync(e => e.Id == roleGuard.User.Id);
 
     public async Task<User?> GetCurrentUserWithSubscriptionAsync()
-        => await dataContext.Set<User>()
+        => await dataContext.Users
             .Include(u => u.Subscription)
             .FirstOrDefaultAsync(e => e.Id == roleGuard.User.Id);
 
     public async Task<User> GetUserByStripeSubscriptionIdAsync(string subscriptionId)
-        => await dataContext.Set<User>()
+        => await dataContext.Users
             .Include(u => u.Subscription)
             .FirstOrDefaultAsync(u => u.Subscription != null && u.Subscription.StripeSubscriptionId == subscriptionId)
                 ?? throw new SubscriptionErrorException("Unknown subscription ID.");
 
     public async Task<User?> GetUserWithCourseAsync(int userId)
-        => await dataContext.Set<User>()
+        => await dataContext.Users
             .Include(u => u.SelectedCourse)
             .FirstOrDefaultAsync(e => e.Id == userId)
                 ?? throw new InvalidIdException("User does not exist.");
@@ -39,7 +39,7 @@ public class UserRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) : I
         if (userId == roleGuard.User.Id)
             throw new InvalidIdException("You cannot follow yourself.");
 
-        var userToFollow = await dataContext.Set<User>()
+        var userToFollow = await dataContext.Users
             .Include(u => u.Followers)
             .FirstOrDefaultAsync(e => e.Id == userId)
                 ?? throw new InvalidIdException("User does not exist.");
@@ -49,7 +49,7 @@ public class UserRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) : I
 
     public async Task UnfollowAsync(int userId)
     {
-        var userToUnfollow = await dataContext.Set<User>()
+        var userToUnfollow = await dataContext.Users
             .Include(u => u.Followers)
             .FirstOrDefaultAsync(e => e.Id == userId)
                 ?? throw new InvalidIdException("User does not exist.");
@@ -59,7 +59,7 @@ public class UserRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) : I
 
     public async Task<IEnumerable<User>> GetFollowingAsync(int userId)
     {
-        var user = await dataContext.Set<User>()
+        var user = await dataContext.Users
             .Include(u => u.Following)
             .FirstOrDefaultAsync(e => e.Id == userId)
                 ?? throw new InvalidIdException("User does not exist.");
@@ -69,7 +69,7 @@ public class UserRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) : I
 
     public async Task<bool> IsFollowedAsync(int userId)
     {
-        var user = await dataContext.Set<User>()
+        var user = await dataContext.Users
             .Include(u => u.Followers)
             .FirstOrDefaultAsync(e => e.Id == userId)
             ?? throw new InvalidIdException("User does not exist.");
@@ -79,7 +79,7 @@ public class UserRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) : I
 
     public async Task<IEnumerable<User>> GetFollowersAsync(int userId)
     {
-        var user = await dataContext.Set<User>()
+        var user = await dataContext.Users
             .Include(u => u.Followers)
             .FirstOrDefaultAsync(e => e.Id == userId)
                 ?? throw new InvalidIdException("User does not exist.");
@@ -88,7 +88,7 @@ public class UserRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) : I
     }
 
     public async Task<IEnumerable<User>> GetUsersAsync(UserFilter filter)
-        => await dataContext.Set<User>()
+        => await dataContext.Users
             .Where(u => filter.SearchName == null
                 || (u.Identifier != null && u.Identifier.Contains(filter.SearchName))
                 || (u.UserName != null && u.UserName.StartsWith(filter.SearchName)))
@@ -97,22 +97,22 @@ public class UserRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) : I
     public async Task<User?> GetUserWithStatsAsync(int userId)
     {
         var weekAgo = DateTime.Today.AddDays(-7);
-        return await dataContext.Set<User>()
+        return await dataContext.Users
             .Include(u => u.LearningStats.Where(ls => ls.Date > weekAgo))
             .FirstOrDefaultAsync(e => e.Id == userId);
     }
 
     public async Task<User?> GetUserByRefreshTokenHashAsync(string refreshToken)
-        => await dataContext.Set<User>()
+        => await dataContext.Users
             .FirstOrDefaultAsync(e => e.RefreshToken == refreshToken);
 
     public async Task<User?> GetUserPublicDataAsync(int userId)
-        => await dataContext.Set<User>()
+        => await dataContext.Users
             .FirstOrDefaultAsync(e => e.Id == userId);
 
     public async Task<int> GetUserFollowersCountAsync(int userId)
     {
-        var user = await dataContext.Set<User>()
+        var user = await dataContext.Users
             .Include(u => u.Followers)
             .FirstOrDefaultAsync(e => e.Id == userId);
             
@@ -121,7 +121,7 @@ public class UserRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) : I
 
     public async Task<int> GetUserFollowingCountAsync(int userId)
     {
-        var user = await dataContext.Set<User>()
+        var user = await dataContext.Users
             .Include(u => u.Following)
             .FirstOrDefaultAsync(e => e.Id == userId);
             

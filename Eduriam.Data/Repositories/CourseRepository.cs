@@ -10,10 +10,10 @@ using Microsoft.EntityFrameworkCore;
 namespace Eduriam.Data.Repositories;
 
 
-public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) : RepositoryBase<Course>(dataContext), ICourseRepository
+public class CourseRepository(AppDbContext dataContext, IRoleGuard roleGuard) : RepositoryBase<Course>(dataContext), ICourseRepository
 {
     private async Task<Course?> GetWithUsersAsync(int courseId)
-        => await _dbContext.Set<Course>()
+        => await _dbContext.Courses
             .FirstOrDefaultAsync(e => e.Id == courseId);
 
     public async Task<IEnumerable<Course>> FindByFilterAsync(CourseFilter filter)
@@ -40,7 +40,7 @@ public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
         var userId = roleGuard.User.Id;
         var userCourse = await GetUserCourseAsync(courseId);
 
-        var lessons = await _dbContext.Set<Lesson>()
+        var lessons = await _dbContext.Lessons
             .Where(l => l.CourseId == courseId)
             .OrderBy(l => l.Order)
             .ToListAsync();
@@ -53,7 +53,7 @@ public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
         }
         lessons = lessons.Skip(startPosition).ToList();
 
-        var visibleUnlearnedLessons = await _dbContext.Set<UserLesson>()
+        var visibleUnlearnedLessons = await _dbContext.UserLessons
             .Where(ul => ul.UserId == userId && !ul.IsCompleted)
             .Select(ul => ul.Lesson)
             .Where(l => l.CourseId == courseId)
@@ -73,7 +73,7 @@ public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
 
     public async Task<UserCourse> GetUserCourseAsync(int courseId)
     {
-        var userCourse = await _dbContext.Set<UserCourse>().Include(uc => uc.SelectedLesson)
+        var userCourse = await _dbContext.UserCourses.Include(uc => uc.SelectedLesson)
             .FirstOrDefaultAsync(e => e.CourseId == courseId && e.UserId == roleGuard.User.Id)
                 ?? throw new InvalidIdException("Course does not exist.");
 
@@ -84,7 +84,7 @@ public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
     {
         var course = await GetByIdAsync(courseId) ?? throw new InvalidIdException("Course does not exist.");
         
-        var user = await _dbContext.Set<User>().Include(u => u.SelectedCourse)
+        var user = await _dbContext.Users.Include(u => u.SelectedCourse)
             .FirstAsync(u => u.Id == roleGuard.User.Id);
 
         user.SelectedCourse = course;
@@ -92,18 +92,18 @@ public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
 
     public async Task InitLessonsInCourseAsync(int courseId)
     {
-        var lessons = await _dbContext.Set<Lesson>()
+        var lessons = await _dbContext.Lessons
             .Where(l => l.CourseId == courseId)
             .ToListAsync();
         var userId = roleGuard.User.Id;
         
         foreach (var lesson in lessons)
         {
-            var userLesson = await _dbContext.Set<UserLesson>()
+            var userLesson = await _dbContext.UserLessons
                 .FirstOrDefaultAsync(ul => ul.LessonId == lesson.Id && ul.UserId == userId);
             if (userLesson is null)
             {
-                _dbContext.Set<UserLesson>().Add(new UserLesson 
+                _dbContext.UserLessons.Add(new UserLesson 
                 { 
                     LessonId = lesson.Id, 
                     UserId = userId,
@@ -115,18 +115,18 @@ public class CourseRepository(AppDbContenxt dataContext, IRoleGuard roleGuard) :
 
     public async Task InitLessonItemsInCourseAsync(int courseId)
     {
-        var lessonItemIds = await _dbContext.Set<Atom>()
+        var lessonItemIds = await _dbContext.Atoms
             .Select(li => li.Id)
             .ToListAsync();
         var userId = roleGuard.User.Id;
 
         foreach (var itemId in lessonItemIds)
         {
-            var userLessonItem = await _dbContext.Set<UserAtomProgress>()
+            var userLessonItem = await _dbContext.UserAtomProgress
                 .FirstOrDefaultAsync(uli => uli.AtomId == itemId && uli.UserId == userId);
             if (userLessonItem == null)
             {
-                _dbContext.Set<UserAtomProgress>().Add(new UserAtomProgress
+                _dbContext.UserAtomProgress.Add(new UserAtomProgress
                 {
                     AtomId = itemId,
                     UserId = userId,

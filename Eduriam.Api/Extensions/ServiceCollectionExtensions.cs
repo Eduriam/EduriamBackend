@@ -39,7 +39,7 @@ public static class ServiceCollectionExtensions
             .AddExceptionHandlers();
 
     private static IServiceCollection AddDatabase(this IServiceCollection serviceCollection, IConfiguration configuration)
-        => serviceCollection.AddDbContext<AppDbContenxt>(o => o.UseSqlServer(configuration.GetConnectionString("Default")));
+        => serviceCollection.AddDbContext<AppDbContext>(o => o.UseSqlServer(configuration.GetConnectionString("Default")));
 
     private static IServiceCollection AddIdentityServices(this IServiceCollection serviceCollection)
     {
@@ -53,7 +53,7 @@ public static class ServiceCollectionExtensions
             options.Password.RequireUppercase = true;
             options.Password.RequireLowercase = true;
         })
-        .AddEntityFrameworkStores<AppDbContenxt>()
+        .AddEntityFrameworkStores<AppDbContext>()
         .AddDefaultTokenProviders();
 
         return serviceCollection;

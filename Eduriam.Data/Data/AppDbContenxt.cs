@@ -5,13 +5,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Eduriam.Data.Data;
 
-public class AppDbContenxt(DbContextOptions<AppDbContenxt> options) : IdentityDbContext<User, Role, int>(options)
+public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbContext<User, Role, int>(options)
 {
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
         
-        builder.ApplyConfigurationsFromAssembly(typeof(AppDbContenxt).Assembly);
+        builder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
         
         builder.Seed();
     }
@@ -21,8 +21,8 @@ public class AppDbContenxt(DbContextOptions<AppDbContenxt> options) : IdentityDb
     public DbSet<UserCourse> UserCourses { get; set; }
     public DbSet<Lesson> Lessons { get; set; }
     public DbSet<UserLesson> UserLessons { get; set; }
-    public DbSet<Atom> LessonItems { get; set; }
+    public DbSet<Atom> Atoms { get; set; }
     public DbSet<LessonAtoms> LessonItemsLessons { get; set; }
-    public DbSet<UserAtomProgress> UserLessonItems { get; set; }
+    public DbSet<UserAtomProgress> UserAtomProgress { get; set; }
     public DbSet<Exercise> Exercises { get; set; }
 }

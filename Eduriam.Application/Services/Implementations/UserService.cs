@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace Eduriam.Application.Services.Implementations;
 
-public class UserService(IUserRepository userRepository, UserManager<User> userManager, AppDbContenxt dbContext, IMapper mapper) : IUserService
+public class UserService(IUserRepository userRepository, UserManager<User> userManager, AppDbContext dbContext, IMapper mapper) : IUserService
 {
     public async Task FollowUserAsync(int userId)
     {

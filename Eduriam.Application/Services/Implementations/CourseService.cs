@@ -7,7 +7,7 @@ using Eduriam.Data.Repositories.Contracts;
 
 namespace Eduriam.Application.Services.Implementations;
 
-public class CourseService(ICourseRepository courseRepository, AppDbContenxt dbContext, IMapper mapper) : ICourseService
+public class CourseService(ICourseRepository courseRepository, AppDbContext dbContext, IMapper mapper) : ICourseService
 {
     public async Task CreateCourseAsync(Course createCourse)
     {

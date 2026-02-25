@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace Eduriam.Data.Migrations
 {
-    [DbContext(typeof(AppDbContenxt))]
+    [DbContext(typeof(AppDbContext))]
     partial class AppDbContenxtModelSnapshot : ModelSnapshot
     {
         protected override void BuildModel(ModelBuilder modelBuilder)

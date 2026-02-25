@@ -7,7 +7,7 @@ using Eduriam.Data.Repositories.Contracts;
 
 namespace Eduriam.Application.Services.Implementations;
 
-public class ExerciseService(IExerciseRepository exerciseRepository, ILessonItemRepository lessonItemRepository, AppDbContenxt dbContext,
+public class ExerciseService(IExerciseRepository exerciseRepository, ILessonItemRepository lessonItemRepository, AppDbContext dbContext,
     IMapper mapper) : IExerciseService
 {
     public async Task<Exercise> CreateExerciseAsync(CreateExerciseModel exerciseModel, int lessonItemId)

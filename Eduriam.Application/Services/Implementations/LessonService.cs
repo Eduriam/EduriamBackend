@@ -9,7 +9,7 @@ using Eduriam.Data.Repositories.Contracts;
 namespace Eduriam.Application.Services.Implementations;
 
 public class LessonService(ILessonRepository lessonRepository, ICourseRepository courseRepository,
-    AppDbContenxt dbContext, IMapper mapper) : ILessonService
+    AppDbContext dbContext, IMapper mapper) : ILessonService
 {
 
     public async Task<CreateLessonRespModel> CreateBuiltinLessonAsync(CreateBuiltinLessonModel builtinLessonModel, int courseId)
