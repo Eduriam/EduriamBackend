@@ -10,5 +10,6 @@ public static class ServiceCollectionExtensions
             .AddScoped<ICourseRepository, CourseRepository>()
             .AddScoped<ILessonItemRepository, LessonItemRepository>()
             .AddScoped<ILessonRepository, LessonRepository>()
-            .AddScoped<IExerciseRepository, ExerciseRepository>();
+            .AddScoped<IExerciseRepository, ExerciseRepository>()
+            .AddScoped<ICmsClientRepository, CmsClientRepository>();
 }

@@ -22,4 +22,29 @@ public class ExerciseService(IExerciseRepository exerciseRepository, ILessonItem
 
         return exercise;
     }
+
+    public async Task<Exercise> GetExerciseByIdAsync(int exerciseId)
+    {
+        return await exerciseRepository.GetByIdAsync(exerciseId)
+            ?? throw new InvalidIdException("Exercise does not exist.");
+    }
+
+    public async Task UpdateExerciseAsync(int exerciseId, Exercise updateModel)
+    {
+        var exercise = await exerciseRepository.GetByIdAsync(exerciseId)
+            ?? throw new InvalidIdException("Exercise does not exist.");
+
+        exercise.EstimatedTimeMs = updateModel.EstimatedTimeMs;
+
+        await dbContext.SaveChangesAsync();
+    }
+
+    public async Task DeleteExerciseAsync(int exerciseId)
+    {
+        var exercise = await exerciseRepository.GetByIdAsync(exerciseId)
+            ?? throw new InvalidIdException("Exercise does not exist.");
+
+        exerciseRepository.Remove(exercise);
+        await dbContext.SaveChangesAsync();
+    }
 }

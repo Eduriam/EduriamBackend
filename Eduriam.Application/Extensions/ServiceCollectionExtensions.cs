@@ -11,8 +11,10 @@ public static class ServiceCollectionExtensions
             .AddScoped<ICourseService, CourseService>()
             .AddScoped<ILessonService, LessonService>()
             .AddScoped<IExerciseService, ExerciseService>()
+            .AddScoped<ILessonItemService, LessonItemService>()
             .AddScoped<ILearningService, LearningService>()
             .AddScoped<ISubscriptionService, SubscriptionService>()
             .AddScoped<IJwtService, JwtService>()
-            .AddScoped<IEmailService, EmailService>();
+            .AddScoped<IEmailService, EmailService>()
+            .AddScoped<ICmsAuthService, CmsAuthService>();
 }

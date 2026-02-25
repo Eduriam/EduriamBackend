@@ -26,7 +26,11 @@ app.UseExceptionHandler();
 app.UseStatusCodePages();
 
 app.UseSwagger();
-app.UseSwaggerUI();
+app.UseSwaggerUI(c =>
+{
+    c.SwaggerEndpoint("/swagger/v1/swagger.json", "Eduriam API");
+    c.SwaggerEndpoint("/swagger/cms/swagger.json", "Eduriam CMS API");
+});
 
 if (app.Environment.IsProduction())
 {

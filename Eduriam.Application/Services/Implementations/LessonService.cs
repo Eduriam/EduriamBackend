@@ -86,4 +86,33 @@ public class LessonService(ILessonRepository lessonRepository, ICourseRepository
         
         return lessonModel;
     }
+
+    public async Task<Lesson> GetLessonByIdAsync(int lessonId)
+    {
+        return await lessonRepository.GetByIdAsync(lessonId)
+            ?? throw new InvalidIdException("Lesson does not exist.");
+    }
+
+    public async Task UpdateLessonAsync(int lessonId, Lesson updateModel)
+    {
+        var lesson = await lessonRepository.GetByIdAsync(lessonId)
+            ?? throw new InvalidIdException("Lesson does not exist.");
+
+        lesson.Name = updateModel.Name;
+        lesson.Description = updateModel.Description;
+        lesson.BackgroundImageUrl = updateModel.BackgroundImageUrl;
+        lesson.Icon = updateModel.Icon;
+        lesson.Order = updateModel.Order;
+
+        await dbContext.SaveChangesAsync();
+    }
+
+    public async Task DeleteLessonAsync(int lessonId)
+    {
+        var lesson = await lessonRepository.GetByIdAsync(lessonId)
+            ?? throw new InvalidIdException("Lesson does not exist.");
+
+        lessonRepository.Remove(lesson);
+        await dbContext.SaveChangesAsync();
+    }
 }

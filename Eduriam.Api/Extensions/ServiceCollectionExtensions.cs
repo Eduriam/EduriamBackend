@@ -4,6 +4,10 @@ using Eduriam.Api.Middlewares;
 using Eduriam.Application.Extensions;
 using Eduriam.Application.Mappers;
 using Eduriam.Application.Options;
+using Eduriam.Application.Services;
+using Eduriam.Application.Services.Implementations;
+using Eduriam.Data.Repositories;
+using Eduriam.Data.Repositories.Contracts;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Extensions;
@@ -63,6 +67,12 @@ public static class ServiceCollectionExtensions
     {
         serviceCollection.Configure<DataProtectionTokenProviderOptions>(opts => opts.TokenLifespan = TimeSpan.FromHours(10));
 
+        var securitySection = configuration.GetSection(SecurityOptions.SectionName);
+        var securityOptions = securitySection.Get<SecurityOptions>()!;
+
+        var cmsApiSection = configuration.GetSection(CmsApiOptions.SectionName);
+        var cmsApiOptions = cmsApiSection.Get<CmsApiOptions>()!;
+
         serviceCollection.AddAuthentication(cfg =>
         {
             cfg.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -70,9 +80,6 @@ public static class ServiceCollectionExtensions
         })
         .AddJwtBearer(options =>
         {
-            var securitySection = configuration.GetSection(SecurityOptions.SectionName);
-            var securityOptions = securitySection.Get<SecurityOptions>()!;
-            
             options.TokenValidationParameters = new TokenValidationParameters()
             {
                 ValidateIssuer = true,
@@ -83,6 +90,21 @@ public static class ServiceCollectionExtensions
                 ValidIssuer = securityOptions.Issuer,
                 IssuerSigningKey = new SymmetricSecurityKey(
                     Encoding.UTF8.GetBytes(securityOptions.Key)
+                )
+            };
+        })
+        .AddJwtBearer("CmsBearer", options =>
+        {
+            options.TokenValidationParameters = new TokenValidationParameters()
+            {
+                ValidateIssuer = true,
+                ValidateAudience = true,
+                ValidateLifetime = true,
+                ValidateIssuerSigningKey = true,
+                ValidAudience = cmsApiOptions.Audience,
+                ValidIssuer = cmsApiOptions.Issuer,
+                IssuerSigningKey = new SymmetricSecurityKey(
+                    Encoding.UTF8.GetBytes(cmsApiOptions.Key)
                 )
             };
         });
@@ -96,7 +118,8 @@ public static class ServiceCollectionExtensions
             .Configure<SecurityOptions>(configuration.GetSection(SecurityOptions.SectionName))
             .Configure<SubscriptionOptions>(configuration.GetSection(SubscriptionOptions.SectionName))
             .Configure<SwaggerOptions>(configuration.GetSection(SwaggerOptions.SectionName))
-            .Configure<FrontendOptions>(configuration.GetSection(FrontendOptions.SectionName));
+            .Configure<FrontendOptions>(configuration.GetSection(FrontendOptions.SectionName))
+            .Configure<CmsApiOptions>(configuration.GetSection(CmsApiOptions.SectionName));
 
     private static IServiceCollection AddMapping(this IServiceCollection serviceCollection)
     {
@@ -111,6 +134,15 @@ public static class ServiceCollectionExtensions
     private static IServiceCollection AddSwagger(this IServiceCollection serviceCollection)
         => serviceCollection.AddSwaggerGen(option =>
            {
+               option.SwaggerDoc("v1", new OpenApiInfo { Title = "Eduriam API", Version = "v1" });
+               option.SwaggerDoc("cms", new OpenApiInfo { Title = "Eduriam CMS API", Version = "v1" });
+
+               option.DocInclusionPredicate((docName, apiDesc) =>
+               {
+                   var groupName = apiDesc.GroupName ?? "v1";
+                   return groupName == docName;
+               });
+
                option.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
                {
                    In = ParameterLocation.Header,
