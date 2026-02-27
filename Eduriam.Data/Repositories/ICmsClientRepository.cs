@@ -1,6 +1,6 @@
 using Eduriam.Data.Entities;
 
-namespace Eduriam.Data.Repositories.Contracts;
+namespace Eduriam.Data.Repositories;
 
 public interface ICmsClientRepository : IRepositoryBase<CmsClient>
 {

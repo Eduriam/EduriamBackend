@@ -1,5 +1,5 @@
 ﻿using Eduriam.Data.Repositories;
-using Eduriam.Data.Repositories.Contracts;
+using Eduriam.Data.Repositories.Implementations;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Eduriam.Data.Extensions;

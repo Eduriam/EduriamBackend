@@ -1,10 +1,9 @@
-﻿using System.Linq.Expressions;
+using System.Linq.Expressions;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
-using Eduriam.Data.Repositories.Contracts;
 using Microsoft.EntityFrameworkCore;
 
-namespace Eduriam.Data.Repositories;
+namespace Eduriam.Data.Repositories.Implementations;
 
 public class RepositoryBase<TEntity> : IRepositoryBase<TEntity> where TEntity : EntityBase
 {
@@ -36,4 +35,3 @@ public class RepositoryBase<TEntity> : IRepositoryBase<TEntity> where TEntity : 
     public void RemoveRange(IEnumerable<TEntity> entities)
         => _dbContext.Set<TEntity>().RemoveRange(entities);
 }
-

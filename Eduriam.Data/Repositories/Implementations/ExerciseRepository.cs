@@ -1,8 +1,7 @@
-﻿using Eduriam.Data.Data;
+using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
-using Eduriam.Data.Repositories.Contracts;
 
-namespace Eduriam.Data.Repositories;
+namespace Eduriam.Data.Repositories.Implementations;
 
 public class ExerciseRepository(AppDbContext dataContext) : RepositoryBase<Exercise>(dataContext), IExerciseRepository
 {

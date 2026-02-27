@@ -3,7 +3,7 @@ using Stripe;
 using Eduriam.Data.Entities;
 using Eduriam.Application.Models.Subscriptions;
 using Eduriam.Data.Exceptions;
-using Eduriam.Data.Repositories.Contracts;
+using Eduriam.Data.Repositories;
 using Eduriam.Application.Options;
 using Eduriam.Data.Data;
 using Microsoft.AspNetCore.Identity;

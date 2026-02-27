@@ -3,7 +3,7 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using Eduriam.Application.Options;
-using Eduriam.Data.Repositories.Contracts;
+using Eduriam.Data.Repositories;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 

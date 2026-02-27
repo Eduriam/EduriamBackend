@@ -3,7 +3,7 @@ using Eduriam.Application.Models.Exercises.Inbound;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Exceptions;
-using Eduriam.Data.Repositories.Contracts;
+using Eduriam.Data.Repositories;
 
 namespace Eduriam.Application.Services.Implementations;
 

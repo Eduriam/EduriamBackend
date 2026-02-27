@@ -4,7 +4,7 @@ using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Exceptions;
 using Eduriam.Data.Filters;
-using Eduriam.Data.Repositories.Contracts;
+using Eduriam.Data.Repositories;
 
 namespace Eduriam.Application.Services.Implementations;
 

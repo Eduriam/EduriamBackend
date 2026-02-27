@@ -8,7 +8,7 @@ using Eduriam.Data.Entities;
 using Eduriam.Data.Enums;
 using Eduriam.Data.Exceptions;
 using Eduriam.Data.Filters;
-using Eduriam.Data.Repositories.Contracts;
+using Eduriam.Data.Repositories;
 using Microsoft.Extensions.Options;
 
 namespace Eduriam.Application.Services.Implementations;

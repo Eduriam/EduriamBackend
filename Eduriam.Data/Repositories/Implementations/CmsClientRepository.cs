@@ -1,9 +1,8 @@
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
-using Eduriam.Data.Repositories.Contracts;
 using Microsoft.EntityFrameworkCore;
 
-namespace Eduriam.Data.Repositories;
+namespace Eduriam.Data.Repositories.Implementations;
 
 public class CmsClientRepository(AppDbContext dataContext) : RepositoryBase<CmsClient>(dataContext), ICmsClientRepository
 {

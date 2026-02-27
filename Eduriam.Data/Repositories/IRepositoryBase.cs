@@ -1,7 +1,7 @@
-﻿using Eduriam.Data.Entities;
+using Eduriam.Data.Entities;
 using System.Linq.Expressions;
 
-namespace Eduriam.Data.Repositories.Contracts;
+namespace Eduriam.Data.Repositories;
 
 public interface IRepositoryBase<TEntity> where TEntity : EntityBase
 {

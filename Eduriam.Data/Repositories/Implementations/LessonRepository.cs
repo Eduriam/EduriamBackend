@@ -1,12 +1,11 @@
-﻿using Eduriam.Data.Data;
+using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Exceptions;
 using Eduriam.Data.Filters;
 using Eduriam.Data.Identity;
-using Eduriam.Data.Repositories.Contracts;
 using Microsoft.EntityFrameworkCore;
 
-namespace Eduriam.Data.Repositories;
+namespace Eduriam.Data.Repositories.Implementations;
 
 
 public class LessonRepository(AppDbContext dataContext, IRoleGuard roleGuard) : RepositoryBase<Lesson>(dataContext), ILessonRepository

@@ -7,7 +7,7 @@ using Eduriam.Application.Options;
 using Eduriam.Application.Services;
 using Eduriam.Application.Services.Implementations;
 using Eduriam.Data.Repositories;
-using Eduriam.Data.Repositories.Contracts;
+using Eduriam.Data.Repositories.Implementations;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Extensions;

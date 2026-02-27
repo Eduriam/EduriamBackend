@@ -3,7 +3,7 @@ using Eduriam.Application.Models.Users;
 using Eduriam.Application.Exceptions.Auth;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
-using Eduriam.Data.Repositories.Contracts;
+using Eduriam.Data.Repositories;
 using Microsoft.Extensions.Options;
 using System.Security.Cryptography;
 using System.Text;

@@ -1,7 +1,7 @@
-﻿using Eduriam.Data.Entities;
+using Eduriam.Data.Entities;
 using Eduriam.Data.Filters;
 
-namespace Eduriam.Data.Repositories.Contracts;
+namespace Eduriam.Data.Repositories;
 
 public interface IUserRepository
 {
