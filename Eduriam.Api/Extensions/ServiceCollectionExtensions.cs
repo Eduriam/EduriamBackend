@@ -6,8 +6,7 @@ using Eduriam.Application.Mappers;
 using Eduriam.Application.Options;
 using Eduriam.Application.Services;
 using Eduriam.Application.Services.Implementations;
-using Eduriam.Data.Repositories;
-using Eduriam.Data.Repositories.Implementations;
+
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Extensions;
@@ -37,7 +36,7 @@ public static class ServiceCollectionExtensions
             .AddConfiguration(configuration)
             .AddMapping()
             .AddSwagger()
-            .AddRoleGuard()
+            .AddCurrentUserContext()
             .AddCustomCors(configuration)
             .AddExternalServices()
             .AddExceptionHandlers();
@@ -174,8 +173,8 @@ public static class ServiceCollectionExtensions
                     });
             });
 
-    private static IServiceCollection AddRoleGuard(this IServiceCollection serviceCollection)
-        => serviceCollection.AddScoped<IRoleGuard, RoleGuard>();
+    private static IServiceCollection AddCurrentUserContext(this IServiceCollection serviceCollection)
+        => serviceCollection.AddScoped<ICurrentUserContext, CurrentUserContext>();
 
     private static IServiceCollection AddExternalServices(this IServiceCollection serviceCollection)
         => serviceCollection.AddProblemDetails(options =>

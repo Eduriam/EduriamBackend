@@ -7,19 +7,20 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Eduriam.Data.Repositories.Implementations;
 
-public class UserRepository(AppDbContext dataContext, IRoleGuard roleGuard) : IUserRepository
+public class UserRepository(AppDbContext dataContext, ICurrentUserContext userContext) : IUserRepository
 {
-    public User GetCurrentUser() => roleGuard.User;
+    public User GetCurrentUser()
+        => dataContext.Users.First(u => u.Id == userContext.UserId);
 
     public async Task<User?> GetCurrentUserWithCourseAsync()
         => await dataContext.Users
             .Include(u => u.SelectedCourse)
-            .FirstOrDefaultAsync(e => e.Id == roleGuard.User.Id);
+            .FirstOrDefaultAsync(e => e.Id == userContext.UserId);
 
     public async Task<User?> GetCurrentUserWithSubscriptionAsync()
         => await dataContext.Users
             .Include(u => u.Subscription)
-            .FirstOrDefaultAsync(e => e.Id == roleGuard.User.Id);
+            .FirstOrDefaultAsync(e => e.Id == userContext.UserId);
 
     public async Task<User> GetUserByStripeSubscriptionIdAsync(string subscriptionId)
         => await dataContext.Users
@@ -35,25 +36,31 @@ public class UserRepository(AppDbContext dataContext, IRoleGuard roleGuard) : IU
 
     public async Task FollowAsync(int userId)
     {
-        if (userId == roleGuard.User.Id)
+        if (userId == userContext.UserId)
             throw new InvalidIdException("You cannot follow yourself.");
+
+        var currentUser = await dataContext.Users
+            .FirstAsync(u => u.Id == userContext.UserId);
 
         var userToFollow = await dataContext.Users
             .Include(u => u.Followers)
             .FirstOrDefaultAsync(e => e.Id == userId)
                 ?? throw new InvalidIdException("User does not exist.");
 
-        userToFollow.Followers.Add(roleGuard.User);
+        userToFollow.Followers.Add(currentUser);
     }
 
     public async Task UnfollowAsync(int userId)
     {
+        var currentUser = await dataContext.Users
+            .FirstAsync(u => u.Id == userContext.UserId);
+
         var userToUnfollow = await dataContext.Users
             .Include(u => u.Followers)
             .FirstOrDefaultAsync(e => e.Id == userId)
                 ?? throw new InvalidIdException("User does not exist.");
 
-        userToUnfollow.Followers.Remove(roleGuard.User);
+        userToUnfollow.Followers.Remove(currentUser);
     }
 
     public async Task<IEnumerable<User>> GetFollowingAsync(int userId)
@@ -73,7 +80,7 @@ public class UserRepository(AppDbContext dataContext, IRoleGuard roleGuard) : IU
             .FirstOrDefaultAsync(e => e.Id == userId)
             ?? throw new InvalidIdException("User does not exist.");
 
-        return user.Followers.Contains(roleGuard.User);
+        return user.Followers.Any(f => f.Id == userContext.UserId);
     }
 
     public async Task<IEnumerable<User>> GetFollowersAsync(int userId)

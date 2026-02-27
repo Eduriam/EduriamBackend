@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Eduriam.Data.Repositories.Implementations;
 
 
-public class CourseRepository(AppDbContext dataContext, IRoleGuard roleGuard) : RepositoryBase<Course>(dataContext), ICourseRepository
+public class CourseRepository(AppDbContext dataContext, ICurrentUserContext userContext) : RepositoryBase<Course>(dataContext), ICourseRepository
 {
     private async Task<Course?> GetWithUsersAsync(int courseId)
         => await _dbContext.Courses
@@ -31,12 +31,12 @@ public class CourseRepository(AppDbContext dataContext, IRoleGuard roleGuard) : 
     {
         var course = await GetWithUsersAsync(courseId) ?? throw new InvalidIdException("Course does not exist.");
 
-        return course.UserCourses.Any(x => x.UserId == roleGuard.User.Id);
+        return course.UserCourses.Any(x => x.UserId == userContext.UserId);
     }
 
     public async Task<int> GetActiveLessonIdAsync(int courseId)
     {
-        var userId = roleGuard.User.Id;
+        var userId = userContext.UserId;
         var userCourse = await GetUserCourseAsync(courseId);
 
         var lessons = await _dbContext.Lessons
@@ -73,7 +73,7 @@ public class CourseRepository(AppDbContext dataContext, IRoleGuard roleGuard) : 
     public async Task<UserCourse> GetUserCourseAsync(int courseId)
     {
         var userCourse = await _dbContext.UserCourses.Include(uc => uc.SelectedLesson)
-            .FirstOrDefaultAsync(e => e.CourseId == courseId && e.UserId == roleGuard.User.Id)
+            .FirstOrDefaultAsync(e => e.CourseId == courseId && e.UserId == userContext.UserId)
                 ?? throw new InvalidIdException("Course does not exist.");
 
         return userCourse;
@@ -84,7 +84,7 @@ public class CourseRepository(AppDbContext dataContext, IRoleGuard roleGuard) : 
         var course = await GetByIdAsync(courseId) ?? throw new InvalidIdException("Course does not exist.");
         
         var user = await _dbContext.Users.Include(u => u.SelectedCourse)
-            .FirstAsync(u => u.Id == roleGuard.User.Id);
+            .FirstAsync(u => u.Id == userContext.UserId);
 
         user.SelectedCourse = course;
     }
@@ -94,7 +94,7 @@ public class CourseRepository(AppDbContext dataContext, IRoleGuard roleGuard) : 
         var lessons = await _dbContext.Lessons
             .Where(l => l.CourseId == courseId)
             .ToListAsync();
-        var userId = roleGuard.User.Id;
+        var userId = userContext.UserId;
         
         foreach (var lesson in lessons)
         {
@@ -117,7 +117,7 @@ public class CourseRepository(AppDbContext dataContext, IRoleGuard roleGuard) : 
         var lessonItemIds = await _dbContext.Atoms
             .Select(li => li.Id)
             .ToListAsync();
-        var userId = roleGuard.User.Id;
+        var userId = userContext.UserId;
 
         foreach (var itemId in lessonItemIds)
         {

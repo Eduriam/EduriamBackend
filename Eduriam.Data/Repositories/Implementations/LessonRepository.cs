@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Eduriam.Data.Repositories.Implementations;
 
 
-public class LessonRepository(AppDbContext dataContext, IRoleGuard roleGuard) : RepositoryBase<Lesson>(dataContext), ILessonRepository
+public class LessonRepository(AppDbContext dataContext, ICurrentUserContext userContext) : RepositoryBase<Lesson>(dataContext), ILessonRepository
 {
     public async Task<bool> AddLessonItemAsync(int lessonId, Atom item)
     {
@@ -30,7 +30,7 @@ public class LessonRepository(AppDbContext dataContext, IRoleGuard roleGuard) : 
     public async Task<IEnumerable<Lesson>> GetBuiltInLessonsFromCourseOrderedAsync(int courseId, StudyMapFilter filter)
     {
         var lessons = _dbContext.UserLessons
-            .Where(ul => ul.UserId == roleGuard.User.Id)
+            .Where(ul => ul.UserId == userContext.UserId)
             .Select(ul => ul.Lesson)
             .Where(l => l.CourseId == courseId);
 
@@ -60,7 +60,7 @@ public class LessonRepository(AppDbContext dataContext, IRoleGuard roleGuard) : 
     {
         var userLesson = await _dbContext.UserLessons
             .Include(ul => ul.Feedback)
-            .FirstOrDefaultAsync(e => e.LessonId == lessonId && e.UserId == roleGuard.User.Id)
+            .FirstOrDefaultAsync(e => e.LessonId == lessonId && e.UserId == userContext.UserId)
                 ?? throw new InvalidIdException("Lesson does not exist or is not available for this user.");
         
         return userLesson.Feedback;
@@ -70,7 +70,7 @@ public class LessonRepository(AppDbContext dataContext, IRoleGuard roleGuard) : 
     {
         var userLesson = await _dbContext.UserLessons
             .Include(ul => ul.Feedback)
-            .FirstOrDefaultAsync(e => e.LessonId == lessonId && e.UserId == roleGuard.User.Id)
+            .FirstOrDefaultAsync(e => e.LessonId == lessonId && e.UserId == userContext.UserId)
                 ?? throw new InvalidIdException("Lesson does not exist or is not available for this user.");
         
         userLesson.Feedback = feedback;
@@ -85,7 +85,7 @@ public class LessonRepository(AppDbContext dataContext, IRoleGuard roleGuard) : 
 
     public async Task<UserLesson> GetUserLessonAsync(int lessonId)
         => await _dbContext.UserLessons
-            .Where(e => e.LessonId == lessonId && e.UserId == roleGuard.User.Id)
+            .Where(e => e.LessonId == lessonId && e.UserId == userContext.UserId)
             .FirstOrDefaultAsync()
                 ?? throw new InvalidIdException("Lesson does not exist.");
 

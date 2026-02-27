@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Eduriam.Data.Repositories.Implementations;
 
-public class LessonItemRepository(AppDbContext dataContext, IRoleGuard roleGuard) : RepositoryBase<Atom>(dataContext), ILessonItemRepository
+public class LessonItemRepository(AppDbContext dataContext, ICurrentUserContext userContext) : RepositoryBase<Atom>(dataContext), ILessonItemRepository
 {
     public void AddItem(Atom item)
         => _dbContext.Atoms
@@ -45,7 +45,7 @@ public class LessonItemRepository(AppDbContext dataContext, IRoleGuard roleGuard
 
         //var items = await course.SelectMany(c => c.Lessons)
         //    .SelectMany(li => li.UserLessonItems)
-        //    .Where(ul => ul.UserId == roleGuard.User.Id && ul.ItemState == LessonItemState.Review && ul.DateToReview <= DateTime.Now)
+        //    .Where(ul => ul.UserId == userContext.UserId && ul.ItemState == LessonItemState.Review && ul.DateToReview <= DateTime.Now)
         //    .Select(ul => ul.LessonItem)
         //    .Distinct()
         //    .ToListAsync();
@@ -71,7 +71,7 @@ public class LessonItemRepository(AppDbContext dataContext, IRoleGuard roleGuard
 
         //var items = await _dbContext.UserAtomProgress
         //    .Include(ul => ul.Atom)
-        //    .Where(ul => ul.UserId == roleGuard.User.Id && ul.ItemState == LessonItemState.Review)
+        //    .Where(ul => ul.UserId == userContext.UserId && ul.ItemState == LessonItemState.Review)
         //    .Select(ul => ul.Ato)
         //    .Where(li => li.Lessons.Contains(lesson))
         //    .Distinct()
@@ -92,11 +92,11 @@ public class LessonItemRepository(AppDbContext dataContext, IRoleGuard roleGuard
 
     public async Task<UserAtomProgress> GetUserLessonItemAsync(int itemId)
         => await _dbContext.UserAtomProgress
-            .FirstOrDefaultAsync(ul => ul.UserId == roleGuard.User.Id && ul.AtomId == itemId)
+            .FirstOrDefaultAsync(ul => ul.UserId == userContext.UserId && ul.AtomId == itemId)
                 ?? throw new InvalidIdException("Lesson item does not exist.");
 
     private async Task<DateTime?> GetDateToReviewAsync(int lessonItemId)
         => (await _dbContext.UserAtomProgress
-            .FirstOrDefaultAsync(ul => ul.UserId == roleGuard.User.Id && ul.AtomId == lessonItemId))?
+            .FirstOrDefaultAsync(ul => ul.UserId == userContext.UserId && ul.AtomId == lessonItemId))?
             .DateToReview;
 }
