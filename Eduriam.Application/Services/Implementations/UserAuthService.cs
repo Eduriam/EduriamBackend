@@ -3,7 +3,7 @@ using Eduriam.Application.Models.Users;
 using Eduriam.Application.Exceptions.Auth;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
-using Eduriam.Data.Repositories;
+using Eduriam.Data.Identity;
 using Microsoft.Extensions.Options;
 using System.Security.Cryptography;
 using System.Text;
@@ -11,11 +11,13 @@ using Eduriam.Application.Options;
 using Microsoft.AspNetCore.Identity;
 using Eduriam.Data.Constants;
 using Eduriam.Application.Mappers;
+using Microsoft.EntityFrameworkCore;
 
 namespace Eduriam.Application.Services.Implementations;
 
-public class UserAuthService(UserMapper userMapper, IUserRepository userRepository, UserManager<User> userManager, AppDbContext dbContext,
-    IJwtService jwtService, IEmailService emailService, IOptions<SecurityOptions> configuration) : IUserAuthService
+public class UserAuthService(UserMapper userMapper, AppDbContext dbContext, ICurrentUserContext userContext,
+    UserManager<User> userManager, IJwtService jwtService, IEmailService emailService,
+    IOptions<SecurityOptions> configuration) : IUserAuthService
 {
     private readonly SecurityOptions _configuration = configuration.Value;
 
@@ -59,7 +61,9 @@ public class UserAuthService(UserMapper userMapper, IUserRepository userReposito
 
         var roles = await userManager.GetRolesAsync(user);
         var resp = new AuthUserRespModel();
-        var userFull = await userRepository.GetUserWithCourseAsync(user.Id);
+        var userFull = await dbContext.Users
+            .Include(u => u.SelectedCourse)
+            .FirstOrDefaultAsync(e => e.Id == user.Id);
         var userModel = userMapper.ToGetUserModel(userFull!);
         userModel.Role = roles.FirstOrDefault();
         resp.User = userModel;
@@ -73,7 +77,8 @@ public class UserAuthService(UserMapper userMapper, IUserRepository userReposito
     public async Task<RefreshTokenRespModel> RefreshTokenAsync(string refreshToken)
     {
         var tokenHash = HashToken(refreshToken);
-        var user = await userRepository.GetUserByRefreshTokenHashAsync(tokenHash);
+        var user = await dbContext.Users
+            .FirstOrDefaultAsync(e => e.RefreshToken == tokenHash);
 
         if (user is null || user.RefreshTokenExpirationDate < DateTime.UtcNow)
             throw new InvalidTokenException("Invalid refresh token.");
@@ -109,7 +114,7 @@ public class UserAuthService(UserMapper userMapper, IUserRepository userReposito
 
     public async Task ChangeEmailAsync(ChangeEmailModel changeEmailModel)
     {
-        var user = userRepository.GetCurrentUser();
+        var user = await dbContext.Users.FirstAsync(u => u.Id == userContext.UserId);
         var token = await userManager.GenerateChangeEmailTokenAsync(user, changeEmailModel.NewEmail);
         await emailService.SendEmailChangeEmailAsync(user.Email!, changeEmailModel.NewEmail, token);
     }

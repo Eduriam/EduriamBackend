@@ -3,21 +3,22 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using Eduriam.Application.Options;
-using Eduriam.Data.Repositories;
+using Eduriam.Data.Data;
 using Microsoft.Extensions.Options;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 
 namespace Eduriam.Application.Services.Implementations;
 
 public class CmsAuthService(
-    ICmsClientRepository cmsClientRepository,
+    AppDbContext dbContext,
     IOptions<CmsApiOptions> cmsApiOptions) : ICmsAuthService
 {
     private readonly CmsApiOptions _cmsApiOptions = cmsApiOptions.Value;
 
     public async Task<string> AuthenticateAsync(string clientId, string clientSecret)
     {
-        var client = await cmsClientRepository.GetByClientIdAsync(clientId)
+        var client = await dbContext.CmsClients.FirstOrDefaultAsync(c => c.ClientId == clientId)
             ?? throw new UnauthorizedAccessException("Invalid client credentials.");
 
         if (!VerifySecret(clientSecret, client.ClientSecret))

@@ -3,24 +3,27 @@ using Stripe;
 using Eduriam.Data.Entities;
 using Eduriam.Application.Models.Subscriptions;
 using Eduriam.Data.Exceptions;
-using Eduriam.Data.Repositories;
 using Eduriam.Application.Options;
 using Eduriam.Data.Data;
+using Eduriam.Data.Identity;
 using Microsoft.AspNetCore.Identity;
 using Eduriam.Data.Constants;
 using Eduriam.Data.Enums;
+using Microsoft.EntityFrameworkCore;
 
 namespace Eduriam.Application.Services.Implementations;
 
-public class SubscriptionService(IUserRepository userRepository, UserManager<User> userManager, AppDbContext dbContext, 
-     IOptions<SubscriptionOptions> configuration) : ISubscriptionService
+public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext userContext,
+    UserManager<User> userManager, IOptions<SubscriptionOptions> configuration) : ISubscriptionService
 {
     private readonly SubscriptionOptions _configuration = configuration.Value;
 
     public async Task<CreateSubscriptionRespModel> StartSubscriptionAsync()
     {
         StripeConfiguration.ApiKey = _configuration.StripeApiKey;
-        var user = await userRepository.GetCurrentUserWithSubscriptionAsync();
+        var user = await dbContext.Users
+            .Include(u => u.Subscription)
+            .FirstOrDefaultAsync(e => e.Id == userContext.UserId);
         
         var responseModel = (user.Subscription?.Status) switch
         {
@@ -37,7 +40,9 @@ public class SubscriptionService(IUserRepository userRepository, UserManager<Use
     public async Task StartTrialAsync()
     {
         StripeConfiguration.ApiKey = _configuration.StripeApiKey;
-        var user = await userRepository.GetCurrentUserWithSubscriptionAsync();
+        var user = await dbContext.Users
+            .Include(u => u.Subscription)
+            .FirstOrDefaultAsync(e => e.Id == userContext.UserId);
         
         if (user?.Subscription != null)
             throw new SubscriptionErrorException("You are not eligible for a trial period anymore.");
@@ -74,7 +79,9 @@ public class SubscriptionService(IUserRepository userRepository, UserManager<Use
     {
         StripeConfiguration.ApiKey = _configuration.StripeApiKey;
         var service = new Stripe.SubscriptionService();
-        var user = await userRepository.GetCurrentUserWithSubscriptionAsync();
+        var user = await dbContext.Users
+            .Include(u => u.Subscription)
+            .FirstOrDefaultAsync(e => e.Id == userContext.UserId);
         
         if (user?.Subscription == null)
             throw new SubscriptionErrorException("You have no active subscription.");
@@ -103,7 +110,9 @@ public class SubscriptionService(IUserRepository userRepository, UserManager<Use
     {
         StripeConfiguration.ApiKey = _configuration.StripeApiKey;
         var service = new Stripe.SubscriptionService();
-        var user = await userRepository.GetCurrentUserWithSubscriptionAsync();
+        var user = await dbContext.Users
+            .Include(u => u.Subscription)
+            .FirstOrDefaultAsync(e => e.Id == userContext.UserId);
         
         if (user.Subscription == null)
             throw new SubscriptionErrorException("You have no active subscription.");
@@ -118,7 +127,10 @@ public class SubscriptionService(IUserRepository userRepository, UserManager<Use
 
     public async Task UpdateStatusAsync(Stripe.Subscription subscription)
     {
-        var user = await userRepository.GetUserByStripeSubscriptionIdAsync(subscription.Id);
+        var user = await dbContext.Users
+            .Include(u => u.Subscription)
+            .FirstOrDefaultAsync(u => u.Subscription != null && u.Subscription.StripeSubscriptionId == subscription.Id)
+                ?? throw new SubscriptionErrorException("Unknown subscription ID.");
         
         if (user.Subscription.Status == SubscriptionStatus.ScheduledToCancel && subscription.Status != SubscriptionStatusNames.Canceled)
             return;

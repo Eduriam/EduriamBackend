@@ -9,7 +9,7 @@ using Eduriam.Application.Services.Implementations;
 
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
-using Eduriam.Data.Extensions;
+
 using Eduriam.Data.Identity;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Http.Features;
@@ -26,8 +26,7 @@ public static class ServiceCollectionExtensions
 
     public static IServiceCollection AddServices(this IServiceCollection serviceCollection, IConfiguration configuration)
         => serviceCollection.AddApiServices(configuration)
-            .AddApplicationServices()
-            .AddDataServices();
+            .AddApplicationServices();
 
     private static IServiceCollection AddApiServices(this IServiceCollection serviceCollection, IConfiguration configuration)
         => serviceCollection.AddDatabase(configuration)
