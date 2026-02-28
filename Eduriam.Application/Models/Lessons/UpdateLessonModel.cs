@@ -1,11 +1,12 @@
 using System.ComponentModel.DataAnnotations;
+using Eduriam.Data.Entities;
 
-namespace Eduriam.Api.Areas.Cms.Models;
+namespace Eduriam.Application.Models.Lessons;
 
 public class UpdateLessonModel
 {
     [Required]
-    [MaxLength(200)]
+    [MaxLength(Lesson.NameMaxLength)]
     public string Name { get; set; } = default!;
 
     [MaxLength(2000)]
@@ -13,9 +14,6 @@ public class UpdateLessonModel
 
     [Url]
     public string? BackgroundImageUrl { get; set; }
-
-    [MaxLength(100)]
-    public string? Icon { get; set; }
 
     public int? Order { get; set; }
 }

@@ -2,6 +2,8 @@
 
 public class Atom : EntityBase
 {
+    public const int ObjectiveNameMaxLength = 300;
+
     public string ObjectiveName { get; set; } = default!;
-    public ICollection<LessonAtoms> LessonAtoms { get; set; } = [];
+    public ICollection<LessonAtom> LessonAtoms { get; set; } = [];
 }

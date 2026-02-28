@@ -14,11 +14,6 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
                 l => l.HasOne<User>().WithMany().HasForeignKey(e => e.FollowerId),
                 r => r.HasOne<User>().WithMany().HasForeignKey(e => e.FolloweeId));
 
-        builder.HasOne(u => u.SelectedCourse)
-            .WithMany()
-            .HasForeignKey(uc => uc.SelectedCourseId)
-            .IsRequired(false);
-
         builder.HasOne(u => u.Subscription)
             .WithOne(s => s.User)
             .HasForeignKey<Subscription>(s => s.UserId)

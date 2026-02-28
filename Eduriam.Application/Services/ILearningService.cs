@@ -7,7 +7,6 @@ namespace Eduriam.Application.Services;
 
 public interface ILearningService
 {
-    Task ChangeSelectedLessonAsync(int courseId, int lessonId);
     Task<IEnumerable<GetMapLessonModel>> GetStudyMapAsync(int courseId, StudyMapFilter filter);
     Task<IEnumerable<GetExerciseModel>> GetStudySessionAsync(int courseId, SessionFilter filter);
     Task<PostSessionRespModel> PostStudySessionResultsAsync(IEnumerable<ExerciseAnswerModel> exerciseAnswers, int courseId);

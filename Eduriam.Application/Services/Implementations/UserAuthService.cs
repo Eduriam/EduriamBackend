@@ -62,7 +62,6 @@ public class UserAuthService(UserMapper userMapper, AppDbContext dbContext, ICur
         var roles = await userManager.GetRolesAsync(user);
         var resp = new AuthUserRespModel();
         var userFull = await dbContext.Users
-            .Include(u => u.SelectedCourse)
             .FirstOrDefaultAsync(e => e.Id == user.Id);
         var userModel = userMapper.ToGetUserModel(userFull!);
         userModel.Role = roles.FirstOrDefault();

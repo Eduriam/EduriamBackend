@@ -22,11 +22,4 @@ public class CourseController(ICourseService courseService) : BaseApiController
     {                      
         return Ok(await courseService.GetCoursesAsync(filter));
     }
-
-    [HttpPut("{courseId}/select")]
-    public async Task<ActionResult> SelectCourse(int courseId)
-    {
-        await courseService.SelectCourseAsync(courseId);
-        return NoContent();
-    }
 }

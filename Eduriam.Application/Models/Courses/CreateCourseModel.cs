@@ -1,15 +1,16 @@
 using System.ComponentModel.DataAnnotations;
+using Eduriam.Data.Entities;
 
-namespace Eduriam.Api.Areas.Cms.Models;
+namespace Eduriam.Application.Models.Courses;
 
 public class CreateCourseModel
 {
     [Required]
-    [MaxLength(200)]
+    [MaxLength(Course.NameMaxLength)]
     public string Name { get; set; } = default!;
 
     [Required]
-    [MaxLength(2000)]
+    [MaxLength(Course.DescriptionMaxLength)]
     public string Description { get; set; } = default!;
 
     [Url]

@@ -2,10 +2,12 @@
 
 public class Course : EntityBase
 {
+    public const int NameMaxLength = 200;
+    public const int DescriptionMaxLength = 2000;
+
     public string Name { get; set; } = default!;
     public string Description { get; set; } = default!;
     public string? ThumbnailUrl { get; set; }
+    public virtual ICollection<Chapter> Chapters { get; set; } = [];
     public virtual ICollection<UserCourse> UserCourses { get; set; } = [];
-    public virtual ICollection<CourseLevel> CourseLevels { get; set; } = [];
-    public virtual ICollection<Lesson> Lessons { get; set; } = [];
 }

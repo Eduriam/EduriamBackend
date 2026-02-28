@@ -24,7 +24,12 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
         var user = await dbContext.Users
             .Include(u => u.Subscription)
             .FirstOrDefaultAsync(e => e.Id == userContext.UserId);
-        
+
+        if (user is null)
+        {
+            throw new InvalidIdException("User not found.");
+        }
+
         var responseModel = (user.Subscription?.Status) switch
         {
             null or SubscriptionStatus.Incomplete or SubscriptionStatus.Canceled or SubscriptionStatus.Unpaid => CreateNewSubscription(user),

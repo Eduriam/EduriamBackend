@@ -1,21 +1,22 @@
 using System.ComponentModel.DataAnnotations;
+using Eduriam.Data.Entities;
 
-namespace Eduriam.Api.Areas.Cms.Models;
+namespace Eduriam.Application.Models.Lessons;
 
 public class CreateLessonModel
 {
     [Required]
-    [MaxLength(200)]
+    public int? SectionId { get; set; }
+
+    [Required]
+    [MaxLength(Lesson.NameMaxLength)]
     public string Name { get; set; } = default!;
 
-    [MaxLength(2000)]
+    [MaxLength(Lesson.DescriptionMaxLength)]
     public string? Description { get; set; }
 
     [Url]
     public string? BackgroundImageUrl { get; set; }
-
-    [MaxLength(100)]
-    public string? Icon { get; set; }
 
     public int? Order { get; set; }
 }

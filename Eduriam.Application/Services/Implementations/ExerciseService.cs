@@ -22,10 +22,9 @@ public class ExerciseService(AppDbContext dbContext, IMapper mapper) : IExercise
         return exercise;
     }
 
-    public async Task<Exercise> GetExerciseByIdAsync(int exerciseId)
+    public async Task<Exercise?> GetExerciseByIdAsync(int exerciseId)
     {
-        return await dbContext.Exercises.FirstOrDefaultAsync(e => e.Id == exerciseId)
-            ?? throw new InvalidIdException("Exercise does not exist.");
+        return await dbContext.Exercises.FirstOrDefaultAsync(e => e.Id == exerciseId);
     }
 
     public async Task UpdateExerciseAsync(int exerciseId, Exercise updateModel)
@@ -40,8 +39,12 @@ public class ExerciseService(AppDbContext dbContext, IMapper mapper) : IExercise
 
     public async Task DeleteExerciseAsync(int exerciseId)
     {
-        var exercise = await dbContext.Exercises.FirstOrDefaultAsync(e => e.Id == exerciseId)
-            ?? throw new InvalidIdException("Exercise does not exist.");
+        var exercise = await dbContext.Exercises.FirstOrDefaultAsync(e => e.Id == exerciseId);
+
+        if (exercise is null)
+        {
+            return;
+        }
 
         dbContext.Exercises.Remove(exercise);
         await dbContext.SaveChangesAsync();

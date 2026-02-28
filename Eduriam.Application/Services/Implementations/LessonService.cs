@@ -12,35 +12,38 @@ namespace Eduriam.Application.Services.Implementations;
 public class LessonService(AppDbContext dbContext, ICurrentUserContext userContext, IMapper mapper) : ILessonService
 {
 
-    public async Task<CreateLessonRespModel> CreateBuiltinLessonAsync(CreateBuiltinLessonModel builtinLessonModel, int courseId)
+    public async Task<int> CreateLessonAsync(CreateLessonModel model)
     {
-        var course = await dbContext.Courses.FirstOrDefaultAsync(c => c.Id == courseId)
-            ?? throw new InvalidIdException("Course does not exist.");
+        var section = await dbContext.Sections.FirstOrDefaultAsync(s => s.Id == model.SectionId)
+            ?? throw new InvalidIdException("Section does not exist.");
 
-        var lesson = mapper.Map<Lesson>(builtinLessonModel);
+        var lesson = new Lesson
+        {
+            Name = model.Name,
+            Description = model.Description,
+            BackgroundImageUrl = model.BackgroundImageUrl,
+            Order = model.Order,
+            SectionId = section.Id
+        };
         dbContext.Lessons.Add(lesson);
-        lesson.Course = course;
         await dbContext.SaveChangesAsync();
 
-        return mapper.Map<CreateLessonRespModel>(lesson);
+        return lesson.Id;
     }
 
-    public async Task<IEnumerable<GetLessonBriefModel>> GetLessonsInCourseAsync(int courseId, LessonFilter filter)
+    public async Task<IEnumerable<GetLessonBriefModel>> GetLessonsInSectionAsync(int sectionId)
     {
-        var isEnrolled = await dbContext.Courses
-            .Where(c => c.Id == courseId)
-            .SelectMany(c => c.UserCourses)
-            .AnyAsync(uc => uc.UserId == userContext.UserId);
+        if (await dbContext.Sections.AnyAsync(s => s.Id == sectionId))
+        {
+            throw new InvalidIdException("Section does not exist.");
+        }
 
-        if (!isEnrolled)
-            throw new UserNotInCourseException();
-
-        var courseLessons = await dbContext.Lessons
-            .Where(l => l.CourseId == courseId
-                && (filter.SearchName == null || l.Name != null && l.Name.Contains(filter.SearchName)))
+        var lessons = await dbContext.Lessons
+            .Where(l => l.SectionId == sectionId)
+            .OrderBy(l => l.Order)
             .ToListAsync();
 
-        return mapper.Map<List<GetLessonBriefModel>>(courseLessons);
+        return mapper.Map<List<GetLessonBriefModel>>(lessons);
     }
 
     public async Task ChangeFeedbackAsync(int courseId, int lessonId, LessonFeedbackModel feedbackModel)
@@ -56,7 +59,7 @@ public class LessonService(AppDbContext dbContext, ICurrentUserContext userConte
         var lesson = await dbContext.Lessons.FirstOrDefaultAsync(l => l.Id == lessonId)
             ?? throw new InvalidIdException("Lesson does not exist.");
 
-        if (lesson.CourseId != courseId)
+        if (lesson.Section.Chapter.CourseId != courseId)
             throw new InvalidIdException("No such lesson in this course.");
 
         var userLesson = await dbContext.UserLessons
@@ -100,7 +103,7 @@ public class LessonService(AppDbContext dbContext, ICurrentUserContext userConte
             .FirstOrDefaultAsync(l => l.Id == lessonId)
                 ?? throw new InvalidIdException("Lesson does not exist.");
 
-        if (lesson.CourseId != courseId)
+        if (lesson.Section.Chapter.CourseId != courseId)
             throw new InvalidIdException("No such lesson in this course.");
 
         var lessonModel = mapper.Map<GetLessonModel>(lesson);
@@ -116,30 +119,32 @@ public class LessonService(AppDbContext dbContext, ICurrentUserContext userConte
         return lessonModel;
     }
 
-    public async Task<Lesson> GetLessonByIdAsync(int lessonId)
+    public async Task<Lesson?> GetLessonByIdAsync(int lessonId)
     {
-        return await dbContext.Lessons.FirstOrDefaultAsync(l => l.Id == lessonId)
-            ?? throw new InvalidIdException("Lesson does not exist.");
+        return await dbContext.Lessons.FirstOrDefaultAsync(l => l.Id == lessonId);
     }
 
-    public async Task UpdateLessonAsync(int lessonId, Lesson updateModel)
+    public async Task UpdateLessonAsync(int lessonId, UpdateLessonModel model)
     {
         var lesson = await dbContext.Lessons.FirstOrDefaultAsync(l => l.Id == lessonId)
             ?? throw new InvalidIdException("Lesson does not exist.");
 
-        lesson.Name = updateModel.Name;
-        lesson.Description = updateModel.Description;
-        lesson.BackgroundImageUrl = updateModel.BackgroundImageUrl;
-        lesson.Icon = updateModel.Icon;
-        lesson.Order = updateModel.Order;
+        lesson.Name = model.Name;
+        lesson.Description = model.Description;
+        lesson.BackgroundImageUrl = model.BackgroundImageUrl;
+        lesson.Order = model.Order;
 
         await dbContext.SaveChangesAsync();
     }
 
     public async Task DeleteLessonAsync(int lessonId)
     {
-        var lesson = await dbContext.Lessons.FirstOrDefaultAsync(l => l.Id == lessonId)
-            ?? throw new InvalidIdException("Lesson does not exist.");
+        var lesson = await dbContext.Lessons.FirstOrDefaultAsync(l => l.Id == lessonId);
+
+        if (lesson is null)
+        {
+            return;
+        }
 
         dbContext.Lessons.Remove(lesson);
         await dbContext.SaveChangesAsync();

@@ -6,10 +6,9 @@ namespace Eduriam.Application.Services;
 
 public interface ICourseService
 {
-    Task CreateCourseAsync(Course createCourseModel);
+    Task<int> CreateCourseAsync(CreateCourseModel model);
     Task<IEnumerable<GetCourseModel>> GetCoursesAsync(CourseFilter filter);
-    Task SelectCourseAsync(int courseId);
-    Task<Course> GetCourseByIdAsync(int courseId);
-    Task UpdateCourseAsync(int courseId, Course updateModel);
+    Task<Course?> GetCourseByIdAsync(int courseId);
+    Task UpdateCourseAsync(int courseId, UpdateCourseModel model);
     Task DeleteCourseAsync(int courseId);
 }

@@ -11,10 +11,17 @@ namespace Eduriam.Application.Services.Implementations;
 
 public class CourseService(AppDbContext dbContext, ICurrentUserContext userContext, IMapper mapper) : ICourseService
 {
-    public async Task CreateCourseAsync(Course createCourse)
+    public async Task<int> CreateCourseAsync(CreateCourseModel model)
     {
-        dbContext.Courses.Add(createCourse);
+        var course = new Course
+        {
+            Name = model.Name,
+            Description = model.Description,
+            ThumbnailUrl = model.ThumbnailUrl
+        };
+        dbContext.Courses.Add(course);
         await dbContext.SaveChangesAsync();
+        return course.Id;
     }
 
     public async Task<IEnumerable<GetCourseModel>> GetCoursesAsync(CourseFilter filter)
@@ -23,40 +30,31 @@ public class CourseService(AppDbContext dbContext, ICurrentUserContext userConte
         return mapper.Map<List<GetCourseModel>>(res);
     }
 
-    public async Task SelectCourseAsync(int courseId)
+    public async Task<Course?> GetCourseByIdAsync(int courseId)
+    {
+        return await dbContext.Courses.FirstOrDefaultAsync(c => c.Id == courseId);
+    }
+
+    public async Task UpdateCourseAsync(int courseId, UpdateCourseModel model)
     {
         var course = await dbContext.Courses.FirstOrDefaultAsync(c => c.Id == courseId)
             ?? throw new InvalidIdException("Course does not exist.");
 
-        var user = await dbContext.Users.Include(u => u.SelectedCourse)
-            .FirstAsync(u => u.Id == userContext.UserId);
-
-        user.SelectedCourse = course;
-        await dbContext.SaveChangesAsync();
-    }
-
-    public async Task<Course> GetCourseByIdAsync(int courseId)
-    {
-        return await dbContext.Courses.FirstOrDefaultAsync(c => c.Id == courseId)
-            ?? throw new InvalidIdException("Course does not exist.");
-    }
-
-    public async Task UpdateCourseAsync(int courseId, Course updateModel)
-    {
-        var course = await dbContext.Courses.FirstOrDefaultAsync(c => c.Id == courseId)
-            ?? throw new InvalidIdException("Course does not exist.");
-
-        course.Name = updateModel.Name;
-        course.Description = updateModel.Description;
-        course.ThumbnailUrl = updateModel.ThumbnailUrl;
+        course.Name = model.Name;
+        course.Description = model.Description;
+        course.ThumbnailUrl = model.ThumbnailUrl;
 
         await dbContext.SaveChangesAsync();
     }
 
     public async Task DeleteCourseAsync(int courseId)
     {
-        var course = await dbContext.Courses.FirstOrDefaultAsync(c => c.Id == courseId)
-            ?? throw new InvalidIdException("Course does not exist.");
+        var course = await dbContext.Courses.FirstOrDefaultAsync(c => c.Id == courseId);
+
+        if (course is null)
+        {
+            return;
+        }
 
         dbContext.Courses.Remove(course);
         await dbContext.SaveChangesAsync();

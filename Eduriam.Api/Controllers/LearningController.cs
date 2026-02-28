@@ -26,11 +26,4 @@ public class LearningController(ILearningService learningService) : BaseApiContr
     {
         return Ok(await learningService.GetStudyMapAsync(courseId, filter));
     }
-
-    [HttpPut("study-maps/courses/{courseId}/active-lesson/{lessonId}")]
-    public async Task<ActionResult> ChangeActiveLesson(int courseId, int lessonId)
-    {
-        await learningService.ChangeSelectedLessonAsync(courseId, lessonId);
-        return NoContent();
-    }
 }

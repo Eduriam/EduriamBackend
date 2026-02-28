@@ -8,5 +8,8 @@ public class LessonItemConfiguration : IEntityTypeConfiguration<Atom>
 {
     public void Configure(EntityTypeBuilder<Atom> builder)
     {
+        builder.Property(a => a.ObjectiveName)
+            .IsRequired()
+            .HasMaxLength(Atom.ObjectiveNameMaxLength);
     }
 }

@@ -46,7 +46,6 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
     public async Task<GetUserModel> GetUserAsync()
     {
         var user = await dbContext.Users
-            .Include(u => u.SelectedCourse)
             .FirstOrDefaultAsync(e => e.Id == userContext.UserId);
 
         await ResetStreakAsync(user);

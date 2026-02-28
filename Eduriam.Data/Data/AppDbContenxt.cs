@@ -18,11 +18,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
 
     public DbSet<UserFollow> Following { get; set; }
     public DbSet<Course> Courses { get; set; }
+    public DbSet<Chapter> Chapters { get; set; }
+    public DbSet<Section> Sections { get; set; }
     public DbSet<UserCourse> UserCourses { get; set; }
     public DbSet<Lesson> Lessons { get; set; }
     public DbSet<UserLesson> UserLessons { get; set; }
     public DbSet<Atom> Atoms { get; set; }
-    public DbSet<LessonAtoms> LessonItemsLessons { get; set; }
+    public DbSet<LessonAtom> LessonAtoms { get; set; }
     public DbSet<UserAtomProgress> UserAtomProgress { get; set; }
     public DbSet<Exercise> Exercises { get; set; }
     public DbSet<CmsClient> CmsClients { get; set; }

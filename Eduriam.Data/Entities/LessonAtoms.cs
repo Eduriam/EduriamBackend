@@ -1,6 +1,6 @@
 ﻿namespace Eduriam.Data.Entities;
 
-public class LessonAtoms : EntityBase
+public class LessonAtom : EntityBase
 {
     public int AtomId { get; set; }
     public virtual Atom Atom { get; set; } = default!;

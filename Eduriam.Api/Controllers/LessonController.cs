@@ -1,26 +1,11 @@
-﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using Eduriam.Data.Filters;
+﻿using Microsoft.AspNetCore.Mvc;
 using Eduriam.Application.Models.Lessons;
-using Eduriam.Data.Constants;
 using Eduriam.Application.Services;
 
 namespace Eduriam.Api.Controllers;
 
 public class LessonController(ILessonService lessonService) : BaseApiController
 {
-    [HttpPost("builtin"), Authorize(Roles = RoleNames.Admin)]
-    public async Task<ActionResult<CreateLessonRespModel>> CreateBuiltinLesson(CreateBuiltinLessonModel lessonModel, [FromQuery] int courseId)
-    {
-        return Ok(await lessonService.CreateBuiltinLessonAsync(lessonModel, courseId));
-    }
-
-    [HttpGet("in-course/{courseId}")]
-    public async Task<ActionResult<IEnumerable<GetLessonBriefModel>>> GetLessons(int courseId, [FromQuery] LessonFilter filter)
-    {
-        return Ok(await lessonService.GetLessonsInCourseAsync(courseId, filter));
-    }
-
     [HttpGet("{lessonId}/in-course/{courseId}")]
     public async Task<ActionResult<GetLessonModel>> GetLesson(int courseId, int lessonId)
     {

@@ -9,6 +9,8 @@ public static class ServiceCollectionExtensions
         => services.AddScoped<IUserAuthService, UserAuthService>()
             .AddScoped<IUserService, UserService>()
             .AddScoped<ICourseService, CourseService>()
+            .AddScoped<IChapterService, ChapterService>()
+            .AddScoped<ISectionService, SectionService>()
             .AddScoped<ILessonService, LessonService>()
             .AddScoped<IExerciseService, ExerciseService>()
             .AddScoped<ILessonItemService, LessonItemService>()

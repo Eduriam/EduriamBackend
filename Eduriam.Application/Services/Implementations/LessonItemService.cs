@@ -16,21 +16,20 @@ public class LessonItemService(AppDbContext dbContext) : ILessonItemService
         var lesson = await dbContext.Lessons.FirstOrDefaultAsync(l => l.Id == lessonId)
             ?? throw new InvalidIdException("Lesson does not exist.");
 
-        var lessonAtom = new LessonAtoms
+        var lessonAtom = new LessonAtom
         {
-            Atom = atom,
-            Lesson = lesson,
+            AtomId = atom.Id,
+            LessonId = lesson.Id,
             Order = itemModel.OrderInLesson
         };
 
-        dbContext.LessonItemsLessons.Add(lessonAtom);
+        dbContext.LessonAtoms.Add(lessonAtom);
         await dbContext.SaveChangesAsync();
     }
 
-    public async Task<Atom> GetAtomByIdAsync(int atomId)
+    public async Task<Atom?> GetAtomByIdAsync(int atomId)
     {
-        return await dbContext.Atoms.FirstOrDefaultAsync(a => a.Id == atomId)
-            ?? throw new InvalidIdException("Atom does not exist.");
+        return await dbContext.Atoms.FirstOrDefaultAsync(a => a.Id == atomId);
     }
 
     public async Task UpdateAtomAsync(int atomId, Atom updateModel)
@@ -45,8 +44,12 @@ public class LessonItemService(AppDbContext dbContext) : ILessonItemService
 
     public async Task DeleteAtomAsync(int atomId)
     {
-        var atom = await dbContext.Atoms.FirstOrDefaultAsync(a => a.Id == atomId)
-            ?? throw new InvalidIdException("Atom does not exist.");
+        var atom = await dbContext.Atoms.FirstOrDefaultAsync(a => a.Id == atomId);
+
+        if (atom is null)
+        {
+            return;
+        }
 
         dbContext.Atoms.Remove(atom);
         await dbContext.SaveChangesAsync();

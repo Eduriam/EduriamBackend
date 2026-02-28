@@ -1,4 +1,3 @@
-using Eduriam.Api.Areas.Cms.Models;
 using Eduriam.Application.Models.Courses;
 using Eduriam.Application.Services;
 using Eduriam.Data.Entities;
@@ -12,14 +11,8 @@ public class CoursesController(ICourseService courseService) : BaseCmsApiControl
     [HttpPost]
     public async Task<ActionResult> CreateCourse(CreateCourseModel model)
     {
-        var course = new Course
-        {
-            Name = model.Name,
-            Description = model.Description,
-            ThumbnailUrl = model.ThumbnailUrl
-        };
-        await courseService.CreateCourseAsync(course);
-        return Ok();
+        var id = await courseService.CreateCourseAsync(model);
+        return CreatedAtAction(nameof(GetCourse), new { courseId = id }, new { id });
     }
 
     [HttpGet]
@@ -37,13 +30,7 @@ public class CoursesController(ICourseService courseService) : BaseCmsApiControl
     [HttpPut("{courseId}")]
     public async Task<ActionResult> UpdateCourse(int courseId, UpdateCourseModel model)
     {
-        var course = new Course
-        {
-            Name = model.Name,
-            Description = model.Description,
-            ThumbnailUrl = model.ThumbnailUrl
-        };
-        await courseService.UpdateCourseAsync(courseId, course);
+        await courseService.UpdateCourseAsync(courseId, model);
         return NoContent();
     }
 

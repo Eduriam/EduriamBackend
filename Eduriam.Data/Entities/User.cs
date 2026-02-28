@@ -18,8 +18,6 @@ public class User : IdentityUser<int>
     public virtual ICollection<User> Following { get; set; } = [];
     public virtual ICollection<User> Followers { get; set; } = [];
     public virtual ICollection<UserCourse> UserCourses { get; set; } = [];
-    public int? SelectedCourseId { get; set; }
-    public virtual Course? SelectedCourse { get; set; }
     public virtual ICollection<UserAtomProgress> UserLessonItems { get; set; } = [];
     public virtual ICollection<LearningStatistics> LearningStats { get; set; } = [];
 }
