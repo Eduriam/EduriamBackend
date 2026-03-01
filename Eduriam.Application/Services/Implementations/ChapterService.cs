@@ -3,12 +3,14 @@ using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Application.Exceptions;
 using Microsoft.EntityFrameworkCore;
+using Eduriam.Data.Results;
+using Eduriam.Data.Extensions;
 
 namespace Eduriam.Application.Services.Implementations;
 
 public class ChapterService(AppDbContext dbContext) : IChapterService
 {
-    public async Task<int> CreateChapterAsync(CreateChapterModel model)
+    public async Task<int> CreateChapterAsync(ChapterCreateModel model)
     {
         var course = await dbContext.Courses.FirstOrDefaultAsync(c => c.Id == model.CourseId)
             ?? throw new NotFoundException("Course does not exist.");
@@ -25,23 +27,40 @@ public class ChapterService(AppDbContext dbContext) : IChapterService
         return chapter.Id;
     }
 
-    public async Task<IEnumerable<Chapter>> GetChaptersInCourseAsync(int courseId)
+    public async Task<PagedResult<ChapterModel>> GetChaptersAsync(ChapterFilter filter)
     {
-        if(!await dbContext.Courses.AnyAsync(c => c.Id == courseId))
-            throw new NotFoundException("Course does not exist.");
+        var query = dbContext.Chapters.AsQueryable();
 
+        if (filter.CourseId.HasValue)
+        {
+            query = query.Where(ch => ch.CourseId == filter.CourseId.Value);
+        }
+
+        return await query
+            .Select(x => new ChapterModel
+            {
+                Id = x.Id,
+                Name = x.Name,
+                CourseId = x.CourseId,
+                Order = x.Order
+            })
+            .ToPagedResultAsync(filter);
+    }
+
+    public async Task<ChapterModel?> GetChapterByIdAsync(int chapterId)
+    {
         return await dbContext.Chapters
-            .Where(ch => ch.CourseId == courseId)
-            .OrderBy(ch => ch.Order)
-            .ToListAsync();
+            .Select(x => new ChapterModel
+            {
+                Id = x.Id,
+                Name = x.Name,
+                CourseId = x.CourseId,
+                Order = x.Order
+            })
+            .FirstOrDefaultAsync(ch => ch.Id == chapterId);
     }
 
-    public async Task<Chapter?> GetChapterByIdAsync(int chapterId)
-    {
-        return await dbContext.Chapters.FirstOrDefaultAsync(ch => ch.Id == chapterId);
-    }
-
-    public async Task UpdateChapterAsync(int chapterId, UpdateChapterModel model)
+    public async Task UpdateChapterAsync(int chapterId, ChapterUpdateModel model)
     {
         var chapter = await dbContext.Chapters.FirstOrDefaultAsync(ch => ch.Id == chapterId)
             ?? throw new NotFoundException("Chapter does not exist.");

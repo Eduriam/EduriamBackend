@@ -8,26 +8,26 @@ namespace Eduriam.Api.Areas.Cms.Controllers;
 public class LessonsController(ILessonService lessonService) : BaseCmsApiController
 {
     [HttpPost]
-    public async Task<IActionResult> CreateLesson(CreateLessonModel model)
+    public async Task<IActionResult> CreateLesson([FromBody] LessonCreateModel model)
     {
         var id = await lessonService.CreateLessonAsync(model);
         return CreatedAtAction(nameof(GetLesson), new { lessonId = id }, new { id });
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetLessons([FromQuery] int sectionId)
+    public async Task<IActionResult> GetLessons([FromQuery] LessonFilter filter)
     {
-        return Ok(await lessonService.GetLessonsInSectionAsync(sectionId));
+        return Collection(await lessonService.GetLessonsAsync(filter));
     }
 
     [HttpGet("{lessonId}")]
     public async Task<IActionResult> GetLesson(int lessonId)
     {
-        return Ok(await lessonService.GetLessonByIdAsync(lessonId));
+        return Single(await lessonService.GetLessonByIdAsync(lessonId));
     }
 
     [HttpPut("{lessonId}")]
-    public async Task<IActionResult> UpdateLesson(int lessonId, UpdateLessonModel model)
+    public async Task<IActionResult> UpdateLesson(int lessonId, [FromBody] LessonUpdateModel model)
     {
         await lessonService.UpdateLessonAsync(lessonId, model);
         return NoContent();
@@ -40,7 +40,7 @@ public class LessonsController(ILessonService lessonService) : BaseCmsApiControl
         return NoContent();
     }
 
-    [HttpPut("{lessonId}/atoms/{atomId}")]
+    [HttpPost("{lessonId}/atoms/{atomId}")]
     public async Task<IActionResult> AddAtomToLesson(int lessonId, int atomId, [FromBody] AtomAddToLessonModel model)
     {
         await lessonService.AddAtomAsync(model, lessonId, atomId);

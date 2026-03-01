@@ -11,5 +11,5 @@ public interface IAtomService
     Task<AtomModel?> GetAtomByIdAsync(int atomId);
     Task UpdateAtomAsync(int atomId, Atom updateModel);
     Task DeleteAtomAsync(int atomId);
-    Task<PagedResult<AtomModel>> GetAtomsAsync(PaginationFilter filter);
+    Task<PagedResult<AtomModel>> GetAtomsAsync(AtomFilter filter);
 }

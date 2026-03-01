@@ -1,13 +1,13 @@
 using Eduriam.Application.Models.Sections;
-using Eduriam.Data.Entities;
+using Eduriam.Data.Results;
 
 namespace Eduriam.Application.Services;
 
 public interface ISectionService
 {
-    Task<int> CreateSectionAsync(CreateSectionModel model);
-    Task<IEnumerable<Section>> GetSectionsInChapterAsync(int chapterId);
-    Task<Section?> GetSectionByIdAsync(int sectionId);
-    Task UpdateSectionAsync(int sectionId, UpdateSectionModel model);
+    Task<int> CreateSectionAsync(SectionCreateModel model);
+    Task<SectionModel?> GetSectionByIdAsync(int sectionId);
+    Task UpdateSectionAsync(int sectionId, SectionUpdateModel model);
     Task DeleteSectionAsync(int sectionId);
+    Task<PagedResult<SectionModel>> GetSectionsAsync(SectionFilter filter);
 }

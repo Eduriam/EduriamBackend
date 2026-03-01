@@ -3,12 +3,14 @@ using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Application.Exceptions;
 using Microsoft.EntityFrameworkCore;
+using Eduriam.Data.Results;
+using Eduriam.Data.Extensions;
 
 namespace Eduriam.Application.Services.Implementations;
 
 public class SectionService(AppDbContext dbContext) : ISectionService
 {
-    public async Task<int> CreateSectionAsync(CreateSectionModel model)
+    public async Task<int> CreateSectionAsync(SectionCreateModel model)
     {
         var chapter = await dbContext.Chapters.FirstOrDefaultAsync(ch => ch.Id == model.ChapterId)
             ?? throw new NotFoundException("Chapter does not exist.");
@@ -25,23 +27,40 @@ public class SectionService(AppDbContext dbContext) : ISectionService
         return section.Id;
     }
 
-    public async Task<IEnumerable<Section>> GetSectionsInChapterAsync(int chapterId)
+    public async Task<PagedResult<SectionModel>> GetSectionsAsync(SectionFilter filter)
     {
-        if (!await dbContext.Chapters.AnyAsync(ch => ch.Id == chapterId))
-            throw new NotFoundException("Chapter does not exist.");
+        var query = dbContext.Sections.AsQueryable();
 
+        if (filter.ChapterId.HasValue)
+        {
+            query = query.Where(s => s.ChapterId == filter.ChapterId.Value);
+        }
+
+        return await query
+            .Select(x => new SectionModel
+            {
+                Id = x.Id,
+                Name = x.Name,
+                ChapterId = x.ChapterId,
+                Order = x.Order
+            })
+            .ToPagedResultAsync(filter);
+    }
+
+    public async Task<SectionModel?> GetSectionByIdAsync(int sectionId)
+    {
         return await dbContext.Sections
-            .Where(s => s.ChapterId == chapterId)
-            .OrderBy(s => s.Order)
-            .ToListAsync();
+            .Select(x => new SectionModel
+            {
+                Id = x.Id,
+                Name = x.Name,
+                ChapterId = x.ChapterId,
+                Order = x.Order
+            })
+            .FirstOrDefaultAsync(s => s.Id == sectionId);
     }
 
-    public async Task<Section?> GetSectionByIdAsync(int sectionId)
-    {
-        return await dbContext.Sections.FirstOrDefaultAsync(s => s.Id == sectionId);
-    }
-
-    public async Task UpdateSectionAsync(int sectionId, UpdateSectionModel model)
+    public async Task UpdateSectionAsync(int sectionId, SectionUpdateModel model)
     {
         var section = await dbContext.Sections.FirstOrDefaultAsync(s => s.Id == sectionId)
             ?? throw new NotFoundException("Section does not exist.");

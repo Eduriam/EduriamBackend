@@ -4,7 +4,6 @@ using Eduriam.Application.Exceptions;
 using Microsoft.EntityFrameworkCore;
 using Eduriam.Application.Models.Atoms;
 using Eduriam.Data.Results;
-using Eduriam.Data.Filters;
 using Eduriam.Data.Extensions;
 
 namespace Eduriam.Application.Services.Implementations;
@@ -53,14 +52,20 @@ public class AtomsService(AppDbContext dbContext) : IAtomService
         return atom.Id;
     }
 
-    public Task<PagedResult<AtomModel>> GetAtomsAsync(PaginationFilter filter)
+    public Task<PagedResult<AtomModel>> GetAtomsAsync(AtomFilter filter)
     {
-        return dbContext.Atoms
-            .Select(a => new AtomModel
-            {
-                Id = a.Id,
-                ObjectiveName = a.ObjectiveName
-            })
-            .ToPagedResultAsync(filter);
+        var query = dbContext.Atoms.AsQueryable();
+
+        if (filter.LessonId.HasValue)
+        {
+            query = query.Where(a => a.LessonAtoms.Any(la => la.LessonId == filter.LessonId.Value));
+        }
+
+        return query.Select(a => new AtomModel
+        {
+            Id = a.Id,
+            ObjectiveName = a.ObjectiveName
+        })
+        .ToPagedResultAsync(filter);
     }
 }

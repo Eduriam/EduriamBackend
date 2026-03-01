@@ -3,7 +3,7 @@ using Eduriam.Data.Entities;
 
 namespace Eduriam.Application.Models.Courses;
 
-public class UpdateCourseModel
+public class CourseCreateModel
 {
     [Required]
     [MaxLength(Course.NameMaxLength)]

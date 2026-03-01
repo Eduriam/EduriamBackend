@@ -6,12 +6,14 @@ using Eduriam.Application.Exceptions;
 using Eduriam.Data.Identity;
 using Microsoft.EntityFrameworkCore;
 using Eduriam.Application.Models.Atoms;
+using Eduriam.Data.Results;
+using Eduriam.Data.Extensions;
 
 namespace Eduriam.Application.Services.Implementations;
 
 public class LessonService(AppDbContext dbContext, ICurrentUserContext userContext, IMapper mapper) : ILessonService
 {
-    public async Task<int> CreateLessonAsync(CreateLessonModel model)
+    public async Task<int> CreateLessonAsync(LessonCreateModel model)
     {
         var section = await dbContext.Sections.FirstOrDefaultAsync(s => s.Id == model.SectionId)
             ?? throw new NotFoundException("Section does not exist.");
@@ -20,7 +22,6 @@ public class LessonService(AppDbContext dbContext, ICurrentUserContext userConte
         {
             Name = model.Name,
             Description = model.Description,
-            BackgroundImageUrl = model.BackgroundImageUrl,
             Order = model.Order,
             SectionId = section.Id
         };
@@ -30,17 +31,25 @@ public class LessonService(AppDbContext dbContext, ICurrentUserContext userConte
         return lesson.Id;
     }
 
-    public async Task<IEnumerable<GetLessonBriefModel>> GetLessonsInSectionAsync(int sectionId)
+    public async Task<PagedResult<LessonModel>> GetLessonsAsync(LessonFilter filter)
     {
-        if (!await dbContext.Sections.AnyAsync(s => s.Id == sectionId))
-            throw new NotFoundException("Section does not exist.");
+        var query = dbContext.Lessons.AsQueryable();
 
-        var lessons = await dbContext.Lessons
-            .Where(l => l.SectionId == sectionId)
-            .OrderBy(l => l.Order)
-            .ToListAsync();
+        if (filter.SectionId.HasValue)
+        {
+            query = query.Where(l => l.SectionId == filter.SectionId.Value);
+        }
 
-        return mapper.Map<List<GetLessonBriefModel>>(lessons);
+        return await query.
+            Select(x => new LessonModel
+            {
+                Id = x.Id,
+                Name = x.Name,
+                Description = x.Description,
+                Order = x.Order,
+                SectionId = x.SectionId
+            })
+            .ToPagedResultAsync(filter);
     }
 
     public async Task<GetLessonModel> GetLessonAsync(int courseId, int lessonId)
@@ -65,19 +74,27 @@ public class LessonService(AppDbContext dbContext, ICurrentUserContext userConte
         return lessonModel;
     }
 
-    public async Task<Lesson?> GetLessonByIdAsync(int lessonId)
+    public async Task<LessonModel?> GetLessonByIdAsync(int lessonId)
     {
-        return await dbContext.Lessons.FirstOrDefaultAsync(l => l.Id == lessonId);
+        return await dbContext.Lessons
+            .Select(x => new LessonModel
+            {
+                Id = x.Id,
+                Name = x.Name,
+                Description = x.Description,
+                Order = x.Order,
+                SectionId = x.SectionId
+            })
+            .FirstOrDefaultAsync(l => l.Id == lessonId);
     }
 
-    public async Task UpdateLessonAsync(int lessonId, UpdateLessonModel model)
+    public async Task UpdateLessonAsync(int lessonId, LessonUpdateModel model)
     {
         var lesson = await dbContext.Lessons.FirstOrDefaultAsync(l => l.Id == lessonId)
             ?? throw new NotFoundException("Lesson does not exist.");
 
         lesson.Name = model.Name;
         lesson.Description = model.Description;
-        lesson.BackgroundImageUrl = model.BackgroundImageUrl;
         lesson.Order = model.Order;
 
         await dbContext.SaveChangesAsync();

@@ -9,7 +9,7 @@ namespace Eduriam.Api.Areas.Cms.Controllers;
 public class AtomsController(IAtomService lessonItemService) : BaseCmsApiController
 {
     [HttpPost]
-    public async Task<IActionResult> CreateAtom(AtomCreateModel model)
+    public async Task<IActionResult> CreateAtom([FromBody] AtomCreateModel model)
     {
         var atomId = await lessonItemService.CreateAtomAsync(model);
         return Single(atomId);
@@ -22,13 +22,13 @@ public class AtomsController(IAtomService lessonItemService) : BaseCmsApiControl
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetAtoms(PaginationFilter filter)
+    public async Task<IActionResult> GetAtoms([FromQuery] AtomFilter filter)
     {
         return Collection(await lessonItemService.GetAtomsAsync(filter));
     }
 
     [HttpPut("{atomId}")]
-    public async Task<IActionResult> UpdateAtom(int atomId, AtomUpdateModel model)
+    public async Task<IActionResult> UpdateAtom(int atomId, [FromBody] AtomUpdateModel model)
     {
         var atom = new Atom
         {

@@ -1,4 +1,4 @@
-using Eduriam.Api.Areas.Cms.Models;
+using Eduriam.Application.Models.Auth;
 using Eduriam.Application.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -9,7 +9,7 @@ public class AuthController(ICmsAuthService cmsAuthService) : BaseCmsApiControll
 {
     [AllowAnonymous]
     [HttpPost("token")]
-    public async Task<IActionResult> GetToken(ClientCredentialsModel credentials)
+    public async Task<IActionResult> GetToken([FromBody] ClientCredentialsModel credentials)
     {
         var token = await cmsAuthService.AuthenticateAsync(credentials.ClientId, credentials.ClientSecret);
         return Ok(new CmsTokenResponseModel { AccessToken = token });

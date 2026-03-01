@@ -3,11 +3,8 @@ using Eduriam.Data.Entities;
 
 namespace Eduriam.Application.Models.Sections;
 
-public class CreateSectionModel
+public class SectionUpdateModel
 {
-    [Required]
-    public int? ChapterId { get; set; }
-
     [Required]
     [MaxLength(Section.NameMaxLength)]
     public string Name { get; set; } = default!;

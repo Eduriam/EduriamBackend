@@ -3,13 +3,16 @@ using Eduriam.Data.Entities;
 
 namespace Eduriam.Application.Models.Lessons;
 
-public class UpdateLessonModel
+public class LessonCreateModel
 {
+    [Required]
+    public int? SectionId { get; set; }
+
     [Required]
     [MaxLength(Lesson.NameMaxLength)]
     public string Name { get; set; } = default!;
 
-    [MaxLength(2000)]
+    [MaxLength(Lesson.DescriptionMaxLength)]
     public string? Description { get; set; }
 
     [Url]

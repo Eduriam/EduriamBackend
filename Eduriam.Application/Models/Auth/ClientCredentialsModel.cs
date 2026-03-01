@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Eduriam.Api.Areas.Cms.Models;
+namespace Eduriam.Application.Models.Auth;
 
 public class ClientCredentialsModel
 {

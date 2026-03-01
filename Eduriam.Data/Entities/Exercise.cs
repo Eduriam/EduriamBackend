@@ -3,6 +3,6 @@
 public class Exercise : EntityBase
 {
     public int EstimatedTimeMs { get; set; }
-    public int? LessonItemId { get; set; }
-    public virtual Atom? LessonItem { get; set; }
+    public int AtomId { get; set; }
+    public virtual Atom Atom { get; set; } = default!;
 }

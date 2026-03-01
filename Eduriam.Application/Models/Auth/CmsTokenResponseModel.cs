@@ -1,4 +1,4 @@
-namespace Eduriam.Api.Areas.Cms.Models;
+namespace Eduriam.Application.Models.Auth;
 
 public class CmsTokenResponseModel
 {

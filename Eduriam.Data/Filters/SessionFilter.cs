@@ -1,6 +1,6 @@
 namespace Eduriam.Data.Filters;
 
-public class SessionFilter : PaginationFilter
+public class SessionFilter
 {
     public int? LessonId { get; set; }
 }

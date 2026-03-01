@@ -1,12 +1,12 @@
 using System.ComponentModel.DataAnnotations;
 using Eduriam.Data.Entities;
 
-namespace Eduriam.Application.Models.Sections;
+namespace Eduriam.Application.Models.Chapters;
 
-public class UpdateSectionModel
+public class ChapterUpdateModel
 {
     [Required]
-    [MaxLength(Section.NameMaxLength)]
+    [MaxLength(Chapter.NameMaxLength)]
     public string Name { get; set; } = default!;
 
     [Required]

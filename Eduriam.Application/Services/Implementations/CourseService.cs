@@ -7,12 +7,13 @@ using Eduriam.Data.Extensions;
 using Eduriam.Data.Filters;
 using Eduriam.Data.Results;
 using Microsoft.EntityFrameworkCore;
+using Eduriam.Application.Models.Base;
 
 namespace Eduriam.Application.Services.Implementations;
 
 public class CourseService(AppDbContext dbContext, IMapper mapper) : ICourseService
 {
-    public async Task<int> CreateCourseAsync(CreateCourseModel model)
+    public async Task<int> CreateCourseAsync(CourseCreateModel model)
     {
         var course = new Course
         {
@@ -45,7 +46,7 @@ public class CourseService(AppDbContext dbContext, IMapper mapper) : ICourseServ
         return await dbContext.Courses.FirstOrDefaultAsync(c => c.Id == courseId);
     }
 
-    public async Task UpdateCourseAsync(int courseId, UpdateCourseModel model)
+    public async Task UpdateCourseAsync(int courseId, CourseUpdateModel model)
     {
         var course = await dbContext.Courses.FirstOrDefaultAsync(c => c.Id == courseId)
             ?? throw new NotFoundException("Course does not exist.");

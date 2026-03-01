@@ -1,8 +1,8 @@
 using Eduriam.Application.Models.Courses;
 using Eduriam.Application.Services;
-using Eduriam.Api.Models;
 using Eduriam.Data.Filters;
 using Microsoft.AspNetCore.Mvc;
+using Eduriam.Application.Models.Base;
 
 namespace Eduriam.Api.Controllers;
 

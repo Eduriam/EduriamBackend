@@ -7,16 +7,16 @@ namespace Eduriam.Api.Areas.Cms.Controllers;
 public class SectionsController(ISectionService sectionService) : BaseCmsApiController
 {
     [HttpPost]
-    public async Task<IActionResult> CreateSection(CreateSectionModel model)
+    public async Task<IActionResult> CreateSection(SectionCreateModel model)
     {
         var id = await sectionService.CreateSectionAsync(model);
         return CreatedAtAction(nameof(GetSection), new { sectionId = id }, new { id });
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetSections([FromQuery] int chapterId)
+    public async Task<IActionResult> GetSections([FromQuery] SectionFilter filter)
     {
-        return Ok(await sectionService.GetSectionsInChapterAsync(chapterId));
+        return Ok(await sectionService.GetSectionsAsync(filter));
     }
 
     [HttpGet("{sectionId}")]
@@ -26,7 +26,7 @@ public class SectionsController(ISectionService sectionService) : BaseCmsApiCont
     }
 
     [HttpPut("{sectionId}")]
-    public async Task<IActionResult> UpdateSection(int sectionId, UpdateSectionModel model)
+    public async Task<IActionResult> UpdateSection(int sectionId, SectionUpdateModel model)
     {
         await sectionService.UpdateSectionAsync(sectionId, model);
         return NoContent();

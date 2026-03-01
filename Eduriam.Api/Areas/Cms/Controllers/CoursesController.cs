@@ -1,6 +1,5 @@
 using Eduriam.Application.Models.Courses;
 using Eduriam.Application.Services;
-using Eduriam.Api.Models;
 using Eduriam.Data.Filters;
 using Microsoft.AspNetCore.Mvc;
 
@@ -9,14 +8,13 @@ namespace Eduriam.Api.Areas.Cms.Controllers;
 public class CoursesController(ICourseService courseService) : BaseCmsApiController
 {
     [HttpPost]
-    public async Task<IActionResult> CreateCourse(CreateCourseModel model)
+    public async Task<IActionResult> CreateCourse([FromBody] CourseCreateModel model)
     {
         var id = await courseService.CreateCourseAsync(model);
         return CreatedAtAction(nameof(GetCourse), new { courseId = id }, new { id });
     }
 
     [HttpGet]
-    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<IReadOnlyList<GetCourseModel>>))]
     public async Task<IActionResult> GetCourses([FromQuery] PaginationFilter filter)
     {
         var result = await courseService.GetCoursesAsync(filter);
@@ -26,11 +24,11 @@ public class CoursesController(ICourseService courseService) : BaseCmsApiControl
     [HttpGet("{courseId}")]
     public async Task<IActionResult> GetCourse(int courseId)
     {
-        return Ok(await courseService.GetCourseByIdAsync(courseId));
+        return Single(await courseService.GetCourseByIdAsync(courseId));
     }
 
     [HttpPut("{courseId}")]
-    public async Task<IActionResult> UpdateCourse(int courseId, UpdateCourseModel model)
+    public async Task<IActionResult> UpdateCourse(int courseId, [FromBody] CourseUpdateModel model)
     {
         await courseService.UpdateCourseAsync(courseId, model);
         return NoContent();

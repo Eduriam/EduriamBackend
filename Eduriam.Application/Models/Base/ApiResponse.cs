@@ -1,4 +1,4 @@
-namespace Eduriam.Api.Models;
+namespace Eduriam.Application.Models.Base;
 
 public class ApiResponse<T>
 {

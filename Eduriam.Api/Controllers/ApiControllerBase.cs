@@ -1,4 +1,4 @@
-using Eduriam.Api.Models;
+using Eduriam.Application.Models.Base;
 using Eduriam.Data.Results;
 using Microsoft.AspNetCore.Mvc;
 

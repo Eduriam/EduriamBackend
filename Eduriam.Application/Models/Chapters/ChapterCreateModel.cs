@@ -3,7 +3,7 @@ using Eduriam.Data.Entities;
 
 namespace Eduriam.Application.Models.Chapters;
 
-public class CreateChapterModel
+public class ChapterCreateModel
 {
     [Required]
     public int? CourseId { get; set; }

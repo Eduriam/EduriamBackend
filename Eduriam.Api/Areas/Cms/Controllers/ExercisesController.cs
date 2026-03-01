@@ -7,30 +7,29 @@ namespace Eduriam.Api.Areas.Cms.Controllers;
 
 public class ExercisesController(IExerciseService exerciseService) : BaseCmsApiController
 {
-    [HttpPost("atoms/{atomId}/exercises")]
-    public async Task<IActionResult> CreateExercise(int atomId, ExerciseCreateModel model)
+    [HttpPost]
+    public async Task<IActionResult> CreateExercise([FromBody] ExerciseCreateModel model)
     {
-        var appModel = new ExerciseCreateModel
-        {
-            EstimatedTimeMs = model.EstimatedTimeMs
-        };
-        return Ok(await exerciseService.CreateExerciseAsync(appModel, atomId));
+        var id = await exerciseService.CreateExerciseAsync(model);
+        return Single(id);
     }
 
     [HttpGet("{exerciseId}")]
     public async Task<IActionResult> GetExercise(int exerciseId)
     {
-        return Ok(await exerciseService.GetExerciseByIdAsync(exerciseId));
+        return Single(await exerciseService.GetExerciseByIdAsync(exerciseId));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> GetExercises([FromQuery] ExerciseFilter filter)
+    {
+        return Collection(await exerciseService.GetExercisesAsync(filter));
     }
 
     [HttpPut("{exerciseId}")]
-    public async Task<IActionResult> UpdateExercise(int exerciseId, ExerciseUpdateModel model)
+    public async Task<IActionResult> UpdateExercise(int exerciseId, [FromBody] ExerciseUpdateModel model)
     {
-        var exercise = new Exercise
-        {
-            EstimatedTimeMs = model.EstimatedTimeMs
-        };
-        await exerciseService.UpdateExerciseAsync(exerciseId, exercise);
+        await exerciseService.UpdateExerciseAsync(exerciseId, model);
         return NoContent();
     }
 
