@@ -1,10 +1,12 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Eduriam.Application.Models.Users;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Exceptions;
+using Eduriam.Data.Extensions;
 using Eduriam.Data.Filters;
 using Eduriam.Data.Identity;
+using Eduriam.Data.Results;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -115,19 +117,24 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         return mapper.Map<GetUserSettingsModel>(user);
     }
 
-    public async Task<IEnumerable<GetUserBriefModel>> GetUsersAsync(UserFilter filter)
+    public async Task<PagedResult<GetUserBriefModel>> GetUsersAsync(UserFilter filter)
     {
-        var users = await dbContext.Users
+        var query = dbContext.Users
             .Where(u => filter.SearchName == null
                 || (u.Identifier != null && u.Identifier.Contains(filter.SearchName))
-                || (u.UserName != null && u.UserName.StartsWith(filter.SearchName)))
-            .ToListAsync();
+                || (u.UserName != null && u.UserName.StartsWith(filter.SearchName)));
 
-        var userModels = mapper.Map<List<GetUserBriefModel>>(users);
+        var pagedUsers = await query.ToPagedResultAsync(filter);
+
+        var userModels = mapper.Map<List<GetUserBriefModel>>(pagedUsers.Items);
         foreach (var user in userModels)
             if (await IsFollowedAsync(user.Id))
                 user.IsFollowed = true;
-        return userModels;
+        return new PagedResult<GetUserBriefModel>(
+            userModels,
+            pagedUsers.TotalItems,
+            pagedUsers.Page,
+            pagedUsers.PageSize);
     }
 
     public async Task<GetUserPublicModel> GetUserPublicDataAsync(int userId)

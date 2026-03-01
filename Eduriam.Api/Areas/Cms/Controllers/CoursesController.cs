@@ -1,5 +1,6 @@
 using Eduriam.Application.Models.Courses;
 using Eduriam.Application.Services;
+using Eduriam.Api.Models;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Filters;
 using Microsoft.AspNetCore.Mvc;
@@ -16,9 +17,11 @@ public class CoursesController(ICourseService courseService) : BaseCmsApiControl
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<GetCourseModel>>> GetCourses([FromQuery] CourseFilter filter)
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<IReadOnlyList<GetCourseModel>>))]
+    public async Task<ActionResult<ApiResponse<IReadOnlyList<GetCourseModel>>>> GetCourses([FromQuery] CourseFilter filter)
     {
-        return Ok(await courseService.GetCoursesAsync(filter));
+        var result = await courseService.GetCoursesAsync(filter);
+        return Collection(result);
     }
 
     [HttpGet("{courseId}")]

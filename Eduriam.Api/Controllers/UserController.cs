@@ -1,5 +1,6 @@
-﻿using Eduriam.Application.Models.Users;
+using Eduriam.Application.Models.Users;
 using Eduriam.Application.Services;
+using Eduriam.Api.Models;
 using Eduriam.Data.Filters;
 using Microsoft.AspNetCore.Mvc;
 
@@ -52,9 +53,11 @@ public class UserController(IUserService userService) : BaseApiController
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<GetUserBriefModel>>> GetUsers([FromQuery] UserFilter filter)
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<IReadOnlyList<GetUserBriefModel>>))]
+    public async Task<ActionResult<ApiResponse<IReadOnlyList<GetUserBriefModel>>>> GetUsers([FromQuery] UserFilter filter)
     {
-        return Ok(await userService.GetUsersAsync(filter));
+        var result = await userService.GetUsersAsync(filter);
+        return Collection(result);
     }
 
     [HttpGet("{userId}")]

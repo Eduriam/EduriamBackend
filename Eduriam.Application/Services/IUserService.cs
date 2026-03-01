@@ -1,5 +1,6 @@
-﻿using Eduriam.Application.Models.Users;
+using Eduriam.Application.Models.Users;
 using Eduriam.Data.Filters;
+using Eduriam.Data.Results;
 
 namespace Eduriam.Application.Services;
 
@@ -12,7 +13,7 @@ public interface IUserService
     Task<IEnumerable<GetFollowerModel>> GetFollowersAsync(int userId);
     GetUserSettingsModel GetSettings();
     Task<GetUserSettingsModel> ChangeSettingsAsync(ChangeUserSettingsModel changeSettingsModel);
-    Task<IEnumerable<GetUserBriefModel>> GetUsersAsync(UserFilter filter);
+    Task<PagedResult<GetUserBriefModel>> GetUsersAsync(UserFilter filter);
     Task<GetUserPublicModel> GetUserPublicDataAsync(int userId);
     Task AccountSetupAsync(AccountSetupModel accountSetupModel);
 }

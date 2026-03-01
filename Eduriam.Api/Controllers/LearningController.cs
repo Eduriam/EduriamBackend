@@ -1,7 +1,8 @@
-﻿using Eduriam.Application.Models;
+using Eduriam.Application.Models;
 using Eduriam.Application.Models.Exercises.Outbound;
 using Eduriam.Application.Models.Lessons;
 using Eduriam.Application.Services;
+using Eduriam.Api.Models;
 using Eduriam.Data.Filters;
 using Microsoft.AspNetCore.Mvc;
 
@@ -22,8 +23,10 @@ public class LearningController(ILearningService learningService) : BaseApiContr
     }
 
     [HttpGet("study-maps/courses/{courseId}")]
-    public async Task<ActionResult<IEnumerable<GetMapLessonModel>>> GetStudyMap(int courseId, [FromQuery] StudyMapFilter filter)
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<IReadOnlyList<GetMapLessonModel>>))]
+    public async Task<ActionResult<ApiResponse<IReadOnlyList<GetMapLessonModel>>>> GetStudyMap(int courseId, [FromQuery] StudyMapFilter filter)
     {
-        return Ok(await learningService.GetStudyMapAsync(courseId, filter));
+        var result = await learningService.GetStudyMapAsync(courseId, filter);
+        return Collection(result);
     }
 }

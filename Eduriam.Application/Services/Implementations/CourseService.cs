@@ -1,10 +1,12 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Eduriam.Application.Models.Courses;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Exceptions;
+using Eduriam.Data.Extensions;
 using Eduriam.Data.Filters;
 using Eduriam.Data.Identity;
+using Eduriam.Data.Results;
 using Microsoft.EntityFrameworkCore;
 
 namespace Eduriam.Application.Services.Implementations;
@@ -24,10 +26,19 @@ public class CourseService(AppDbContext dbContext, ICurrentUserContext userConte
         return course.Id;
     }
 
-    public async Task<IEnumerable<GetCourseModel>> GetCoursesAsync(CourseFilter filter)
+    public async Task<PagedResult<GetCourseModel>> GetCoursesAsync(CourseFilter filter)
     {
-        var res = await dbContext.Courses.ToListAsync();
-        return mapper.Map<List<GetCourseModel>>(res);
+        var query = dbContext.Courses.AsQueryable();
+
+        var pagedCourses = await query.ToPagedResultAsync(filter);
+
+        var courseModels = mapper.Map<List<GetCourseModel>>(pagedCourses.Items);
+
+        return new PagedResult<GetCourseModel>(
+            courseModels,
+            pagedCourses.TotalItems,
+            pagedCourses.Page,
+            pagedCourses.PageSize);
     }
 
     public async Task<Course?> GetCourseByIdAsync(int courseId)

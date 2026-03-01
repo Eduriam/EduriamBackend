@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Eduriam.Application.Models;
 using Eduriam.Application.Models.Exercises.Outbound;
 using Eduriam.Application.Models.Lessons;
@@ -7,8 +7,10 @@ using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Enums;
 using Eduriam.Data.Exceptions;
+using Eduriam.Data.Extensions;
 using Eduriam.Data.Filters;
 using Eduriam.Data.Identity;
+using Eduriam.Data.Results;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
@@ -215,7 +217,7 @@ public class LearningService(AppDbContext dbContext, ICurrentUserContext userCon
             user.LearningStats.Add(new LearningStatistics { Date = DateTime.Today, Points = exerciseCount });
     }
 
-    public async Task<IEnumerable<GetMapLessonModel>> GetStudyMapAsync(int courseId, StudyMapFilter filter)
+    public async Task<PagedResult<GetMapLessonModel>> GetStudyMapAsync(int courseId, StudyMapFilter filter)
     {
         var isEnrolled = await dbContext.Courses
             .Where(c => c.Id == courseId)
@@ -225,22 +227,15 @@ public class LearningService(AppDbContext dbContext, ICurrentUserContext userCon
         if (!isEnrolled)
             throw new UserNotInCourseException();
 
-        var lessons = await dbContext.UserLessons
+        var lessonsQuery = dbContext.UserLessons
             .Where(ul => ul.UserId == userContext.UserId)
             .Select(ul => ul.Lesson)
             .Where(l => l.Section.Chapter.CourseId == courseId)
-            .ToListAsync();
+            .OrderBy(l => l.Order);
 
-        if (filter.Page != null && filter.Page > 0 && filter.Limit != null && filter.Limit > 0)
-        {
-            var skip = (filter.Page.Value - 1) * filter.Limit.Value;
-            lessons = lessons
-                .Skip(skip)
-                .Take(filter.Limit.Value)
-                .ToList();
-        }
+        var pagedLessons = await lessonsQuery.ToPagedResultAsync(filter);
 
-        var lessonModels = mapper.Map<IEnumerable<Lesson>, List<GetMapLessonModel>>(lessons);
+        var lessonModels = mapper.Map<IEnumerable<Lesson>, List<GetMapLessonModel>>(pagedLessons.Items);
         
         try
         {
@@ -248,11 +243,19 @@ public class LearningService(AppDbContext dbContext, ICurrentUserContext userCon
             foreach (var lessonModel in lessonModels)
                 if (lessonModel.Id == activeLessonId)
                     lessonModel.IsActive = true;
-            return lessonModels;
+            return new PagedResult<GetMapLessonModel>(
+                lessonModels,
+                pagedLessons.TotalItems,
+                pagedLessons.Page,
+                pagedLessons.PageSize);
         }
         catch (MyBadException)
         {
-            return lessonModels;
+            return new PagedResult<GetMapLessonModel>(
+                lessonModels,
+                pagedLessons.TotalItems,
+                pagedLessons.Page,
+                pagedLessons.PageSize);
         }
     }
 

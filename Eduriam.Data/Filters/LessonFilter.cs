@@ -1,6 +1,6 @@
-﻿namespace Eduriam.Data.Filters;
+namespace Eduriam.Data.Filters;
 
-public class LessonFilter
+public class LessonFilter : PaginationFilter
 {
     public string? SearchName { get; set; }
 }
