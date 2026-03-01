@@ -1,4 +1,4 @@
-﻿using Eduriam.Application.Models.Exercises.Inbound;
+﻿using Eduriam.Application.Models.Exercises;
 using Eduriam.Data.Entities;
 
 namespace Eduriam.Application.Services;

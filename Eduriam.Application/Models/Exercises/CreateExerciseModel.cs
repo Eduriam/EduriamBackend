@@ -1,4 +1,4 @@
-namespace Eduriam.Application.Models.Exercises.Inbound;
+namespace Eduriam.Application.Models.Exercises;
 
 public class CreateExerciseModel
 {

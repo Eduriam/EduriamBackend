@@ -1,6 +1,5 @@
 ﻿using AutoMapper;
-using Eduriam.Application.Models.Exercises.Inbound;
-using Eduriam.Application.Models.Exercises.Outbound;
+using Eduriam.Application.Models.Exercises;
 using Eduriam.Application.Models.LessonItems;
 using Eduriam.Data.Entities;
 

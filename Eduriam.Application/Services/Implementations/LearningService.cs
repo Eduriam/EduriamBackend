@@ -1,6 +1,6 @@
 using AutoMapper;
 using Eduriam.Application.Models;
-using Eduriam.Application.Models.Exercises.Outbound;
+using Eduriam.Application.Models.Exercises;
 using Eduriam.Application.Models.Lessons;
 using Eduriam.Application.Options;
 using Eduriam.Data.Data;
@@ -210,55 +210,12 @@ public class LearningService(AppDbContext dbContext, ICurrentUserContext userCon
             .FirstOrDefaultAsync(e => e.Id == userId);
 
         var todayStats = user.LearningStats.FirstOrDefault(ls => ls.Date.Date == DateTime.Today);
-        
+
         if (todayStats != null)
             todayStats.Points += exerciseCount;
         else
             user.LearningStats.Add(new LearningStatistics { Date = DateTime.Today, Points = exerciseCount });
     }
-
-    public async Task<PagedResult<GetMapLessonModel>> GetStudyMapAsync(int courseId, StudyMapFilter filter)
-    {
-        var isEnrolled = await dbContext.Courses
-            .Where(c => c.Id == courseId)
-            .SelectMany(c => c.UserCourses)
-            .AnyAsync(uc => uc.UserId == userContext.UserId);
-
-        if (!isEnrolled)
-            throw new UserNotInCourseException();
-
-        var lessonsQuery = dbContext.UserLessons
-            .Where(ul => ul.UserId == userContext.UserId)
-            .Select(ul => ul.Lesson)
-            .Where(l => l.Section.Chapter.CourseId == courseId)
-            .OrderBy(l => l.Order);
-
-        var pagedLessons = await lessonsQuery.ToPagedResultAsync(filter);
-
-        var lessonModels = mapper.Map<IEnumerable<Lesson>, List<GetMapLessonModel>>(pagedLessons.Items);
-        
-        try
-        {
-            var activeLessonId = await GetActiveLessonIdAsync(courseId);
-            foreach (var lessonModel in lessonModels)
-                if (lessonModel.Id == activeLessonId)
-                    lessonModel.IsActive = true;
-            return new PagedResult<GetMapLessonModel>(
-                lessonModels,
-                pagedLessons.TotalItems,
-                pagedLessons.Page,
-                pagedLessons.PageSize);
-        }
-        catch (MyBadException)
-        {
-            return new PagedResult<GetMapLessonModel>(
-                lessonModels,
-                pagedLessons.TotalItems,
-                pagedLessons.Page,
-                pagedLessons.PageSize);
-        }
-    }
-
 
     private async Task<IEnumerable<Atom>> GetNewInLessonOrderedAsync(int lessonId)
     {

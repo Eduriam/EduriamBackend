@@ -10,7 +10,7 @@ public class ExercisesController(IExerciseService exerciseService) : BaseCmsApiC
     [HttpPost("atoms/{atomId}/exercises")]
     public async Task<ActionResult<Exercise>> CreateExercise(int atomId, CreateExerciseModel model)
     {
-        var appModel = new Application.Models.Exercises.Inbound.CreateExerciseModel
+        var appModel = new Application.Models.Exercises.CreateExerciseModel
         {
             EstimatedTimeMs = model.EstimatedTimeMs
         };

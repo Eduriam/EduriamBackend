@@ -7,7 +7,6 @@ public interface ILessonService
 {
     Task<int> CreateLessonAsync(CreateLessonModel model);
     Task<IEnumerable<GetLessonBriefModel>> GetLessonsInSectionAsync(int sectionId);
-    Task ChangeFeedbackAsync(int courseId, int lessonId, LessonFeedbackModel feedbackModel);
     Task<GetLessonModel> GetLessonAsync(int courseId, int lessonId);
     Task<Lesson?> GetLessonByIdAsync(int lessonId);
     Task UpdateLessonAsync(int lessonId, UpdateLessonModel model);

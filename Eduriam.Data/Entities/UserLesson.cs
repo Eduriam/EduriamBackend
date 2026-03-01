@@ -7,5 +7,4 @@ public class UserLesson : EntityBase
     public int LessonId { get; set; }
     public virtual Lesson Lesson { get; set; } = default!;
     public bool IsCompleted { get; set; }
-    public virtual LessonFeedback? Feedback { get; set; }
 }

@@ -7,15 +7,6 @@ namespace Eduriam.Data.Data;
 
 public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbContext<User, Role, int>(options)
 {
-    protected override void OnModelCreating(ModelBuilder builder)
-    {
-        base.OnModelCreating(builder);
-        
-        builder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
-        
-        builder.Seed();
-    }
-
     public DbSet<UserFollow> Following { get; set; }
     public DbSet<Course> Courses { get; set; }
     public DbSet<Chapter> Chapters { get; set; }
@@ -28,4 +19,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<UserAtomProgress> UserAtomProgress { get; set; }
     public DbSet<Exercise> Exercises { get; set; }
     public DbSet<CmsClient> CmsClients { get; set; }
+
+    protected override void OnModelCreating(ModelBuilder builder)
+    {
+        base.OnModelCreating(builder);
+
+        builder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+        builder.Seed();
+    }
 }

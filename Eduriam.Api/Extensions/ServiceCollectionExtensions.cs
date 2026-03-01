@@ -4,12 +4,8 @@ using Eduriam.Api.Middlewares;
 using Eduriam.Application.Extensions;
 using Eduriam.Application.Mappers;
 using Eduriam.Application.Options;
-using Eduriam.Application.Services;
-using Eduriam.Application.Services.Implementations;
-
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
-
 using Eduriam.Data.Identity;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Http.Features;
@@ -23,6 +19,8 @@ namespace Eduriam.Api.Extensions;
 public static class ServiceCollectionExtensions
 {
     public const string CorsPolicyName = "_allowEduriamFrontendOrigins";
+    public const string ApiAuthScheme = "ApiBearer";
+    public const string CmsApiAuthScheme = "CmsBearer";
 
     public static IServiceCollection AddServices(this IServiceCollection serviceCollection, IConfiguration configuration)
         => serviceCollection.AddApiServices(configuration)
@@ -91,7 +89,7 @@ public static class ServiceCollectionExtensions
                 )
             };
         })
-        .AddJwtBearer("CmsBearer", options =>
+        .AddJwtBearer(CmsApiAuthScheme, options =>
         {
             options.TokenValidationParameters = new TokenValidationParameters()
             {

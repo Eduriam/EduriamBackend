@@ -3,7 +3,6 @@ using Eduriam.Application.Models.Lessons;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Exceptions;
-using Eduriam.Data.Filters;
 using Eduriam.Data.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -46,49 +45,6 @@ public class LessonService(AppDbContext dbContext, ICurrentUserContext userConte
         return mapper.Map<List<GetLessonBriefModel>>(lessons);
     }
 
-    public async Task ChangeFeedbackAsync(int courseId, int lessonId, LessonFeedbackModel feedbackModel)
-    {
-        var isEnrolled = await dbContext.Courses
-            .Where(c => c.Id == courseId)
-            .SelectMany(c => c.UserCourses)
-            .AnyAsync(uc => uc.UserId == userContext.UserId);
-
-        if (!isEnrolled)
-            throw new UserNotInCourseException();
-
-        var lesson = await dbContext.Lessons.FirstOrDefaultAsync(l => l.Id == lessonId)
-            ?? throw new InvalidIdException("Lesson does not exist.");
-
-        if (lesson.Section.Chapter.CourseId != courseId)
-            throw new InvalidIdException("No such lesson in this course.");
-
-        var userLesson = await dbContext.UserLessons
-            .Include(ul => ul.Feedback)
-            .FirstOrDefaultAsync(e => e.LessonId == lessonId && e.UserId == userContext.UserId)
-                ?? throw new InvalidIdException("Lesson does not exist or is not available for this user.");
-
-        var feedback = userLesson.Feedback;
-
-        if (feedback == null)
-        {
-            var newFeedback = new LessonFeedback();
-            if (feedbackModel.State != null)
-                newFeedback.State = feedbackModel.State.Value;
-            if (feedbackModel.Text != null)
-                newFeedback.Text = feedbackModel.Text;
-            userLesson.Feedback = newFeedback;
-        }
-        else
-        {
-            if (feedbackModel.State != null)
-                feedback.State = feedbackModel.State.Value;
-            if (feedbackModel.Text != null)
-                feedback.Text = feedbackModel.Text;
-        }
-
-        await dbContext.SaveChangesAsync();
-    }
-
     public async Task<GetLessonModel> GetLessonAsync(int courseId, int lessonId)
     {
         var isEnrolled = await dbContext.Courses
@@ -107,14 +63,6 @@ public class LessonService(AppDbContext dbContext, ICurrentUserContext userConte
             throw new InvalidIdException("No such lesson in this course.");
 
         var lessonModel = mapper.Map<GetLessonModel>(lesson);
-
-        var userLesson = await dbContext.UserLessons
-            .Include(ul => ul.Feedback)
-            .FirstOrDefaultAsync(e => e.LessonId == lessonId && e.UserId == userContext.UserId)
-                ?? throw new InvalidIdException("Lesson does not exist or is not available for this user.");
-
-        if (userLesson.Feedback != null)
-            lessonModel.Feedback = mapper.Map<LessonFeedbackModel>(userLesson.Feedback);
 
         return lessonModel;
     }

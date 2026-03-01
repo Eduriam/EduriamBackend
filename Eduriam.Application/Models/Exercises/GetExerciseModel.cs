@@ -1,4 +1,4 @@
-namespace Eduriam.Application.Models.Exercises.Outbound;
+namespace Eduriam.Application.Models.Exercises;
 
 public class GetExerciseModel
 {

@@ -1,8 +1,6 @@
-using System.Collections.Generic;
-using System.Linq;
 using Eduriam.Api.Models;
 using Eduriam.Data.Results;
-using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Eduriam.Api.Controllers;

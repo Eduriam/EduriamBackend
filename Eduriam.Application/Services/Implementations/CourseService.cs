@@ -5,13 +5,12 @@ using Eduriam.Data.Entities;
 using Eduriam.Data.Exceptions;
 using Eduriam.Data.Extensions;
 using Eduriam.Data.Filters;
-using Eduriam.Data.Identity;
 using Eduriam.Data.Results;
 using Microsoft.EntityFrameworkCore;
 
 namespace Eduriam.Application.Services.Implementations;
 
-public class CourseService(AppDbContext dbContext, ICurrentUserContext userContext, IMapper mapper) : ICourseService
+public class CourseService(AppDbContext dbContext, IMapper mapper) : ICourseService
 {
     public async Task<int> CreateCourseAsync(CreateCourseModel model)
     {

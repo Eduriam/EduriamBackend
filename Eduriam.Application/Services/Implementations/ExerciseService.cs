@@ -1,5 +1,5 @@
 ﻿using AutoMapper;
-using Eduriam.Application.Models.Exercises.Inbound;
+using Eduriam.Application.Models.Exercises;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Exceptions;
