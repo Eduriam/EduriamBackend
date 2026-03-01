@@ -1,5 +1,4 @@
-﻿using Eduriam.Application.Exceptions.Auth;
-using Eduriam.Data.Exceptions;
+using Eduriam.Application.Exceptions;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
@@ -42,20 +41,11 @@ internal sealed class GlobalExceptionHandler(
     private static (int StatusCode, string Title, string Type) GetExceptionDetails(Exception exception)
         => exception switch
         {
-            // Authentication & Authorization
-            InvalidTokenException => (401, "Authentication Failed", "https://httpstatuses.com/401"),
-            AccessDeniedException => (403, "Access Denied", "https://httpstatuses.com/403"),
-            
-            // Validation & Business Logic
-            SignupErrorException => (400, "Registration Error", "https://httpstatuses.com/400"),
-            InvalidIdException => (400, "Invalid Resource", "https://httpstatuses.com/400"),
-            UserNotInCourseException => (400, "User Not Enrolled", "https://httpstatuses.com/400"),
-            LessonItemMismatchException => (400, "Lesson Item Mismatch", "https://httpstatuses.com/400"),
-            SubscriptionErrorException => (400, "Subscription Error", "https://httpstatuses.com/400"),
-            
-            // Server Errors
-            EmailErrorException => (500, "Email Service Error", "https://httpstatuses.com/500"),
-            MyBadException => (500, "Internal Server Error", "https://httpstatuses.com/500"),
+            NotFoundException => (404, "Not Found", "https://httpstatuses.com/404"),
+            HandledException => (400, "Bad Request", "https://httpstatuses.com/400"),
+            UnauthorizedException => (401, "Unauthorized", "https://httpstatuses.com/401"),
+            ForbiddenException => (403, "Forbidden", "https://httpstatuses.com/403"),
+            InternalServerErrorException => (500, "Internal Server Error", "https://httpstatuses.com/500"),
             
             // Default
             _ => (500, "Internal Server Error", "https://httpstatuses.com/500")
@@ -64,13 +54,11 @@ internal sealed class GlobalExceptionHandler(
     private static string GetSafeExceptionMessage(Exception exception)
         => exception switch
         {
-            SignupErrorException or
-            InvalidTokenException or
-            AccessDeniedException or
-            InvalidIdException or
-            UserNotInCourseException or
-            LessonItemMismatchException or
-            SubscriptionErrorException => exception.Message,
+            NotFoundException or
+            HandledException or
+            UnauthorizedException or
+            ForbiddenException or
+            InternalServerErrorException => exception.Message,
 
             _ => "An unexpected error occurred. Please try again later."
         };

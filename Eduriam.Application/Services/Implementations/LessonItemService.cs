@@ -1,7 +1,7 @@
 using Eduriam.Application.Models.LessonItems;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
-using Eduriam.Data.Exceptions;
+using Eduriam.Application.Exceptions;
 using Microsoft.EntityFrameworkCore;
 
 namespace Eduriam.Application.Services.Implementations;
@@ -11,10 +11,10 @@ public class LessonItemService(AppDbContext dbContext) : ILessonItemService
     public async Task AddLessonItemAsync(AddItemModel itemModel, int lessonId, int lessonItemId)
     {
         var atom = await dbContext.Atoms.FirstOrDefaultAsync(a => a.Id == lessonItemId)
-            ?? throw new InvalidIdException("Atom does not exist.");
+            ?? throw new NotFoundException("Atom does not exist.");
 
         var lesson = await dbContext.Lessons.FirstOrDefaultAsync(l => l.Id == lessonId)
-            ?? throw new InvalidIdException("Lesson does not exist.");
+            ?? throw new NotFoundException("Lesson does not exist.");
 
         var lessonAtom = new LessonAtom
         {
@@ -35,7 +35,7 @@ public class LessonItemService(AppDbContext dbContext) : ILessonItemService
     public async Task UpdateAtomAsync(int atomId, Atom updateModel)
     {
         var atom = await dbContext.Atoms.FirstOrDefaultAsync(a => a.Id == atomId)
-            ?? throw new InvalidIdException("Atom does not exist.");
+            ?? throw new NotFoundException("Atom does not exist.");
 
         atom.ObjectiveName = updateModel.ObjectiveName;
 

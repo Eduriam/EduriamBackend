@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Eduriam.Data.Identity;
+using Eduriam.Application.Exceptions;
 
 namespace Eduriam.Api.Identity;
 
@@ -14,6 +15,6 @@ public class CurrentUserContext(IHttpContextAccessor httpContextAccessor) : ICur
         var claim = httpContextAccessor.HttpContext?.User?.FindFirstValue(ClaimTypes.NameIdentifier);
         return int.TryParse(claim, out var id)
             ? id
-            : throw new UnauthorizedAccessException("User is not authenticated.");
+            : throw new UnauthorizedException("User is not authenticated.");
     }
 }

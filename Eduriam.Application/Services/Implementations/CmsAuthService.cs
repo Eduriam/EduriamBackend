@@ -3,6 +3,7 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using Eduriam.Application.Options;
+using Eduriam.Application.Exceptions;
 using Eduriam.Data.Data;
 using Microsoft.Extensions.Options;
 using Microsoft.EntityFrameworkCore;
@@ -19,13 +20,13 @@ public class CmsAuthService(
     public async Task<string> AuthenticateAsync(string clientId, string clientSecret)
     {
         var client = await dbContext.CmsClients.FirstOrDefaultAsync(c => c.ClientId == clientId)
-            ?? throw new UnauthorizedAccessException("Invalid client credentials.");
+            ?? throw new UnauthorizedException("Invalid client credentials.");
 
         if (!VerifySecret(clientSecret, client.ClientSecret))
-            throw new UnauthorizedAccessException("Invalid client credentials.");
+            throw new UnauthorizedException("Invalid client credentials.");
 
         if (client.ExpirationDate < DateTime.UtcNow)
-            throw new UnauthorizedAccessException("Client credentials have expired.");
+            throw new UnauthorizedException("Client credentials have expired.");
 
         return CreateToken(client.ClientId, client.Name);
     }

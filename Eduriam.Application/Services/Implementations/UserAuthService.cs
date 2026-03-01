@@ -1,6 +1,6 @@
-﻿using Eduriam.Application.Models.Auth;
+using Eduriam.Application.Models.Auth;
 using Eduriam.Application.Models.Users;
-using Eduriam.Application.Exceptions.Auth;
+using Eduriam.Application.Exceptions;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Identity;
@@ -31,7 +31,7 @@ public class UserAuthService(UserMapper userMapper, AppDbContext dbContext, ICur
         }, userModel.Password);
 
         if (!result.Succeeded)
-            throw new SignupErrorException(result.Errors.First().Code);
+            throw new HandledException(MapIdentityErrorCode(result.Errors.First().Code));
 
         var user = await userManager.FindByEmailAsync(userModel.Email);
 
@@ -43,12 +43,12 @@ public class UserAuthService(UserMapper userMapper, AppDbContext dbContext, ICur
     public async Task ConfirmRegistrationAsync(RegistrationConfirmModel registrationConfirmModel)
     {
         var user = await userManager.FindByEmailAsync(registrationConfirmModel.Email)
-            ?? throw new SignupErrorException("WRONG_EMAIL");
+            ?? throw new HandledException("WRONG_EMAIL");
 
         var result = await userManager.ConfirmEmailAsync(user, registrationConfirmModel.ConfirmationToken);
 
         if (!result.Succeeded)
-            throw new SignupErrorException(result.Errors.First().Code);
+            throw new HandledException(MapIdentityErrorCode(result.Errors.First().Code));
 
         await userManager.AddToRoleAsync(user, RoleNames.User);
     }
@@ -57,7 +57,7 @@ public class UserAuthService(UserMapper userMapper, AppDbContext dbContext, ICur
     {
         var user = await userManager.FindByEmailAsync(loginUserModel.Email);
         if (user is null || !await userManager.CheckPasswordAsync(user, loginUserModel.Password))
-            throw new SignupErrorException("WRONG_EMAIL_OR_PASSWORD");
+            throw new HandledException("WRONG_EMAIL_OR_PASSWORD");
 
         var roles = await userManager.GetRolesAsync(user);
         var resp = new AuthUserRespModel();
@@ -80,7 +80,7 @@ public class UserAuthService(UserMapper userMapper, AppDbContext dbContext, ICur
             .FirstOrDefaultAsync(e => e.RefreshToken == tokenHash);
 
         if (user is null || user.RefreshTokenExpirationDate < DateTime.UtcNow)
-            throw new InvalidTokenException("Invalid refresh token.");
+            throw new UnauthorizedException("Invalid refresh token.");
 
         var resp = new RefreshTokenRespModel();
         var roles = await userManager.GetRolesAsync(user);
@@ -94,7 +94,7 @@ public class UserAuthService(UserMapper userMapper, AppDbContext dbContext, ICur
     public async Task SendForgottenPasswordAsync(ResetPasswordModel emailModel)
     {
         var user = await userManager.FindByEmailAsync(emailModel.Email)
-            ?? throw new SignupErrorException("WRONG_EMAIL");
+            ?? throw new HandledException("WRONG_EMAIL");
 
         var token = await userManager.GeneratePasswordResetTokenAsync(user);
         await emailService.SendEmailForgottenPasswordAsync(emailModel.Email, token);
@@ -103,12 +103,12 @@ public class UserAuthService(UserMapper userMapper, AppDbContext dbContext, ICur
     public async Task ChangePasswordAsync(ChangePasswordModel resetPasswordModel)
     {
         var user = await userManager.FindByEmailAsync(resetPasswordModel.Email)
-            ?? throw new SignupErrorException("WRONG_EMAIL");
+            ?? throw new HandledException("WRONG_EMAIL");
 
         var result = await userManager.ResetPasswordAsync(user, resetPasswordModel.ResetToken, resetPasswordModel.Password);
 
         if (!result.Succeeded)
-            throw new SignupErrorException(result.Errors.First().Code);
+            throw new HandledException(MapIdentityErrorCode(result.Errors.First().Code));
     }
 
     public async Task ChangeEmailAsync(ChangeEmailModel changeEmailModel)
@@ -121,14 +121,25 @@ public class UserAuthService(UserMapper userMapper, AppDbContext dbContext, ICur
     public async Task ChangeEmailConfirmAsync(ChangeEmailConfirmModel changeEmailConfirmModel)
     {
         var user = await userManager.FindByEmailAsync(changeEmailConfirmModel.OldEmail)
-            ?? throw new SignupErrorException("WRONG_EMAIL");
+            ?? throw new HandledException("WRONG_EMAIL");
 
         var result = await userManager.ChangeEmailAsync(user, changeEmailConfirmModel.NewEmail, changeEmailConfirmModel.Token);
         await dbContext.SaveChangesAsync();
 
         if (!result.Succeeded)
-            throw new SignupErrorException(result.Errors.First().Code);
+            throw new HandledException(MapIdentityErrorCode(result.Errors.First().Code));
     }
+
+    private static string MapIdentityErrorCode(string code)
+        => code switch
+        {
+            "DuplicateUserName" => "USERNAME_TAKEN",
+            "DuplicateEmail" => "EMAIL_ADDRESS_TAKEN",
+            "PasswordTooShort" => "PASSWORD_TOO_SHORT",
+            "InvalidEmail" => "INVALID_EMAIL_ADDRESS",
+            "InvalidUserName" => "INVALID_USERNAME",
+            _ => code,
+        };
 
     private string CreateAndSaveRefreshToken(User user)
     {

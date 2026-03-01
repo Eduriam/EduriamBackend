@@ -2,7 +2,7 @@ using AutoMapper;
 using Eduriam.Application.Models.Users;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
-using Eduriam.Data.Exceptions;
+using Eduriam.Application.Exceptions;
 using Eduriam.Data.Extensions;
 using Eduriam.Data.Filters;
 using Eduriam.Data.Identity;
@@ -17,7 +17,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
     public async Task FollowUserAsync(int userId)
     {
         if (userId == userContext.UserId)
-            throw new InvalidIdException("You cannot follow yourself.");
+            throw new HandledException("You cannot follow yourself.");
 
         var currentUser = await dbContext.Users
             .FirstAsync(u => u.Id == userContext.UserId);
@@ -25,7 +25,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         var userToFollow = await dbContext.Users
             .Include(u => u.Followers)
             .FirstOrDefaultAsync(e => e.Id == userId)
-                ?? throw new InvalidIdException("User does not exist.");
+                ?? throw new NotFoundException("User does not exist.");
 
         userToFollow.Followers.Add(currentUser);
         await dbContext.SaveChangesAsync();
@@ -39,7 +39,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         var userToUnfollow = await dbContext.Users
             .Include(u => u.Followers)
             .FirstOrDefaultAsync(e => e.Id == userId)
-                ?? throw new InvalidIdException("User does not exist.");
+                ?? throw new NotFoundException("User does not exist.");
 
         userToUnfollow.Followers.Remove(currentUser);
         await dbContext.SaveChangesAsync();
@@ -63,7 +63,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         var user = await dbContext.Users
             .Include(u => u.Following)
             .FirstOrDefaultAsync(e => e.Id == userId)
-                ?? throw new InvalidIdException("User does not exist.");
+                ?? throw new NotFoundException("User does not exist.");
 
         var userModels = mapper.Map<List<GetFollowerModel>>(user.Following);
         foreach (var u in userModels)
@@ -78,7 +78,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         var user = await dbContext.Users
             .Include(u => u.Followers)
             .FirstOrDefaultAsync(e => e.Id == userId)
-                ?? throw new InvalidIdException("User does not exist.");
+                ?? throw new NotFoundException("User does not exist.");
 
         var userModels = mapper.Map<List<GetFollowerModel>>(user.Followers);
         foreach (var u in userModels)
@@ -140,7 +140,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
     public async Task<GetUserPublicModel> GetUserPublicDataAsync(int userId)
     {
         var user = await dbContext.Users.FirstOrDefaultAsync(e => e.Id == userId)
-            ?? throw new InvalidIdException("User does not exist.");
+            ?? throw new NotFoundException("User does not exist.");
 
         var userModel = mapper.Map<GetUserPublicModel>(user);
         if (await IsFollowedAsync(user.Id))
@@ -169,7 +169,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         var user = await dbContext.Users
             .Include(u => u.Followers)
             .FirstOrDefaultAsync(e => e.Id == userId)
-            ?? throw new InvalidIdException("User does not exist.");
+            ?? throw new NotFoundException("User does not exist.");
 
         return user.Followers.Any(f => f.Id == userContext.UserId);
     }

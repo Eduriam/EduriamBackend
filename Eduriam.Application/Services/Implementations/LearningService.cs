@@ -6,7 +6,7 @@ using Eduriam.Application.Options;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Enums;
-using Eduriam.Data.Exceptions;
+using Eduriam.Application.Exceptions;
 using Eduriam.Data.Extensions;
 using Eduriam.Data.Filters;
 using Eduriam.Data.Identity;
@@ -22,10 +22,8 @@ public class LearningService(AppDbContext dbContext, ICurrentUserContext userCon
 
     public async Task<IEnumerable<GetExerciseModel>> GetStudySessionAsync(int courseId, SessionFilter filter)
     {
-        if (await dbContext.Courses.AnyAsync(c => c.Id == courseId))
-        {
-            throw new InvalidIdException("Course does not exist.");
-        }
+        if (!await dbContext.Courses.AnyAsync(c => c.Id == courseId))
+            throw new NotFoundException("Course does not exist.");
 
         var isEnrolled = await dbContext.Courses
             .Where(c => c.Id == courseId)
@@ -33,7 +31,7 @@ public class LearningService(AppDbContext dbContext, ICurrentUserContext userCon
             .AnyAsync(uc => uc.UserId == userContext.UserId);
 
         if (!isEnrolled)
-            throw new UserNotInCourseException();
+            throw new HandledException("There is no such course registered for this user.");
 
         List<GetExerciseModel> exerciseModels;
 
@@ -89,7 +87,7 @@ public class LearningService(AppDbContext dbContext, ICurrentUserContext userCon
 
         return configuration.Value.ExercisesInSession.TryGetValue(typeStr, out var value)
             ? value
-            : throw new MyBadException("Lesson item type not found in config.");
+            : throw new InternalServerErrorException("Lesson item type not found in config.");
     }
 
     private async Task<(IEnumerable<GetExerciseModel>, int)> GetExercisesForOrderedItemsAsync(IEnumerable<Atom> itemsAll, int limitTime, bool isNew)
@@ -102,7 +100,7 @@ public class LearningService(AppDbContext dbContext, ICurrentUserContext userCon
             List<Exercise> exercises = new();
             var progress = await dbContext.UserAtomProgress
                 .FirstOrDefaultAsync(ul => ul.UserId == userContext.UserId && ul.AtomId == item.Id)
-                    ?? throw new InvalidIdException("Lesson item does not exist.");
+                    ?? throw new NotFoundException("Lesson item does not exist.");
 
             var numberOfExercises = GetNumberOfExercises(isNew);
 
@@ -125,7 +123,7 @@ public class LearningService(AppDbContext dbContext, ICurrentUserContext userCon
     {
         var userCourse = await dbContext.UserCourses
             .FirstOrDefaultAsync(e => e.CourseId == courseId && e.UserId == userContext.UserId)
-                ?? throw new InvalidIdException("Course does not exist.");
+                ?? throw new NotFoundException("Course does not exist.");
 
         var itemResults = exerciseAnswers.GroupBy(x => x.LessonItemId)
             .Select(g => new
@@ -138,7 +136,7 @@ public class LearningService(AppDbContext dbContext, ICurrentUserContext userCon
         {
             var userLessonItem = await dbContext.UserAtomProgress
                 .FirstOrDefaultAsync(ul => ul.UserId == userContext.UserId && ul.AtomId == itemResult.lessonItemId)
-                    ?? throw new InvalidIdException("Lesson item does not exist.");
+                    ?? throw new NotFoundException("Lesson item does not exist.");
             
             UpdateUserProgress(userLessonItem, itemResult.averageRating);
         }
@@ -219,10 +217,8 @@ public class LearningService(AppDbContext dbContext, ICurrentUserContext userCon
 
     private async Task<IEnumerable<Atom>> GetNewInLessonOrderedAsync(int lessonId)
     {
-        if (await dbContext.Lessons.AnyAsync(l => l.Id == lessonId))
-        {
-            throw new InvalidIdException("Lesson does not exist.");
-        }
+        if (!await dbContext.Lessons.AnyAsync(l => l.Id == lessonId))
+            throw new NotFoundException("Lesson does not exist.");
 
         var items = await dbContext.Atoms
             .Distinct()
@@ -241,10 +237,8 @@ public class LearningService(AppDbContext dbContext, ICurrentUserContext userCon
 
     private async Task<int> GetActiveLessonIdAsync(int courseId)
     {
-        if (await dbContext.UserCourses.AnyAsync(e => e.CourseId == courseId && e.UserId == userContext.UserId))
-        {
-            throw new InvalidIdException("Course does not exist.");
-        }
+        if (!await dbContext.UserCourses.AnyAsync(e => e.CourseId == courseId && e.UserId == userContext.UserId))
+            throw new NotFoundException("Course does not exist.");
 
         var lessons = await dbContext.Lessons
             .Where(l => l.Section.Chapter.CourseId == courseId)
@@ -264,7 +258,7 @@ public class LearningService(AppDbContext dbContext, ICurrentUserContext userCon
             .ToList();
 
         var currentLesson = availableLessons.FirstOrDefault()
-            ?? throw new MyBadException("No visible lesson on the study map was found.");
+            ?? throw new InternalServerErrorException("No visible lesson on the study map was found.");
 
         return currentLesson.Id;
     }

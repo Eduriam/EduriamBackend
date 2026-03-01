@@ -1,8 +1,8 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Eduriam.Application.Models.Lessons;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
-using Eduriam.Data.Exceptions;
+using Eduriam.Application.Exceptions;
 using Eduriam.Data.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -14,7 +14,7 @@ public class LessonService(AppDbContext dbContext, ICurrentUserContext userConte
     public async Task<int> CreateLessonAsync(CreateLessonModel model)
     {
         var section = await dbContext.Sections.FirstOrDefaultAsync(s => s.Id == model.SectionId)
-            ?? throw new InvalidIdException("Section does not exist.");
+            ?? throw new NotFoundException("Section does not exist.");
 
         var lesson = new Lesson
         {
@@ -32,10 +32,8 @@ public class LessonService(AppDbContext dbContext, ICurrentUserContext userConte
 
     public async Task<IEnumerable<GetLessonBriefModel>> GetLessonsInSectionAsync(int sectionId)
     {
-        if (await dbContext.Sections.AnyAsync(s => s.Id == sectionId))
-        {
-            throw new InvalidIdException("Section does not exist.");
-        }
+        if (!await dbContext.Sections.AnyAsync(s => s.Id == sectionId))
+            throw new NotFoundException("Section does not exist.");
 
         var lessons = await dbContext.Lessons
             .Where(l => l.SectionId == sectionId)
@@ -53,14 +51,14 @@ public class LessonService(AppDbContext dbContext, ICurrentUserContext userConte
             .AnyAsync(uc => uc.UserId == userContext.UserId);
 
         if (!isEnrolled)
-            throw new UserNotInCourseException();
+            throw new HandledException("There is no such course registered for this user.");
 
         var lesson = await dbContext.Lessons
             .FirstOrDefaultAsync(l => l.Id == lessonId)
-                ?? throw new InvalidIdException("Lesson does not exist.");
+                ?? throw new NotFoundException("Lesson does not exist.");
 
         if (lesson.Section.Chapter.CourseId != courseId)
-            throw new InvalidIdException("No such lesson in this course.");
+            throw new HandledException("No such lesson in this course.");
 
         var lessonModel = mapper.Map<GetLessonModel>(lesson);
 
@@ -75,7 +73,7 @@ public class LessonService(AppDbContext dbContext, ICurrentUserContext userConte
     public async Task UpdateLessonAsync(int lessonId, UpdateLessonModel model)
     {
         var lesson = await dbContext.Lessons.FirstOrDefaultAsync(l => l.Id == lessonId)
-            ?? throw new InvalidIdException("Lesson does not exist.");
+            ?? throw new NotFoundException("Lesson does not exist.");
 
         lesson.Name = model.Name;
         lesson.Description = model.Description;

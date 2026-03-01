@@ -1,8 +1,8 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Eduriam.Application.Models.Exercises;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
-using Eduriam.Data.Exceptions;
+using Eduriam.Application.Exceptions;
 using Microsoft.EntityFrameworkCore;
 
 namespace Eduriam.Application.Services.Implementations;
@@ -12,7 +12,7 @@ public class ExerciseService(AppDbContext dbContext, IMapper mapper) : IExercise
     public async Task<Exercise> CreateExerciseAsync(CreateExerciseModel exerciseModel, int lessonItemId)
     {
         var lessonItem = await dbContext.Atoms.FirstOrDefaultAsync(a => a.Id == lessonItemId)
-            ?? throw new InvalidIdException("Lesson item does not exist.");
+            ?? throw new NotFoundException("Lesson item does not exist.");
 
         var exercise = mapper.Map<CreateExerciseModel, Exercise>(exerciseModel);
         dbContext.Exercises.Add(exercise);
@@ -30,7 +30,7 @@ public class ExerciseService(AppDbContext dbContext, IMapper mapper) : IExercise
     public async Task UpdateExerciseAsync(int exerciseId, Exercise updateModel)
     {
         var exercise = await dbContext.Exercises.FirstOrDefaultAsync(e => e.Id == exerciseId)
-            ?? throw new InvalidIdException("Exercise does not exist.");
+            ?? throw new NotFoundException("Exercise does not exist.");
 
         exercise.EstimatedTimeMs = updateModel.EstimatedTimeMs;
 

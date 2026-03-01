@@ -2,7 +2,7 @@ using AutoMapper;
 using Eduriam.Application.Models.Courses;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
-using Eduriam.Data.Exceptions;
+using Eduriam.Application.Exceptions;
 using Eduriam.Data.Extensions;
 using Eduriam.Data.Filters;
 using Eduriam.Data.Results;
@@ -48,7 +48,7 @@ public class CourseService(AppDbContext dbContext, IMapper mapper) : ICourseServ
     public async Task UpdateCourseAsync(int courseId, UpdateCourseModel model)
     {
         var course = await dbContext.Courses.FirstOrDefaultAsync(c => c.Id == courseId)
-            ?? throw new InvalidIdException("Course does not exist.");
+            ?? throw new NotFoundException("Course does not exist.");
 
         course.Name = model.Name;
         course.Description = model.Description;

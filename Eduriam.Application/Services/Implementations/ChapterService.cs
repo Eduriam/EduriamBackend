@@ -1,7 +1,7 @@
 using Eduriam.Application.Models.Chapters;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
-using Eduriam.Data.Exceptions;
+using Eduriam.Application.Exceptions;
 using Microsoft.EntityFrameworkCore;
 
 namespace Eduriam.Application.Services.Implementations;
@@ -11,7 +11,7 @@ public class ChapterService(AppDbContext dbContext) : IChapterService
     public async Task<int> CreateChapterAsync(CreateChapterModel model)
     {
         var course = await dbContext.Courses.FirstOrDefaultAsync(c => c.Id == model.CourseId)
-            ?? throw new InvalidIdException("Course does not exist.");
+            ?? throw new NotFoundException("Course does not exist.");
 
         var chapter = new Chapter
         {
@@ -27,8 +27,8 @@ public class ChapterService(AppDbContext dbContext) : IChapterService
 
     public async Task<IEnumerable<Chapter>> GetChaptersInCourseAsync(int courseId)
     {
-        if(await dbContext.Courses.AnyAsync(c => c.Id == courseId))
-            throw new InvalidIdException("Course does not exist.");
+        if(!await dbContext.Courses.AnyAsync(c => c.Id == courseId))
+            throw new NotFoundException("Course does not exist.");
 
         return await dbContext.Chapters
             .Where(ch => ch.CourseId == courseId)
@@ -44,7 +44,7 @@ public class ChapterService(AppDbContext dbContext) : IChapterService
     public async Task UpdateChapterAsync(int chapterId, UpdateChapterModel model)
     {
         var chapter = await dbContext.Chapters.FirstOrDefaultAsync(ch => ch.Id == chapterId)
-            ?? throw new InvalidIdException("Chapter does not exist.");
+            ?? throw new NotFoundException("Chapter does not exist.");
 
         chapter.Name = model.Name;
         chapter.Order = model.Order!.Value;
