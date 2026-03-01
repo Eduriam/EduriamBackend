@@ -190,5 +190,5 @@ public static class ServiceCollectionExtensions
             });
 
     private static IServiceCollection AddExceptionHandlers(this IServiceCollection serviceCollection)
-        => serviceCollection.AddExceptionHandler<CustomExceptionHandler>();
+        => serviceCollection.AddExceptionHandler<GlobalExceptionHandler>();
 }

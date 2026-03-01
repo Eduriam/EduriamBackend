@@ -5,9 +5,9 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Eduriam.Api.Middlewares;
 
-internal sealed class CustomExceptionHandler(
+internal sealed class GlobalExceptionHandler(
     IProblemDetailsService problemDetailsService,
-    ILogger<CustomExceptionHandler> logger) : IExceptionHandler
+    ILogger<GlobalExceptionHandler> logger) : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(
         HttpContext httpContext, 
@@ -26,6 +26,8 @@ internal sealed class CustomExceptionHandler(
             Detail = GetSafeExceptionMessage(exception),
             Instance = $"{httpContext.Request.Method} {httpContext.Request.Path}"
         };
+
+        httpContext.Response.StatusCode = statusCode;
 
         await problemDetailsService.TryWriteAsync(new ProblemDetailsContext
         {
