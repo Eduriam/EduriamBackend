@@ -7,6 +7,7 @@ public class PaginationFilter
     public const int MaxPageSize = 100;
     public const int DefaultPage = 1;
     public const int DefaultPageSize = 10;
+
     private int _page = DefaultPage;
     private int _pageSize = DefaultPageSize;
 
