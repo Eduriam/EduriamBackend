@@ -1,16 +1,13 @@
 using AutoMapper;
 using Eduriam.Application.Models;
 using Eduriam.Application.Models.Exercises;
-using Eduriam.Application.Models.Lessons;
 using Eduriam.Application.Options;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Enums;
 using Eduriam.Application.Exceptions;
-using Eduriam.Data.Extensions;
 using Eduriam.Data.Filters;
 using Eduriam.Data.Identity;
-using Eduriam.Data.Results;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 

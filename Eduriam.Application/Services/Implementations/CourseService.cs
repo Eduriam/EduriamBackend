@@ -25,7 +25,7 @@ public class CourseService(AppDbContext dbContext, IMapper mapper) : ICourseServ
         return course.Id;
     }
 
-    public async Task<PagedResult<GetCourseModel>> GetCoursesAsync(CourseFilter filter)
+    public async Task<PagedResult<GetCourseModel>> GetCoursesAsync(PaginationFilter filter)
     {
         var query = dbContext.Courses.AsQueryable();
 

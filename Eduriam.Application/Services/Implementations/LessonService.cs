@@ -5,12 +5,12 @@ using Eduriam.Data.Entities;
 using Eduriam.Application.Exceptions;
 using Eduriam.Data.Identity;
 using Microsoft.EntityFrameworkCore;
+using Eduriam.Application.Models.Atoms;
 
 namespace Eduriam.Application.Services.Implementations;
 
 public class LessonService(AppDbContext dbContext, ICurrentUserContext userContext, IMapper mapper) : ILessonService
 {
-
     public async Task<int> CreateLessonAsync(CreateLessonModel model)
     {
         var section = await dbContext.Sections.FirstOrDefaultAsync(s => s.Id == model.SectionId)
@@ -93,6 +93,25 @@ public class LessonService(AppDbContext dbContext, ICurrentUserContext userConte
         }
 
         dbContext.Lessons.Remove(lesson);
+        await dbContext.SaveChangesAsync();
+    }
+
+    public async Task AddAtomAsync(AtomAddToLessonModel model, int lessonId, int atomId)
+    {
+        var atom = await dbContext.Atoms.FirstOrDefaultAsync(a => a.Id == atomId)
+            ?? throw new NotFoundException("Atom does not exist.");
+
+        var lesson = await dbContext.Lessons.FirstOrDefaultAsync(l => l.Id == lessonId)
+            ?? throw new NotFoundException("Lesson does not exist.");
+
+        var lessonAtom = new LessonAtom
+        {
+            AtomId = atom.Id,
+            LessonId = lesson.Id,
+            Order = model.OrderInLesson
+        };
+
+        dbContext.LessonAtoms.Add(lessonAtom);
         await dbContext.SaveChangesAsync();
     }
 }

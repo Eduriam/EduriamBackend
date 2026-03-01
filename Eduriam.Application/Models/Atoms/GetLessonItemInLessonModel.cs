@@ -1,4 +1,4 @@
-namespace Eduriam.Application.Models.LessonItems;
+namespace Eduriam.Application.Models.Atoms;
 
 public class GetLessonItemInLessonModel
 {

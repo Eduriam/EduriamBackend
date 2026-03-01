@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Eduriam.Api.Areas.Cms.Models;
+namespace Eduriam.Application.Models.Atoms;
 
-public class AddAtomToLessonModel
+public class AtomAddToLessonModel
 {
     [Required]
     [Range(0, int.MaxValue, ErrorMessage = "OrderInLesson must be a non-negative number.")]

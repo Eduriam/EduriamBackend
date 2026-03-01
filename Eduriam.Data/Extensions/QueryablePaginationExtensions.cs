@@ -1,7 +1,3 @@
-using System;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 using Eduriam.Data.Filters;
 using Eduriam.Data.Results;
 using Microsoft.EntityFrameworkCore;

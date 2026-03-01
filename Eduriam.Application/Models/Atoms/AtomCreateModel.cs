@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Eduriam.Api.Areas.Cms.Models;
+namespace Eduriam.Application.Models.Atoms;
 
-public class CreateAtomModel
+public class AtomCreateModel
 {
     [Required]
     [MaxLength(200)]

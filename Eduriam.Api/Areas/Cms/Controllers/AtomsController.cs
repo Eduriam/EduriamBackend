@@ -1,32 +1,34 @@
-using Eduriam.Api.Areas.Cms.Models;
-using Eduriam.Application.Models.LessonItems;
+using Eduriam.Application.Models.Atoms;
 using Eduriam.Application.Services;
 using Eduriam.Data.Entities;
+using Eduriam.Data.Filters;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Eduriam.Api.Areas.Cms.Controllers;
 
-public class AtomsController(ILessonItemService lessonItemService) : BaseCmsApiController
+public class AtomsController(IAtomService lessonItemService) : BaseCmsApiController
 {
-    [HttpPut("{atomId}/lessons/{lessonId}")]
-    public async Task<ActionResult> AddAtomToLesson(int lessonId, int atomId, [FromBody] AddAtomToLessonModel model)
+    [HttpPost]
+    public async Task<IActionResult> CreateAtom(AtomCreateModel model)
     {
-        var itemModel = new AddItemModel
-        {
-            OrderInLesson = model.OrderInLesson
-        };
-        await lessonItemService.AddLessonItemAsync(itemModel, lessonId, atomId);
-        return NoContent();
+        var atomId = await lessonItemService.CreateAtomAsync(model);
+        return Single(atomId);
     }
 
     [HttpGet("{atomId}")]
-    public async Task<ActionResult<Atom>> GetAtom(int atomId)
+    public async Task<IActionResult> GetAtom(int atomId)
     {
-        return Ok(await lessonItemService.GetAtomByIdAsync(atomId));
+        return Single(await lessonItemService.GetAtomByIdAsync(atomId));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> GetAtoms(PaginationFilter filter)
+    {
+        return Collection(await lessonItemService.GetAtomsAsync(filter));
     }
 
     [HttpPut("{atomId}")]
-    public async Task<ActionResult> UpdateAtom(int atomId, UpdateAtomModel model)
+    public async Task<IActionResult> UpdateAtom(int atomId, AtomUpdateModel model)
     {
         var atom = new Atom
         {
@@ -37,7 +39,7 @@ public class AtomsController(ILessonItemService lessonItemService) : BaseCmsApiC
     }
 
     [HttpDelete("{atomId}")]
-    public async Task<ActionResult> DeleteAtom(int atomId)
+    public async Task<IActionResult> DeleteAtom(int atomId)
     {
         await lessonItemService.DeleteAtomAsync(atomId);
         return NoContent();

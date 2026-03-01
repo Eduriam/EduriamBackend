@@ -1,6 +1,6 @@
 using AutoMapper;
 using AutoMapper.Configuration.Annotations;
-using Eduriam.Application.Models.LessonItems;
+using Eduriam.Application.Models.Atoms;
 using Eduriam.Data.Entities;
 
 namespace Eduriam.Application.Models.Lessons;

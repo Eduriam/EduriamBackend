@@ -9,7 +9,7 @@ public class AuthController(ICmsAuthService cmsAuthService) : BaseCmsApiControll
 {
     [AllowAnonymous]
     [HttpPost("token")]
-    public async Task<ActionResult<CmsTokenResponseModel>> GetToken(ClientCredentialsModel credentials)
+    public async Task<IActionResult> GetToken(ClientCredentialsModel credentials)
     {
         var token = await cmsAuthService.AuthenticateAsync(credentials.ClientId, credentials.ClientSecret);
         return Ok(new CmsTokenResponseModel { AccessToken = token });

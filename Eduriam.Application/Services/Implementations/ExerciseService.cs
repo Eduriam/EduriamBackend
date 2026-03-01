@@ -9,12 +9,12 @@ namespace Eduriam.Application.Services.Implementations;
 
 public class ExerciseService(AppDbContext dbContext, IMapper mapper) : IExerciseService
 {
-    public async Task<Exercise> CreateExerciseAsync(CreateExerciseModel exerciseModel, int lessonItemId)
+    public async Task<Exercise> CreateExerciseAsync(ExerciseCreateModel exerciseModel, int lessonItemId)
     {
         var lessonItem = await dbContext.Atoms.FirstOrDefaultAsync(a => a.Id == lessonItemId)
             ?? throw new NotFoundException("Lesson item does not exist.");
 
-        var exercise = mapper.Map<CreateExerciseModel, Exercise>(exerciseModel);
+        var exercise = mapper.Map<ExerciseCreateModel, Exercise>(exerciseModel);
         dbContext.Exercises.Add(exercise);
         exercise.LessonItem = lessonItem;
         await dbContext.SaveChangesAsync();

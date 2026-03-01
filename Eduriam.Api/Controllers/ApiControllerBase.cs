@@ -1,6 +1,5 @@
 using Eduriam.Api.Models;
 using Eduriam.Data.Results;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Eduriam.Api.Controllers;
@@ -16,7 +15,7 @@ namespace Eduriam.Api.Controllers;
 [ProducesResponseType(StatusCodes.Status500InternalServerError)]
 public abstract class ApiControllerBase : ControllerBase
 {
-    protected ActionResult<ApiResponse<T>> Single<T>(T value, string? message = null, object? meta = null)
+    protected IActionResult Single<T>(T value, string? message = null, object? meta = null)
     {
         var response = new ApiResponse<T>
         {
@@ -29,7 +28,7 @@ public abstract class ApiControllerBase : ControllerBase
         return Ok(response);
     }
 
-    protected ActionResult<ApiResponse<IReadOnlyList<T>>> Collection<T>(
+    protected IActionResult Collection<T>(
         IEnumerable<T> items,
         object? meta = null,
         string? message = null)
@@ -47,7 +46,7 @@ public abstract class ApiControllerBase : ControllerBase
         return Ok(response);
     }
 
-    protected ActionResult<ApiResponse<IReadOnlyList<T>>> Collection<T>(
+    protected IActionResult Collection<T>(
         PagedResult<T> pagedResult,
         string? message = null)
     {

@@ -13,26 +13,26 @@ public class SubscriptionController(ISubscriptionService subscriptionService, IO
     private readonly SubscriptionOptions _configuration = configuration.Value;
 
     [HttpPost("trial")]
-    public async Task<ActionResult> StartTrial()
+    public async Task<IActionResult> StartTrial()
     {
         await subscriptionService.StartTrialAsync();
         return Ok();
     }
 
     [HttpPost]
-    public async Task<ActionResult<CreateSubscriptionRespModel>> StartSubscription()
+    public async Task<IActionResult> StartSubscription()
     {
         return Ok(await subscriptionService.StartSubscriptionAsync());
     }
 
     [HttpDelete("user")]
-    public async Task<ActionResult<GetSubscriptionModel>> CancelSubscription(CancelSubscriptionModel cancelSubscriptionModel)
+    public async Task<IActionResult> CancelSubscription(CancelSubscriptionModel cancelSubscriptionModel)
     {
         return Ok(await subscriptionService.CancelSubscriptionAsync(cancelSubscriptionModel));
     }
 
     [HttpGet("user")]
-    public async Task<ActionResult<GetSubscriptionModel>> GetSubscription()
+    public async Task<IActionResult> GetSubscription()
     {
         return Ok(await subscriptionService.GetSubscriptionAsync());
     }

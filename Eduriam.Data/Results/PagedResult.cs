@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-
 namespace Eduriam.Data.Results;
 
 public class PagedResult<T>

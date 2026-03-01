@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Eduriam.Api.Areas.Cms.Models;
+namespace Eduriam.Application.Models.Exercises;
 
-public class CreateExerciseModel
+public class ExerciseCreateModel
 {
     [Required]
     [Range(1, int.MaxValue, ErrorMessage = "EstimatedTimeMs must be a positive number.")]
