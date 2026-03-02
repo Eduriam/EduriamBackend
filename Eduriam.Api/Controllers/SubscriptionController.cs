@@ -61,7 +61,8 @@ public class SubscriptionController(ISubscriptionService subscriptionService, IO
             else if (stripeEvent.Type == EventTypes.CustomerSubscriptionUpdated)
             {
                 var subscription = stripeEvent.Data.Object as Subscription;
-                if (subscription != null && stripeEvent.Data.RawJObject["previous_attributes"]?["status"]?.ToString() != "paused")
+
+                if (subscription != null && stripeEvent.Data.PreviousAttributes["status"] != "paused")
                 {
                     await subscriptionService.UpdateStatusAsync(subscription);
                 }
