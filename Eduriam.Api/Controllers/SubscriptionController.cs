@@ -1,6 +1,6 @@
 ﻿using Eduriam.Application.Models.Subscriptions;
 using Eduriam.Application.Options;
-using Eduriam.Application.Services.Contracts;
+using Eduriam.Application.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
@@ -13,26 +13,26 @@ public class SubscriptionController(ISubscriptionService subscriptionService, IO
     private readonly SubscriptionOptions _configuration = configuration.Value;
 
     [HttpPost("trial")]
-    public async Task<ActionResult> StartTrial()
+    public async Task<IActionResult> StartTrial()
     {
         await subscriptionService.StartTrialAsync();
         return Ok();
     }
 
     [HttpPost]
-    public async Task<ActionResult<CreateSubscriptionRespModel>> StartSubscription()
+    public async Task<IActionResult> StartSubscription()
     {
         return Ok(await subscriptionService.StartSubscriptionAsync());
     }
 
     [HttpDelete("user")]
-    public async Task<ActionResult<GetSubscriptionModel>> CancelSubscription(CancelSubscriptionModel cancelSubscriptionModel)
+    public async Task<IActionResult> CancelSubscription(CancelSubscriptionModel cancelSubscriptionModel)
     {
         return Ok(await subscriptionService.CancelSubscriptionAsync(cancelSubscriptionModel));
     }
 
     [HttpGet("user")]
-    public async Task<ActionResult<GetSubscriptionModel>> GetSubscription()
+    public async Task<IActionResult> GetSubscription()
     {
         return Ok(await subscriptionService.GetSubscriptionAsync());
     }
@@ -49,7 +49,7 @@ public class SubscriptionController(ISubscriptionService subscriptionService, IO
             var stripeEvent = EventUtility.ConstructEvent(json,
                 Request.Headers["Stripe-Signature"], _configuration.WebhookSecret);
 
-            if (stripeEvent.Type == Events.CustomerSubscriptionCreated || stripeEvent.Type == Events.CustomerSubscriptionPaused || stripeEvent.Type == Events.CustomerSubscriptionDeleted || stripeEvent.Type == Events.CustomerSubscriptionResumed)
+            if (stripeEvent.Type == EventTypes.CustomerSubscriptionCreated || stripeEvent.Type == EventTypes.CustomerSubscriptionPaused || stripeEvent.Type == EventTypes.CustomerSubscriptionDeleted || stripeEvent.Type == EventTypes.CustomerSubscriptionResumed)
             {
                 var subscription = stripeEvent.Data.Object as Subscription;
                 if (subscription != null)
@@ -58,7 +58,7 @@ public class SubscriptionController(ISubscriptionService subscriptionService, IO
                 }
 
             }
-            else if (stripeEvent.Type == Events.CustomerSubscriptionUpdated)
+            else if (stripeEvent.Type == EventTypes.CustomerSubscriptionUpdated)
             {
                 var subscription = stripeEvent.Data.Object as Subscription;
 

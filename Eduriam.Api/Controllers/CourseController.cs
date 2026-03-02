@@ -1,79 +1,18 @@
-﻿using Eduriam.Application.Models.Courses;
-using Eduriam.Application.Models.Topics;
-using Eduriam.Application.Services.Contracts;
-using Eduriam.Data.Constants;
-using Eduriam.Data.Entities;
+using Eduriam.Application.Models.Courses;
+using Eduriam.Application.Services;
 using Eduriam.Data.Filters;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Eduriam.Application.Models.Base;
 
 namespace Eduriam.Api.Controllers;
 
 public class CourseController(ICourseService courseService) : BaseApiController
 {
-    [HttpPost, Authorize(Roles = RoleNames.Admin)]
-    public async Task<ActionResult> CreateCourse(Course course)
-    {
-        await courseService.CreateCourseAsync(course);
-        return Ok();
-    }
-
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<GetCourseModel>>> GetCourses([FromQuery] CourseFilter filter)
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ApiResponse<IReadOnlyList<GetCourseModel>>))]
+    public async Task<IActionResult> GetCourses([FromQuery] PaginationFilter filter)
     {                      
-        return Ok(await courseService.GetCoursesAsync(filter));
-    }
-
-    [HttpGet("my-courses")]
-    public async Task<ActionResult<IEnumerable<GetCourseModel>>> GetUserCourses()
-    {
-        return Ok(await courseService.GetUserCoursesAsync());
-    }
-
-    [HttpPut("{courseId}/enroll")]
-    public async Task<ActionResult> AddCourse(AddCourseModel course, int courseId)
-    {
-        await courseService.AddUserWithTopicsAsync(course, courseId);
-        return NoContent();
-    }
-
-    [HttpGet("{courseId}")]
-    public async Task<ActionResult<CourseWithFeaturedModel>> GetCourseWithFeaturedTopics(int courseId)
-    {
-        return Ok(await courseService.GetWithFeaturedTopicsAsync(courseId));
-    }
-
-    [HttpPost("{courseId}/topics"), Authorize(Roles = RoleNames.Admin)]
-    public async Task<ActionResult> CreateTopic(int courseId, CreateTopicModel topic)
-    {
-        await courseService.CreateTopicAsync(courseId, topic);
-        return Ok();
-    }
-
-    [HttpGet("{courseId}/my-topics")]
-    public async Task<ActionResult<IEnumerable<TopicRespModel>>> GetTopics(int courseId, [FromQuery] TopicFilter filter)
-    {
-        return Ok(await courseService.GetTopicsAsync(courseId, filter));
-    }
-
-    [HttpPut("{courseId}/topics/{topicId}/enable")]
-    public async Task<ActionResult> AddTopicToUser(int courseId, int topicId)
-    {
-        await courseService.EnableTopicInCourseAsync(courseId, topicId);
-        return NoContent();
-    }
-
-    [HttpDelete("{courseId}/topics/{topicId}/enable")]
-    public async Task<ActionResult> RemoveTopicFromUser(int courseId, int topicId)
-    {
-        await courseService.DisableTopicInCourseAsync(courseId, topicId);
-        return NoContent();
-    }
-
-    [HttpPut("{courseId}/select")]
-    public async Task<ActionResult> SelectCourse(int courseId)
-    {
-        await courseService.SelectCourseAsync(courseId);
-        return NoContent();
+        var result = await courseService.GetCoursesAsync(filter);
+        return Collection(result);
     }
 }

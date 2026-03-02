@@ -3,9 +3,17 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Eduriam.Data.Configuration;
+
 public class CourseConfiguration : IEntityTypeConfiguration<Course>
 {
     public void Configure(EntityTypeBuilder<Course> builder)
     {
+        builder.Property(c => c.Name)
+            .IsRequired()
+            .HasMaxLength(Course.NameMaxLength);
+
+        builder.Property(c => c.Description)
+            .IsRequired()
+            .HasMaxLength(Course.DescriptionMaxLength);
     }
 }

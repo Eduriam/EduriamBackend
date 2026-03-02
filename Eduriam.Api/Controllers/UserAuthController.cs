@@ -1,6 +1,6 @@
 using Eduriam.Application.Models.Auth;
 using Eduriam.Application.Models.Users;
-using Eduriam.Application.Services.Contracts;
+using Eduriam.Application.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -10,7 +10,7 @@ public class UserAuthController(IUserAuthService userService) : BaseApiControlle
 {
     [AllowAnonymous]
     [HttpPost("signup")]
-    public async Task<ActionResult> RegisterUser(CreateUserModel user)
+    public async Task<IActionResult> RegisterUser(CreateUserModel user)
     {
         await userService.RegisterUserAsync(user);
         return Ok();
@@ -18,7 +18,7 @@ public class UserAuthController(IUserAuthService userService) : BaseApiControlle
 
     [AllowAnonymous]
     [HttpPost("signup-confirmation")]
-    public async Task<ActionResult> ConfirmRegistration(RegistrationConfirmModel registrationConfirm)
+    public async Task<IActionResult> ConfirmRegistration(RegistrationConfirmModel registrationConfirm)
     {
         await userService.ConfirmRegistrationAsync(registrationConfirm);
         return Ok();
@@ -26,12 +26,12 @@ public class UserAuthController(IUserAuthService userService) : BaseApiControlle
 
     [AllowAnonymous]
     [HttpPost("login")]
-    public async Task<ActionResult<AuthUserRespModel>> LoginUser(LoginUserModel user)
+    public async Task<IActionResult> LoginUser(LoginUserModel user)
         => Ok(await userService.LoginUserAsync(user));
 
     [AllowAnonymous]
     [HttpPost("forgotten-password")]
-    public async Task<ActionResult> ResetPassword(ResetPasswordModel emailModel)
+    public async Task<IActionResult> ResetPassword(ResetPasswordModel emailModel)
     {
         await userService.SendForgottenPasswordAsync(emailModel);
         return Ok();
@@ -39,14 +39,14 @@ public class UserAuthController(IUserAuthService userService) : BaseApiControlle
 
     [AllowAnonymous]
     [HttpPost("reset-password")]
-    public async Task<ActionResult> ChangePassword(ChangePasswordModel changePassword)
+    public async Task<IActionResult> ChangePassword(ChangePasswordModel changePassword)
     {
         await userService.ChangePasswordAsync(changePassword);
         return Ok();
     }
 
     [HttpPost("change-email")]
-    public async Task<ActionResult> ChangeEmail(ChangeEmailModel changeEmailModel)
+    public async Task<IActionResult> ChangeEmail(ChangeEmailModel changeEmailModel)
     {
         await userService.ChangeEmailAsync(changeEmailModel);
         return Ok();
@@ -54,7 +54,7 @@ public class UserAuthController(IUserAuthService userService) : BaseApiControlle
 
     [AllowAnonymous]
     [HttpPost("change-email-confirmation")]
-    public async Task<ActionResult> ChangeEmailConfirm(ChangeEmailConfirmModel changeEmailConfirmModel)
+    public async Task<IActionResult> ChangeEmailConfirm(ChangeEmailConfirmModel changeEmailConfirmModel)
     {
         await userService.ChangeEmailConfirmAsync(changeEmailConfirmModel);
         return Ok();
@@ -62,6 +62,6 @@ public class UserAuthController(IUserAuthService userService) : BaseApiControlle
 
     [AllowAnonymous]
     [HttpPost("refresh-token")]
-    public async Task<ActionResult<RefreshTokenRespModel>> RefreshToken(RefreshTokenModel tokenModel)
+    public async Task<IActionResult> RefreshToken(RefreshTokenModel tokenModel)
         => Ok(await userService.RefreshTokenAsync(tokenModel.Token));
 }

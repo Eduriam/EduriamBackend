@@ -1,5 +1,4 @@
 ﻿using Eduriam.Data.Entities;
-using Eduriam.Data.Entities.Relations;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -9,25 +8,18 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
 {
     public void Configure(EntityTypeBuilder<User> builder)
     {
-        builder.HasMany(u => u.Courses)
-            .WithMany(c => c.Users)
-            .UsingEntity<UserCourse>();
-
-        builder.HasMany(u => u.Topics)
-            .WithMany(t => t.Users)
-            .UsingEntity<UserTopic>(
-                l => l.HasOne(e => e.Topic).WithMany(e => e.UserTopics), r => r.HasOne(e => e.User).WithMany(e => e.UserTopics));
-        
         builder.HasMany(u => u.Followers)
             .WithMany(u => u.Following)
-            .UsingEntity<Following>(
-                l => l.HasOne<User>().WithMany().HasForeignKey(e => e.FollowerId),
-                r => r.HasOne<User>().WithMany().HasForeignKey(e => e.FolloweeId));
-
-        builder.HasOne(u => u.SelectedCourse)
-            .WithMany()
-            .HasForeignKey(uc => uc.SelectedCourseId)
-            .IsRequired(false);
+            .UsingEntity<UserFollow>(
+                j => j.HasOne(uf => uf.Follower)
+                      .WithMany()
+                      .HasForeignKey(uf => uf.FollowerId)
+                      .OnDelete(DeleteBehavior.Restrict),
+                j => j.HasOne(uf => uf.Followee)
+                      .WithMany()
+                      .HasForeignKey(uf => uf.FolloweeId)
+                      .OnDelete(DeleteBehavior.Restrict)
+            );
 
         builder.HasOne(u => u.Subscription)
             .WithOne(s => s.User)
