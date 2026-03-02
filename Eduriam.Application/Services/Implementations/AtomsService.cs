@@ -37,6 +37,14 @@ public class AtomsService(AppDbContext dbContext) : IAtomService
             return;
         }
 
+        if (await dbContext.LessonAtoms.AnyAsync(la => la.AtomId == atomId)
+            || await dbContext.Exercises.AnyAsync(e => e.AtomId == atomId)
+            || await dbContext.UserAtomProgress.AnyAsync(uap => uap.AtomId == atomId)
+            || await dbContext.StudyBlocks.AnyAsync(sb => sb.AtomId == atomId))
+        {
+            throw new HandledException("Atom cannot be deleted because dependent records exist.");
+        }
+
         dbContext.Atoms.Remove(atom);
         await dbContext.SaveChangesAsync();
     }

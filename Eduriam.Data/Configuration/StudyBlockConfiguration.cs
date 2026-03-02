@@ -15,6 +15,6 @@ public class StudyBlockConfiguration : IEntityTypeConfiguration<StudyBlock>
         builder.HasOne(x => x.Atom)
             .WithMany(a => a.StudyBlocks)
             .HasForeignKey(x => x.AtomId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

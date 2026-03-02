@@ -80,6 +80,11 @@ public class ChapterService(AppDbContext dbContext) : IChapterService
             return;
         }
 
+        if (await dbContext.Sections.AnyAsync(s => s.ChapterId == chapterId))
+        {
+            throw new HandledException("Chapter cannot be deleted because dependent records exist.");
+        }
+
         dbContext.Chapters.Remove(chapter);
         await dbContext.SaveChangesAsync();
     }

@@ -107,6 +107,12 @@ public class LessonService(AppDbContext dbContext, ICurrentUserContext userConte
             return;
         }
 
+        if (await dbContext.LessonAtoms.AnyAsync(la => la.LessonId == lessonId)
+            || await dbContext.UserLessons.AnyAsync(ul => ul.LessonId == lessonId))
+        {
+            throw new HandledException("Lesson cannot be deleted because dependent records exist.");
+        }
+
         dbContext.Lessons.Remove(lesson);
         await dbContext.SaveChangesAsync();
     }

@@ -80,6 +80,11 @@ public class SectionService(AppDbContext dbContext) : ISectionService
             return;
         }
 
+        if (await dbContext.Lessons.AnyAsync(l => l.SectionId == sectionId))
+        {
+            throw new HandledException("Section cannot be deleted because dependent records exist.");
+        }
+
         dbContext.Sections.Remove(section);
         await dbContext.SaveChangesAsync();
     }

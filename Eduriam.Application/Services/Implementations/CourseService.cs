@@ -66,6 +66,12 @@ public class CourseService(AppDbContext dbContext, IMapper mapper) : ICourseServ
             return;
         }
 
+        if (await dbContext.Chapters.AnyAsync(ch => ch.CourseId == courseId)
+            || await dbContext.UserCourses.AnyAsync(uc => uc.CourseId == courseId))
+        {
+            throw new HandledException("Course cannot be deleted because dependent records exist.");
+        }
+
         dbContext.Courses.Remove(course);
         await dbContext.SaveChangesAsync();
     }

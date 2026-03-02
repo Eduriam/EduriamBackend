@@ -750,7 +750,7 @@ namespace Eduriam.Data.Migrations
                     b.HasOne("Eduriam.Data.Entities.Atom", "Atom")
                         .WithMany("StudyBlocks")
                         .HasForeignKey("AtomId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Atom");
