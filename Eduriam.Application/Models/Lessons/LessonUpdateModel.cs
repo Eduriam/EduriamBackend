@@ -12,5 +12,6 @@ public class LessonUpdateModel
     [MaxLength(2000)]
     public string? Description { get; set; }
 
+    [Required]
     public int? Order { get; set; }
 }

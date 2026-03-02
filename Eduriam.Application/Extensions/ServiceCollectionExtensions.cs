@@ -12,7 +12,6 @@ public static class ServiceCollectionExtensions
             .AddScoped<IChapterService, ChapterService>()
             .AddScoped<ISectionService, SectionService>()
             .AddScoped<ILessonService, LessonService>()
-            .AddScoped<IExerciseService, ExerciseService>()
             .AddScoped<IAtomService, AtomsService>()
             .AddScoped<ILearningService, LearningService>()
             .AddScoped<ISubscriptionService, SubscriptionService>()

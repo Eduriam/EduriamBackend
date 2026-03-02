@@ -1,4 +1,3 @@
-using Eduriam.Application.Models.Base;
 using Eduriam.Application.Models.Courses;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Filters;

@@ -6,5 +6,5 @@ public class LessonAtom : EntityBase
     public virtual Atom Atom { get; set; } = default!;
     public int LessonId { get; set; }
     public virtual Lesson Lesson { get; set; } = default!;
-    public int? Order { get; set; }
+    public int Order { get; set; }
 }

@@ -11,7 +11,7 @@ public class LessonsController(ILessonService lessonService) : BaseCmsApiControl
     public async Task<IActionResult> CreateLesson([FromBody] LessonCreateModel model)
     {
         var id = await lessonService.CreateLessonAsync(model);
-        return CreatedAtAction(nameof(GetLesson), new { lessonId = id }, new { id });
+        return CreatedSingleAtAction(nameof(GetLessonById), new { lessonId = id }, new { id });
     }
 
     [HttpGet]
@@ -21,7 +21,7 @@ public class LessonsController(ILessonService lessonService) : BaseCmsApiControl
     }
 
     [HttpGet("{lessonId}")]
-    public async Task<IActionResult> GetLesson(int lessonId)
+    public async Task<IActionResult> GetLessonById(int lessonId)
     {
         return Single(await lessonService.GetLessonByIdAsync(lessonId));
     }

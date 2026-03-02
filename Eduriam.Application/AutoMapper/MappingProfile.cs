@@ -12,8 +12,6 @@ public class MappingProfile : Profile
         CreateMap<Exercise, GetExerciseModel>()
             .IncludeAllDerived()
             .ForMember(dest => dest.Type, opt => opt.MapFrom(src => src.GetType().Name));
-        CreateMap<ExerciseCreateModel, Exercise>()
-            .IncludeAllDerived();
         CreateMap<Atom, GetLessonItemInLessonModel>();
     }
 }

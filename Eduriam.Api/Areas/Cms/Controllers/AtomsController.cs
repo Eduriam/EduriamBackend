@@ -1,7 +1,5 @@
 using Eduriam.Application.Models.Atoms;
 using Eduriam.Application.Services;
-using Eduriam.Data.Entities;
-using Eduriam.Data.Filters;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Eduriam.Api.Areas.Cms.Controllers;
@@ -12,11 +10,11 @@ public class AtomsController(IAtomService lessonItemService) : BaseCmsApiControl
     public async Task<IActionResult> CreateAtom([FromBody] AtomCreateModel model)
     {
         var atomId = await lessonItemService.CreateAtomAsync(model);
-        return Single(atomId);
+        return CreatedSingleAtAction(nameof(GetAtomById), new { id = atomId }, atomId);
     }
 
     [HttpGet("{atomId}")]
-    public async Task<IActionResult> GetAtom(int atomId)
+    public async Task<IActionResult> GetAtomById(int atomId)
     {
         return Single(await lessonItemService.GetAtomByIdAsync(atomId));
     }
@@ -30,11 +28,7 @@ public class AtomsController(IAtomService lessonItemService) : BaseCmsApiControl
     [HttpPut("{atomId}")]
     public async Task<IActionResult> UpdateAtom(int atomId, [FromBody] AtomUpdateModel model)
     {
-        var atom = new Atom
-        {
-            ObjectiveName = model.ObjectiveName
-        };
-        await lessonItemService.UpdateAtomAsync(atomId, atom);
+        await lessonItemService.UpdateAtomAsync(atomId, model);
         return NoContent();
     }
 

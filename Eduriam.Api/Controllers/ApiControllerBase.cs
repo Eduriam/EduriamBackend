@@ -28,6 +28,20 @@ public abstract class ApiControllerBase : ControllerBase
         return Ok(response);
     }
 
+    protected IActionResult CreatedSingleAtAction<T>(string actionName, object routeValues, T value, string? message = null,
+        object? meta = null)
+    {
+        var response = new ApiResponse<T>
+        {
+            Data = value,
+            Success = true,
+            Message = message,
+            Meta = meta
+        };
+
+        return CreatedAtAction(actionName, routeValues, response);
+    }
+
     protected IActionResult Collection<T>(
         IEnumerable<T> items,
         object? meta = null,

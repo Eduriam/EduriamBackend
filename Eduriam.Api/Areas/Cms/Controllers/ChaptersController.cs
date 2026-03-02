@@ -10,7 +10,7 @@ public class ChaptersController(IChapterService chapterService) : BaseCmsApiCont
     public async Task<IActionResult> CreateChapter([FromBody] ChapterCreateModel model)
     {
         var id = await chapterService.CreateChapterAsync(model);
-        return CreatedAtAction(nameof(GetChapter), new { chapterId = id }, new { id });
+        return CreatedSingleAtAction(nameof(GetChapterById), new { chapterId = id }, new { id });
     }
 
     [HttpGet]
@@ -20,7 +20,7 @@ public class ChaptersController(IChapterService chapterService) : BaseCmsApiCont
     }
 
     [HttpGet("{chapterId}")]
-    public async Task<IActionResult> GetChapter(int chapterId)
+    public async Task<IActionResult> GetChapterById(int chapterId)
     {
         return Single(await chapterService.GetChapterByIdAsync(chapterId));
     }

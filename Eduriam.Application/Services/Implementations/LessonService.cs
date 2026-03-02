@@ -22,7 +22,6 @@ public class LessonService(AppDbContext dbContext, ICurrentUserContext userConte
         {
             Name = model.Name,
             Description = model.Description,
-            Order = model.Order,
             SectionId = section.Id
         };
         dbContext.Lessons.Add(lesson);
@@ -95,7 +94,6 @@ public class LessonService(AppDbContext dbContext, ICurrentUserContext userConte
 
         lesson.Name = model.Name;
         lesson.Description = model.Description;
-        lesson.Order = model.Order;
 
         await dbContext.SaveChangesAsync();
     }

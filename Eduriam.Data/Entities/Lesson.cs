@@ -7,7 +7,7 @@ public class Lesson : EntityBase
 
     public string Name { get; set; } = default!;
     public string? Description { get; set; }
-    public int? Order { get; set; }
+    public int Order { get; set; }
     public int SectionId { get; set; }
     public virtual Section Section { get; set; } = default!;
     public virtual ICollection<LessonAtom> LessonAtoms { get; set; } = [];

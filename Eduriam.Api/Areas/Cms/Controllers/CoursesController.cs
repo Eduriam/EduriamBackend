@@ -11,7 +11,7 @@ public class CoursesController(ICourseService courseService) : BaseCmsApiControl
     public async Task<IActionResult> CreateCourse([FromBody] CourseCreateModel model)
     {
         var id = await courseService.CreateCourseAsync(model);
-        return CreatedAtAction(nameof(GetCourse), new { courseId = id }, new { id });
+        return CreatedSingleAtAction(nameof(GetCourseById), new { courseId = id }, new { id });
     }
 
     [HttpGet]
@@ -22,7 +22,7 @@ public class CoursesController(ICourseService courseService) : BaseCmsApiControl
     }
 
     [HttpGet("{courseId}")]
-    public async Task<IActionResult> GetCourse(int courseId)
+    public async Task<IActionResult> GetCourseById(int courseId)
     {
         return Single(await courseService.GetCourseByIdAsync(courseId));
     }

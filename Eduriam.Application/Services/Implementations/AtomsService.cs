@@ -18,12 +18,12 @@ public class AtomsService(AppDbContext dbContext) : IAtomService
             : null;
     }
 
-    public async Task UpdateAtomAsync(int atomId, Atom updateModel)
+    public async Task UpdateAtomAsync(int atomId, AtomUpdateModel model)
     {
         var atom = await dbContext.Atoms.FirstOrDefaultAsync(a => a.Id == atomId)
             ?? throw new NotFoundException("Atom does not exist.");
 
-        atom.ObjectiveName = updateModel.ObjectiveName;
+        atom.ObjectiveName = model.ObjectiveName;
 
         await dbContext.SaveChangesAsync();
     }
@@ -64,7 +64,7 @@ public class AtomsService(AppDbContext dbContext) : IAtomService
         return query.Select(a => new AtomModel
         {
             Id = a.Id,
-            ObjectiveName = a.ObjectiveName
+            ObjectiveName = a.ObjectiveName,
         })
         .ToPagedResultAsync(filter);
     }

@@ -7,7 +7,6 @@ using Eduriam.Data.Extensions;
 using Eduriam.Data.Filters;
 using Eduriam.Data.Results;
 using Microsoft.EntityFrameworkCore;
-using Eduriam.Application.Models.Base;
 
 namespace Eduriam.Application.Services.Implementations;
 

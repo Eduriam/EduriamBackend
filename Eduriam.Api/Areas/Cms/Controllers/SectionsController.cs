@@ -10,7 +10,7 @@ public class SectionsController(ISectionService sectionService) : BaseCmsApiCont
     public async Task<IActionResult> CreateSection(SectionCreateModel model)
     {
         var id = await sectionService.CreateSectionAsync(model);
-        return CreatedAtAction(nameof(GetSection), new { sectionId = id }, new { id });
+        return CreatedSingleAtAction(nameof(GetSectionById), new { sectionId = id }, new { id });
     }
 
     [HttpGet]
@@ -20,7 +20,7 @@ public class SectionsController(ISectionService sectionService) : BaseCmsApiCont
     }
 
     [HttpGet("{sectionId}")]
-    public async Task<IActionResult> GetSection(int sectionId)
+    public async Task<IActionResult> GetSectionById(int sectionId)
     {
         return Ok(await sectionService.GetSectionByIdAsync(sectionId));
     }
