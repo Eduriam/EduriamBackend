@@ -16,19 +16,22 @@ internal static class DataSeeder
                 {
                     Id = 1,
                     Name = RoleNames.User,
-                    NormalizedName = RoleNames.User.ToUpper()
+                    NormalizedName = RoleNames.User.ToUpper(),
+                    ConcurrencyStamp = "79512724-002f-48dd-a350-e2c9da58c16e"
                 },
                 new Role
                 {
                     Id = 2,
                     Name = RoleNames.PremiumUser,
-                    NormalizedName = RoleNames.PremiumUser.ToUpper()
+                    NormalizedName = RoleNames.PremiumUser.ToUpper(),
+                    ConcurrencyStamp = "b4c54af3-d853-4b4f-a1aa-edbb4b1c2a48"
                 },
                 new Role
                 {
                     Id = 3,
                     Name = RoleNames.Admin,
-                    NormalizedName = RoleNames.Admin.ToUpper()
+                    NormalizedName = RoleNames.Admin.ToUpper(),
+                    ConcurrencyStamp = "0445887c-fe78-447d-8543-cfab7c52be9b"
                 }
             );
         return builder;

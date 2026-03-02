@@ -11,8 +11,15 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.HasMany(u => u.Followers)
             .WithMany(u => u.Following)
             .UsingEntity<UserFollow>(
-                l => l.HasOne<User>().WithMany().HasForeignKey(e => e.FollowerId),
-                r => r.HasOne<User>().WithMany().HasForeignKey(e => e.FolloweeId));
+                j => j.HasOne(uf => uf.Follower)
+                      .WithMany()
+                      .HasForeignKey(uf => uf.FollowerId)
+                      .OnDelete(DeleteBehavior.Restrict),
+                j => j.HasOne(uf => uf.Followee)
+                      .WithMany()
+                      .HasForeignKey(uf => uf.FolloweeId)
+                      .OnDelete(DeleteBehavior.Restrict)
+            );
 
         builder.HasOne(u => u.Subscription)
             .WithOne(s => s.User)
