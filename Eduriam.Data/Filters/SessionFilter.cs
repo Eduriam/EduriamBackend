@@ -1,4 +1,4 @@
-﻿namespace Eduriam.Data.Filters;
+namespace Eduriam.Data.Filters;
 
 public class SessionFilter
 {

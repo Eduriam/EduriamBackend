@@ -1,30 +1,30 @@
 ﻿using System.Text;
 using Eduriam.Api.Identity;
-using Eduriam.Api.Middleware;
+using Eduriam.Api.Middlewares;
 using Eduriam.Application.Extensions;
 using Eduriam.Application.Mappers;
 using Eduriam.Application.Options;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
-using Eduriam.Data.Extensions;
 using Eduriam.Data.Identity;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 
 namespace Eduriam.Api.Extensions;
 
 public static class ServiceCollectionExtensions
 {
     public const string CorsPolicyName = "_allowEduriamFrontendOrigins";
+    public const string ApiAuthScheme = "ApiBearer";
+    public const string CmsApiAuthScheme = "CmsBearer";
 
     public static IServiceCollection AddServices(this IServiceCollection serviceCollection, IConfiguration configuration)
         => serviceCollection.AddApiServices(configuration)
-            .AddApplicationServices()
-            .AddDataServices();
+            .AddApplicationServices();
 
     private static IServiceCollection AddApiServices(this IServiceCollection serviceCollection, IConfiguration configuration)
         => serviceCollection.AddDatabase(configuration)
@@ -33,13 +33,13 @@ public static class ServiceCollectionExtensions
             .AddConfiguration(configuration)
             .AddMapping()
             .AddSwagger()
-            .AddRoleGuard()
+            .AddCurrentUserContext()
             .AddCustomCors(configuration)
             .AddExternalServices()
             .AddExceptionHandlers();
 
     private static IServiceCollection AddDatabase(this IServiceCollection serviceCollection, IConfiguration configuration)
-        => serviceCollection.AddDbContext<AppDbContenxt>(o => o.UseSqlServer(configuration.GetConnectionString("Default")));
+        => serviceCollection.AddDbContext<AppDbContext>(o => o.UseNpgsql(configuration.GetConnectionString("eduriamdb")));
 
     private static IServiceCollection AddIdentityServices(this IServiceCollection serviceCollection)
     {
@@ -53,7 +53,7 @@ public static class ServiceCollectionExtensions
             options.Password.RequireUppercase = true;
             options.Password.RequireLowercase = true;
         })
-        .AddEntityFrameworkStores<AppDbContenxt>()
+        .AddEntityFrameworkStores<AppDbContext>()
         .AddDefaultTokenProviders();
 
         return serviceCollection;
@@ -63,6 +63,12 @@ public static class ServiceCollectionExtensions
     {
         serviceCollection.Configure<DataProtectionTokenProviderOptions>(opts => opts.TokenLifespan = TimeSpan.FromHours(10));
 
+        var securitySection = configuration.GetSection(SecurityOptions.SectionName);
+        var securityOptions = securitySection.Get<SecurityOptions>()!;
+
+        var cmsApiSection = configuration.GetSection(CmsApiOptions.SectionName);
+        var cmsApiOptions = cmsApiSection.Get<CmsApiOptions>()!;
+
         serviceCollection.AddAuthentication(cfg =>
         {
             cfg.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -70,9 +76,6 @@ public static class ServiceCollectionExtensions
         })
         .AddJwtBearer(options =>
         {
-            var securitySection = configuration.GetSection(SecurityOptions.SectionName);
-            var securityOptions = securitySection.Get<SecurityOptions>()!;
-            
             options.TokenValidationParameters = new TokenValidationParameters()
             {
                 ValidateIssuer = true,
@@ -83,6 +86,21 @@ public static class ServiceCollectionExtensions
                 ValidIssuer = securityOptions.Issuer,
                 IssuerSigningKey = new SymmetricSecurityKey(
                     Encoding.UTF8.GetBytes(securityOptions.Key)
+                )
+            };
+        })
+        .AddJwtBearer(CmsApiAuthScheme, options =>
+        {
+            options.TokenValidationParameters = new TokenValidationParameters()
+            {
+                ValidateIssuer = true,
+                ValidateAudience = true,
+                ValidateLifetime = true,
+                ValidateIssuerSigningKey = true,
+                ValidAudience = cmsApiOptions.Audience,
+                ValidIssuer = cmsApiOptions.Issuer,
+                IssuerSigningKey = new SymmetricSecurityKey(
+                    Encoding.UTF8.GetBytes(cmsApiOptions.Key)
                 )
             };
         });
@@ -96,11 +114,15 @@ public static class ServiceCollectionExtensions
             .Configure<SecurityOptions>(configuration.GetSection(SecurityOptions.SectionName))
             .Configure<SubscriptionOptions>(configuration.GetSection(SubscriptionOptions.SectionName))
             .Configure<SwaggerOptions>(configuration.GetSection(SwaggerOptions.SectionName))
-            .Configure<FrontendOptions>(configuration.GetSection(FrontendOptions.SectionName));
+            .Configure<FrontendOptions>(configuration.GetSection(FrontendOptions.SectionName))
+            .Configure<CmsApiOptions>(configuration.GetSection(CmsApiOptions.SectionName));
 
     private static IServiceCollection AddMapping(this IServiceCollection serviceCollection)
     {
-        serviceCollection.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
+        serviceCollection.AddAutoMapper(cfg =>
+        {
+            cfg.AddMaps(AppDomain.CurrentDomain.GetAssemblies());
+        });
         serviceCollection.AddSingleton<UserMapper>();
         return serviceCollection;
     }
@@ -108,6 +130,15 @@ public static class ServiceCollectionExtensions
     private static IServiceCollection AddSwagger(this IServiceCollection serviceCollection)
         => serviceCollection.AddSwaggerGen(option =>
            {
+               option.SwaggerDoc("v1", new OpenApiInfo { Title = "Eduriam API", Version = "v1" });
+               option.SwaggerDoc("cms", new OpenApiInfo { Title = "Eduriam CMS API", Version = "v1" });
+
+               option.DocInclusionPredicate((docName, apiDesc) =>
+               {
+                   var groupName = apiDesc.GroupName ?? "v1";
+                   return groupName == docName;
+               });
+
                option.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
                {
                    In = ParameterLocation.Header,
@@ -117,18 +148,11 @@ public static class ServiceCollectionExtensions
                    BearerFormat = "JWT",
                    Scheme = "Bearer"
                });
-               option.AddSecurityRequirement(new OpenApiSecurityRequirement()
+               option.AddSecurityRequirement(_ => new OpenApiSecurityRequirement
                {
                    {
-                       new OpenApiSecurityScheme
-                       {
-                            Reference = new OpenApiReference
-                            {
-                                Type = ReferenceType.SecurityScheme,
-                                Id = "Bearer"
-                            }
-                       },
-                       Array.Empty<string>()
+                       new OpenApiSecuritySchemeReference("Bearer"),
+                       new List<string>()
                    }
                });
            });
@@ -146,8 +170,8 @@ public static class ServiceCollectionExtensions
                     });
             });
 
-    private static IServiceCollection AddRoleGuard(this IServiceCollection serviceCollection)
-        => serviceCollection.AddScoped<IRoleGuard, RoleGuard>();
+    private static IServiceCollection AddCurrentUserContext(this IServiceCollection serviceCollection)
+        => serviceCollection.AddScoped<ICurrentUserContext, CurrentUserContext>();
 
     private static IServiceCollection AddExternalServices(this IServiceCollection serviceCollection)
         => serviceCollection.AddProblemDetails(options =>
@@ -164,5 +188,5 @@ public static class ServiceCollectionExtensions
             });
 
     private static IServiceCollection AddExceptionHandlers(this IServiceCollection serviceCollection)
-        => serviceCollection.AddExceptionHandler<CustomExceptionHandler>();
+        => serviceCollection.AddExceptionHandler<GlobalExceptionHandler>();
 }
