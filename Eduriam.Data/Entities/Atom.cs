@@ -6,4 +6,5 @@ public class Atom : EntityBase
 
     public string ObjectiveName { get; set; } = default!;
     public ICollection<LessonAtom> LessonAtoms { get; set; } = [];
+    public ICollection<StudyBlock> StudyBlocks { get; set; } = [];
 }

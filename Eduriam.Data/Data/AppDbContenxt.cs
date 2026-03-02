@@ -15,6 +15,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<Lesson> Lessons { get; set; }
     public DbSet<UserLesson> UserLessons { get; set; }
     public DbSet<Atom> Atoms { get; set; }
+    public DbSet<StudyBlock> StudyBlocks { get; set; }
     public DbSet<LessonAtom> LessonAtoms { get; set; }
     public DbSet<UserAtomProgress> UserAtomProgress { get; set; }
     public DbSet<Exercise> Exercises { get; set; }
