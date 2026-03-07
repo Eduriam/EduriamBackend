@@ -1,8 +1,8 @@
 ﻿namespace Eduriam.Application.Options;
 
-public class SecurityOptions
+public class JwtOptions
 {
-    public const string SectionName = "Security";
+    public const string SectionName = "Jwt";
 
     public string Key { get; set; } = default!;
     public string Issuer { get; set; } = default!;
