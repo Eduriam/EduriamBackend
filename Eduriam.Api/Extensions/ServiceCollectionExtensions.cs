@@ -63,11 +63,8 @@ public static class ServiceCollectionExtensions
     {
         serviceCollection.Configure<DataProtectionTokenProviderOptions>(opts => opts.TokenLifespan = TimeSpan.FromHours(10));
 
-        var securitySection = configuration.GetSection(SecurityOptions.SectionName);
-        var securityOptions = securitySection.Get<SecurityOptions>()!;
-
-        var cmsApiSection = configuration.GetSection(CmsApiOptions.SectionName);
-        var cmsApiOptions = cmsApiSection.Get<CmsApiOptions>()!;
+        var jwtOptions = configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>()!;
+        var cmsApiOptions = configuration.GetSection(CmsApiOptions.SectionName).Get<CmsApiOptions>()!;
 
         serviceCollection.AddAuthentication(cfg =>
         {
@@ -82,10 +79,10 @@ public static class ServiceCollectionExtensions
                 ValidateAudience = true,
                 ValidateLifetime = true,
                 ValidateIssuerSigningKey = true,
-                ValidAudience = securityOptions.Audience,
-                ValidIssuer = securityOptions.Issuer,
+                ValidAudience = jwtOptions.Audience,
+                ValidIssuer = jwtOptions.Issuer,
                 IssuerSigningKey = new SymmetricSecurityKey(
-                    Encoding.UTF8.GetBytes(securityOptions.Key)
+                    Encoding.UTF8.GetBytes(jwtOptions.Key)
                 )
             };
         })
@@ -111,7 +108,7 @@ public static class ServiceCollectionExtensions
     private static IServiceCollection AddConfiguration(this IServiceCollection serviceCollection, IConfiguration configuration)
         => serviceCollection.Configure<EmailOptions>(configuration.GetSection(EmailOptions.SectionName))
             .Configure<LearningOptions>(configuration.GetSection(LearningOptions.SectionName))
-            .Configure<SecurityOptions>(configuration.GetSection(SecurityOptions.SectionName))
+            .Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName))
             .Configure<SubscriptionOptions>(configuration.GetSection(SubscriptionOptions.SectionName))
             .Configure<SwaggerOptions>(configuration.GetSection(SwaggerOptions.SectionName))
             .Configure<FrontendOptions>(configuration.GetSection(FrontendOptions.SectionName))

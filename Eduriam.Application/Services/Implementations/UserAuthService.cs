@@ -17,9 +17,8 @@ namespace Eduriam.Application.Services.Implementations;
 
 public class UserAuthService(UserMapper userMapper, AppDbContext dbContext, ICurrentUserContext userContext,
     UserManager<User> userManager, IJwtService jwtService, IEmailService emailService,
-    IOptions<SecurityOptions> configuration) : IUserAuthService
+    IOptions<JwtOptions> jwtOptions) : IUserAuthService
 {
-    private readonly SecurityOptions _configuration = configuration.Value;
 
     public async Task RegisterUserAsync(CreateUserModel userModel)
     {
@@ -146,7 +145,7 @@ public class UserAuthService(UserMapper userMapper, AppDbContext dbContext, ICur
         var token = jwtService.CreateRefreshToken();
         var tokenHash = HashToken(token);
         user.RefreshToken = tokenHash;
-        user.RefreshTokenExpirationDate = DateTime.UtcNow.AddMinutes(_configuration.RefreshTokenExpirationMinutes);
+        user.RefreshTokenExpirationDate = DateTime.UtcNow.AddMinutes(jwtOptions.Value.RefreshTokenExpirationMinutes);
         return token;
     }
 

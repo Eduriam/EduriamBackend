@@ -9,16 +9,15 @@ using System.Text;
 
 namespace Eduriam.Application.Services.Implementations;
 
-public class JwtService(IOptions<SecurityOptions> configuration) : IJwtService
+public class JwtService(IOptions<JwtOptions> jwtOptions) : IJwtService
 {
-    private readonly SecurityOptions _configuration = configuration.Value;
 
     public string CreateAccessToken(User user, List<string> roles)
     {
         var token = CreateJwtToken(
             CreateClaims(user, roles),
             CreateSigningCredentials(),
-            DateTime.UtcNow.AddMinutes(_configuration.AccessTokenExpirationMinutes)
+            DateTime.UtcNow.AddMinutes(jwtOptions.Value.AccessTokenExpirationMinutes)
         );
 
         var tokenHandler = new JwtSecurityTokenHandler();
@@ -28,8 +27,8 @@ public class JwtService(IOptions<SecurityOptions> configuration) : IJwtService
 
     private JwtSecurityToken CreateJwtToken(List<Claim> claims, SigningCredentials credentials, DateTime expiration)
         => new(
-                _configuration.Issuer,
-                _configuration.Audience,
+                jwtOptions.Value.Issuer,
+                jwtOptions.Value.Audience,
                 claims,
                 expires: expiration,
                 signingCredentials: credentials
@@ -54,7 +53,7 @@ public class JwtService(IOptions<SecurityOptions> configuration) : IJwtService
     private SigningCredentials CreateSigningCredentials()
         => new(
                 new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(_configuration.Key)
+                Encoding.UTF8.GetBytes(jwtOptions.Value.Key)
               ),
             SecurityAlgorithms.HmacSha256
         );
