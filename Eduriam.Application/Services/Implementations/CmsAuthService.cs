@@ -1,4 +1,3 @@
-using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
@@ -7,6 +6,7 @@ using Eduriam.Application.Exceptions;
 using Eduriam.Data.Data;
 using Microsoft.Extensions.Options;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 
 namespace Eduriam.Application.Services.Implementations;
@@ -37,23 +37,23 @@ public class CmsAuthService(
         {
             new(JwtRegisteredClaimNames.Sub, clientId),
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-            new(JwtRegisteredClaimNames.Iat, DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString()),
             new(ClaimTypes.Name, clientName),
             new(ClaimTypes.Role, "CmsClient")
         };
 
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_cmsApiOptions.Key));
-        var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
-        var token = new JwtSecurityToken(
-            issuer: _cmsApiOptions.Issuer,
-            audience: _cmsApiOptions.Audience,
-            claims: claims,
-            expires: DateTime.UtcNow.AddMinutes(_cmsApiOptions.TokenExpirationMinutes),
-            signingCredentials: credentials
-        );
+        var tokenDescriptor = new SecurityTokenDescriptor
+        {
+            Subject = new ClaimsIdentity(claims),
+            Issuer = _cmsApiOptions.Issuer,
+            Audience = _cmsApiOptions.Audience,
+            Expires = DateTime.UtcNow.AddMinutes(_cmsApiOptions.TokenExpirationMinutes),
+            IssuedAt = DateTime.UtcNow,
+            SigningCredentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256)
+        };
 
-        return new JwtSecurityTokenHandler().WriteToken(token);
+        return new JsonWebTokenHandler().CreateToken(tokenDescriptor);
     }
 
     private static bool VerifySecret(string providedSecret, string storedHash)
