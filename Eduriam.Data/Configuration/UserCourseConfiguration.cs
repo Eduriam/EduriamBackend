@@ -1,4 +1,4 @@
-﻿using Eduriam.Data.Entities.Relations;
+﻿using Eduriam.Data.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -8,9 +8,14 @@ public class UserCourseConfiguration : IEntityTypeConfiguration<UserCourse>
 {
     public void Configure(EntityTypeBuilder<UserCourse> builder)
     {
-        builder.HasOne(uc => uc.SelectedLesson)
-            .WithMany()
-            .HasForeignKey(uc => uc.SelectedLessonId)
-            .IsRequired(false);
+        builder.HasOne(uc => uc.User)
+            .WithMany(u => u.UserCourses)
+            .HasForeignKey(uc => uc.UserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(uc => uc.Course)
+            .WithMany(c => c.UserCourses)
+            .HasForeignKey(uc => uc.CourseId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

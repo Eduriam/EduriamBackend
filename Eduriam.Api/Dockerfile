@@ -1,14 +1,15 @@
-FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
 WORKDIR /app
 EXPOSE 8080
 
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY ["Directory.Build.props", "."]
 COPY ["Directory.Packages.props", "."]
 COPY ["Eduriam.Api/Eduriam.Api.csproj", "Eduriam.Api/"]
 COPY ["Eduriam.Application/Eduriam.Application.csproj", "Eduriam.Application/"]
 COPY ["Eduriam.Data/Eduriam.Data.csproj", "Eduriam.Data/"]
+COPY ["Eduriam.Resources/Eduriam.Resources.csproj", "Eduriam.Resources/"]
 RUN dotnet restore "Eduriam.Api/Eduriam.Api.csproj"
 COPY . .
 WORKDIR "/src/Eduriam.Api"
