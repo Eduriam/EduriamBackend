@@ -39,7 +39,7 @@ public static class ServiceCollectionExtensions
             .AddExceptionHandlers();
 
     private static IServiceCollection AddDatabase(this IServiceCollection serviceCollection, IConfiguration configuration)
-        => serviceCollection.AddDbContext<AppDbContext>(o => o.UseNpgsql(configuration.GetConnectionString("eduriamdb")));
+        => serviceCollection.AddDbContext<AppDbContext>(o => o.UseNpgsql(configuration.GetConnectionString("eduriamdbstage")));
 
     private static IServiceCollection AddIdentityServices(this IServiceCollection serviceCollection)
     {
@@ -125,32 +125,29 @@ public static class ServiceCollectionExtensions
     }
 
     private static IServiceCollection AddSwagger(this IServiceCollection serviceCollection)
-        => serviceCollection.AddSwaggerGen(option =>
+        => serviceCollection.AddSwaggerGen(options =>
            {
-               option.SwaggerDoc("v1", new OpenApiInfo { Title = "Eduriam API", Version = "v1" });
-               option.SwaggerDoc("cms", new OpenApiInfo { Title = "Eduriam CMS API", Version = "v1" });
+               options.SwaggerDoc("v1", new OpenApiInfo { Title = "Eduriam API", Version = "v1" });
+               options.SwaggerDoc("cms", new OpenApiInfo { Title = "Eduriam CMS API", Version = "v1" });
 
-               option.DocInclusionPredicate((docName, apiDesc) =>
+               options.DocInclusionPredicate((docName, apiDesc) =>
                {
                    var groupName = apiDesc.GroupName ?? "v1";
                    return groupName == docName;
                });
 
-               option.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+               options.AddSecurityDefinition(JwtBearerDefaults.AuthenticationScheme, new OpenApiSecurityScheme
                {
+                   Name = "JWT Authentication",
+                   Description = "Enter your JWT token",
                    In = ParameterLocation.Header,
-                   Description = "Please enter a valid token",
-                   Name = "Authorization",
                    Type = SecuritySchemeType.Http,
+                   Scheme = JwtBearerDefaults.AuthenticationScheme,
                    BearerFormat = "JWT",
-                   Scheme = "Bearer"
                });
-               option.AddSecurityRequirement(_ => new OpenApiSecurityRequirement
+               options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
                {
-                   {
-                       new OpenApiSecuritySchemeReference("Bearer"),
-                       new List<string>()
-                   }
+                   [new OpenApiSecuritySchemeReference(JwtBearerDefaults.AuthenticationScheme, document)] = []
                });
            });
 
