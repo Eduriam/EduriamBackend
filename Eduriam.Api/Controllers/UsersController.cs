@@ -1,3 +1,4 @@
+using Eduriam.Application.Models.StudySessions;
 using Eduriam.Application.Models.Users;
 using Eduriam.Application.Services;
 using Eduriam.Data.Filters;
@@ -5,8 +6,9 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Eduriam.Api.Controllers;
 
-public class UserController(IUserService userService) : BaseApiController
+public class UsersController(IUserService userService, IStudySessionService studySessionService) : BaseApiController
 {
+    // OLD ENDPOINTS - NEED TO BE REVIEWED
     [HttpGet("me")]
     public async Task<IActionResult> GetUser()
     {
@@ -69,5 +71,18 @@ public class UserController(IUserService userService) : BaseApiController
     {
         await userService.AccountSetupAsync(accountSetupModel);
         return Ok();
+    }
+
+    // END: OLD ENDPOINTS - NEED TO BE REVIEWED
+
+    [HttpPost("me/study-session")]
+    public async Task<IActionResult> CreateStudySession(StudySessionCreateModel model)
+        => Ok(await studySessionService.CreateStudySessionAsync(model));
+
+    [HttpPost("me/study-sessions/{sessionId}/results")]
+    public async Task<IActionResult> PostStudySessionResults(Guid sessionId, StudySessionResultCreateModel model)
+    {
+        await studySessionService.SubmitStudySessionResultsAsync(sessionId, model);
+        return NoContent();
     }
 }
