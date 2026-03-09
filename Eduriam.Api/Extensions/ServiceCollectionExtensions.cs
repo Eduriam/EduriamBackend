@@ -28,6 +28,7 @@ public static class ServiceCollectionExtensions
 
     private static IServiceCollection AddApiServices(this IServiceCollection serviceCollection, IConfiguration configuration)
         => serviceCollection.AddDatabase(configuration)
+            .AddDistributedMemoryCache()
             .AddIdentityServices()
             .AddAuthenticationServices(configuration)
             .AddConfiguration(configuration)
