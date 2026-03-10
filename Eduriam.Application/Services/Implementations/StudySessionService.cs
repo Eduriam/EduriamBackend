@@ -261,7 +261,7 @@ public class StudySessionService(
                 _ => (int)Math.Ceiling(progress.Interval * progress.Easiness),
             };
             progress.Repetitions++;
-            progress.Easiness = SM2.ComputeEF(progress.Easiness, responseQuality);
+            progress.Easiness = SM2.ComputeEasinessFactor(progress.Easiness, responseQuality);
         }
 
         if (progress.ItemState == LessonItemState.New)
