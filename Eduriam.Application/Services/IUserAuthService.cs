@@ -7,7 +7,7 @@ public interface IUserAuthService
 {
     Task RegisterUserAsync(CreateUserModel userModel);
     Task ConfirmRegistrationAsync(RegistrationConfirmModel registrationConfirmModel);
-    Task<AuthUserRespModel> LoginUserAsync(LoginUserModel loginUserModel);
+    Task<AuthUserResponseModel> LoginUserAsync(LoginUserModel loginUserModel);
     Task SendForgottenPasswordAsync(ResetPasswordModel emailModel);
     Task ChangePasswordAsync(ChangePasswordModel resetPasswordModel);
     Task ChangeEmailAsync(ChangeEmailModel changeEmailModel);
