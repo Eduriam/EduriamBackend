@@ -4,20 +4,14 @@ using Eduriam.Application.Exceptions;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Identity;
-using Microsoft.Extensions.Options;
-using System.Security.Cryptography;
-using System.Text;
-using Eduriam.Application.Options;
 using Microsoft.AspNetCore.Identity;
 using Eduriam.Data.Constants;
-using Eduriam.Application.Mappers;
 using Microsoft.EntityFrameworkCore;
 
 namespace Eduriam.Application.Services.Implementations;
 
-public class UserAuthService(UserMapper userMapper, AppDbContext dbContext, ICurrentUserContext userContext,
-    UserManager<User> userManager, IJwtService jwtService, IEmailService emailService,
-    IOptions<JwtOptions> jwtOptions) : IUserAuthService
+public class UserAuthService(AppDbContext dbContext, ICurrentUserContext userContext,
+    UserManager<User> userManager, ITokenService tokenService, IEmailService emailService) : IUserAuthService
 {
 
     public async Task RegisterUserAsync(CreateUserModel userModel)
@@ -52,21 +46,13 @@ public class UserAuthService(UserMapper userMapper, AppDbContext dbContext, ICur
         await userManager.AddToRoleAsync(user, RoleNames.User);
     }
 
-    public async Task<AuthUserRespModel> LoginUserAsync(LoginUserModel loginUserModel)
+    public async Task<AuthUserResponseModel> LoginUserAsync(LoginUserModel loginUserModel)
     {
         var user = await userManager.FindByEmailAsync(loginUserModel.Email);
         if (user is null || !await userManager.CheckPasswordAsync(user, loginUserModel.Password))
             throw new HandledException("WRONG_EMAIL_OR_PASSWORD");
 
-        var roles = await userManager.GetRolesAsync(user);
-        var resp = new AuthUserRespModel();
-        var userFull = await dbContext.Users
-            .FirstOrDefaultAsync(e => e.Id == user.Id);
-        var userModel = userMapper.ToGetUserModel(userFull!);
-        userModel.Role = roles.FirstOrDefault();
-        resp.User = userModel;
-        resp.IdToken = jwtService.CreateAccessToken(user, roles.ToList());
-        resp.RefreshToken = CreateAndSaveRefreshToken(user);
+        var resp = await tokenService.BuildAuthResponseAsync(user);
         await dbContext.SaveChangesAsync();
 
         return resp;
@@ -74,20 +60,21 @@ public class UserAuthService(UserMapper userMapper, AppDbContext dbContext, ICur
 
     public async Task<RefreshTokenRespModel> RefreshTokenAsync(string refreshToken)
     {
-        var tokenHash = HashToken(refreshToken);
+        var tokenHash = tokenService.HashToken(refreshToken);
         var user = await dbContext.Users
             .FirstOrDefaultAsync(e => e.RefreshToken == tokenHash);
 
         if (user is null || user.RefreshTokenExpirationDate < DateTime.UtcNow)
             throw new UnauthorizedException("Invalid refresh token.");
 
-        var resp = new RefreshTokenRespModel();
-        var roles = await userManager.GetRolesAsync(user);
-        resp.IdToken = jwtService.CreateAccessToken(user, roles.ToList());
-        resp.RefreshToken = CreateAndSaveRefreshToken(user);
+        var authResp = await tokenService.BuildAuthResponseAsync(user);
         await dbContext.SaveChangesAsync();
 
-        return resp;
+        return new RefreshTokenRespModel
+        {
+            IdToken = authResp.AccessToken,
+            RefreshToken = authResp.RefreshToken
+        };
     }
 
     public async Task SendForgottenPasswordAsync(ResetPasswordModel emailModel)
@@ -140,19 +127,4 @@ public class UserAuthService(UserMapper userMapper, AppDbContext dbContext, ICur
             _ => code,
         };
 
-    private string CreateAndSaveRefreshToken(User user)
-    {
-        var token = jwtService.CreateRefreshToken();
-        var tokenHash = HashToken(token);
-        user.RefreshToken = tokenHash;
-        user.RefreshTokenExpirationDate = DateTime.UtcNow.AddMinutes(jwtOptions.Value.RefreshTokenExpirationMinutes);
-        return token;
     }
-
-    private static string HashToken(string token)
-    {
-        var inputBytes = Encoding.UTF8.GetBytes(token);
-        var inputHash = SHA256.HashData(inputBytes);
-        return Convert.ToHexString(inputHash);
-    }
-}
