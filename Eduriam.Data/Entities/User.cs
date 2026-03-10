@@ -5,6 +5,9 @@ namespace Eduriam.Data.Entities;
 public class User : IdentityUser<int>
 {
     public string Identifier { get; set; } = default!;
+    public string FirstName { get; set; } = default!;
+    public string LastName { get; set; } = default!;
+    public string? GoogleId { get; set; }
     public string? ProfileImageUrl { get; set; }
     public int Streak { get; set; }
     public DateTime? LastSessionDate { get; set; }

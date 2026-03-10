@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Eduriam.Application.Models.Auth;
 
-public class ClientCredentialsModel
+public class ClientCredentialsAuthorizeModel
 {
     [Required]
     public string ClientId { get; set; } = default!;
