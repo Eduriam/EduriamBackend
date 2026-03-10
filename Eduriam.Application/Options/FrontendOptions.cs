@@ -7,4 +7,5 @@ public class FrontendOptions
     public string RegistrationConfirmationPath { get; set; } = default!;
     public string ForgottenPasswordPath { get; set; } = default!;
     public string ChangeEmailPath { get; set; } = default!;
+    public string LoginCallbackPath { get; set; } = default!;
 }

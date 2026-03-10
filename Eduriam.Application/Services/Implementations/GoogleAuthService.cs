@@ -1,0 +1,263 @@
+using System.IdentityModel.Tokens.Jwt;
+using System.Net.Http.Json;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Eduriam.Application.Exceptions;
+using Eduriam.Application.Mappers;
+using Eduriam.Application.Models.Auth;
+using Eduriam.Application.Models.Users;
+using Eduriam.Application.Options;
+using Eduriam.Data.Constants;
+using Eduriam.Data.Data;
+using Eduriam.Data.Entities;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Protocols;
+using Microsoft.IdentityModel.Protocols.OpenIdConnect;
+using Microsoft.IdentityModel.Tokens;
+
+namespace Eduriam.Application.Services.Implementations;
+
+public class GoogleAuthService(
+    IDistributedCache cache,
+    IHttpClientFactory httpClientFactory,
+    IOptions<GoogleAuthOptions> googleAuthOptions,
+    UserManager<User> userManager,
+    AppDbContext dbContext,
+    ITokenService tokenService) : IGoogleAuthService
+{
+    private const int StateLength = 32;
+    private const int CodeVerifierLength = 32;
+    private const int CacheExpirationMinutes = 10;
+    private const string CacheKeyPrefix = "google_auth:";
+    private const string AuthCodeCacheKeyPrefix = "google_auth_exchange:";
+    private const int AuthCodeExpirationSeconds = 120;
+
+    private readonly ConfigurationManager<OpenIdConnectConfiguration> _oidcConfigManager = new(
+        googleAuthOptions.Value.OidcDiscoveryUrl,
+        new OpenIdConnectConfigurationRetriever(),
+        new HttpDocumentRetriever());
+
+    public async Task<GoogleAuthUrlResponseModel> GetAuthorizationUrlAsync()
+    {
+        var state = GenerateRandomBase64Url(StateLength);
+        var codeVerifier = GenerateRandomBase64Url(CodeVerifierLength);
+        var codeChallenge = ComputeCodeChallenge(codeVerifier);
+
+        var cacheEntry = new GoogleAuthCacheEntry { CodeVerifier = codeVerifier };
+        var cacheOptions = new DistributedCacheEntryOptions
+        {
+            AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(CacheExpirationMinutes)
+        };
+
+        await cache.SetStringAsync(
+            $"{CacheKeyPrefix}{state}",
+            JsonSerializer.Serialize(cacheEntry),
+            cacheOptions);
+
+        var options = googleAuthOptions.Value;
+        var queryParams = new Dictionary<string, string>
+        {
+            ["client_id"] = options.ClientId,
+            ["redirect_uri"] = options.RedirectUri,
+            ["response_type"] = "code",
+            ["scope"] = "openid email profile",
+            ["state"] = state,
+            ["code_challenge"] = codeChallenge,
+            ["code_challenge_method"] = "S256"
+        };
+
+        var queryString = string.Join("&", queryParams.Select(
+            kvp => $"{Uri.EscapeDataString(kvp.Key)}={Uri.EscapeDataString(kvp.Value)}"));
+
+        var authorizationUrl = $"{options.AuthorizationEndpoint}?{queryString}";
+
+        return new GoogleAuthUrlResponseModel { AuthorizationUrl = authorizationUrl };
+    }
+
+    public async Task<string> HandleCallbackAsync(string code, string state)
+    {
+        var cacheKey = $"{CacheKeyPrefix}{state}";
+        var cachedJson = await cache.GetStringAsync(cacheKey)
+            ?? throw new HandledException("INVALID_OR_EXPIRED_STATE");
+
+        await cache.RemoveAsync(cacheKey);
+
+        var cacheEntry = JsonSerializer.Deserialize<GoogleAuthCacheEntry>(cachedJson)!;
+
+        var googleTokenResponse = await ExchangeCodeForTokensAsync(code, cacheEntry.CodeVerifier);
+
+        var claims = await ValidateAndParseIdTokenAsync(googleTokenResponse.IdToken);
+
+        var user = await dbContext.Users.FirstOrDefaultAsync(u => u.GoogleId == claims.GoogleId);
+
+        if (user is null)
+        {
+            user = await CreateGoogleUserAsync(claims);
+        }
+
+        var authResponse = await tokenService.BuildAuthResponseAsync(user);
+        await dbContext.SaveChangesAsync();
+
+        var authCode = GenerateRandomBase64Url(32);
+        var authCodeCacheOptions = new DistributedCacheEntryOptions
+        {
+            AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(AuthCodeExpirationSeconds)
+        };
+        await cache.SetStringAsync(
+            $"{AuthCodeCacheKeyPrefix}{authCode}",
+            JsonSerializer.Serialize(authResponse),
+            authCodeCacheOptions);
+
+        return authCode;
+    }
+
+    public async Task<AuthUserResponseModel> ExchangeAuthCodeAsync(string code)
+    {
+        var cacheKey = $"{AuthCodeCacheKeyPrefix}{code}";
+        var cachedJson = await cache.GetStringAsync(cacheKey)
+            ?? throw new HandledException("INVALID_OR_EXPIRED_AUTH_CODE");
+
+        await cache.RemoveAsync(cacheKey);
+
+        return JsonSerializer.Deserialize<AuthUserResponseModel>(cachedJson)!;
+    }
+
+    private async Task<GoogleTokenResponse> ExchangeCodeForTokensAsync(string code, string codeVerifier)
+    {
+        var options = googleAuthOptions.Value;
+        var requestBody = new Dictionary<string, string>
+        {
+            ["code"] = code,
+            ["client_id"] = options.ClientId,
+            ["client_secret"] = options.ClientSecret,
+            ["redirect_uri"] = options.RedirectUri,
+            ["grant_type"] = "authorization_code",
+            ["code_verifier"] = codeVerifier
+        };
+
+        var httpClient = httpClientFactory.CreateClient("GoogleAuth");
+        var response = await httpClient.PostAsync(
+            options.TokenEndpoint,
+            new FormUrlEncodedContent(requestBody));
+
+        if (!response.IsSuccessStatusCode)
+            throw new HandledException("GOOGLE_TOKEN_EXCHANGE_FAILED");
+
+        return (await response.Content.ReadFromJsonAsync<GoogleTokenResponse>())!;
+    }
+
+    private async Task<GoogleIdTokenClaims> ValidateAndParseIdTokenAsync(string idToken)
+    {
+        var config = await _oidcConfigManager.GetConfigurationAsync(CancellationToken.None);
+
+        var validationParameters = new TokenValidationParameters
+        {
+            ValidIssuers = googleAuthOptions.Value.ValidIssuers,
+            ValidAudience = googleAuthOptions.Value.ClientId,
+            IssuerSigningKeys = config.SigningKeys,
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true
+        };
+
+        var handler = new JwtSecurityTokenHandler();
+
+        try
+        {
+            handler.ValidateToken(idToken, validationParameters, out var validatedToken);
+            var jwt = (JwtSecurityToken)validatedToken;
+
+            var googleId = jwt.Claims.FirstOrDefault(c => c.Type == "sub")?.Value
+                ?? throw new HandledException("INVALID_GOOGLE_TOKEN");
+            var email = jwt.Claims.FirstOrDefault(c => c.Type == "email")?.Value
+                ?? throw new HandledException("INVALID_GOOGLE_TOKEN");
+            var firstName = jwt.Claims.FirstOrDefault(c => c.Type == "given_name")?.Value
+                ?? throw new HandledException("INVALID_GOOGLE_TOKEN");
+            var lastName = jwt.Claims.FirstOrDefault(c => c.Type == "family_name")?.Value
+                ?? throw new HandledException("INVALID_GOOGLE_TOKEN");
+
+            return new GoogleIdTokenClaims
+            {
+                GoogleId = googleId,
+                Email = email,
+                FirstName = firstName,
+                LastName = lastName
+            };
+        }
+        catch (SecurityTokenException)
+        {
+            throw new HandledException("INVALID_GOOGLE_TOKEN");
+        }
+    }
+
+    private async Task<User> CreateGoogleUserAsync(GoogleIdTokenClaims claims)
+    {
+        var identifier = UserIdentifierService.GenerateRandomIdentifier();
+
+        var user = new User
+        {
+            UserName = claims.FirstName + claims.LastName + "#" + identifier,
+            Email = claims.Email,
+            EmailConfirmed = true,
+            FirstName = claims.FirstName,
+            LastName = claims.LastName,
+            GoogleId = claims.GoogleId,
+            Identifier = identifier,
+        };
+
+        var result = await userManager.CreateAsync(user);
+        if (!result.Succeeded)
+            throw new HandledException(result.Errors.First().Code);
+
+        await userManager.AddToRoleAsync(user, RoleNames.User);
+
+        return user;
+    }
+
+    private static string GenerateRandomBase64Url(int byteLength)
+    {
+        var bytes = RandomNumberGenerator.GetBytes(byteLength);
+        return Base64UrlEncode(bytes);
+    }
+
+    private static string ComputeCodeChallenge(string codeVerifier)
+    {
+        var bytes = Encoding.ASCII.GetBytes(codeVerifier);
+        var hash = SHA256.HashData(bytes);
+        return Base64UrlEncode(hash);
+    }
+
+    private static string Base64UrlEncode(byte[] bytes)
+        => Convert.ToBase64String(bytes)
+            .TrimEnd('=')
+            .Replace('+', '-')
+            .Replace('/', '_');
+
+    private sealed class GoogleAuthCacheEntry
+    {
+        public string CodeVerifier { get; set; } = default!;
+    }
+
+    private sealed class GoogleTokenResponse
+    {
+        [JsonPropertyName("id_token")]
+        public string IdToken { get; set; } = default!;
+
+        [JsonPropertyName("access_token")]
+        public string AccessToken { get; set; } = default!;
+    }
+
+    private sealed class GoogleIdTokenClaims
+    {
+        public string GoogleId { get; set; } = default!;
+        public string Email { get; set; } = default!;
+        public string FirstName { get; set; } = default!;
+        public string LastName { get; set; } = default!;
+    }
+}
