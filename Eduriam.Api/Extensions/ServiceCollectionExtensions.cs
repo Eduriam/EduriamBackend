@@ -40,7 +40,7 @@ public static class ServiceCollectionExtensions
             .AddExceptionHandlers();
 
     private static IServiceCollection AddDatabase(this IServiceCollection serviceCollection, IConfiguration configuration)
-        => serviceCollection.AddDbContext<AppDbContext>(o => o.UseNpgsql(configuration.GetConnectionString("eduriamdbstage")));
+        => serviceCollection.AddDbContext<AppDbContext>(o => o.UseNpgsql(configuration.GetConnectionString("eduriamdb")));
 
     private static IServiceCollection AddIdentityServices(this IServiceCollection serviceCollection)
     {
