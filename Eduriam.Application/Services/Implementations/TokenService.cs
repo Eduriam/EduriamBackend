@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Eduriam.Application.Models.Users;
 using Eduriam.Application.Options;
+using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
@@ -11,7 +12,8 @@ namespace Eduriam.Application.Services.Implementations;
 public class TokenService(
     IJwtService jwtService,
     IOptions<JwtOptions> jwtOptions,
-    UserManager<User> userManager) : ITokenService
+    UserManager<User> userManager,
+    AppDbContext dbContext) : ITokenService
 {
     public string HashToken(string token)
     {
@@ -24,8 +26,16 @@ public class TokenService(
     {
         var token = jwtService.CreateRefreshToken();
         var tokenHash = HashToken(token);
-        user.RefreshToken = tokenHash;
-        user.RefreshTokenExpirationDate = DateTime.UtcNow.AddMinutes(jwtOptions.Value.RefreshTokenExpirationMinutes);
+
+        var userToken = new UserToken
+        {
+            UserId = user.Id,
+            RefreshToken = tokenHash,
+            ExpirationDate = DateTime.UtcNow.AddMinutes(jwtOptions.Value.RefreshTokenExpirationMinutes)
+        };
+
+        dbContext.UserTokens.Add(userToken);
+
         return token;
     }
 

@@ -61,13 +61,16 @@ public class UserAuthService(AppDbContext dbContext, ICurrentUserContext userCon
     public async Task<RefreshTokenRespModel> RefreshTokenAsync(string refreshToken)
     {
         var tokenHash = tokenService.HashToken(refreshToken);
-        var user = await dbContext.Users
-            .FirstOrDefaultAsync(e => e.RefreshToken == tokenHash);
+        var userToken = await dbContext.UserTokens
+            .Include(t => t.User)
+            .FirstOrDefaultAsync(t => t.RefreshToken == tokenHash);
 
-        if (user is null || user.RefreshTokenExpirationDate < DateTime.UtcNow)
+        if (userToken is null || userToken.ExpirationDate < DateTime.UtcNow)
             throw new UnauthorizedException("Invalid refresh token.");
 
-        var authResp = await tokenService.BuildAuthResponseAsync(user);
+        dbContext.UserTokens.Remove(userToken);
+
+        var authResp = await tokenService.BuildAuthResponseAsync(userToken.User);
         await dbContext.SaveChangesAsync();
 
         return new RefreshTokenRespModel

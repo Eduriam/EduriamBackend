@@ -15,12 +15,11 @@ public class User : IdentityUser<int>
     public int Xp { get; set; }
     public int Level { get; set; }
     public int? DailyGoalMs { get; set; }
-    public string? RefreshToken { get; set; }
-    public DateTime? RefreshTokenExpirationDate { get; set; }
     public virtual Subscription? Subscription { get; set; }
     public virtual ICollection<User> Following { get; set; } = [];
     public virtual ICollection<User> Followers { get; set; } = [];
     public virtual ICollection<UserCourse> UserCourses { get; set; } = [];
     public virtual ICollection<UserAtomProgress> UserLessonItems { get; set; } = [];
     public virtual ICollection<LearningStatistics> LearningStats { get; set; } = [];
+    public virtual ICollection<UserToken> UserTokens { get; set; } = [];
 }
