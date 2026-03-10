@@ -72,7 +72,7 @@ public static class ServiceCollectionExtensions
             cfg.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
             cfg.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
         })
-        .AddJwtBearer(options =>
+        .AddJwtBearer(ApiAuthScheme, options =>
         {
             options.TokenValidationParameters = new TokenValidationParameters()
             {
@@ -113,7 +113,8 @@ public static class ServiceCollectionExtensions
             .Configure<SubscriptionOptions>(configuration.GetSection(SubscriptionOptions.SectionName))
             .Configure<SwaggerOptions>(configuration.GetSection(SwaggerOptions.SectionName))
             .Configure<FrontendOptions>(configuration.GetSection(FrontendOptions.SectionName))
-            .Configure<CmsApiOptions>(configuration.GetSection(CmsApiOptions.SectionName));
+            .Configure<CmsApiOptions>(configuration.GetSection(CmsApiOptions.SectionName))
+            .Configure<GoogleAuthOptions>(configuration.GetSection(GoogleAuthOptions.SectionName));
 
     private static IServiceCollection AddMapping(this IServiceCollection serviceCollection)
     {
@@ -169,7 +170,8 @@ public static class ServiceCollectionExtensions
         => serviceCollection.AddScoped<ICurrentUserContext, CurrentUserContext>();
 
     private static IServiceCollection AddExternalServices(this IServiceCollection serviceCollection)
-        => serviceCollection.AddProblemDetails(options =>
+        => serviceCollection.AddHttpClient("GoogleAuth").Services
+            .AddProblemDetails(options =>
             {
                 options.CustomizeProblemDetails = context =>
                 {

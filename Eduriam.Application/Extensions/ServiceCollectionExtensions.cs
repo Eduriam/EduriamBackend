@@ -17,6 +17,8 @@ public static class ServiceCollectionExtensions
             .AddScoped<IStudySessionService, StudySessionService>()
             .AddScoped<ISubscriptionService, SubscriptionService>()
             .AddScoped<IJwtService, JwtService>()
+            .AddScoped<ITokenService, TokenService>()
             .AddScoped<IEmailService, EmailService>()
-            .AddScoped<ICmsAuthService, CmsAuthService>();
+            .AddScoped<ICmsAuthService, CmsAuthService>()
+            .AddScoped<IGoogleAuthService, GoogleAuthService>();
 }
