@@ -19,7 +19,7 @@ namespace Eduriam.Resources.Resources {
     // class via a tool like ResGen or Visual Studio.
     // To add or remove a member, edit your .ResX file then rerun ResGen
     // with the /str option, or rebuild your VS project.
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "17.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "18.0.0.0")]
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     public class EmailTemplates {
@@ -59,7 +59,7 @@ namespace Eduriam.Resources.Resources {
                 resourceCulture = value;
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Click the following link to confirm your email change from {0} to {1}: {2}.
         /// </summary>
@@ -68,7 +68,7 @@ namespace Eduriam.Resources.Resources {
                 return ResourceManager.GetString("EmailChangeBody", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to &lt;html&gt;&lt;body&gt;&lt;h2&gt;Email Change Confirmation&lt;/h2&gt;&lt;p&gt;You have requested to change your email address from &lt;strong&gt;{0}&lt;/strong&gt; to &lt;strong&gt;{1}&lt;/strong&gt;.&lt;/p&gt;&lt;p&gt;Click the button below to confirm this change:&lt;/p&gt;&lt;a href=&quot;{2}&quot; style=&quot;display: inline-block; padding: 10px 20px; background-color: #28a745; color: white; text-decoration: none; border-radius: 5px;&quot;&gt;Confirm Email Change&lt;/a&gt;&lt;p&gt;If the button doesn&apos;t work, copy and paste this link into your browser:&lt;/p&gt;&lt;p&gt;{2}&lt;/p&gt;&lt;p&gt;If you didn&apos;t request this email change, ple [rest of string was truncated]&quot;;.
         /// </summary>
@@ -77,7 +77,7 @@ namespace Eduriam.Resources.Resources {
                 return ResourceManager.GetString("EmailChangeHtmlBody", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Confirm Email Change.
         /// </summary>
@@ -86,7 +86,7 @@ namespace Eduriam.Resources.Resources {
                 return ResourceManager.GetString("EmailChangeSubject", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Click the following link to reset your password: {0}.
         /// </summary>
@@ -95,7 +95,7 @@ namespace Eduriam.Resources.Resources {
                 return ResourceManager.GetString("ForgottenPasswordBody", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to &lt;html&gt;&lt;body&gt;&lt;h2&gt;Password Reset Request&lt;/h2&gt;&lt;p&gt;Click the button below to reset your password:&lt;/p&gt;&lt;a href=&quot;{0}&quot; style=&quot;display: inline-block; padding: 10px 20px; background-color: #007bff; color: white; text-decoration: none; border-radius: 5px;&quot;&gt;Reset Password&lt;/a&gt;&lt;p&gt;If the button doesn&apos;t work, copy and paste this link into your browser:&lt;/p&gt;&lt;p&gt;{0}&lt;/p&gt;&lt;p&gt;If you didn&apos;t request a password reset, please ignore this email.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;.
         /// </summary>
@@ -104,7 +104,7 @@ namespace Eduriam.Resources.Resources {
                 return ResourceManager.GetString("ForgottenPasswordHtmlBody", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Password Reset.
         /// </summary>
@@ -113,7 +113,34 @@ namespace Eduriam.Resources.Resources {
                 return ResourceManager.GetString("ForgottenPasswordSubject", resourceCulture);
             }
         }
-
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hi {0}, welcome to Eduriam! Your account has been successfully created. You can start exploring right away at {1}.
+        /// </summary>
+        public static string ExternalRegistrationBody {
+            get {
+                return ResourceManager.GetString("ExternalRegistrationBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to &lt;html&gt;&lt;body&gt;&lt;h2&gt;Welcome to Eduriam, {0}!&lt;/h2&gt;&lt;p&gt;Your account has been successfully created.&lt;/p&gt;&lt;p&gt;You&apos;re all set! Click the button below to start exploring:&lt;/p&gt;&lt;a href=&quot;{1}&quot; style=&quot;display: inline-block; padding: 10px 20px; background-color: #007bff; color: white; text-decoration: none; border-radius: 5px;&quot;&gt;Get Started&lt;/a&gt;&lt;p&gt;If the button doesn&apos;t work, copy and paste this link into your browser:&lt;/p&gt;&lt;p&gt;{1}&lt;/p&gt;&lt;p&gt;If you didn&apos;t create this account, please contact our support team.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;.
+        /// </summary>
+        public static string ExternalRegistrationHtmlBody {
+            get {
+                return ResourceManager.GetString("ExternalRegistrationHtmlBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Welcome to Eduriam!.
+        /// </summary>
+        public static string ExternalRegistrationSubject {
+            get {
+                return ResourceManager.GetString("ExternalRegistrationSubject", resourceCulture);
+            }
+        }
+        
         /// <summary>
         ///   Looks up a localized string similar to Thank you for registering! Click the following link to confirm your email address: {0}.
         /// </summary>
@@ -122,7 +149,7 @@ namespace Eduriam.Resources.Resources {
                 return ResourceManager.GetString("RegistrationBody", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to &lt;html&gt;&lt;body&gt;&lt;h2&gt;Welcome to Eduriam!&lt;/h2&gt;&lt;p&gt;Thank you for registering. To complete your registration, please confirm your email address by clicking the button below:&lt;/p&gt;&lt;a href=&quot;{0}&quot; style=&quot;display: inline-block; padding: 10px 20px; background-color: #007bff; color: white; text-decoration: none; border-radius: 5px;&quot;&gt;Confirm Email&lt;/a&gt;&lt;p&gt;If the button doesn&apos;t work, copy and paste this link into your browser:&lt;/p&gt;&lt;p&gt;{0}&lt;/p&gt;&lt;p&gt;If you didn&apos;t create an account, please ignore this email.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;.
         /// </summary>
@@ -131,7 +158,7 @@ namespace Eduriam.Resources.Resources {
                 return ResourceManager.GetString("RegistrationHtmlBody", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Welcome! Please Confirm Your Email.
         /// </summary>

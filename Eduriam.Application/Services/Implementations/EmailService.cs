@@ -61,6 +61,15 @@ public class EmailService : IEmailService
         return SendEmailAsync(email, subject, body, htmlBody);
     }
 
+    public Task SendExternalRegistrationEmailAsync(string email, string firstName)
+    {
+        var frontendUrl = _frontendOptions.BaseUrl;
+        var subject = EmailTemplates.ExternalRegistrationSubject;
+        var body = string.Format(EmailTemplates.ExternalRegistrationBody, firstName, frontendUrl);
+        var htmlBody = string.Format(EmailTemplates.ExternalRegistrationHtmlBody, firstName, frontendUrl);
+        return SendEmailAsync(email, subject, body, htmlBody);
+    }
+
 
     private async Task SendEmailAsync(string recipient, string subject, string body, string? htmlBody = null)
     {
