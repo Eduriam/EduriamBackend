@@ -20,7 +20,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<UserAtomProgress> UserAtomProgress { get; set; }
     public DbSet<Exercise> Exercises { get; set; }
     public DbSet<CmsClient> CmsClients { get; set; }
-    public DbSet<UserToken> UserTokens { get; set; }
+    public DbSet<UserToken> UserRefreshTokens { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
