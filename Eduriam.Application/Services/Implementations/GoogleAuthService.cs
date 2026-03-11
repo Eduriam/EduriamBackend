@@ -28,7 +28,8 @@ public class GoogleAuthService(
     IOptions<GoogleAuthOptions> googleAuthOptions,
     UserManager<User> userManager,
     AppDbContext dbContext,
-    ITokenService tokenService) : IGoogleAuthService
+    ITokenService tokenService,
+    IEmailService emailService) : IGoogleAuthService
 {
     private const int StateLength = 32;
     private const int CodeVerifierLength = 32;
@@ -216,6 +217,8 @@ public class GoogleAuthService(
             throw new HandledException(result.Errors.First().Code);
 
         await userManager.AddToRoleAsync(user, RoleNames.User);
+
+        await emailService.SendExternalRegistrationEmailAsync(user.Email, user.FirstName);
 
         return user;
     }
