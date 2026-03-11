@@ -34,7 +34,7 @@ public class TokenService(
             ExpirationDate = DateTime.UtcNow.AddMinutes(jwtOptions.Value.RefreshTokenExpirationMinutes)
         };
 
-        dbContext.UserTokens.Add(userToken);
+        dbContext.UserRefreshTokens.Add(userToken);
 
         return token;
     }

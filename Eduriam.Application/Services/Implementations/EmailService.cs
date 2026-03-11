@@ -10,14 +10,14 @@ namespace Eduriam.Application.Services.Implementations;
 public class EmailService : IEmailService
 {
     private const string ApiKey = "api-key";
-    private readonly EmailOptions _configuration;
+    private readonly EmailOptions _emailOptions;
     private readonly FrontendOptions _frontendOptions;
 
-    public EmailService(IOptions<EmailOptions> configuration, IOptions<FrontendOptions> frontendOptions)
+    public EmailService(IOptions<EmailOptions> emailOptions, IOptions<FrontendOptions> frontendOptions)
     {
-        _configuration = configuration.Value;
-        brevo_csharp.Client.Configuration.Default.AddApiKey(ApiKey, _configuration.ApiKey);
+        _emailOptions = emailOptions.Value;
         _frontendOptions = frontendOptions.Value;
+        brevo_csharp.Client.Configuration.Default.AddApiKey(ApiKey, _emailOptions.ApiKey);
     }
 
     public async Task SendEmailForgottenPasswordAsync(string email, string token)
@@ -38,7 +38,8 @@ public class EmailService : IEmailService
     {
         var uri = new UriBuilder(_frontendOptions.BaseUrl + _frontendOptions.ChangeEmailPath)
         {
-            Query = $"token={Uri.EscapeDataString(token)}&oldEmail={Uri.EscapeDataString(oldEmail)}&newEmail={Uri.EscapeDataString(newEmail)}"
+            Query = $"token={Uri.EscapeDataString(token)}&oldEmail={Uri.EscapeDataString(oldEmail)}" +
+                $"&newEmail={Uri.EscapeDataString(newEmail)}"
         }.ToString();
 
         var subject = EmailTemplates.EmailChangeSubject;
@@ -69,13 +70,13 @@ public class EmailService : IEmailService
         {
             Sender = new SendSmtpEmailSender
             {
-                Email = _configuration.SenderEmail,
-                Name = _configuration.SenderName
+                Email = _emailOptions.SenderEmail,
+                Name = _emailOptions.SenderName
             },
-            To = new List<SendSmtpEmailTo>
-            {
+            To =
+            [
                 new(email: recipient)
-            },
+            ],
             Subject = subject,
             TextContent = body
         };

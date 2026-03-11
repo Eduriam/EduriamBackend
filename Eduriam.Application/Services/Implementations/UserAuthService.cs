@@ -14,12 +14,14 @@ public class UserAuthService(AppDbContext dbContext, ICurrentUserContext userCon
     UserManager<User> userManager, ITokenService tokenService, IEmailService emailService) : IUserAuthService
 {
 
-    public async Task RegisterUserAsync(CreateUserModel userModel)
+    public async Task SignUpUserAsync(RegisterUserModel userModel)
     {
         var result = await userManager.CreateAsync(new User()
         {
-            UserName = userModel.Username,
+            UserName = userModel.UserName,
             Email = userModel.Email,
+            FirstName = userModel.FirstName,
+            LastName = userModel.LastName,
             Identifier = UserIdentifierService.GenerateRandomIdentifier()
         }, userModel.Password);
 
@@ -46,7 +48,7 @@ public class UserAuthService(AppDbContext dbContext, ICurrentUserContext userCon
         await userManager.AddToRoleAsync(user, RoleNames.User);
     }
 
-    public async Task<AuthUserResponseModel> LoginUserAsync(LoginUserModel loginUserModel)
+    public async Task<AuthUserResponseModel> SignInUserAsync(LoginUserModel loginUserModel)
     {
         var user = await userManager.FindByEmailAsync(loginUserModel.Email);
         if (user is null || !await userManager.CheckPasswordAsync(user, loginUserModel.Password))
@@ -61,14 +63,14 @@ public class UserAuthService(AppDbContext dbContext, ICurrentUserContext userCon
     public async Task<RefreshTokenRespModel> RefreshTokenAsync(string refreshToken)
     {
         var tokenHash = tokenService.HashToken(refreshToken);
-        var userToken = await dbContext.UserTokens
+        var userToken = await dbContext.UserRefreshTokens
             .Include(t => t.User)
             .FirstOrDefaultAsync(t => t.RefreshToken == tokenHash);
 
         if (userToken is null || userToken.ExpirationDate < DateTime.UtcNow)
             throw new UnauthorizedException("Invalid refresh token.");
 
-        dbContext.UserTokens.Remove(userToken);
+        dbContext.UserRefreshTokens.Remove(userToken);
 
         var authResp = await tokenService.BuildAuthResponseAsync(userToken.User);
         await dbContext.SaveChangesAsync();

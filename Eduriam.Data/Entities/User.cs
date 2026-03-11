@@ -4,6 +4,12 @@ namespace Eduriam.Data.Entities;
 
 public class User : IdentityUser<int>
 {
+    public const int UserNameMaxLength = 30;
+    public const int EmailMaxLength = 256;
+    public const int PasswordMaxLength = 128;
+    public const int FirstNameMaxLength = 50;
+    public const int LastNameMaxLength = 50;
+
     public string Identifier { get; set; } = default!;
     public string FirstName { get; set; } = default!;
     public string LastName { get; set; } = default!;
