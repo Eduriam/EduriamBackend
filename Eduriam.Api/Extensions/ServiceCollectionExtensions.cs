@@ -159,11 +159,12 @@ public static class ServiceCollectionExtensions
                 var frontendSection = configuration.GetSection(FrontendOptions.SectionName);
                 var frontendOptions = frontendSection.Get<FrontendOptions>()!;
 
-                options.AddPolicy(CorsPolicyName,
-                    x =>
-                    {
-                        x.WithOrigins(frontendOptions.BaseUrl);
-                    });
+                options.AddPolicy(CorsPolicyName, x =>
+                {
+                    x.WithOrigins(frontendOptions.BaseUrl)
+                        .AllowAnyHeader()
+                        .AllowAnyMethod();
+                });
             });
 
     private static IServiceCollection AddCurrentUserContext(this IServiceCollection serviceCollection)
