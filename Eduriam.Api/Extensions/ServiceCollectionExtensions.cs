@@ -194,18 +194,20 @@ public static class ServiceCollectionExtensions
         var googleAuthJson = Environment.GetEnvironmentVariable("GoogleAuthJson");
         if (!string.IsNullOrEmpty(googleAuthJson))
         {
-            var secret = JsonSerializer.Deserialize<GoogleAuthSecret>(googleAuthJson);
-            if (secret is not null)
+            var settings = JsonSerializer.Deserialize<GoogleAuthSettings>(googleAuthJson);
+            if (settings is not null)
             {
-                configuration["GoogleAuth:ClientId"] = secret.ClientId;
-                configuration["GoogleAuth:ClientSecret"] = secret.ClientSecret;
+                configuration["GoogleAuth:ClientId"] = settings.ClientId;
+                configuration["GoogleAuth:ClientSecret"] = settings.ClientSecret;
+                configuration["GoogleAuth:RedirectUri"] = settings.RedirectUri;
             }
         }
     }
-}
 
-public class GoogleAuthSecret
-{
-    public string ClientId { get; set; } = "";
-    public string ClientSecret { get; set; } = "";
+    private sealed class GoogleAuthSettings
+    {
+        public string ClientId { get; set; } = default!;
+        public string ClientSecret { get; set; } = default!;
+        public string RedirectUri { get; set; } = default!;
+    }
 }
