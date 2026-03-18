@@ -29,11 +29,7 @@ app.UseSwaggerUI(c =>
     c.SwaggerEndpoint("/swagger/cms/swagger.json", "Eduriam CMS API");
 });
 
-if (app.Environment.IsProduction())
-{
-    //app.UseHttpsRedirection();
-    app.UseCors(Eduriam.Api.Extensions.ServiceCollectionExtensions.CorsPolicyName);
-}
+app.UseCors(Eduriam.Api.Extensions.ServiceCollectionExtensions.CorsPolicyName);
 
 using var scope = app.Services.CreateScope();
 var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
