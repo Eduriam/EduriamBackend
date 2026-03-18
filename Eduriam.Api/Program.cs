@@ -14,6 +14,8 @@ builder.Services.AddControllers(options =>
 
 builder.Services.AddServices(builder.Configuration);
 
+Eduriam.Api.Extensions.ServiceCollectionExtensions.SetupConfiguration(builder.Configuration);
+
 builder.Services.AddEndpointsApiExplorer();
 
 var app = builder.Build();
