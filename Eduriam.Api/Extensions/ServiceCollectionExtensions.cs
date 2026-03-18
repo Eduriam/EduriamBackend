@@ -1,4 +1,5 @@
 ﻿using System.Text;
+using System.Text.Json;
 using Eduriam.Api.Identity;
 using Eduriam.Api.Middlewares;
 using Eduriam.Application.Extensions;
@@ -187,4 +188,24 @@ public static class ServiceCollectionExtensions
 
     private static IServiceCollection AddExceptionHandlers(this IServiceCollection serviceCollection)
         => serviceCollection.AddExceptionHandler<GlobalExceptionHandler>();
+
+    public static void SetupConfiguration(IConfiguration configuration)
+    {
+        var googleAuthJson = Environment.GetEnvironmentVariable("GoogleAuthJson");
+        if (!string.IsNullOrEmpty(googleAuthJson))
+        {
+            var secret = JsonSerializer.Deserialize<GoogleAuthSecret>(googleAuthJson);
+            if (secret is not null)
+            {
+                configuration["GoogleAuth:ClientId"] = secret.ClientId;
+                configuration["GoogleAuth:ClientSecret"] = secret.ClientSecret;
+            }
+        }
+    }
+}
+
+public class GoogleAuthSecret
+{
+    public string ClientId { get; set; } = "";
+    public string ClientSecret { get; set; } = "";
 }
