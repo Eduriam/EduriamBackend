@@ -133,6 +133,8 @@ public static class ServiceCollectionExtensions
                options.SwaggerDoc("v1", new OpenApiInfo { Title = "Eduriam API", Version = "v1" });
                options.SwaggerDoc("cms", new OpenApiInfo { Title = "Eduriam CMS API", Version = "v1" });
 
+               options.SchemaFilter<ProblemDetailsSchemaFilter>();
+
                options.DocInclusionPredicate((docName, apiDesc) =>
                {
                    var groupName = apiDesc.GroupName ?? "v1";
