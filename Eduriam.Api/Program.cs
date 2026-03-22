@@ -14,7 +14,7 @@ builder.Services.AddControllers(options =>
 
 builder.Services.AddServices(builder.Configuration);
 
-Eduriam.Api.Extensions.ServiceCollectionExtensions.SetupConfiguration(builder.Configuration);
+ServiceCollectionExtensions.SetupConfiguration(builder.Configuration);
 
 builder.Services.AddEndpointsApiExplorer();
 
@@ -31,7 +31,7 @@ app.UseSwaggerUI(c =>
     c.SwaggerEndpoint("/swagger/cms/swagger.json", "Eduriam CMS API");
 });
 
-app.UseCors(Eduriam.Api.Extensions.ServiceCollectionExtensions.CorsPolicyName);
+app.UseCors(ServiceCollectionExtensions.CorsPolicyName);
 
 using var scope = app.Services.CreateScope();
 var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();

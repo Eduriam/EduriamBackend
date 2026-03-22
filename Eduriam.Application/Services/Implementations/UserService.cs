@@ -12,7 +12,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Eduriam.Application.Services.Implementations;
 
-public class UserService(AppDbContext dbContext, ICurrentUserContext userContext, UserManager<User> userManager, UserMapper userMapper) : IUserService
+public class UserService(AppDbContext dbContext, ICurrentUserContext userContext, UserManager<User> userManager,
+    UserMapper userMapper) : IUserService
 {
     public async Task FollowUserAsync(int userId)
     {
@@ -59,7 +60,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         await ResetStreakAsync(user);
 
         var userModel = userMapper.ToGetUserModel(user);
-        userModel.Role = (await userManager.GetRolesAsync(user)).FirstOrDefault();
+        userModel.Role = (await userManager.GetRolesAsync(user))[0];
         
         var now = DateTime.UtcNow;
         var activeSub = user.Subscriptions
@@ -174,9 +175,15 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         return userModel;
     }
 
-    public async Task AccountSetupAsync(int userId, AccountSetupModel model)
+    public async Task SetUpAccountAsync(int userId, AccountSetupModel model)
     {
-        var user = await dbContext.Users.FirstAsync(u => u.Id == userContext.UserId);
+        var user = await dbContext.Users.FirstOrDefaultAsync(u => u.Id == userContext.UserId);
+
+        if (user == null)
+        {
+            throw new NotFoundException("User does not exist.");
+        }
+
         user.AccountInitialized = true;
         user.DailyGoal = model.DailyGoal!.Value;
         await dbContext.SaveChangesAsync();

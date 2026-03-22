@@ -16,5 +16,5 @@ public interface IUserService
     Task<GetUserSettingsModel> ChangeSettingsAsync(ChangeUserSettingsModel model);
     Task<PagedResult<GetUserBriefModel>> GetUsersAsync(UserFilter filter);
     Task<GetUserPublicModel> GetUserPublicDataAsync(int userId);
-    Task AccountSetupAsync(int userId, AccountSetupModel model);
+    Task SetUpAccountAsync(int userId, AccountSetupModel model);
 }
