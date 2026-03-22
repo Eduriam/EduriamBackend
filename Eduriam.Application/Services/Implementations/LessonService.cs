@@ -1,4 +1,4 @@
-using AutoMapper;
+using Eduriam.Application.Mappers;
 using Eduriam.Application.Models.Lessons;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
@@ -11,7 +11,7 @@ using Eduriam.Data.Extensions;
 
 namespace Eduriam.Application.Services.Implementations;
 
-public class LessonService(AppDbContext dbContext, ICurrentUserContext userContext, IMapper mapper) : ILessonService
+public class LessonService(AppDbContext dbContext, ICurrentUserContext userContext, LessonMapper lessonMapper) : ILessonService
 {
     public async Task<int> CreateLessonAsync(LessonCreateModel model)
     {
@@ -39,15 +39,7 @@ public class LessonService(AppDbContext dbContext, ICurrentUserContext userConte
             query = query.Where(l => l.SectionId == filter.SectionId.Value);
         }
 
-        return await query.
-            Select(x => new LessonModel
-            {
-                Id = x.Id,
-                Name = x.Name,
-                Description = x.Description,
-                Order = x.Order,
-                SectionId = x.SectionId
-            })
+        return await lessonMapper.ToLessonModelQueryable(query)
             .ToPagedResultAsync(filter);
     }
 
@@ -68,22 +60,14 @@ public class LessonService(AppDbContext dbContext, ICurrentUserContext userConte
         if (lesson.Section.Chapter.CourseId != courseId)
             throw new HandledException("No such lesson in this course.");
 
-        var lessonModel = mapper.Map<GetLessonModel>(lesson);
+        var lessonModel = lessonMapper.ToGetLessonModel(lesson);
 
         return lessonModel;
     }
 
     public async Task<LessonModel?> GetLessonByIdAsync(int lessonId)
     {
-        return await dbContext.Lessons
-            .Select(x => new LessonModel
-            {
-                Id = x.Id,
-                Name = x.Name,
-                Description = x.Description,
-                Order = x.Order,
-                SectionId = x.SectionId
-            })
+        return await lessonMapper.ToLessonModelQueryable(dbContext.Lessons)
             .FirstOrDefaultAsync(l => l.Id == lessonId);
     }
 

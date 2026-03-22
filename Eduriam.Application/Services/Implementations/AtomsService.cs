@@ -5,16 +5,17 @@ using Microsoft.EntityFrameworkCore;
 using Eduriam.Application.Models.Atoms;
 using Eduriam.Data.Results;
 using Eduriam.Data.Extensions;
+using Eduriam.Application.Mappers;
 
 namespace Eduriam.Application.Services.Implementations;
 
-public class AtomsService(AppDbContext dbContext) : IAtomService
+public class AtomsService(AppDbContext dbContext, AtomMapper atomMapper) : IAtomService
 {
     public async Task<AtomModel?> GetAtomByIdAsync(int atomId)
     {
         var entity = await dbContext.Atoms.FirstOrDefaultAsync(a => a.Id == atomId);
         return entity is not null
-            ? new AtomModel { Id = entity.Id, ObjectiveName = entity.ObjectiveName }
+            ? atomMapper.ToAtomModel(entity)
             : null;
     }
 
@@ -69,11 +70,7 @@ public class AtomsService(AppDbContext dbContext) : IAtomService
             query = query.Where(a => a.LessonAtoms.Any(la => la.LessonId == filter.LessonId.Value));
         }
 
-        return query.Select(a => new AtomModel
-        {
-            Id = a.Id,
-            ObjectiveName = a.ObjectiveName,
-        })
+        return atomMapper.ToAtomModelQueryable(query)
         .ToPagedResultAsync(filter);
     }
 }

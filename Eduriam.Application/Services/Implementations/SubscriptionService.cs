@@ -33,8 +33,8 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
         var responseModel = (activeSubscription?.Status) switch
         {
             null or SubscriptionStatus.Incomplete or SubscriptionStatus.Canceled or SubscriptionStatus.Unpaid => CreateNewSubscription(user),
-            SubscriptionStatus.Trialing => SubscribeDuringTrial(user, activeSubscription),
-            SubscriptionStatus.Paused => ResumeAfterTrial(user, activeSubscription),
+            SubscriptionStatus.Trialing => SubscribeDuringTrial(activeSubscription),
+            SubscriptionStatus.Paused => ResumeAfterTrial(activeSubscription),
             _ => throw new HandledException("Oops, it seems you already have a subscription in progress.")
         };
 
@@ -59,7 +59,7 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
         var options = new SubscriptionCreateOptions
         {
             Customer = customerId,
-            Items = new List<SubscriptionItemOptions> { new() { Price = _configuration.PriceId } },
+            Items = [new() { Price = _configuration.PriceId }],
             TrialPeriodDays = _configuration.TrialDays,
             TrialSettings = new() { EndBehavior = new() { MissingPaymentMethod = "pause" } },
             PaymentSettings = new() { SaveDefaultPaymentMethod = "on_subscription" },
@@ -176,7 +176,7 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
         var options = new SubscriptionCreateOptions
         {
             Customer = customerId,
-            Items = new List<SubscriptionItemOptions> { new() { Price = _configuration.PriceId } },
+            Items = [new() { Price = _configuration.PriceId }],
             PaymentSettings = new() { SaveDefaultPaymentMethod = "on_subscription" },
             PaymentBehavior = "default_incomplete"
         };
@@ -210,7 +210,7 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
         }
     }
 
-    private static CreateSubscriptionRespModel SubscribeDuringTrial(User user, Data.Entities.Subscription activeSubscription)
+    private static CreateSubscriptionRespModel SubscribeDuringTrial(Data.Entities.Subscription activeSubscription)
     {
         var service = new Stripe.SubscriptionService();
         var options = new SubscriptionGetOptions();
@@ -234,7 +234,7 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
         return resp;
     }
 
-    private static CreateSubscriptionRespModel ResumeAfterTrial(User user, Data.Entities.Subscription activeSubscription)
+    private static CreateSubscriptionRespModel ResumeAfterTrial(Data.Entities.Subscription activeSubscription)
     {
         var service = new Stripe.SubscriptionService();
         var options = new SubscriptionResumeOptions

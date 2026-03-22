@@ -10,10 +10,13 @@ using Microsoft.Extensions.Caching.Distributed;
 
 namespace Eduriam.Application.Services.Implementations;
 
+using Eduriam.Application.Mappers;
+
 public class StudySessionService(
     AppDbContext dbContext,
     ICurrentUserContext userContext,
-    IDistributedCache cache) : IStudySessionService
+    IDistributedCache cache,
+    StudyMapper studyMapper) : IStudySessionService
 {
     private const string SessionCachePrefix = "study-session:";
     private const int MaxFallbackReviewAtoms = 10;
@@ -46,14 +49,7 @@ public class StudySessionService(
         return new StudySessionModel
         {
             Id = sessionId,
-            StudyBlocks = blocks.Select(b => new StudySessionBlockModel
-            {
-                Id = b.Id,
-                Type = b.Type,
-                Mode = b.Mode,
-                Content = b.Content,
-                AtomId = b.AtomId
-            }).ToList()
+            StudyBlocks = studyMapper.ToStudySessionBlockModels(blocks).ToList()
         };
     }
 
