@@ -85,7 +85,7 @@ public class UsersController(IUserService userService, IStudySessionService stud
     public async Task<IActionResult> AccountSetup(AccountSetupModel model)
     {
         var userId = currentUserContext.UserId;
-        await userService.AccountSetupAsync(userId, model);
+        await userService.SetUpAccountAsync(userId, model);
         return Ok();
     }
 }

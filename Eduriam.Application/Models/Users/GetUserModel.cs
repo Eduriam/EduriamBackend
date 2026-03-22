@@ -9,7 +9,7 @@ public class GetUserModel
     public int Streak { get; set; }
     public decimal Balance { get; set; }
     public DateTime? LastSessionDate { get; set; }
-    public string? Role { get; set; }
+    public string Role { get; set; } = default!;
     public int Energy { get; set; }
     public int EquippedStreakFreezes { get; set; }
     public bool AccountInitialized { get; set; }
