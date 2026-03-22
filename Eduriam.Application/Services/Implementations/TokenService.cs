@@ -5,6 +5,7 @@ using Eduriam.Application.Options;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
 namespace Eduriam.Application.Services.Implementations;
@@ -22,31 +23,43 @@ public class TokenService(
         return Convert.ToHexString(inputHash);
     }
 
-    public string CreateAndSaveRefreshToken(User user)
+    private const int MaxActiveTokensPerUser = 5;
+
+    private async Task<string> CreateRefreshToken(int userId, Guid? familyId = null)
     {
         var token = jwtService.CreateRefreshToken();
         var tokenHash = HashToken(token);
 
         var userToken = new UserToken
         {
-            UserId = user.Id,
+            UserId = userId,
             RefreshToken = tokenHash,
+            FamilyId = familyId ?? Guid.NewGuid(),
+            IsRevoked = false,
             ExpirationDate = DateTime.UtcNow.AddMinutes(jwtOptions.Value.RefreshTokenExpirationMinutes)
         };
 
         dbContext.UserRefreshTokens.Add(userToken);
 
+        var excessTokens = await dbContext.UserRefreshTokens
+            .Where(t => t.UserId == userId && !t.IsRevoked)
+            .OrderByDescending(t => t.ExpirationDate)
+            .Skip(MaxActiveTokensPerUser)
+            .ToListAsync();
+
+        dbContext.UserRefreshTokens.RemoveRange(excessTokens);
+
         return token;
     }
 
-    public async Task<AuthUserResponseModel> BuildAuthResponseAsync(User user)
+    public async Task<AuthResponseModel> BuildAuthResponseAsync(User user, Guid? familyId = null)
     {
         var roles = await userManager.GetRolesAsync(user);
 
-        return new AuthUserResponseModel
+        return new AuthResponseModel
         {
             AccessToken = jwtService.CreateAccessToken(user, roles.ToList()),
-            RefreshToken = CreateAndSaveRefreshToken(user)
+            RefreshToken = await CreateRefreshToken(user.Id, familyId)
         };
     }
 }

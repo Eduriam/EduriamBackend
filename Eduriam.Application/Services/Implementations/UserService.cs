@@ -107,11 +107,9 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         var user = await dbContext.Users.FirstAsync(u => u.Id == userContext.UserId);
 
         if (changeSettingsModel.Name != null)
-            user.Identifier = changeSettingsModel.Name;
+            user.Name = changeSettingsModel.Name;
         if (changeSettingsModel.Username != null)
             user.UserName = changeSettingsModel.Username;
-        if (changeSettingsModel.DailyGoal != null)
-            user.DailyGoalMs = changeSettingsModel.DailyGoal * 60 * 1000;
 
         await dbContext.SaveChangesAsync();
         return mapper.Map<GetUserSettingsModel>(user);
@@ -121,7 +119,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
     {
         var query = dbContext.Users
             .Where(u => filter.SearchName == null
-                || (u.Identifier != null && u.Identifier.Contains(filter.SearchName))
+                || (u.Name != null && u.Name.Contains(filter.SearchName))
                 || (u.UserName != null && u.UserName.StartsWith(filter.SearchName)));
 
         var pagedUsers = await query.ToPagedResultAsync(filter);
@@ -159,8 +157,6 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
     public async Task AccountSetupAsync(AccountSetupModel accountSetupModel)
     {
         var user = await dbContext.Users.FirstAsync(u => u.Id == userContext.UserId);
-        if (accountSetupModel.DailyGoal != null)
-            user.DailyGoalMs = accountSetupModel.DailyGoal * 60 * 1000;
         await dbContext.SaveChangesAsync();
     }
 

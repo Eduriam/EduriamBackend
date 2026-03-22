@@ -5,8 +5,7 @@ namespace Eduriam.Application.Models.Auth;
 public class RegistrationConfirmModel
 {
     [Required]
-    [EmailAddress]
-    public string Email { get; set; } = default!;
+    public int UserId { get; set; }
     [Required]
     public string ConfirmationToken { get; set; } = default!;
 }

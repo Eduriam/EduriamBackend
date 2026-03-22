@@ -7,5 +7,5 @@ public interface IGoogleAuthService
 {
     Task<GoogleAuthUrlResponseModel> GetAuthorizationUrlAsync();
     Task<string> HandleCallbackAsync(string code, string state);
-    Task<AuthUserResponseModel> ExchangeAuthCodeAsync(string code);
+    Task<AuthResponseModel> ExchangeAuthCodeAsync(string code);
 }

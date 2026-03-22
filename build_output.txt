@@ -1,0 +1,31 @@
+  Zjišťují se projekty, které se mají obnovit...
+C:\Projects\School\Eduriam\EduriamBackend\Eduriam.Application\Eduriam.Application.csproj : warning NU1903: Balíček „AutoMapper“ 16.0.0 má známé vysoké ohrožení zabezpečení závažnosti, https://github.com/advisories/GHSA-rvv3-g6hj-g44x [C:\Projects\School\Eduriam\EduriamBackend\Eduriam.Api\Eduriam.Api.csproj]
+C:\Projects\School\Eduriam\EduriamBackend\Eduriam.Api\Eduriam.Api.csproj : warning NU1903: Balíček „AutoMapper“ 16.0.0 má známé vysoké ohrožení zabezpečení závažnosti, https://github.com/advisories/GHSA-rvv3-g6hj-g44x
+  Všechny projekty jsou v aktuálním stavu pro obnovení.
+C:\Projects\School\Eduriam\EduriamBackend\Eduriam.Api\Eduriam.Api.csproj : warning NU1903: Balíček „AutoMapper“ 16.0.0 má známé vysoké ohrožení zabezpečení závažnosti, https://github.com/advisories/GHSA-rvv3-g6hj-g44x
+C:\Projects\School\Eduriam\EduriamBackend\Eduriam.Application\Eduriam.Application.csproj : warning NU1903: Balíček „AutoMapper“ 16.0.0 má známé vysoké ohrožení zabezpečení závažnosti, https://github.com/advisories/GHSA-rvv3-g6hj-g44x
+  Eduriam.Resources -> C:\Projects\School\Eduriam\EduriamBackend\artifacts\bin\Eduriam.Resources\Debug\net10.0\Eduriam.Resources.dll
+  Aspire.ServiceDefaults -> C:\Projects\School\Eduriam\EduriamBackend\artifacts\bin\Aspire.ServiceDefaults\Debug\net10.0\Aspire.ServiceDefaults.dll
+  Eduriam.Data -> C:\Projects\School\Eduriam\EduriamBackend\artifacts\bin\Eduriam.Data\Debug\net10.0\Eduriam.Data.dll
+  Eduriam.Application -> C:\Projects\School\Eduriam\EduriamBackend\artifacts\bin\Eduriam.Application\Debug\net10.0\Eduriam.Application.dll
+C:\Projects\School\Eduriam\EduriamBackend\Eduriam.Api\Controllers\ApiControllerBase.cs(23,13): error CS0117: ApiResponse<T> neobsahuje definici pro Success. [C:\Projects\School\Eduriam\EduriamBackend\Eduriam.Api\Eduriam.Api.csproj]
+C:\Projects\School\Eduriam\EduriamBackend\Eduriam.Api\Controllers\ApiControllerBase.cs(37,13): error CS0117: ApiResponse<T> neobsahuje definici pro Success. [C:\Projects\School\Eduriam\EduriamBackend\Eduriam.Api\Eduriam.Api.csproj]
+C:\Projects\School\Eduriam\EduriamBackend\Eduriam.Api\Controllers\ApiControllerBase.cs(55,13): error CS0117: ApiResponse<IReadOnlyList<T>> neobsahuje definici pro Success. [C:\Projects\School\Eduriam\EduriamBackend\Eduriam.Api\Eduriam.Api.csproj]
+C:\Projects\School\Eduriam\EduriamBackend\Eduriam.Api\Controllers\SubscriptionController.cs(67,65): warning CS8604: V parametru subscription v Task ISubscriptionService.UpdateStatusAsync(Subscription subscription) může být argument s odkazem null. [C:\Projects\School\Eduriam\EduriamBackend\Eduriam.Api\Eduriam.Api.csproj]
+C:\Projects\School\Eduriam\EduriamBackend\Eduriam.Api\Controllers\ApiControllerBase.cs(80,13): error CS0117: ApiResponse<IReadOnlyList<T>> neobsahuje definici pro Success. [C:\Projects\School\Eduriam\EduriamBackend\Eduriam.Api\Eduriam.Api.csproj]
+
+Sestavení SE NEZDAŘILO.
+
+C:\Projects\School\Eduriam\EduriamBackend\Eduriam.Application\Eduriam.Application.csproj : warning NU1903: Balíček „AutoMapper“ 16.0.0 má známé vysoké ohrožení zabezpečení závažnosti, https://github.com/advisories/GHSA-rvv3-g6hj-g44x [C:\Projects\School\Eduriam\EduriamBackend\Eduriam.Api\Eduriam.Api.csproj]
+C:\Projects\School\Eduriam\EduriamBackend\Eduriam.Api\Eduriam.Api.csproj : warning NU1903: Balíček „AutoMapper“ 16.0.0 má známé vysoké ohrožení zabezpečení závažnosti, https://github.com/advisories/GHSA-rvv3-g6hj-g44x
+C:\Projects\School\Eduriam\EduriamBackend\Eduriam.Api\Eduriam.Api.csproj : warning NU1903: Balíček „AutoMapper“ 16.0.0 má známé vysoké ohrožení zabezpečení závažnosti, https://github.com/advisories/GHSA-rvv3-g6hj-g44x
+C:\Projects\School\Eduriam\EduriamBackend\Eduriam.Application\Eduriam.Application.csproj : warning NU1903: Balíček „AutoMapper“ 16.0.0 má známé vysoké ohrožení zabezpečení závažnosti, https://github.com/advisories/GHSA-rvv3-g6hj-g44x
+C:\Projects\School\Eduriam\EduriamBackend\Eduriam.Api\Controllers\SubscriptionController.cs(67,65): warning CS8604: V parametru subscription v Task ISubscriptionService.UpdateStatusAsync(Subscription subscription) může být argument s odkazem null. [C:\Projects\School\Eduriam\EduriamBackend\Eduriam.Api\Eduriam.Api.csproj]
+C:\Projects\School\Eduriam\EduriamBackend\Eduriam.Api\Controllers\ApiControllerBase.cs(23,13): error CS0117: ApiResponse<T> neobsahuje definici pro Success. [C:\Projects\School\Eduriam\EduriamBackend\Eduriam.Api\Eduriam.Api.csproj]
+C:\Projects\School\Eduriam\EduriamBackend\Eduriam.Api\Controllers\ApiControllerBase.cs(37,13): error CS0117: ApiResponse<T> neobsahuje definici pro Success. [C:\Projects\School\Eduriam\EduriamBackend\Eduriam.Api\Eduriam.Api.csproj]
+C:\Projects\School\Eduriam\EduriamBackend\Eduriam.Api\Controllers\ApiControllerBase.cs(55,13): error CS0117: ApiResponse<IReadOnlyList<T>> neobsahuje definici pro Success. [C:\Projects\School\Eduriam\EduriamBackend\Eduriam.Api\Eduriam.Api.csproj]
+C:\Projects\School\Eduriam\EduriamBackend\Eduriam.Api\Controllers\ApiControllerBase.cs(80,13): error CS0117: ApiResponse<IReadOnlyList<T>> neobsahuje definici pro Success. [C:\Projects\School\Eduriam\EduriamBackend\Eduriam.Api\Eduriam.Api.csproj]
+    5 upozornění
+    Počet chyb: 4
+
+Uplynulý čas 00:00:01.57

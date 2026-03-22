@@ -7,7 +7,8 @@ public class ChangeEmailConfirmModel
     [Required]
     public string Token { get; set; } = default!;
     [Required]
-    public string OldEmail { get; set; } = default!;
+    public int UserId { get; set; }
     [Required]
+    [EmailAddress]
     public string NewEmail { get; set; } = default!;
 }

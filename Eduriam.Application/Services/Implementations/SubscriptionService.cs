@@ -22,17 +22,19 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
     {
         StripeConfiguration.ApiKey = _configuration.StripeApiKey;
         var user = await dbContext.Users
-            .Include(u => u.Subscription)
+            .Include(u => u.Subscriptions)
             .FirstOrDefaultAsync(e => e.Id == userContext.UserId);
 
         if (user is null)
             throw new NotFoundException("User not found.");
 
-        var responseModel = (user.Subscription?.Status) switch
+        var activeSubscription = user.Subscriptions.OrderByDescending(s => s.Id).FirstOrDefault();
+
+        var responseModel = (activeSubscription?.Status) switch
         {
             null or SubscriptionStatus.Incomplete or SubscriptionStatus.Canceled or SubscriptionStatus.Unpaid => CreateNewSubscription(user),
-            SubscriptionStatus.Trialing => SubscribeDuringTrial(user),
-            SubscriptionStatus.Paused => ResumeAfterTrial(user),
+            SubscriptionStatus.Trialing => SubscribeDuringTrial(user, activeSubscription),
+            SubscriptionStatus.Paused => ResumeAfterTrial(user, activeSubscription),
             _ => throw new HandledException("Oops, it seems you already have a subscription in progress.")
         };
 
@@ -44,14 +46,15 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
     {
         StripeConfiguration.ApiKey = _configuration.StripeApiKey;
         var user = await dbContext.Users
-            .Include(u => u.Subscription)
+            .Include(u => u.Subscriptions)
             .FirstOrDefaultAsync(e => e.Id == userContext.UserId);
         
-        if (user?.Subscription != null)
+        if (user?.Subscriptions.Count > 0)
             throw new HandledException("You are not eligible for a trial period anymore.");
 
         var customerId = CreateCustomer(user!);
-        user!.Subscription = new Data.Entities.Subscription { StripeCustomerId = customerId };
+        var newSubscription = new Data.Entities.Subscription { StripeCustomerId = customerId };
+        user!.Subscriptions.Add(newSubscription);
 
         var options = new SubscriptionCreateOptions
         {
@@ -67,8 +70,8 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
         try
         {
             var subscription = await subscriptionService.CreateAsync(options);
-            user.Subscription.StripeSubscriptionId = subscription.Id;
-            user.Subscription.Status = ParseSubscriptionStatus(subscription.Status);
+            newSubscription.StripeSubscriptionId = subscription.Id;
+            newSubscription.Status = ParseSubscriptionStatus(subscription.Status);
 
             await dbContext.SaveChangesAsync();
         }
@@ -83,10 +86,12 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
         StripeConfiguration.ApiKey = _configuration.StripeApiKey;
         var service = new Stripe.SubscriptionService();
         var user = await dbContext.Users
-            .Include(u => u.Subscription)
+            .Include(u => u.Subscriptions)
             .FirstOrDefaultAsync(e => e.Id == userContext.UserId);
         
-        if (user?.Subscription == null)
+        var activeSubscription = user?.Subscriptions.OrderByDescending(s => s.Id).FirstOrDefault();
+
+        if (activeSubscription == null)
             throw new HandledException("You have no active subscription.");
 
         var options = new SubscriptionUpdateOptions
@@ -97,14 +102,14 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
         if (cancelSubscriptionModel.UnsubscribeReason != null)
             options.CancellationDetails = new() { Comment = cancelSubscriptionModel.UnsubscribeReason };
 
-        var subscription = await service.UpdateAsync(user.Subscription.StripeSubscriptionId, options);
-        user.Subscription.StripeSubscriptionId = subscription.Id;
-        user.Subscription.Status = SubscriptionStatus.ScheduledToCancel;
+        var subscription = await service.UpdateAsync(activeSubscription.StripeSubscriptionId, options);
+        activeSubscription.StripeSubscriptionId = subscription.Id;
+        activeSubscription.Status = SubscriptionStatus.ScheduledToCancel;
 
         await dbContext.SaveChangesAsync();
         return new GetSubscriptionModel 
         { 
-            Status = user.Subscription.Status, 
+            Status = activeSubscription.Status, 
             CurrentPeriodEnd = subscription.Items?.Data?.FirstOrDefault()?.CurrentPeriodEnd 
         };
     }
@@ -114,16 +119,18 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
         StripeConfiguration.ApiKey = _configuration.StripeApiKey;
         var service = new Stripe.SubscriptionService();
         var user = await dbContext.Users
-            .Include(u => u.Subscription)
+            .Include(u => u.Subscriptions)
             .FirstOrDefaultAsync(e => e.Id == userContext.UserId);
         
-        if (user.Subscription == null)
+        var activeSubscription = user?.Subscriptions.OrderByDescending(s => s.Id).FirstOrDefault();
+
+        if (activeSubscription == null)
             throw new HandledException("You have no active subscription.");
 
-        var subscription = await service.GetAsync(user.Subscription.StripeSubscriptionId);
+        var subscription = await service.GetAsync(activeSubscription.StripeSubscriptionId);
         return new GetSubscriptionModel 
         { 
-            Status = user.Subscription.Status, 
+            Status = activeSubscription.Status, 
             CurrentPeriodEnd = subscription.Items?.Data?.FirstOrDefault()?.CurrentPeriodEnd 
         };
     }
@@ -131,15 +138,17 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
     public async Task UpdateStatusAsync(Stripe.Subscription subscription)
     {
         var user = await dbContext.Users
-            .Include(u => u.Subscription)
-            .FirstOrDefaultAsync(u => u.Subscription != null && u.Subscription.StripeSubscriptionId == subscription.Id)
+            .Include(u => u.Subscriptions)
+            .FirstOrDefaultAsync(u => u.Subscriptions.Any(s => s.StripeSubscriptionId == subscription.Id))
                 ?? throw new HandledException("Unknown subscription ID.");
+
+        var activeSubscription = user.Subscriptions.First(s => s.StripeSubscriptionId == subscription.Id);
         
-        if (user.Subscription.Status == SubscriptionStatus.ScheduledToCancel && subscription.Status != SubscriptionStatusNames.Canceled)
+        if (activeSubscription.Status == SubscriptionStatus.ScheduledToCancel && subscription.Status != SubscriptionStatusNames.Canceled)
             return;
 
         var status = ParseSubscriptionStatus(subscription.Status);
-        user.Subscription.Status = status;
+        activeSubscription.Status = status;
 
         if (status == SubscriptionStatus.Active || status == SubscriptionStatus.Trialing)
         {
@@ -158,9 +167,11 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
     private CreateSubscriptionRespModel CreateNewSubscription(User user)
     {
         var service = new Stripe.SubscriptionService();
-        var customerId = user.Subscription?.StripeCustomerId ?? CreateCustomer(user);
+        var latestSubscription = user.Subscriptions.OrderByDescending(s => s.Id).FirstOrDefault();
+        var customerId = latestSubscription?.StripeCustomerId ?? CreateCustomer(user);
         
-        user.Subscription = new Data.Entities.Subscription { StripeCustomerId = customerId };
+        var newSubscription = new Data.Entities.Subscription { StripeCustomerId = customerId };
+        user.Subscriptions.Add(newSubscription);
         
         var options = new SubscriptionCreateOptions
         {
@@ -188,8 +199,8 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
                     ClientSecret = subscription.LatestInvoice.ConfirmationSecret.ClientSecret,
                 };
 
-            user.Subscription.StripeSubscriptionId = subscription.Id;
-            user.Subscription.Status = ParseSubscriptionStatus(subscription.Status);
+            newSubscription.StripeSubscriptionId = subscription.Id;
+            newSubscription.Status = ParseSubscriptionStatus(subscription.Status);
 
             return resp;
         }
@@ -199,14 +210,14 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
         }
     }
 
-    private static CreateSubscriptionRespModel SubscribeDuringTrial(User user)
+    private static CreateSubscriptionRespModel SubscribeDuringTrial(User user, Data.Entities.Subscription activeSubscription)
     {
         var service = new Stripe.SubscriptionService();
         var options = new SubscriptionGetOptions();
         options.AddExpand("latest_invoice.confirmation_secret");
         options.AddExpand("pending_setup_intent");
         
-        var subscription = service.Get(user.Subscription.StripeSubscriptionId, options)
+        var subscription = service.Get(activeSubscription.StripeSubscriptionId, options)
             ?? throw new InternalServerErrorException("Failed to load your trialing subscription.");
 
         var resp = subscription.PendingSetupIntent != null
@@ -217,13 +228,13 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
             }
             : new CreateSubscriptionRespModel();
 
-        user.Subscription.StripeSubscriptionId = subscription.Id;
-        user.Subscription.Status = ParseSubscriptionStatus(subscription.Status);
+        activeSubscription.StripeSubscriptionId = subscription.Id;
+        activeSubscription.Status = ParseSubscriptionStatus(subscription.Status);
 
         return resp;
     }
 
-    private static CreateSubscriptionRespModel ResumeAfterTrial(User user)
+    private static CreateSubscriptionRespModel ResumeAfterTrial(User user, Data.Entities.Subscription activeSubscription)
     {
         var service = new Stripe.SubscriptionService();
         var options = new SubscriptionResumeOptions
@@ -235,7 +246,7 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
         
         try
         {
-            var subscription = service.Resume(user.Subscription.StripeSubscriptionId, options)
+            var subscription = service.Resume(activeSubscription.StripeSubscriptionId, options)
                 ?? throw new InternalServerErrorException("Failed to load your trialed subscription.");
 
             CreateSubscriptionRespModel? resp;
@@ -254,8 +265,8 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
                     }
                     : new CreateSubscriptionRespModel();
 
-            user.Subscription.StripeSubscriptionId = subscription.Id;
-            user.Subscription.Status = ParseSubscriptionStatus(subscription.Status);
+            activeSubscription.StripeSubscriptionId = subscription.Id;
+            activeSubscription.Status = ParseSubscriptionStatus(subscription.Status);
 
             return resp;
         }
