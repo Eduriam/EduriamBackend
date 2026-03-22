@@ -45,15 +45,35 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         await dbContext.SaveChangesAsync();
     }
 
-    public async Task<GetUserModel> GetUserAsync()
+    public async Task<GetUserModel> GetUserAsync(int userId)
     {
         var user = await dbContext.Users
-            .FirstOrDefaultAsync(e => e.Id == userContext.UserId);
+            .Include(u => u.Subscriptions)
+            .FirstOrDefaultAsync(e => e.Id == userId);
+
+        if (user == null)
+        {
+            throw new NotFoundException("User does not exist.");
+        }
 
         await ResetStreakAsync(user);
 
         var userModel = mapper.Map<GetUserModel>(user);
         userModel.Role = (await userManager.GetRolesAsync(user)).FirstOrDefault();
+        
+        var now = DateTime.UtcNow;
+        var activeSub = user.Subscriptions
+            .Where(s => s.PeriodStart <= now && s.PeriodEnd >= now)
+            .OrderByDescending(s => s.PeriodEnd)
+            .FirstOrDefault(); 
+            
+        if (activeSub != null) {
+            userModel.ActiveSubscription = new SubscriptionModel {
+                PeriodStart = activeSub.PeriodStart,
+                PeriodEnd = activeSub.PeriodEnd,
+                Status = activeSub.Status
+            };
+        }
         
         return userModel;
     }
@@ -67,7 +87,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
 
         var userModels = mapper.Map<List<GetFollowerModel>>(user.Following);
         foreach (var u in userModels)
-            if (await IsFollowedAsync(u.Id))
+            if (await dbContext.Following.AnyAsync(f => f.FollowerId == userContext.UserId && f.FolloweeId == u.Id))
                 u.IsFollowed = true;
 
         return userModels;
@@ -82,7 +102,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
 
         var userModels = mapper.Map<List<GetFollowerModel>>(user.Followers);
         foreach (var u in userModels)
-            if (await IsFollowedAsync(u.Id))
+            if (await dbContext.Following.AnyAsync(f => f.FollowerId == userContext.UserId && f.FolloweeId == u.Id))
                 u.IsFollowed = true;
         return userModels;
     }
@@ -102,14 +122,14 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         return mapper.Map<GetUserSettingsModel>(user);
     }
 
-    public async Task<GetUserSettingsModel> ChangeSettingsAsync(ChangeUserSettingsModel changeSettingsModel)
+    public async Task<GetUserSettingsModel> ChangeSettingsAsync(ChangeUserSettingsModel model)
     {
         var user = await dbContext.Users.FirstAsync(u => u.Id == userContext.UserId);
 
-        if (changeSettingsModel.Name != null)
-            user.Name = changeSettingsModel.Name;
-        if (changeSettingsModel.Username != null)
-            user.UserName = changeSettingsModel.Username;
+        if (model.Name != null)
+            user.Name = model.Name;
+        if (model.Username != null)
+            user.UserName = model.Username;
 
         await dbContext.SaveChangesAsync();
         return mapper.Map<GetUserSettingsModel>(user);
@@ -126,7 +146,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
 
         var userModels = mapper.Map<List<GetUserBriefModel>>(pagedUsers.Items);
         foreach (var user in userModels)
-            if (await IsFollowedAsync(user.Id))
+            if (await dbContext.Following.AnyAsync(f => f.FollowerId == userContext.UserId && f.FolloweeId == user.Id))
                 user.IsFollowed = true;
         return new PagedResult<GetUserBriefModel>(
             userModels,
@@ -141,7 +161,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
             ?? throw new NotFoundException("User does not exist.");
 
         var userModel = mapper.Map<GetUserPublicModel>(user);
-        if (await IsFollowedAsync(user.Id))
+        if (await dbContext.Following.AnyAsync(f => f.FollowerId == userContext.UserId && f.FolloweeId == user.Id))
             userModel.IsFollowed = true;
 
         var userWithFollowers = await dbContext.Users
@@ -154,19 +174,12 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         return userModel;
     }
 
-    public async Task AccountSetupAsync(AccountSetupModel accountSetupModel)
+    public async Task AccountSetupAsync(int userId, AccountSetupModel model)
     {
         var user = await dbContext.Users.FirstAsync(u => u.Id == userContext.UserId);
+        user.AccountInitialized = true;
+        user.DailyGoal = model.DailyGoal!.Value;
         await dbContext.SaveChangesAsync();
     }
 
-    private async Task<bool> IsFollowedAsync(int userId)
-    {
-        var user = await dbContext.Users
-            .Include(u => u.Followers)
-            .FirstOrDefaultAsync(e => e.Id == userId)
-            ?? throw new NotFoundException("User does not exist.");
-
-        return user.Followers.Any(f => f.Id == userContext.UserId);
-    }
 }

@@ -2,19 +2,15 @@ using Eduriam.Application.Models.StudySessions;
 using Eduriam.Application.Models.Users;
 using Eduriam.Application.Services;
 using Eduriam.Data.Filters;
+using Eduriam.Data.Identity;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Eduriam.Api.Controllers;
 
-public class UsersController(IUserService userService, IStudySessionService studySessionService) : BaseApiController
+public class UsersController(IUserService userService, IStudySessionService studySessionService,
+    ICurrentUserContext currentUserContext) : BaseApiController
 {
     // OLD ENDPOINTS - NEED TO BE REVIEWED
-    [HttpGet("me")]
-    public async Task<IActionResult> GetUser()
-    {
-        return Ok(await userService.GetUserAsync());
-    }
-
     [HttpPut("me/following/{userId}")]
     public async Task<IActionResult> FollowUser(int userId)
     {
@@ -48,9 +44,9 @@ public class UsersController(IUserService userService, IStudySessionService stud
     }
 
     [HttpPatch("me/settings")]
-    public async Task<IActionResult> ChangeSettings(ChangeUserSettingsModel changeSettingsModel)
+    public async Task<IActionResult> ChangeSettings(ChangeUserSettingsModel model)
     {
-        return Ok(await userService.ChangeSettingsAsync(changeSettingsModel));
+        return Ok(await userService.ChangeSettingsAsync(model));
     }
 
     [HttpGet]
@@ -66,15 +62,7 @@ public class UsersController(IUserService userService, IStudySessionService stud
         return Ok(await userService.GetUserPublicDataAsync(userId));
     }
 
-    [HttpPost("me/account-setup")]
-    public async Task<IActionResult> AccountSetup(AccountSetupModel accountSetupModel)
-    {
-        await userService.AccountSetupAsync(accountSetupModel);
-        return Ok();
-    }
-
     // END: OLD ENDPOINTS - NEED TO BE REVIEWED
-
     [HttpPost("me/study-session")]
     public async Task<IActionResult> CreateStudySession(StudySessionCreateModel model)
         => Ok(await studySessionService.CreateStudySessionAsync(model));
@@ -84,5 +72,20 @@ public class UsersController(IUserService userService, IStudySessionService stud
     {
         await studySessionService.SubmitStudySessionResultsAsync(sessionId, model);
         return NoContent();
+    }
+
+    [HttpGet("me")]
+    public async Task<IActionResult> GetUser()
+    {
+        var userId = currentUserContext.UserId;
+        return Ok(await userService.GetUserAsync(userId));
+    }
+
+    [HttpPost("me/account-setup")]
+    public async Task<IActionResult> AccountSetup(AccountSetupModel model)
+    {
+        var userId = currentUserContext.UserId;
+        await userService.AccountSetupAsync(userId, model);
+        return Ok();
     }
 }
