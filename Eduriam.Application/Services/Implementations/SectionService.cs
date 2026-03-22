@@ -8,7 +8,9 @@ using Eduriam.Data.Extensions;
 
 namespace Eduriam.Application.Services.Implementations;
 
-public class SectionService(AppDbContext dbContext) : ISectionService
+using Eduriam.Application.Mappers;
+
+public class SectionService(AppDbContext dbContext, SectionMapper sectionMapper) : ISectionService
 {
     public async Task<int> CreateSectionAsync(SectionCreateModel model)
     {
@@ -36,27 +38,13 @@ public class SectionService(AppDbContext dbContext) : ISectionService
             query = query.Where(s => s.ChapterId == filter.ChapterId.Value);
         }
 
-        return await query
-            .Select(x => new SectionModel
-            {
-                Id = x.Id,
-                Name = x.Name,
-                ChapterId = x.ChapterId,
-                Order = x.Order
-            })
+        return await sectionMapper.ToSectionModelQueryable(query)
             .ToPagedResultAsync(filter);
     }
 
     public async Task<SectionModel?> GetSectionByIdAsync(int sectionId)
     {
-        return await dbContext.Sections
-            .Select(x => new SectionModel
-            {
-                Id = x.Id,
-                Name = x.Name,
-                ChapterId = x.ChapterId,
-                Order = x.Order
-            })
+        return await sectionMapper.ToSectionModelQueryable(dbContext.Sections)
             .FirstOrDefaultAsync(s => s.Id == sectionId);
     }
 

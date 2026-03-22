@@ -1,10 +1,8 @@
-using AutoMapper;
 using Eduriam.Application.Models.Atoms;
 using Eduriam.Data.Entities;
 
 namespace Eduriam.Application.Models.Lessons;
 
-[AutoMap(typeof(Lesson))]
 public class GetLessonModel
 {
     public int Id { get; set; }

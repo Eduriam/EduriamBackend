@@ -8,7 +8,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Eduriam.Application.Services.Implementations;
 
-public class StudyBlockService(AppDbContext dbContext) : IStudyBlockService
+using Eduriam.Application.Mappers;
+
+public class StudyBlockService(AppDbContext dbContext, StudyMapper studyMapper) : IStudyBlockService
 {
     public async Task<int> CreateStudyBlockAsync(StudyBlockCreateModel model)
     {
@@ -39,31 +41,13 @@ public class StudyBlockService(AppDbContext dbContext) : IStudyBlockService
             query = query.Where(sb => sb.AtomId == filter.AtomId.Value);
         }
 
-        return query
-            .Select(sb => new StudyBlockModel
-            {
-                Id = sb.Id,
-                Type = sb.Type,
-                Mode = sb.Mode,
-                Order = sb.Order,
-                Content = sb.Content,
-                AtomId = sb.AtomId
-            })
+        return studyMapper.ToStudyBlockModelQueryable(query)
             .ToPagedResultAsync(filter);
     }
 
     public async Task<StudyBlockModel?> GetStudyBlockByIdAsync(int studyBlockId)
     {
-        return await dbContext.StudyBlocks
-            .Select(sb => new StudyBlockModel
-            {
-                Id = sb.Id,
-                Type = sb.Type,
-                Mode = sb.Mode,
-                Order = sb.Order,
-                Content = sb.Content,
-                AtomId = sb.AtomId
-            })
+        return await studyMapper.ToStudyBlockModelQueryable(dbContext.StudyBlocks)
             .FirstOrDefaultAsync(sb => sb.Id == studyBlockId);
     }
 

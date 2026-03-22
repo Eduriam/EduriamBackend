@@ -1,4 +1,4 @@
-using AutoMapper;
+using Eduriam.Application.Mappers;
 using Eduriam.Application.Models.Courses;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Eduriam.Application.Services.Implementations;
 
-public class CourseService(AppDbContext dbContext, IMapper mapper) : ICourseService
+public class CourseService(AppDbContext dbContext, CourseMapper courseMapper) : ICourseService
 {
     public async Task<int> CreateCourseAsync(CourseCreateModel model)
     {
@@ -31,7 +31,7 @@ public class CourseService(AppDbContext dbContext, IMapper mapper) : ICourseServ
 
         var pagedCourses = await query.ToPagedResultAsync(filter);
 
-        var courseModels = mapper.Map<List<GetCourseModel>>(pagedCourses.Items);
+        var courseModels = courseMapper.ToGetCourseModels(pagedCourses.Items).ToList();
 
         return new PagedResult<GetCourseModel>(
             courseModels,

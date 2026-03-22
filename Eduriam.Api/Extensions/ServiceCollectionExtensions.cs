@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 using System.Text.Json;
 using Eduriam.Api.Identity;
 using Eduriam.Api.Middlewares;
@@ -122,12 +122,14 @@ public static class ServiceCollectionExtensions
 
     private static IServiceCollection AddMapping(this IServiceCollection serviceCollection)
     {
-        serviceCollection.AddAutoMapper(cfg =>
-        {
-            cfg.AddMaps(AppDomain.CurrentDomain.GetAssemblies());
-        });
-        serviceCollection.AddSingleton<UserMapper>();
-        return serviceCollection;
+        return serviceCollection.AddSingleton<UserMapper>()
+            .AddSingleton<CourseMapper>()
+            .AddSingleton<LessonMapper>()
+            .AddSingleton<AtomMapper>()
+            .AddSingleton<ExerciseMapper>()
+            .AddSingleton<StudyMapper>()
+            .AddSingleton<SectionMapper>()
+            .AddSingleton<ChapterMapper>();
     }
 
     private static IServiceCollection AddSwagger(this IServiceCollection serviceCollection)

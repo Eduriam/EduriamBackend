@@ -8,7 +8,9 @@ using Eduriam.Data.Extensions;
 
 namespace Eduriam.Application.Services.Implementations;
 
-public class ChapterService(AppDbContext dbContext) : IChapterService
+using Eduriam.Application.Mappers;
+
+public class ChapterService(AppDbContext dbContext, ChapterMapper chapterMapper) : IChapterService
 {
     public async Task<int> CreateChapterAsync(ChapterCreateModel model)
     {
@@ -36,27 +38,13 @@ public class ChapterService(AppDbContext dbContext) : IChapterService
             query = query.Where(ch => ch.CourseId == filter.CourseId.Value);
         }
 
-        return await query
-            .Select(x => new ChapterModel
-            {
-                Id = x.Id,
-                Name = x.Name,
-                CourseId = x.CourseId,
-                Order = x.Order
-            })
+        return await chapterMapper.ToChapterModelQueryable(query)
             .ToPagedResultAsync(filter);
     }
 
     public async Task<ChapterModel?> GetChapterByIdAsync(int chapterId)
     {
-        return await dbContext.Chapters
-            .Select(x => new ChapterModel
-            {
-                Id = x.Id,
-                Name = x.Name,
-                CourseId = x.CourseId,
-                Order = x.Order
-            })
+        return await chapterMapper.ToChapterModelQueryable(dbContext.Chapters)
             .FirstOrDefaultAsync(ch => ch.Id == chapterId);
     }
 

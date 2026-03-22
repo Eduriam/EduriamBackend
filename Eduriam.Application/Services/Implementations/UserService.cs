@@ -1,4 +1,4 @@
-using AutoMapper;
+using Eduriam.Application.Mappers;
 using Eduriam.Application.Models.Users;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Eduriam.Application.Services.Implementations;
 
-public class UserService(AppDbContext dbContext, ICurrentUserContext userContext, UserManager<User> userManager, IMapper mapper) : IUserService
+public class UserService(AppDbContext dbContext, ICurrentUserContext userContext, UserManager<User> userManager, UserMapper userMapper) : IUserService
 {
     public async Task FollowUserAsync(int userId)
     {
@@ -58,7 +58,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
 
         await ResetStreakAsync(user);
 
-        var userModel = mapper.Map<GetUserModel>(user);
+        var userModel = userMapper.ToGetUserModel(user);
         userModel.Role = (await userManager.GetRolesAsync(user)).FirstOrDefault();
         
         var now = DateTime.UtcNow;
@@ -85,7 +85,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
             .FirstOrDefaultAsync(e => e.Id == userId)
                 ?? throw new NotFoundException("User does not exist.");
 
-        var userModels = mapper.Map<List<GetFollowerModel>>(user.Following);
+        var userModels = userMapper.ToGetFollowerModels(user.Following).ToList();
         foreach (var u in userModels)
             if (await dbContext.Following.AnyAsync(f => f.FollowerId == userContext.UserId && f.FolloweeId == u.Id))
                 u.IsFollowed = true;
@@ -100,7 +100,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
             .FirstOrDefaultAsync(e => e.Id == userId)
                 ?? throw new NotFoundException("User does not exist.");
 
-        var userModels = mapper.Map<List<GetFollowerModel>>(user.Followers);
+        var userModels = userMapper.ToGetFollowerModels(user.Followers).ToList();
         foreach (var u in userModels)
             if (await dbContext.Following.AnyAsync(f => f.FollowerId == userContext.UserId && f.FolloweeId == u.Id))
                 u.IsFollowed = true;
@@ -119,7 +119,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
     public GetUserSettingsModel GetSettings()
     {
         var user = dbContext.Users.First(u => u.Id == userContext.UserId);
-        return mapper.Map<GetUserSettingsModel>(user);
+        return userMapper.ToGetUserSettingsModel(user);
     }
 
     public async Task<GetUserSettingsModel> ChangeSettingsAsync(ChangeUserSettingsModel model)
@@ -132,7 +132,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
             user.UserName = model.Username;
 
         await dbContext.SaveChangesAsync();
-        return mapper.Map<GetUserSettingsModel>(user);
+        return userMapper.ToGetUserSettingsModel(user);
     }
 
     public async Task<PagedResult<GetUserBriefModel>> GetUsersAsync(UserFilter filter)
@@ -144,7 +144,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
 
         var pagedUsers = await query.ToPagedResultAsync(filter);
 
-        var userModels = mapper.Map<List<GetUserBriefModel>>(pagedUsers.Items);
+        var userModels = userMapper.ToGetUserBriefModels(pagedUsers.Items).ToList();
         foreach (var user in userModels)
             if (await dbContext.Following.AnyAsync(f => f.FollowerId == userContext.UserId && f.FolloweeId == user.Id))
                 user.IsFollowed = true;
@@ -160,7 +160,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         var user = await dbContext.Users.FirstOrDefaultAsync(e => e.Id == userId)
             ?? throw new NotFoundException("User does not exist.");
 
-        var userModel = mapper.Map<GetUserPublicModel>(user);
+        var userModel = userMapper.ToGetUserPublicModel(user);
         if (await dbContext.Following.AnyAsync(f => f.FollowerId == userContext.UserId && f.FolloweeId == user.Id))
             userModel.IsFollowed = true;
 
