@@ -20,7 +20,6 @@ public abstract class ApiControllerBase : ControllerBase
         var response = new ApiResponse<T>
         {
             Data = value,
-            Success = true,
             Message = message,
             Meta = meta
         };
@@ -34,7 +33,6 @@ public abstract class ApiControllerBase : ControllerBase
         var response = new ApiResponse<T>
         {
             Data = value,
-            Success = true,
             Message = message,
             Meta = meta
         };
@@ -52,7 +50,6 @@ public abstract class ApiControllerBase : ControllerBase
         var response = new ApiResponse<IReadOnlyList<T>>
         {
             Data = list,
-            Success = true,
             Message = message,
             Meta = meta
         };
@@ -77,7 +74,6 @@ public abstract class ApiControllerBase : ControllerBase
         var response = new ApiResponse<IReadOnlyList<T>>
         {
             Data = pagedResult.Items,
-            Success = true,
             Message = message,
             Meta = meta
         };
@@ -85,4 +81,3 @@ public abstract class ApiControllerBase : ControllerBase
         return Ok(response);
     }
 }
-

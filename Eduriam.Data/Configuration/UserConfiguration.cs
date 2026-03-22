@@ -14,12 +14,6 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(u => u.Email)
             .HasMaxLength(User.EmailMaxLength);
 
-        builder.Property(u => u.FirstName)
-            .HasMaxLength(User.FirstNameMaxLength);
-
-        builder.Property(u => u.LastName)
-            .HasMaxLength(User.LastNameMaxLength);
-
         builder.HasMany(u => u.Followers)
             .WithMany(u => u.Following)
             .UsingEntity<UserFollow>(
@@ -33,9 +27,9 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
                       .OnDelete(DeleteBehavior.Restrict)
             );
 
-        builder.HasOne(u => u.Subscription)
+        builder.HasMany(u => u.Subscriptions)
             .WithOne(s => s.User)
-            .HasForeignKey<Subscription>(s => s.UserId)
+            .HasForeignKey(s => s.UserId)
             .IsRequired();
     }
 }

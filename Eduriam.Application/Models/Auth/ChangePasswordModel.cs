@@ -7,7 +7,7 @@ public class ChangePasswordModel
     [Required]
     public string ResetToken { get; set; } = default!;
     [Required]
-    public string Email { get; set; } = default!;
+    public int UserId { get; set; }
     [Required]
     public string Password { get; set; } = default!;
 }

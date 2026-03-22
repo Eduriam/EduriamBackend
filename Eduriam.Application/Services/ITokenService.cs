@@ -6,6 +6,5 @@ namespace Eduriam.Application.Services;
 public interface ITokenService
 {
     string HashToken(string token);
-    string CreateAndSaveRefreshToken(User user);
-    Task<AuthUserResponseModel> BuildAuthResponseAsync(User user);
+    Task<AuthResponseModel> BuildAuthResponseAsync(User user, Guid? familyId = null);
 }

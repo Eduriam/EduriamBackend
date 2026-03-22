@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IdentityModel.Tokens.Jwt;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
@@ -5,7 +6,6 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Eduriam.Application.Exceptions;
-using Eduriam.Application.Mappers;
 using Eduriam.Application.Models.Auth;
 using Eduriam.Application.Models.Users;
 using Eduriam.Application.Options;
@@ -45,8 +45,8 @@ public class GoogleAuthService(
 
     public async Task<GoogleAuthUrlResponseModel> GetAuthorizationUrlAsync()
     {
-        var state = GenerateRandomBase64Url(StateLength);
-        var codeVerifier = GenerateRandomBase64Url(CodeVerifierLength);
+        var state = GenerateRandomStringBase64Url(StateLength);
+        var codeVerifier = GenerateRandomStringBase64Url(CodeVerifierLength);
         var codeChallenge = ComputeCodeChallenge(codeVerifier);
 
         var cacheEntry = new GoogleAuthCacheEntry { CodeVerifier = codeVerifier };
@@ -104,7 +104,7 @@ public class GoogleAuthService(
         var authResponse = await tokenService.BuildAuthResponseAsync(user);
         await dbContext.SaveChangesAsync();
 
-        var authCode = GenerateRandomBase64Url(32);
+        var authCode = GenerateRandomStringBase64Url(32);
         var authCodeCacheOptions = new DistributedCacheEntryOptions
         {
             AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(AuthCodeExpirationSeconds)
@@ -117,7 +117,7 @@ public class GoogleAuthService(
         return authCode;
     }
 
-    public async Task<AuthUserResponseModel> ExchangeAuthCodeAsync(string code)
+    public async Task<AuthResponseModel> ExchangeAuthCodeAsync(string code)
     {
         var cacheKey = $"{AuthCodeCacheKeyPrefix}{code}";
         var cachedJson = await cache.GetStringAsync(cacheKey)
@@ -125,7 +125,7 @@ public class GoogleAuthService(
 
         await cache.RemoveAsync(cacheKey);
 
-        return JsonSerializer.Deserialize<AuthUserResponseModel>(cachedJson)!;
+        return JsonSerializer.Deserialize<AuthResponseModel>(cachedJson)!;
     }
 
     private async Task<GoogleTokenResponse> ExchangeCodeForTokensAsync(string code, string codeVerifier)
@@ -199,17 +199,16 @@ public class GoogleAuthService(
 
     private async Task<User> CreateGoogleUserAsync(GoogleIdTokenClaims claims)
     {
-        var identifier = UserIdentifierService.GenerateRandomIdentifier();
+        var baseName = NormalizeBaseName(claims.FirstName + claims.LastName);
+        var username = await GenerateUniqueUsernameAsync(baseName);
 
         var user = new User
         {
-            UserName = claims.FirstName + claims.LastName + "#" + identifier,
+            UserName = username,
             Email = claims.Email,
             EmailConfirmed = true,
-            FirstName = claims.FirstName,
-            LastName = claims.LastName,
             GoogleId = claims.GoogleId,
-            Identifier = identifier,
+            Name = username,
         };
 
         var result = await userManager.CreateAsync(user);
@@ -218,12 +217,48 @@ public class GoogleAuthService(
 
         await userManager.AddToRoleAsync(user, RoleNames.User);
 
-        await emailService.SendExternalRegistrationEmailAsync(user.Email, user.FirstName);
+        await emailService.SendExternalRegistrationEmailAsync(user.Email, claims.FirstName);
 
         return user;
     }
 
-    private static string GenerateRandomBase64Url(int byteLength)
+    private static string NormalizeBaseName(string name)
+    {
+        if (string.IsNullOrEmpty(name))
+            return name;
+
+        var normalized = name.Normalize(NormalizationForm.FormD);
+        var sb = new StringBuilder();
+        foreach ( var c in normalized)
+        {
+            var unicodeCategory = CharUnicodeInfo.GetUnicodeCategory(c);
+            if (unicodeCategory != UnicodeCategory.NonSpacingMark && char.IsLetterOrDigit(c))
+            {
+                sb.Append(c);
+            }
+        }
+
+        return sb.ToString();
+    }
+
+    private async Task<string> GenerateUniqueUsernameAsync(string baseName)
+    {
+        int maxAttempts = 5;
+        string username;
+        do
+        {
+            if (--maxAttempts <= 0)
+                throw new HandledException("FAILED_TO_GENERATE_UNIQUE_USERNAME");
+
+            var identifier = UserIdentifierService.GenerateRandomIdentifier();
+            username = $"{baseName}{identifier}";
+
+        } while (await dbContext.Users.AnyAsync(x => x.UserName == username));
+
+        return username;
+    }
+
+    private static string GenerateRandomStringBase64Url(int byteLength)
     {
         var bytes = RandomNumberGenerator.GetBytes(byteLength);
         return Base64UrlEncode(bytes);

@@ -1,4 +1,4 @@
-﻿using Eduriam.Application.Models.Subscriptions;
+using Eduriam.Application.Models.Subscriptions;
 using Eduriam.Application.Options;
 using Eduriam.Application.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -54,7 +54,7 @@ public class SubscriptionController(ISubscriptionService subscriptionService, IO
                 var subscription = stripeEvent.Data.Object as Subscription;
                 if (subscription != null)
                 {
-                    await subscriptionService.UpdateStatusAsync(subscription);
+                    await subscriptionService.UpdateStatusAsync(subscription!);
                 }
 
             }
@@ -64,7 +64,7 @@ public class SubscriptionController(ISubscriptionService subscriptionService, IO
 
                 if (subscription != null && stripeEvent.Data.PreviousAttributes["status"] != "paused")
                 {
-                    await subscriptionService.UpdateStatusAsync(subscription);
+                    await subscriptionService.UpdateStatusAsync(subscription!);
                 }
 
             }

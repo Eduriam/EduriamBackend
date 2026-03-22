@@ -6,7 +6,7 @@ namespace Eduriam.Application.Extensions;
 public static class ServiceCollectionExtensions
 {
     public static IServiceCollection AddApplicationServices(this IServiceCollection services)
-        => services.AddScoped<IUserAuthService, UserAuthService>()
+        => services.AddScoped<IAuthService, AuthService>()
             .AddScoped<IUserService, UserService>()
             .AddScoped<ICourseService, CourseService>()
             .AddScoped<IChapterService, ChapterService>()

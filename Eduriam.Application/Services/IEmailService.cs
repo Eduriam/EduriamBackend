@@ -1,9 +1,9 @@
-﻿namespace Eduriam.Application.Services;
+namespace Eduriam.Application.Services;
 
 public interface IEmailService
 {
-    Task SendEmailChangeEmailAsync(string oldEmail, string newEmail, string token);
-    Task SendEmailForgottenPasswordAsync(string email, string token);
-    Task SendRegistrationEmailAsync(string email, string confirmationToken);
+    Task SendEmailChangeEmailAsync(int userId, string newEmail, string token);
+    Task SendEmailForgottenPasswordAsync(int userId, string email, string token);
+    Task SendRegistrationEmailAsync(int userId, string email, string confirmationToken);
     Task SendExternalRegistrationEmailAsync(string email, string firstName);
 }

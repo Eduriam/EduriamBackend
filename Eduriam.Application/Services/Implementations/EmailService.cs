@@ -1,4 +1,4 @@
-﻿using brevo_csharp.Api;
+using brevo_csharp.Api;
 using brevo_csharp.Model;
 using Eduriam.Application.Options;
 using Eduriam.Resources.Resources;
@@ -20,11 +20,11 @@ public class EmailService : IEmailService
         brevo_csharp.Client.Configuration.Default.AddApiKey(ApiKey, _emailOptions.ApiKey);
     }
 
-    public async Task SendEmailForgottenPasswordAsync(string email, string token)
+    public async Task SendEmailForgottenPasswordAsync(int userId, string email, string token)
     {
         var uri = new UriBuilder(_frontendOptions.BaseUrl + _frontendOptions.ForgottenPasswordPath)
         {
-            Query = $"resetToken={Uri.EscapeDataString(token)}&email={Uri.EscapeDataString(email)}"
+            Query = $"resetToken={Uri.EscapeDataString(token)}&userId={userId}"
         }.ToString();
 
         var subject = EmailTemplates.ForgottenPasswordSubject;
@@ -34,26 +34,26 @@ public class EmailService : IEmailService
         await SendEmailAsync(email, subject, body, htmlBody);
     }
 
-    public async Task SendEmailChangeEmailAsync(string oldEmail, string newEmail, string token)
+    public async Task SendEmailChangeEmailAsync(int userId, string newEmail, string token)
     {
         var uri = new UriBuilder(_frontendOptions.BaseUrl + _frontendOptions.ChangeEmailPath)
         {
-            Query = $"token={Uri.EscapeDataString(token)}&oldEmail={Uri.EscapeDataString(oldEmail)}" +
+            Query = $"token={Uri.EscapeDataString(token)}&userId={userId}" +
                 $"&newEmail={Uri.EscapeDataString(newEmail)}"
         }.ToString();
 
         var subject = EmailTemplates.EmailChangeSubject;
-        var body = string.Format(EmailTemplates.EmailChangeBody, oldEmail, newEmail, uri);
-        var htmlBody = string.Format(EmailTemplates.EmailChangeHtmlBody, oldEmail, newEmail, uri);
+        var body = string.Format(EmailTemplates.EmailChangeBody, newEmail, uri);
+        var htmlBody = string.Format(EmailTemplates.EmailChangeHtmlBody, newEmail, uri);
 
         await SendEmailAsync(newEmail, subject, body, htmlBody);
     }
 
-    public Task SendRegistrationEmailAsync(string email, string confirmationToken)
+    public Task SendRegistrationEmailAsync(int userId, string email, string confirmationToken)
     {
         var uri = new UriBuilder(_frontendOptions.BaseUrl + _frontendOptions.RegistrationConfirmationPath)
         {
-            Query = $"confirmationToken={Uri.EscapeDataString(confirmationToken)}&email={Uri.EscapeDataString(email)}"
+            Query = $"confirmationToken={Uri.EscapeDataString(confirmationToken)}&userId={userId}"
         }.ToString();
         var subject = EmailTemplates.RegistrationSubject;
         var body = string.Format(EmailTemplates.RegistrationBody, uri);
