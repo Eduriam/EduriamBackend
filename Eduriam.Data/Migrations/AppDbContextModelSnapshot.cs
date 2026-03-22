@@ -338,6 +338,9 @@ namespace Eduriam.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<DateTime?>("CurrentPeriodEnd")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<int>("Status")
                         .HasColumnType("integer");
 
@@ -354,8 +357,7 @@ namespace Eduriam.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId")
-                        .IsUnique();
+                    b.HasIndex("UserId");
 
                     b.ToTable("Subscription");
                 });
@@ -371,15 +373,15 @@ namespace Eduriam.Data.Migrations
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("integer");
 
-                    b.Property<int>("Balance")
-                        .HasColumnType("integer");
+                    b.Property<bool>("AccountInitialized")
+                        .HasColumnType("boolean");
+
+                    b.Property<decimal>("Balance")
+                        .HasColumnType("numeric");
 
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
                         .HasColumnType("text");
-
-                    b.Property<int?>("DailyGoalMs")
-                        .HasColumnType("integer");
 
                     b.Property<string>("Email")
                         .HasMaxLength(256)
@@ -388,34 +390,27 @@ namespace Eduriam.Data.Migrations
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("boolean");
 
-                    b.Property<string>("FirstName")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
+                    b.Property<int>("Energy")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("EquippedStreakFreezes")
+                        .HasColumnType("integer");
 
                     b.Property<string>("GoogleId")
                         .HasColumnType("text");
 
-                    b.Property<string>("Identifier")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("LastName")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
-
                     b.Property<DateTime?>("LastSessionDate")
                         .HasColumnType("timestamp with time zone");
-
-                    b.Property<int>("Level")
-                        .HasColumnType("integer");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("boolean");
 
                     b.Property<DateTimeOffset?>("LockoutEnd")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<string>("NormalizedEmail")
                         .HasMaxLength(256)
@@ -449,9 +444,6 @@ namespace Eduriam.Data.Migrations
                     b.Property<string>("UserName")
                         .HasMaxLength(30)
                         .HasColumnType("character varying(30)");
-
-                    b.Property<int>("Xp")
-                        .HasColumnType("integer");
 
                     b.HasKey("Id");
 
@@ -585,6 +577,12 @@ namespace Eduriam.Data.Migrations
 
                     b.Property<DateTime>("ExpirationDate")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("FamilyId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsRevoked")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("RefreshToken")
                         .IsRequired()
@@ -794,8 +792,8 @@ namespace Eduriam.Data.Migrations
             modelBuilder.Entity("Eduriam.Data.Entities.Subscription", b =>
                 {
                     b.HasOne("Eduriam.Data.Entities.User", "User")
-                        .WithOne("Subscription")
-                        .HasForeignKey("Eduriam.Data.Entities.Subscription", "UserId")
+                        .WithMany("Subscriptions")
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -975,7 +973,7 @@ namespace Eduriam.Data.Migrations
                 {
                     b.Navigation("LearningStats");
 
-                    b.Navigation("Subscription");
+                    b.Navigation("Subscriptions");
 
                     b.Navigation("UserCourses");
 

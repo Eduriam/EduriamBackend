@@ -6,10 +6,12 @@ public class GetUserModel
     public string Username { get; set; } = default!;
     public string Name { get; set; } = default!;
     public string? ProfileImageUrl { get; set; }
-    public string? Role { get; set; }
     public int Streak { get; set; }
-    public int Balance { get; set; }
-    public int Xp { get; set; }
-    public int Level { get; set; }
+    public decimal Balance { get; set; }
     public DateTime? LastSessionDate { get; set; }
+    public string? Role { get; set; }
+    public int Energy { get; set; }
+    public int EquippedStreakFreezes { get; set; }
+    public bool AccountInitialized { get; set; }
+    public SubscriptionModel? ActiveSubscription { get; set; }
 }

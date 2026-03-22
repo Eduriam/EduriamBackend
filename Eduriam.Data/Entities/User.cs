@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 
 namespace Eduriam.Data.Entities;
 
@@ -15,6 +15,9 @@ public class User : IdentityUser<int>
     public decimal Balance { get; set; }
     public int Energy { get; set; }
     public DateTime? LastSessionDate { get; set; }
+    public int EquippedStreakFreezes { get; set; }
+    public bool AccountInitialized { get; set; }
+    public int DailyGoal { get; set; }
 
     public virtual ICollection<Subscription> Subscriptions { get; set; } = [];
     public virtual ICollection<User> Following { get; set; } = [];
