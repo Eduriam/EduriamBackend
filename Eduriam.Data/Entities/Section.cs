@@ -1,3 +1,5 @@
+using Eduriam.Data.Entities.Base;
+
 namespace Eduriam.Data.Entities;
 
 public class Section : EntityBase

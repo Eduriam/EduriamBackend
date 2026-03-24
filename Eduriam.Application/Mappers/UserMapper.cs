@@ -13,15 +13,26 @@ public partial class UserMapper
     [MapperIgnoreTarget(nameof(GetUserModel.ActiveSubscription))]
     public partial GetUserModel ToGetUserModel(User user);
 
-    [MapperIgnoreTarget(nameof(GetFollowerModel.Username))]
+    [MapProperty(nameof(User.UserName), nameof(GetUserModel.Username))]
     [MapperIgnoreTarget(nameof(GetFollowerModel.IsFollowed))]
     public partial GetFollowerModel ToGetFollowerModel(User user);
     public partial IEnumerable<GetFollowerModel> ToGetFollowerModels(IEnumerable<User> users);
 
-    [MapperIgnoreTarget(nameof(GetUserSettingsModel.Username))]
+    [MapProperty(nameof(User.Avatar), nameof(GetUserSettingsModel.AvatarDefinition))]
+    [MapProperty(nameof(User.UserName), nameof(GetUserSettingsModel.Username))]
+    [MapProperty(nameof(User.Preferences) + "." + nameof(Preferences.Courses), nameof(GetUserSettingsModel.CoursePreferences))]
+    [MapProperty(nameof(User.Preferences) + "." + nameof(Preferences.ThemeMode), nameof(GetUserSettingsModel.ThemeMode))]
+    [MapProperty(nameof(User.Preferences) + "." + nameof(Preferences.Notifications), nameof(GetUserSettingsModel.NotificationPreferences))]
     public partial GetUserSettingsModel ToGetUserSettingsModel(User user);
 
-    [MapperIgnoreTarget(nameof(GetUserBriefModel.Username))]
+    [MapProperty(nameof(User.Avatar), nameof(ChangeUserSettingsModel.Avatar))]
+    [MapProperty(nameof(User.Preferences) + "." + nameof(Preferences.Courses), nameof(ChangeUserSettingsModel.CoursePreferences))]
+    [MapProperty(nameof(User.Preferences) + "." + nameof(Preferences.ThemeMode), nameof(ChangeUserSettingsModel.Theme))]
+    [MapProperty(nameof(User.Preferences) + "." + nameof(Preferences.Notifications), nameof(ChangeUserSettingsModel.NotificationPreferences))]
+    [MapProperty(nameof(User.UserName), nameof(ChangeUserSettingsModel.Username))]
+    public partial ChangeUserSettingsModel ToChangeUserSettingsModel(User user);
+
+    [MapProperty(nameof(User.UserName), nameof(GetUserBriefModel.Username))]
     [MapperIgnoreTarget(nameof(GetUserBriefModel.IsFollowed))]
     public partial GetUserBriefModel ToGetUserBriefModel(User user);
     public partial IEnumerable<GetUserBriefModel> ToGetUserBriefModels(IEnumerable<User> users);
@@ -32,5 +43,7 @@ public partial class UserMapper
     [MapperIgnoreTarget(nameof(GetUserPublicModel.IsFollowed))]
     [MapperIgnoreTarget(nameof(GetUserPublicModel.Level))]
     public partial GetUserPublicModel ToGetUserPublicModel(User user);
+
+    public partial AvatarModel ToAvatarModel(Avatar avatar);
 }
 

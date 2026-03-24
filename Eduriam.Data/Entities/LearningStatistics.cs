@@ -1,4 +1,6 @@
-﻿namespace Eduriam.Data.Entities;
+﻿using Eduriam.Data.Entities.Base;
+
+namespace Eduriam.Data.Entities;
 
 public class LearningStatistics : EntityBase
 {

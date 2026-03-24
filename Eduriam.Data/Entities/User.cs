@@ -19,6 +19,8 @@ public class User : IdentityUser<int>
     public bool AccountInitialized { get; set; }
     public int DailyGoal { get; set; }
 
+    public virtual Preferences? Preferences { get; set; }
+    public virtual Avatar? Avatar { get; set; }
     public virtual ICollection<Subscription> Subscriptions { get; set; } = [];
     public virtual ICollection<User> Following { get; set; } = [];
     public virtual ICollection<User> Followers { get; set; } = [];

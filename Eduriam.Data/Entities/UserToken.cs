@@ -1,8 +1,9 @@
+using Eduriam.Data.Entities.Base;
+
 namespace Eduriam.Data.Entities;
 
-public class UserToken
+public class UserToken : EntityBase
 {
-    public int Id { get; set; }
     public int UserId { get; set; }
     public string RefreshToken { get; set; } = default!;
     public Guid FamilyId { get; set; }

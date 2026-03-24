@@ -1,5 +1,7 @@
-﻿using Eduriam.Application.Services;
+using Eduriam.Application.Services;
 using Eduriam.Application.Services.Implementations;
+using Eduriam.Application.Validators.Users;
+using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Eduriam.Application.Extensions;
@@ -20,5 +22,21 @@ public static class ServiceCollectionExtensions
             .AddScoped<ITokenService, TokenService>()
             .AddScoped<IEmailService, EmailService>()
             .AddScoped<ICmsAuthService, CmsAuthService>()
-            .AddScoped<IGoogleAuthService, GoogleAuthService>();
+            .AddScoped<IGoogleAuthService, GoogleAuthService>()
+            .AddValidatorsFromAssembly();
+
+    private static IServiceCollection AddValidatorsFromAssembly(this IServiceCollection services)
+    {
+        var assembly = typeof(ServiceCollectionExtensions).Assembly;
+        var validatorTypes = assembly.GetTypes()
+            .Where(t => t.IsClass && !t.IsAbstract && t.GetInterfaces()
+                .Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IValidator<>)));
+        foreach (var validatorType in validatorTypes)
+        {
+            var interfaceType = validatorType.GetInterfaces()
+                .First(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IValidator<>));
+            services.AddScoped(interfaceType, validatorType);
+        }
+        return services;
+    }
 }

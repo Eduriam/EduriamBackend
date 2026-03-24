@@ -14,4 +14,5 @@ public class GetUserModel
     public int EquippedStreakFreezes { get; set; }
     public bool AccountInitialized { get; set; }
     public SubscriptionModel? ActiveSubscription { get; set; }
+    public AvatarModel? Avatar { get; set; }
 }

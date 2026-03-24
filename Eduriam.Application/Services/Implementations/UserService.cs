@@ -1,19 +1,22 @@
+using Eduriam.Application.Exceptions;
 using Eduriam.Application.Mappers;
 using Eduriam.Application.Models.Users;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
-using Eduriam.Application.Exceptions;
+using Eduriam.Data.Enums;
 using Eduriam.Data.Extensions;
 using Eduriam.Data.Filters;
 using Eduriam.Data.Identity;
 using Eduriam.Data.Results;
+using FluentValidation;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.EntityFrameworkCore;
 
 namespace Eduriam.Application.Services.Implementations;
 
 public class UserService(AppDbContext dbContext, ICurrentUserContext userContext, UserManager<User> userManager,
-    UserMapper userMapper) : IUserService
+    UserMapper userMapper, IValidator<ChangeUserSettingsModel> validator) : IUserService
 {
     public async Task FollowUserAsync(int userId)
     {
@@ -21,12 +24,16 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
             throw new HandledException("You cannot follow yourself.");
 
         var currentUser = await dbContext.Users
-            .FirstAsync(u => u.Id == userContext.UserId);
+            .FirstOrDefaultAsync(u => u.Id == userContext.UserId)
+                ?? throw new NotFoundException("User does not exist.");
 
         var userToFollow = await dbContext.Users
             .Include(u => u.Followers)
             .FirstOrDefaultAsync(e => e.Id == userId)
                 ?? throw new NotFoundException("User does not exist.");
+
+        if (userToFollow.Followers.Any(f => f.Id == currentUser.Id))
+            return;
 
         userToFollow.Followers.Add(currentUser);
         await dbContext.SaveChangesAsync();
@@ -35,27 +42,29 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
     public async Task UnfollowUserAsync(int userId)
     {
         var currentUser = await dbContext.Users
-            .FirstAsync(u => u.Id == userContext.UserId);
+            .FirstOrDefaultAsync(u => u.Id == userContext.UserId)
+                ?? throw new NotFoundException("User does not exist.");
 
         var userToUnfollow = await dbContext.Users
             .Include(u => u.Followers)
             .FirstOrDefaultAsync(e => e.Id == userId)
                 ?? throw new NotFoundException("User does not exist.");
 
+        if (!userToUnfollow.Followers.Any(f => f.Id == currentUser.Id))
+            return;
+
         userToUnfollow.Followers.Remove(currentUser);
+
         await dbContext.SaveChangesAsync();
     }
 
     public async Task<GetUserModel> GetUserAsync(int userId)
     {
         var user = await dbContext.Users
+            .Include(u => u.Avatar)
             .Include(u => u.Subscriptions)
-            .FirstOrDefaultAsync(e => e.Id == userId);
-
-        if (user == null)
-        {
-            throw new NotFoundException("User does not exist.");
-        }
+            .FirstOrDefaultAsync(e => e.Id == userId)
+                ?? throw new NotFoundException("User does not exist.");
 
         await ResetStreakAsync(user);
 
@@ -86,10 +95,17 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
             .FirstOrDefaultAsync(e => e.Id == userId)
                 ?? throw new NotFoundException("User does not exist.");
 
-        var userModels = userMapper.ToGetFollowerModels(user.Following).ToList();
-        foreach (var u in userModels)
-            if (await dbContext.Following.AnyAsync(f => f.FollowerId == userContext.UserId && f.FolloweeId == u.Id))
-                u.IsFollowed = true;
+        var userModels = userMapper.ToGetFollowerModels(user.Following)
+            .ToList();
+
+        var followedBackByIds = await dbContext.Following.Where(f => f.FolloweeId == userContext.UserId)
+            .Select(f => f.FolloweeId)
+            .ToHashSetAsync();
+
+        foreach (var u in userModels.Where(u => followedBackByIds.Contains(u.Id)))
+        {
+            u.IsFollowed = true;
+        }
 
         return userModels;
     }
@@ -102,9 +118,16 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
                 ?? throw new NotFoundException("User does not exist.");
 
         var userModels = userMapper.ToGetFollowerModels(user.Followers).ToList();
-        foreach (var u in userModels)
-            if (await dbContext.Following.AnyAsync(f => f.FollowerId == userContext.UserId && f.FolloweeId == u.Id))
-                u.IsFollowed = true;
+
+        var followingIds = await dbContext.Following.Where(f => f.FollowerId == userContext.UserId)
+            .Select(f => f.FolloweeId)
+            .ToHashSetAsync();
+
+        foreach (var u in userModels.Where(u => followingIds.Contains(u.Id)))
+        {
+            u.IsFollowed = true;
+        }
+
         return userModels;
     }
 
@@ -117,23 +140,96 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         }
     }
 
-    public GetUserSettingsModel GetSettings()
+    public async Task<GetUserSettingsModel> GetSettingsAsync()
     {
-        var user = dbContext.Users.First(u => u.Id == userContext.UserId);
+        var user = await dbContext.Users
+            .Include(u => u.Avatar)
+            .FirstOrDefaultAsync(u => u.Id == userContext.UserId)
+                ?? throw new HandledException("User does not exist.");
+
         return userMapper.ToGetUserSettingsModel(user);
     }
 
-    public async Task<GetUserSettingsModel> ChangeSettingsAsync(ChangeUserSettingsModel model)
+    public async Task<GetUserSettingsModel> ChangeSettingsAsync(JsonPatchDocument<ChangeUserSettingsModel> patchDoc)
     {
-        var user = await dbContext.Users.FirstAsync(u => u.Id == userContext.UserId);
+        var user = await dbContext.Users
+            .Include(u => u.Avatar)
+            .Include(u => u.Preferences)
+            .ThenInclude(u => u.Courses)
+            .Include(u => u.Preferences)
+            .ThenInclude(u => u.Notifications)
+            .FirstOrDefaultAsync(u => u.Id == userContext.UserId)
+                ?? throw new NotFoundException("");
 
-        if (model.Name != null)
-            user.Name = model.Name;
-        if (model.Username != null)
-            user.UserName = model.Username;
+        var model = userMapper.ToChangeUserSettingsModel(user);
+
+
+        patchDoc.ApplyTo(model, error => {
+            throw new HandledException("Validation failed.");
+        });
+
+        var validationResult = await validator.ValidateAsync(model);
+        if (!validationResult.IsValid)
+        {
+            var errors = string.Join("; ", validationResult.Errors.Select(e => e.ErrorMessage));
+            throw new HandledException($"Validation failed: {errors}");
+        }
+
+        user.Name = model.Name!;
+        user.UserName = model.Username;
+        user.DailyGoal = model.DailyGoal!.Value;
+        user.Preferences ??= new Preferences();
+
+        user.Preferences.ThemeMode = model.Theme ?? ThemeMode.System;
+
+        UpdateCoursePreferences();
+        UpdateNotifications();
+        UpdateAvatar();
 
         await dbContext.SaveChangesAsync();
         return userMapper.ToGetUserSettingsModel(user);
+
+        void UpdateCoursePreferences()
+        {
+            model.CoursePreferences ??= new CoursePreferencesModel();
+
+            user.Preferences.Courses ??= new CoursePreferences();
+            user.Preferences.Courses.AreaOfInterest = model.CoursePreferences.AreaOfInterest;
+            user.Preferences.Courses.CodingExperience = model.CoursePreferences.CodingExperience;
+            user.Preferences.Courses.UserGoal = model.CoursePreferences.UserGoal;
+        }
+
+        void UpdateNotifications()
+        {
+            model.NotificationPreferences ??= new NotificationPreferencesModel();
+
+            user.Preferences.Notifications ??= new NotificationPreferences();
+            user.Preferences.Notifications.DailyPractice = model.NotificationPreferences.DailyPractice;
+            user.Preferences.Notifications.FriendActivity = model.NotificationPreferences.FriendActivity;
+            user.Preferences.Notifications.LeaderboardStatus = model.NotificationPreferences.LeaderboardStatus;
+            user.Preferences.Notifications.NewFollower = model.NotificationPreferences.NewFollower;
+            user.Preferences.Notifications.StreakFreezeUsed = model.NotificationPreferences.StreakFreezeUsed;
+        }   
+
+        void UpdateAvatar()
+        {
+            model.Avatar ??= new UpdateAvatarModel();
+
+            user.Avatar ??= new Avatar();
+            user.Avatar.UserId = user.Id;
+            user.Avatar.Accessories = model.Avatar!.Accessories;
+            user.Avatar.BackgroundColor = model.Avatar.BackgroundColor;
+            user.Avatar.Beard = model.Avatar.Beard;
+            user.Avatar.BeardColor = model.Avatar.BeardColor;
+            user.Avatar.EyeColor = model.Avatar.EyeColor;
+            user.Avatar.Eyes = model.Avatar.Eyes;
+            user.Avatar.Expression = model.Avatar.Expression;
+            user.Avatar.GlassesColor = model.Avatar.GlassesColor;
+            user.Avatar.Hair = model.Avatar.Hair;
+            user.Avatar.HairColor = model.Avatar.HairColor;
+            user.Avatar.Headwear = model.Avatar.Headwear;
+            user.Avatar.SkinColor = model.Avatar.SkinColor;
+        }
     }
 
     public async Task<PagedResult<GetUserBriefModel>> GetUsersAsync(UserFilter filter)
@@ -158,7 +254,9 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
 
     public async Task<GetUserPublicModel> GetUserPublicDataAsync(int userId)
     {
-        var user = await dbContext.Users.FirstOrDefaultAsync(e => e.Id == userId)
+        var user = await dbContext.Users
+            .Include(u => u.Avatar)
+            .FirstOrDefaultAsync(e => e.Id == userId)
             ?? throw new NotFoundException("User does not exist.");
 
         var userModel = userMapper.ToGetUserPublicModel(user);
@@ -188,5 +286,4 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         user.DailyGoal = model.DailyGoal!.Value;
         await dbContext.SaveChangesAsync();
     }
-
 }

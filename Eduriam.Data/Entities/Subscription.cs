@@ -1,3 +1,4 @@
+using Eduriam.Data.Entities.Base;
 using Eduriam.Data.Enums;
 
 namespace Eduriam.Data.Entities;
