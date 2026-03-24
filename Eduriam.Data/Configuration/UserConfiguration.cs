@@ -1,4 +1,4 @@
-﻿using Eduriam.Data.Entities;
+using Eduriam.Data.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -31,5 +31,10 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             .WithOne(s => s.User)
             .HasForeignKey(s => s.UserId)
             .IsRequired();
+
+        builder.HasOne(x => x.Preferences)
+            .WithOne(p => p.User)
+            .HasForeignKey<Preferences>(p => p.UserId)
+            .IsRequired(false);
     }
 }

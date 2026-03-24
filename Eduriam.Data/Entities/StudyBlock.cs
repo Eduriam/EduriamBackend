@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Eduriam.Data.Entities.Base;
 using Eduriam.Data.Enums;
 
 namespace Eduriam.Data.Entities;

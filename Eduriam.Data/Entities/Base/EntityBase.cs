@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace Eduriam.Data.Entities;
+namespace Eduriam.Data.Entities.Base;
 
 public abstract class EntityBase
 {

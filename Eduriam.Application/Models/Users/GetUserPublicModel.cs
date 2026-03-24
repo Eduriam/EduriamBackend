@@ -12,4 +12,5 @@ public class GetUserPublicModel
     public int Followers { get; set; }
     public int Following {  get; set; }
     public List<LearningStatModel>? LearningStats { get; set; }
+    public AvatarModel? Avatar { get; set; }
 }

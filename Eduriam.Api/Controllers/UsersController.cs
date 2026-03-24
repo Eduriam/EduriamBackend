@@ -3,6 +3,7 @@ using Eduriam.Application.Models.Users;
 using Eduriam.Application.Services;
 using Eduriam.Data.Filters;
 using Eduriam.Data.Identity;
+using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Eduriam.Api.Controllers;
@@ -10,45 +11,7 @@ namespace Eduriam.Api.Controllers;
 public class UsersController(IUserService userService, IStudySessionService studySessionService,
     ICurrentUserContext currentUserContext) : BaseApiController
 {
-    // OLD ENDPOINTS - NEED TO BE REVIEWED
-    [HttpPut("me/following/{userId}")]
-    public async Task<IActionResult> FollowUser(int userId)
-    {
-        await userService.FollowUserAsync(userId);
-        return NoContent();
-    }
-
-    [HttpDelete("me/following/{userId}")]
-    public async Task<IActionResult> UnfollowUser(int userId)
-    {
-        await userService.UnfollowUserAsync(userId);
-        return NoContent();
-    }
-
-    [HttpGet("{userId}/following")]
-    public async Task<IActionResult> GetFollowing(int userId)
-    {
-        return Ok(await userService.GetFollowingAsync(userId));
-    }
-
-    [HttpGet("{userId}/followers")]
-    public async Task<IActionResult> GetFollowers(int userId)
-    {
-        return Ok(await userService.GetFollowersAsync(userId));
-    }
-
-    [HttpGet("me/settings")]
-    public IActionResult GetSettings()
-    {
-        return Ok(userService.GetSettings());
-    }
-
-    [HttpPatch("me/settings")]
-    public async Task<IActionResult> ChangeSettings(ChangeUserSettingsModel model)
-    {
-        return Ok(await userService.ChangeSettingsAsync(model));
-    }
-
+    [Obsolete("Not revised")]
     [HttpGet]
     public async Task<IActionResult> GetUsers([FromQuery] UserFilter filter)
     {
@@ -56,13 +19,25 @@ public class UsersController(IUserService userService, IStudySessionService stud
         return Collection(result);
     }
 
+    [Obsolete("Not revised")]
     [HttpGet("{userId}")]
     public async Task<IActionResult> GetUserPublic(int userId)
     {
         return Ok(await userService.GetUserPublicDataAsync(userId));
     }
 
-    // END: OLD ENDPOINTS - NEED TO BE REVIEWED
+    [HttpGet("me/settings")]
+    public async Task<IActionResult> GetSettings()
+    {
+        return Ok(await userService.GetSettingsAsync());
+    }
+
+    [HttpPatch("me/settings")]
+    public async Task<IActionResult> ChangeSettings([FromBody] JsonPatchDocument<ChangeUserSettingsModel> patchDoc)
+    {
+        return Ok(await userService.ChangeSettingsAsync(patchDoc));
+    }
+
     [HttpPost("me/study-session")]
     public async Task<IActionResult> CreateStudySession(StudySessionCreateModel model)
         => Ok(await studySessionService.CreateStudySessionAsync(model));
@@ -87,5 +62,43 @@ public class UsersController(IUserService userService, IStudySessionService stud
         var userId = currentUserContext.UserId;
         await userService.SetUpAccountAsync(userId, model);
         return Ok();
+    }
+
+    [HttpGet("{userId}/following")]
+    public async Task<IActionResult> GetFollowing(int userId)
+    {
+        return Ok(await userService.GetFollowingAsync(userId));
+    }
+
+    [HttpGet("me/following")]
+    public async Task<IActionResult> GetFollowing()
+    {
+        return Ok(await userService.GetFollowingAsync(currentUserContext.UserId));
+    }
+
+    [HttpGet("{userId}/followers")]
+    public async Task<IActionResult> GetFollowers(int userId)
+    {
+        return Ok(await userService.GetFollowersAsync(userId));
+    }
+
+    [HttpGet("me/followers")]
+    public async Task<IActionResult> GetFollowers()
+    {
+        return Ok(await userService.GetFollowersAsync(currentUserContext.UserId));
+    }
+
+    [HttpPut("me/following/{userId}")]
+    public async Task<IActionResult> FollowUser(int userId)
+    {
+        await userService.FollowUserAsync(userId);
+        return NoContent();
+    }
+
+    [HttpDelete("me/following/{userId}")]
+    public async Task<IActionResult> UnfollowUser(int userId)
+    {
+        await userService.UnfollowUserAsync(userId);
+        return NoContent();
     }
 }

@@ -1,4 +1,4 @@
-﻿using Eduriam.Data.Entities;
+using Eduriam.Data.Entities;
 using Eduriam.Data.Services;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -21,6 +21,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<Exercise> Exercises { get; set; }
     public DbSet<CmsClient> CmsClients { get; set; }
     public DbSet<UserToken> UserRefreshTokens { get; set; }
+    public DbSet<Avatar> Avatars { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

@@ -10,7 +10,8 @@ builder.AddServiceDefaults();
 builder.Services.AddControllers(options =>
 {
     options.Conventions.Add(new KebabCaseControllerModelConvention());
-});
+})
+.AddNewtonsoftJson();
 
 builder.Services.AddServices(builder.Configuration);
 
