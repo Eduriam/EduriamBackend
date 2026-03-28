@@ -4,10 +4,10 @@
     <File Path="Directory.Build.props" />
     <File Path="Directory.Packages.props" />
   </Folder>
-  <Project Path="Aspire.AppHost/Aspire.AppHost.csproj" Id="e482e478-201d-45d4-8ae6-cef6ab257953" />
-  <Project Path="Aspire.ServiceDefaults/Aspire.ServiceDefaults.csproj" />
-  <Project Path="Eduriam.Api/Eduriam.Api.csproj" />
-  <Project Path="Eduriam.Application/Eduriam.Application.csproj" />
-  <Project Path="Eduriam.Data/Eduriam.Data.csproj" />
-  <Project Path="Eduriam.Resources/Eduriam.Resources.csproj" />
+  <Project Path="src/Aspire.AppHost/Aspire.AppHost.csproj" Id="e482e478-201d-45d4-8ae6-cef6ab257953" />
+  <Project Path="src/Aspire.ServiceDefaults/Aspire.ServiceDefaults.csproj" />
+  <Project Path="src/Eduriam.Api/Eduriam.Api.csproj" />
+  <Project Path="src/Eduriam.Application/Eduriam.Application.csproj" />
+  <Project Path="src/Eduriam.Data/Eduriam.Data.csproj" />
+  <Project Path="src/Eduriam.Resources/Eduriam.Resources.csproj" />
 </Solution>
