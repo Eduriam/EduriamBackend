@@ -9,7 +9,7 @@ public class CoursePreferencesConfiguration : IEntityTypeConfiguration<CoursePre
 {
     public void Configure(EntityTypeBuilder<CoursePreferences> builder)
     {
-        builder.Property(x =>x.CodingExperience);
+        builder.Property(x => x.CodingExperience);
         builder.Property(x => x.AreaOfInterest);
         builder.Property(x => x.UserGoal);
 

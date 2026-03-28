@@ -1,3 +1,5 @@
+using Eduriam.Data.Enums;
+
 namespace Eduriam.Data.Entities;
 
 public class CoursePreferences
@@ -6,7 +8,7 @@ public class CoursePreferences
     public int PreferenceId { get; set; }
     public virtual Preferences Preferences { get; set; } = default!;
 
-    public string? CodingExperience { get; set; }
-    public string? AreaOfInterest { get; set; }
-    public string? UserGoal { get; set; }
+    public CourseCodingExperience? CodingExperience { get; set; }
+    public CourseAreaOfInterest? AreaOfInterest { get; set; }
+    public CourseUserGoal? UserGoal { get; set; }
 }

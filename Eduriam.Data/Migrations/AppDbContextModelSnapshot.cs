@@ -187,17 +187,17 @@ namespace Eduriam.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("AreaOfInterest")
-                        .HasColumnType("text");
+                    b.Property<int?>("AreaOfInterest")
+                        .HasColumnType("integer");
 
-                    b.Property<string>("CodingExperience")
-                        .HasColumnType("text");
+                    b.Property<int?>("CodingExperience")
+                        .HasColumnType("integer");
 
                     b.Property<int>("PreferenceId")
                         .HasColumnType("integer");
 
-                    b.Property<string>("UserGoal")
-                        .HasColumnType("text");
+                    b.Property<int?>("UserGoal")
+                        .HasColumnType("integer");
 
                     b.HasKey("Id");
 
