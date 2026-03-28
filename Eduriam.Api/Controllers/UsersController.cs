@@ -19,13 +19,6 @@ public class UsersController(IUserService userService, IStudySessionService stud
         return Collection(result);
     }
 
-    [Obsolete("Not revised")]
-    [HttpGet("{userId}")]
-    public async Task<IActionResult> GetUserPublic(int userId)
-    {
-        return Ok(await userService.GetUserPublicDataAsync(userId));
-    }
-
     [HttpGet("me/settings")]
     public async Task<IActionResult> GetSettings()
     {
@@ -86,6 +79,34 @@ public class UsersController(IUserService userService, IStudySessionService stud
     public async Task<IActionResult> GetFollowers()
     {
         return Ok(await userService.GetFollowersAsync(currentUserContext.UserId));
+    }
+
+    [HttpGet("me/courses")]
+    public async Task<IActionResult> GetUserCourses()
+    {
+        return Ok(await userService.GetUserCoursesAsync());
+    }
+
+    [HttpPut("me/courses/{courseId}")]
+    public async Task<IActionResult> EnrollInCourse(int courseId)
+    {
+        await userService.EnrollInCourseAsync(courseId);
+        return NoContent();
+    }
+
+    [HttpDelete("me/courses/{courseId}")]
+    public async Task<IActionResult> UnenrollFromCourse(int courseId)
+    {
+        await userService.UnenrollFromCourseAsync(courseId);
+        return NoContent();
+    }
+
+    [HttpPatch("me/courses/{courseId}")]
+    public async Task<IActionResult> ChangeUserCourse(int courseId,
+        [FromBody] JsonPatchDocument<ChangeUserCourseModel> patchDoc)
+    {
+        await userService.ChangeUserCourseAsync(courseId, patchDoc);
+        return NoContent();
     }
 
     [HttpPut("me/following/{userId}")]

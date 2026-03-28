@@ -16,7 +16,8 @@ using Microsoft.EntityFrameworkCore;
 namespace Eduriam.Application.Services.Implementations;
 
 public class UserService(AppDbContext dbContext, ICurrentUserContext userContext, UserManager<User> userManager,
-    UserMapper userMapper, IValidator<ChangeUserSettingsModel> validator) : IUserService
+    UserMapper userMapper, IValidator<ChangeUserSettingsModel> settingsValidator,
+    IValidator<ChangeUserCourseModel> changeUserCourseValidator) : IUserService
 {
     public async Task FollowUserAsync(int userId)
     {
@@ -37,6 +38,52 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
 
         userToFollow.Followers.Add(currentUser);
         await dbContext.SaveChangesAsync();
+    }
+
+    public async Task EnrollInCourseAsync(int courseId)
+    {
+        var userId = userContext.UserId;
+
+        if (!await dbContext.Courses.AnyAsync(c => c.Id == courseId))
+            throw new NotFoundException("Course does not exist.");
+
+        if (await dbContext.UserCourses.AnyAsync(uc => uc.UserId == userId && uc.CourseId == courseId))
+            return;
+
+        dbContext.UserCourses.Add(new UserCourse
+        {
+            UserId = userId,
+            CourseId = courseId,
+            StudyMode = CourseStudyMode.Learn
+        });
+        await dbContext.SaveChangesAsync();
+    }
+
+    public async Task UnenrollFromCourseAsync(int courseId)
+    {
+        var userId = userContext.UserId;
+
+        var userCourse = await dbContext.UserCourses
+            .FirstOrDefaultAsync(uc => uc.UserId == userId && uc.CourseId == courseId);
+
+        if (userCourse is null)
+            return;
+
+        dbContext.UserCourses.Remove(userCourse);
+        await dbContext.SaveChangesAsync();
+    }
+
+    public async Task<IReadOnlyList<GetUserCourseModel>> GetUserCoursesAsync()
+    {
+        var userId = userContext.UserId;
+
+        var rows = await dbContext.UserCourses
+            .AsNoTracking()
+            .Where(uc => uc.UserId == userId)
+            .Include(uc => uc.Course)
+            .ToListAsync();
+
+        return userMapper.ToGetUserCourseModels(rows).ToList();
     }
 
     public async Task UnfollowUserAsync(int userId)
@@ -168,7 +215,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
             throw new HandledException("Validation failed.");
         });
 
-        var validationResult = await validator.ValidateAsync(model);
+        var validationResult = await settingsValidator.ValidateAsync(model);
         if (!validationResult.IsValid)
         {
             var errors = string.Join("; ", validationResult.Errors.Select(e => e.ErrorMessage));
@@ -232,6 +279,28 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         }
     }
 
+    public async Task ChangeUserCourseAsync(int courseId, JsonPatchDocument<ChangeUserCourseModel> patchDoc)
+    {
+        var userId = userContext.UserId;
+
+        var userCourse = await dbContext.UserCourses
+            .FirstOrDefaultAsync(uc => uc.UserId == userId && uc.CourseId == courseId)
+                ?? throw new NotFoundException("You are not enrolled in this course.");
+
+        var model = userMapper.ToChangeUserCourseModel(userCourse);
+
+        patchDoc.ApplyTo(model, _ => throw new HandledException("Validation failed."));
+
+        var validationResult = await changeUserCourseValidator.ValidateAsync(model);
+        if (!validationResult.IsValid)
+        {
+            throw new HandledException("Validation failed.");
+        }
+
+        userCourse.StudyMode = model.StudyMode!.Value;
+        await dbContext.SaveChangesAsync();
+    }
+
     public async Task<PagedResult<GetUserBriefModel>> GetUsersAsync(UserFilter filter)
     {
         var query = dbContext.Users
@@ -241,36 +310,18 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
 
         var pagedUsers = await query.ToPagedResultAsync(filter);
 
-        var userModels = userMapper.ToGetUserBriefModels(pagedUsers.Items).ToList();
+        var userModels = userMapper.ToGetUserBriefModels(pagedUsers.Items)
+            .ToList();
+
         foreach (var user in userModels)
             if (await dbContext.Following.AnyAsync(f => f.FollowerId == userContext.UserId && f.FolloweeId == user.Id))
                 user.IsFollowed = true;
+
         return new PagedResult<GetUserBriefModel>(
             userModels,
             pagedUsers.TotalItems,
             pagedUsers.Page,
             pagedUsers.PageSize);
-    }
-
-    public async Task<GetUserPublicModel> GetUserPublicDataAsync(int userId)
-    {
-        var user = await dbContext.Users
-            .Include(u => u.Avatar)
-            .FirstOrDefaultAsync(e => e.Id == userId)
-            ?? throw new NotFoundException("User does not exist.");
-
-        var userModel = userMapper.ToGetUserPublicModel(user);
-        if (await dbContext.Following.AnyAsync(f => f.FollowerId == userContext.UserId && f.FolloweeId == user.Id))
-            userModel.IsFollowed = true;
-
-        var userWithFollowers = await dbContext.Users
-            .Include(u => u.Followers)
-            .Include(u => u.Following)
-            .FirstOrDefaultAsync(e => e.Id == userId);
-
-        userModel.Followers = userWithFollowers?.Followers.Count ?? 0;
-        userModel.Following = userWithFollowers?.Following.Count ?? 0;
-        return userModel;
     }
 
     public async Task SetUpAccountAsync(int userId, AccountSetupModel model)

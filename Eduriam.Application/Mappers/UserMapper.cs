@@ -1,5 +1,6 @@
 using Eduriam.Application.Models.Users;
 using Eduriam.Data.Entities;
+using Eduriam.Data.Enums;
 using Riok.Mapperly.Abstractions;
 
 namespace Eduriam.Application.Mappers;
@@ -45,5 +46,12 @@ public partial class UserMapper
     public partial GetUserPublicModel ToGetUserPublicModel(User user);
 
     public partial AvatarModel ToAvatarModel(Avatar avatar);
+
+    public partial ChangeUserCourseModel ToChangeUserCourseModel(UserCourse userCourse);
+
+    [MapProperty(nameof(UserCourse.Course) + "." + nameof(Course.Id), nameof(GetUserCourseModel.Id))]
+    [MapProperty(nameof(UserCourse.Course) + "." + nameof(Course.Name), nameof(GetUserCourseModel.Name))]
+    public partial GetUserCourseModel ToGetUserCourseModel(UserCourse userCourse);
+    public partial IEnumerable<GetUserCourseModel> ToGetUserCourseModels(IEnumerable<UserCourse> userCourses);
 }
 
