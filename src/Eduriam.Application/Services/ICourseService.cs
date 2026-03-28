@@ -9,6 +9,7 @@ public interface ICourseService
 {
     Task<int> CreateCourseAsync(CourseCreateModel model);
     Task<PagedResult<GetCourseModel>> GetCoursesAsync(PaginationFilter filter);
+    Task<PagedResult<GetCourseModel>> GetRecommendedCoursesAsync(PaginationFilter filter);
     Task<Course?> GetCourseByIdAsync(int courseId);
     Task UpdateCourseAsync(int courseId, CourseUpdateModel model);
     Task DeleteCourseAsync(int courseId);

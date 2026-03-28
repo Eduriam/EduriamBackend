@@ -1,4 +1,4 @@
-﻿using Eduriam.Data.Entities.Base;
+using Eduriam.Data.Entities.Base;
 
 namespace Eduriam.Data.Entities;
 
@@ -12,4 +12,5 @@ public class Course : EntityBase
     public string? ThumbnailUrl { get; set; }
     public virtual ICollection<Chapter> Chapters { get; set; } = [];
     public virtual ICollection<UserCourse> UserCourses { get; set; } = [];
+    public virtual ICollection<CourseTag> CourseTags { get; set; } = [];
 }

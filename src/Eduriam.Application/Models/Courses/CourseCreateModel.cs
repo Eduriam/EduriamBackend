@@ -15,4 +15,6 @@ public class CourseCreateModel
 
     [Url]
     public string? ThumbnailUrl { get; set; }
+
+    public List<CourseTagInputModel>? Tags { get; set; }
 }

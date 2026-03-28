@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using Eduriam.Api.Filters;
 using Eduriam.Api.Identity;
 using Eduriam.Api.Middlewares;
 using Eduriam.Application.Extensions;
@@ -10,6 +11,7 @@ using Eduriam.Data.Entities;
 using Eduriam.Data.Identity;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -38,7 +40,16 @@ public static class ServiceCollectionExtensions
             .AddCurrentUserContext()
             .AddCustomCors(configuration)
             .AddExternalServices()
-            .AddExceptionHandlers();
+            .AddExceptionHandlers()
+            .AddFluentValidationMvc();
+
+    private static IServiceCollection AddFluentValidationMvc(this IServiceCollection serviceCollection)
+    {
+        serviceCollection.AddScoped<FluentValidationActionFilter>();
+        serviceCollection.Configure<MvcOptions>(options =>
+            options.Filters.AddService<FluentValidationActionFilter>());
+        return serviceCollection;
+    }
 
     private static IServiceCollection AddDatabase(this IServiceCollection serviceCollection, IConfiguration configuration)
         => serviceCollection.AddDbContext<AppDbContext>(o => o.UseNpgsql(configuration.GetConnectionString("eduriamdb")));
