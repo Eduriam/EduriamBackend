@@ -14,7 +14,10 @@ public interface IUserService
     Task<IEnumerable<GetFollowerModel>> GetFollowersAsync(int userId);
     Task<GetUserSettingsModel> GetSettingsAsync();
     Task<GetUserSettingsModel> ChangeSettingsAsync(JsonPatchDocument<ChangeUserSettingsModel> patchDoc);
+    Task ChangeUserCourseAsync(int courseId, JsonPatchDocument<ChangeUserCourseModel> patchDoc);
     Task<PagedResult<GetUserBriefModel>> GetUsersAsync(UserFilter filter);
-    Task<GetUserPublicModel> GetUserPublicDataAsync(int userId);
     Task SetUpAccountAsync(int userId, AccountSetupModel model);
+    Task EnrollInCourseAsync(int courseId);
+    Task UnenrollFromCourseAsync(int courseId);
+    Task<IReadOnlyList<GetUserCourseModel>> GetUserCoursesAsync();
 }
