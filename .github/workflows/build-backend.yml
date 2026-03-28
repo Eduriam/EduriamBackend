@@ -10,7 +10,7 @@ permissions:
   id-token: write
 
 env:
-  DOCKERFILE_PATH: Eduriam.Api/Dockerfile
+  DOCKERFILE_PATH: src/Eduriam.Api/Dockerfile
 
 jobs:
   build:

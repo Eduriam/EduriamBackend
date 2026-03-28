@@ -6,16 +6,16 @@ description: Eduriam backend coding conventions and project structure reference
 
 ## Project Structure
 ```
-Eduriam.Data        — Entities, EF configs, DbContext, exceptions, constants
-Eduriam.Application — Service interfaces + implementations, models/DTOs, mappers
-Eduriam.Api         — Controllers, CMS area, middleware, DI registration
+src/Eduriam.Data        — Entities, EF configs, DbContext, exceptions, constants
+src/Eduriam.Application — Service interfaces + implementations, models/DTOs, mappers
+src/Eduriam.Api         — Controllers, CMS area, middleware, DI registration
 ```
 
 ## Solution & Build
 - Solution file: `Eduriam.slnx`
 // turbo
 - Build: `dotnet build Eduriam.slnx`
-- Migrations: `dotnet ef migrations add <Name> --project Eduriam.Data --startup-project Eduriam.Api`
+- Migrations: `dotnet ef migrations add <Name> --project src/Eduriam.Data --startup-project src/Eduriam.Api`
 
 ## Data Model Hierarchy
 Course → Chapter (1:N) → Section (1:N) → Lesson (1:N) → Atom (M:N via LessonAtom)
@@ -27,21 +27,21 @@ Course → Chapter (1:N) → Section (1:N) → Lesson (1:N) → Atom (M:N via Le
 - Navigation properties use `ICollection<T>`
 
 ## EF Core Configurations
-- One `IEntityTypeConfiguration<T>` per entity in `Eduriam.Data/Configuration/`
+- One `IEntityTypeConfiguration<T>` per entity in `src/Eduriam.Data/Configuration/`
 - Use Fluent API referencing entity constants: `.HasMaxLength(Course.NameMaxLength)`
 - Relationships: `.HasOne().WithMany().HasForeignKey().OnDelete(DeleteBehavior.Restrict)`
 - All configurations applied via `modelBuilder.ApplyConfigurationsFromAssembly()` in `AppDbContext`
 
 ## DbContext
-- File: `Eduriam.Data/Data/AppDbContenxt.cs` (note: typo in filename is intentional/existing)
+- File: `src/Eduriam.Data/Data/AppDbContenxt.cs` (note: typo in filename is intentional/existing)
 - Add `DbSet<T>` for every new entity
 
 ## Service Layer
-- Interface in `Eduriam.Application/Services/I{Name}Service.cs`
-- Implementation in `Eduriam.Application/Services/Implementations/{Name}Service.cs`
+- Interface in `src/Eduriam.Application/Services/I{Name}Service.cs`
+- Implementation in `src/Eduriam.Application/Services/Implementations/{Name}Service.cs`
 - Services use `AppDbContext` directly (no repository pattern)
 - `ICurrentUserContext` for accessing current user ID
-- Register in `Eduriam.Application/Extensions/ServiceCollectionExtensions.cs` → `AddApplicationServices()`
+- Register in `src/Eduriam.Application/Extensions/ServiceCollectionExtensions.cs` → `AddApplicationServices()`
 - Create methods return `Task<int>` (created entity ID)
 
 ## CMS API Architecture (`cms-api/`)
@@ -76,7 +76,7 @@ PUT    cms-api/atoms/{atomId}/lessons/{lessonId}  ← links atom to lesson
 | **Delete (DELETE)** | `204 No Content` |
 
 ### CMS DTOs
-- Located in `Eduriam.Api/Areas/Cms/Models/`
+- Located in `src/Eduriam.Api/Areas/Cms/Models/`
 - Separate `Create{Name}Model` and `Update{Name}Model`
 - Use data annotations referencing entity constants: `[MaxLength(Chapter.NameMaxLength)]`
 - **Value types** (`int`, `bool`) must be **nullable** (`int?`) with `[Required]` to prevent JSON default bypass
