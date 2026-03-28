@@ -207,6 +207,31 @@ namespace Eduriam.Data.Migrations
                     b.ToTable("CoursePreferences");
                 });
 
+            modelBuilder.Entity("Eduriam.Data.Entities.CourseTag", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Dimension")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Value")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseId", "Dimension", "Value")
+                        .IsUnique();
+
+                    b.ToTable("CourseTags");
+                });
+
             modelBuilder.Entity("Eduriam.Data.Entities.Exercise", b =>
                 {
                     b.Property<int>("Id")
@@ -891,6 +916,17 @@ namespace Eduriam.Data.Migrations
                     b.Navigation("Preferences");
                 });
 
+            modelBuilder.Entity("Eduriam.Data.Entities.CourseTag", b =>
+                {
+                    b.HasOne("Eduriam.Data.Entities.Course", "Course")
+                        .WithMany("CourseTags")
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Course");
+                });
+
             modelBuilder.Entity("Eduriam.Data.Entities.Exercise", b =>
                 {
                     b.HasOne("Eduriam.Data.Entities.Atom", "Atom")
@@ -1149,6 +1185,8 @@ namespace Eduriam.Data.Migrations
             modelBuilder.Entity("Eduriam.Data.Entities.Course", b =>
                 {
                     b.Navigation("Chapters");
+
+                    b.Navigation("CourseTags");
 
                     b.Navigation("UserCourses");
                 });

@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Eduriam.Api.Controllers;
 
 public class UsersController(IUserService userService, IStudySessionService studySessionService,
-    ICurrentUserContext currentUserContext) : BaseApiController
+    ICourseService courseService, ICurrentUserContext currentUserContext) : BaseApiController
 {
     [Obsolete("Not revised")]
     [HttpGet]
@@ -85,6 +85,13 @@ public class UsersController(IUserService userService, IStudySessionService stud
     public async Task<IActionResult> GetUserCourses()
     {
         return Ok(await userService.GetUserCoursesAsync());
+    }
+
+    [HttpGet("me/courses/recommended")]
+    public async Task<IActionResult> GetRecommendedCourses([FromQuery] PaginationFilter filter)
+    {
+        var result = await courseService.GetRecommendedCoursesAsync(filter);
+        return Collection(result);
     }
 
     [HttpPut("me/courses/{courseId}")]
