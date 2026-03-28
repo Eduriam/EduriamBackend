@@ -10,63 +10,69 @@ namespace Eduriam.Data.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AlterColumn<int>(
+            migrationBuilder.DropColumn(
+                name: "UserGoal",
+                table: "CoursePreferences");
+
+            migrationBuilder.DropColumn(
+                name: "CodingExperience",
+                table: "CoursePreferences");
+
+            migrationBuilder.DropColumn(
+                name: "AreaOfInterest",
+                table: "CoursePreferences");
+
+            migrationBuilder.AddColumn<int>(
                 name: "UserGoal",
                 table: "CoursePreferences",
                 type: "integer",
-                nullable: true,
-                oldClrType: typeof(string),
-                oldType: "text",
-                oldNullable: true);
+                nullable: true);
 
-            migrationBuilder.AlterColumn<int>(
+            migrationBuilder.AddColumn<int>(
                 name: "CodingExperience",
                 table: "CoursePreferences",
                 type: "integer",
-                nullable: true,
-                oldClrType: typeof(string),
-                oldType: "text",
-                oldNullable: true);
+                nullable: true);
 
-            migrationBuilder.AlterColumn<int>(
+            migrationBuilder.AddColumn<int>(
                 name: "AreaOfInterest",
                 table: "CoursePreferences",
                 type: "integer",
-                nullable: true,
-                oldClrType: typeof(string),
-                oldType: "text",
-                oldNullable: true);
+                nullable: true);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AlterColumn<string>(
+            migrationBuilder.DropColumn(
+                name: "UserGoal",
+                table: "CoursePreferences");
+
+            migrationBuilder.DropColumn(
+                name: "CodingExperience",
+                table: "CoursePreferences");
+
+            migrationBuilder.DropColumn(
+                name: "AreaOfInterest",
+                table: "CoursePreferences");
+
+            migrationBuilder.AddColumn<string>(
                 name: "UserGoal",
                 table: "CoursePreferences",
                 type: "text",
-                nullable: true,
-                oldClrType: typeof(int),
-                oldType: "integer",
-                oldNullable: true);
+                nullable: true);
 
-            migrationBuilder.AlterColumn<string>(
+            migrationBuilder.AddColumn<string>(
                 name: "CodingExperience",
                 table: "CoursePreferences",
                 type: "text",
-                nullable: true,
-                oldClrType: typeof(int),
-                oldType: "integer",
-                oldNullable: true);
+                nullable: true);
 
-            migrationBuilder.AlterColumn<string>(
+            migrationBuilder.AddColumn<string>(
                 name: "AreaOfInterest",
                 table: "CoursePreferences",
                 type: "text",
-                nullable: true,
-                oldClrType: typeof(int),
-                oldType: "integer",
-                oldNullable: true);
+                nullable: true);
         }
     }
 }
