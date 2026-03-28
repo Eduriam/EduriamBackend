@@ -7,11 +7,9 @@ using Eduriam.Data.Enums;
 using Eduriam.Data.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Distributed;
-
-namespace Eduriam.Application.Services.Implementations;
-
 using Eduriam.Application.Mappers;
 
+namespace Eduriam.Application.Services.Implementations;
 public class StudySessionService(
     AppDbContext dbContext,
     ICurrentUserContext userContext,
@@ -34,22 +32,23 @@ public class StudySessionService(
         };
 
         var sessionId = Guid.NewGuid();
-        var atomIds = blocks.Select(b => b.AtomId).Distinct().ToHashSet();
+        var atomIds = blocks.Select(b => b.AtomId)
+            .Distinct()
+            .ToHashSet();
 
         var cachedSession = new CachedStudySession(userContext.UserId, atomIds);
-        var cacheOptions = new DistributedCacheEntryOptions
-        {
-            AbsoluteExpirationRelativeToNow = SessionExpiration
-        };
-        await cache.SetStringAsync(
-            SessionCachePrefix + sessionId,
-            JsonSerializer.Serialize(cachedSession),
-            cacheOptions);
+
+        await cache.SetStringAsync(SessionCachePrefix + sessionId, JsonSerializer.Serialize(cachedSession),
+            new DistributedCacheEntryOptions
+            {
+                AbsoluteExpirationRelativeToNow = SessionExpiration
+            });
 
         return new StudySessionModel
         {
             Id = sessionId,
-            StudyBlocks = studyMapper.ToStudySessionBlockModels(blocks).ToList()
+            StudyBlocks = studyMapper.ToStudySessionBlockModels(blocks)
+            .ToList()
         };
     }
 
