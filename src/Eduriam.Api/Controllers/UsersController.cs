@@ -31,7 +31,7 @@ public class UsersController(IUserService userService, IStudySessionService stud
         return Ok(await userService.ChangeSettingsAsync(patchDoc));
     }
 
-    [HttpPost("me/study-session")]
+    [HttpPost("me/study-sessions")]
     public async Task<IActionResult> CreateStudySession(StudySessionCreateModel model)
         => Ok(await studySessionService.CreateStudySessionAsync(model));
 
