@@ -11,7 +11,6 @@ namespace Eduriam.Api.Controllers;
 public class UsersController(IUserService userService, IStudySessionService studySessionService,
     ICourseService courseService, ICurrentUserContext currentUserContext) : BaseApiController
 {
-    [Obsolete("Not revised")]
     [HttpGet]
     public async Task<IActionResult> GetUsers([FromQuery] UserFilter filter)
     {
@@ -56,6 +55,10 @@ public class UsersController(IUserService userService, IStudySessionService stud
         await userService.SetUpAccountAsync(userId, model);
         return Ok();
     }
+
+    [HttpGet("{userId:int}")]
+    public async Task<IActionResult> GetUserPublicProfile(int userId)
+        => Ok(await userService.GetUserPublicProfileAsync(userId));
 
     [HttpGet("{userId}/following")]
     public async Task<IActionResult> GetFollowing(int userId)
