@@ -33,17 +33,19 @@ public partial class UserMapper
     [MapProperty(nameof(User.UserName), nameof(ChangeUserSettingsModel.Username))]
     public partial ChangeUserSettingsModel ToChangeUserSettingsModel(User user);
 
-    [MapProperty(nameof(User.UserName), nameof(GetUserBriefModel.Username))]
-    [MapperIgnoreTarget(nameof(GetUserBriefModel.IsFollowed))]
-    public partial GetUserBriefModel ToGetUserBriefModel(User user);
-    public partial IEnumerable<GetUserBriefModel> ToGetUserBriefModels(IEnumerable<User> users);
+    [MapProperty(nameof(User.Avatar), nameof(GetUserSimpleModel.AvatarDefinition))]
+    [MapProperty(nameof(User.UserName), nameof(GetUserSimpleModel.Username))]
+    [MapperIgnoreTarget(nameof(GetUserSimpleModel.IsFollowed))]
+    public partial GetUserSimpleModel ToGetUserSimpleModel(User user);
+    public partial IEnumerable<GetUserSimpleModel> ToGetUserSimpleModels(IEnumerable<User> users);
 
-    [MapProperty(nameof(User.Followers) + "." + nameof(ICollection<User>.Count), nameof(GetUserPublicModel.Followers))]
-    [MapProperty(nameof(User.Following) + "." + nameof(ICollection<User>.Count), nameof(GetUserPublicModel.Following))]
-    [MapperIgnoreTarget(nameof(GetUserPublicModel.Username))]
-    [MapperIgnoreTarget(nameof(GetUserPublicModel.IsFollowed))]
-    [MapperIgnoreTarget(nameof(GetUserPublicModel.Level))]
-    public partial GetUserPublicModel ToGetUserPublicModel(User user);
+    [MapProperty(nameof(User.Avatar), nameof(GetUserPublicProfileModel.AvatarDefinition))]
+    [MapProperty(nameof(User.UserName), nameof(GetUserPublicProfileModel.Username))]
+    [MapperIgnoreTarget(nameof(GetUserPublicProfileModel.Followers))]
+    [MapperIgnoreTarget(nameof(GetUserPublicProfileModel.Following))]
+    [MapperIgnoreTarget(nameof(GetUserPublicProfileModel.IsFollowed))]
+    [MapperIgnoreTarget(nameof(GetUserPublicProfileModel.Courses))]
+    public partial GetUserPublicProfileModel ToGetUserPublicProfileModel(User user);
 
     public partial AvatarModel ToAvatarModel(Avatar avatar);
 
@@ -51,7 +53,11 @@ public partial class UserMapper
 
     [MapProperty(nameof(UserCourse.Course) + "." + nameof(Course.Id), nameof(GetUserCourseModel.Id))]
     [MapProperty(nameof(UserCourse.Course) + "." + nameof(Course.Name), nameof(GetUserCourseModel.Name))]
+    [MapProperty(nameof(UserCourse.Course) + "." + nameof(Course.ThumbnailUrl), nameof(GetUserCourseModel.ThumbnailUrl), Use = nameof(NormalizeCourseThumbnailUrl))]
+    [MapperIgnoreTarget(nameof(GetUserCourseModel.UserProgress))]
     public partial GetUserCourseModel ToGetUserCourseModel(UserCourse userCourse);
     public partial IEnumerable<GetUserCourseModel> ToGetUserCourseModels(IEnumerable<UserCourse> userCourses);
+
+    private static string NormalizeCourseThumbnailUrl(string? url) => url ?? string.Empty;
 }
 

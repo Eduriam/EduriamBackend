@@ -83,7 +83,9 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
             .Include(uc => uc.Course)
             .ToListAsync();
 
-        return userMapper.ToGetUserCourseModels(rows).ToList();
+        var models = userMapper.ToGetUserCourseModels(rows).ToList();
+        await PopulateUserCourseModelsAsync(userId, rows, models);
+        return models;
     }
 
     public async Task UnfollowUserAsync(int userId)
@@ -135,6 +137,33 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         return userModel;
     }
 
+    public async Task<GetUserPublicProfileModel> GetUserPublicProfileAsync(int userId)
+    {
+        var user = await dbContext.Users
+            .AsNoTracking()
+            .Include(u => u.Avatar)
+            .Include(u => u.UserCourses)
+            .ThenInclude(uc => uc.Course)
+            .FirstOrDefaultAsync(u => u.Id == userId)
+            ?? throw new NotFoundException("User does not exist.");
+
+        var followersCount = await dbContext.Following.CountAsync(f => f.FolloweeId == userId);
+        var followingCount = await dbContext.Following.CountAsync(f => f.FollowerId == userId);
+
+        var model = userMapper.ToGetUserPublicProfileModel(user);
+        model.Followers = followersCount;
+        model.Following = followingCount;
+        model.IsFollowed = await dbContext.Following.AnyAsync(f =>
+            f.FollowerId == userContext.UserId && f.FolloweeId == userId);
+
+        var enrollments = user.UserCourses.OrderBy(uc => uc.CourseId).ToList();
+        var courseModels = userMapper.ToGetUserCourseModels(enrollments).ToList();
+        await PopulateUserCourseModelsAsync(userId, enrollments, courseModels);
+        model.Courses = courseModels;
+
+        return model;
+    }
+
     public async Task<IEnumerable<GetFollowerModel>> GetFollowingAsync(int userId)
     {
         var user = await dbContext.Users
@@ -176,6 +205,61 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         }
 
         return userModels;
+    }
+
+    private async Task PopulateUserCourseModelsAsync(
+        int userId,
+        IReadOnlyList<UserCourse> enrollments,
+        List<GetUserCourseModel> models)
+    {
+        if (models.Count != enrollments.Count)
+            throw new ArgumentException("Models and enrollments must align.", nameof(models));
+
+        var courseIds = enrollments.Select(e => e.CourseId).Distinct().ToList();
+        var lessonTotals = await GetLessonCountsByCourseAsync(courseIds);
+        var completedByCourse = await GetCompletedLessonCountsByUserAndCoursesAsync(userId, courseIds);
+
+        for (var i = 0; i < models.Count; i++)
+        {
+            var uc = enrollments[i];
+            var total = lessonTotals.GetValueOrDefault(uc.CourseId);
+            var done = completedByCourse.GetValueOrDefault(uc.CourseId);
+            models[i].UserProgress = total == 0
+                ? 0
+                : (int)Math.Clamp(Math.Round(100.0 * done / total), 0, 100);
+        }
+    }
+
+    private async Task<Dictionary<int, int>> GetLessonCountsByCourseAsync(List<int> courseIds)
+    {
+        if (courseIds.Count == 0)
+            return new Dictionary<int, int>();
+
+        var rows = await dbContext.Lessons
+            .AsNoTracking()
+            .Where(l => courseIds.Contains(l.Section.Chapter.CourseId))
+            .GroupBy(l => l.Section.Chapter.CourseId)
+            .Select(g => new { CourseId = g.Key, Count = g.Count() })
+            .ToListAsync();
+
+        return rows.ToDictionary(e => e.CourseId, e => e.Count);
+    }
+
+    private async Task<Dictionary<int, int>> GetCompletedLessonCountsByUserAndCoursesAsync(
+        int userId,
+        List<int> courseIds)
+    {
+        if (courseIds.Count == 0)
+            return new Dictionary<int, int>();
+
+        var rows = await dbContext.UserLessons
+            .AsNoTracking()
+            .Where(ul => ul.UserId == userId && ul.IsCompleted && courseIds.Contains(ul.Lesson.Section.Chapter.CourseId))
+            .GroupBy(ul => ul.Lesson.Section.Chapter.CourseId)
+            .Select(g => new { CourseId = g.Key, Count = g.Count() })
+            .ToListAsync();
+
+        return rows.ToDictionary(e => e.CourseId, e => e.Count);
     }
 
     private async Task ResetStreakAsync(User user)
@@ -301,23 +385,37 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         await dbContext.SaveChangesAsync();
     }
 
-    public async Task<PagedResult<GetUserBriefModel>> GetUsersAsync(UserFilter filter)
+    public async Task<PagedResult<GetUserSimpleModel>> GetUsersAsync(UserFilter filter)
     {
-        var query = dbContext.Users
-            .Where(u => filter.SearchName == null
-                || (u.Name != null && u.Name.Contains(filter.SearchName))
-                || (u.UserName != null && u.UserName.StartsWith(filter.SearchName)));
+        IQueryable<User> query = dbContext.Users
+            .AsNoTracking()
+            .Include(u => u.Avatar);
+
+        if (!string.IsNullOrWhiteSpace(filter.SearchName))
+        {
+            var term = filter.SearchName;
+            query = query.Where(u =>
+                (u.Name != null && u.Name.Contains(term))
+                || (u.UserName != null && u.UserName.Contains(term)));
+        }
 
         var pagedUsers = await query.ToPagedResultAsync(filter);
 
-        var userModels = userMapper.ToGetUserBriefModels(pagedUsers.Items)
-            .ToList();
+        var userModels = userMapper.ToGetUserSimpleModels(pagedUsers.Items).ToList();
 
-        foreach (var user in userModels)
-            if (await dbContext.Following.AnyAsync(f => f.FollowerId == userContext.UserId && f.FolloweeId == user.Id))
-                user.IsFollowed = true;
+        if (userModels.Count > 0)
+        {
+            var pageIds = pagedUsers.Items.Select(u => u.Id).ToList();
+            var followedIds = await dbContext.Following
+                .Where(f => f.FollowerId == userContext.UserId && pageIds.Contains(f.FolloweeId))
+                .Select(f => f.FolloweeId)
+                .ToHashSetAsync();
 
-        return new PagedResult<GetUserBriefModel>(
+            foreach (var u in userModels.Where(u => followedIds.Contains(u.Id)))
+                u.IsFollowed = true;
+        }
+
+        return new PagedResult<GetUserSimpleModel>(
             userModels,
             pagedUsers.TotalItems,
             pagedUsers.Page,
