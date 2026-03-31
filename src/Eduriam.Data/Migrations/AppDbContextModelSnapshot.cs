@@ -415,6 +415,65 @@ namespace Eduriam.Data.Migrations
                     b.ToTable("Preferences");
                 });
 
+            modelBuilder.Entity("Eduriam.Data.Entities.Report", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("ContextId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("ProblemTypeId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Reports");
+                });
+
+            modelBuilder.Entity("Eduriam.Data.Entities.ReportContext", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Answer")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<int>("ReportId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("StudyBlockId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReportId")
+                        .IsUnique();
+
+                    b.HasIndex("StudyBlockId");
+
+                    b.ToTable("ReportContexts");
+                });
+
             modelBuilder.Entity("Eduriam.Data.Entities.Role", b =>
                 {
                     b.Property<int>("Id")
@@ -1048,6 +1107,35 @@ namespace Eduriam.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Eduriam.Data.Entities.Report", b =>
+                {
+                    b.HasOne("Eduriam.Data.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Eduriam.Data.Entities.ReportContext", b =>
+                {
+                    b.HasOne("Eduriam.Data.Entities.Report", "Report")
+                        .WithOne("Context")
+                        .HasForeignKey("Eduriam.Data.Entities.ReportContext", "ReportId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Eduriam.Data.Entities.StudyBlock", "StudyBlock")
+                        .WithMany()
+                        .HasForeignKey("StudyBlockId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Report");
+
+                    b.Navigation("StudyBlock");
+                });
+
             modelBuilder.Entity("Eduriam.Data.Entities.Section", b =>
                 {
                     b.HasOne("Eduriam.Data.Entities.Chapter", "Chapter")
@@ -1252,6 +1340,11 @@ namespace Eduriam.Data.Migrations
                     b.Navigation("Courses");
 
                     b.Navigation("Notifications");
+                });
+
+            modelBuilder.Entity("Eduriam.Data.Entities.Report", b =>
+                {
+                    b.Navigation("Context");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.Section", b =>

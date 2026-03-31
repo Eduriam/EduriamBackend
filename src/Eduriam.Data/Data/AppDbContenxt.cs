@@ -24,6 +24,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<CmsClient> CmsClients { get; set; }
     public DbSet<UserToken> UserRefreshTokens { get; set; }
     public DbSet<Avatar> Avatars { get; set; }
+    public DbSet<Report> Reports { get; set; }
+    public DbSet<ReportContext> ReportContexts { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
