@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Eduriam.Api.Controllers;
 
 public class UsersController(IUserService userService, IStudySessionService studySessionService,
-    ICourseService courseService, ICurrentUserContext currentUserContext) : BaseApiController
+    ICourseService courseService, IUserChestService userChestService, ICurrentUserContext currentUserContext) : BaseApiController
 {
     [HttpGet]
     public async Task<IActionResult> GetUsers([FromQuery] UserFilter filter)
@@ -129,6 +129,20 @@ public class UsersController(IUserService userService, IStudySessionService stud
     public async Task<IActionResult> UnfollowUser(int userId)
     {
         await userService.UnfollowUserAsync(userId);
+        return NoContent();
+    }
+
+    [HttpPost("me/user-chests/{userChestId}/open")]
+    public async Task<IActionResult> OpenUserChest(int userChestId)
+    {
+        await userChestService.OpenAsync(userChestId);
+        return NoContent();
+    }
+
+    [HttpPut("me/user-chests/{userChestId}/double")]
+    public async Task<IActionResult> DoubleUserChest(int userChestId)
+    {
+        await userChestService.DoubleAsync(userChestId);
         return NoContent();
     }
 }

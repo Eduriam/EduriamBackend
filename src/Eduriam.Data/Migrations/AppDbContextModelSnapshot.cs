@@ -152,6 +152,39 @@ namespace Eduriam.Data.Migrations
                     b.ToTable("Chapters");
                 });
 
+            modelBuilder.Entity("Eduriam.Data.Entities.Chest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("MaxValue")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("MinValue")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Chests");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            MaxValue = 25,
+                            MinValue = 10,
+                            Name = "Basic chest"
+                        });
+                });
+
             modelBuilder.Entity("Eduriam.Data.Entities.CmsClient", b =>
                 {
                     b.Property<int>("Id")
@@ -455,8 +488,8 @@ namespace Eduriam.Data.Migrations
 
                     b.Property<string>("Answer")
                         .IsRequired()
-                        .HasMaxLength(4000)
-                        .HasColumnType("character varying(4000)");
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
 
                     b.Property<int>("ReportId")
                         .HasColumnType("integer");
@@ -755,6 +788,47 @@ namespace Eduriam.Data.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("UserAtomProgress");
+                });
+
+            modelBuilder.Entity("Eduriam.Data.Entities.UserChest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("AwardedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("ChestId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("DoubledAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("LessonId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("OpenedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Value")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChestId");
+
+                    b.HasIndex("LessonId");
+
+                    b.HasIndex("UserId", "LessonId")
+                        .IsUnique();
+
+                    b.ToTable("UserChests");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.UserCourse", b =>
@@ -1188,6 +1262,33 @@ namespace Eduriam.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Eduriam.Data.Entities.UserChest", b =>
+                {
+                    b.HasOne("Eduriam.Data.Entities.Chest", "Chest")
+                        .WithMany("UserChests")
+                        .HasForeignKey("ChestId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Eduriam.Data.Entities.Lesson", "Lesson")
+                        .WithMany()
+                        .HasForeignKey("LessonId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Eduriam.Data.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Chest");
+
+                    b.Navigation("Lesson");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Eduriam.Data.Entities.UserCourse", b =>
                 {
                     b.HasOne("Eduriam.Data.Entities.Course", "Course")
@@ -1317,6 +1418,11 @@ namespace Eduriam.Data.Migrations
             modelBuilder.Entity("Eduriam.Data.Entities.Chapter", b =>
                 {
                     b.Navigation("Sections");
+                });
+
+            modelBuilder.Entity("Eduriam.Data.Entities.Chest", b =>
+                {
+                    b.Navigation("UserChests");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.Course", b =>
