@@ -56,7 +56,7 @@ public class UsersController(IUserService userService, IStudySessionService stud
         return Ok();
     }
 
-    [HttpGet("{userId:int}")]
+    [HttpGet("{userId}")]
     public async Task<IActionResult> GetUserPublicProfile(int userId)
         => Ok(await userService.GetUserPublicProfileAsync(userId));
 
@@ -112,8 +112,7 @@ public class UsersController(IUserService userService, IStudySessionService stud
     }
 
     [HttpPatch("me/courses/{courseId}")]
-    public async Task<IActionResult> ChangeUserCourse(int courseId,
-        [FromBody] JsonPatchDocument<ChangeUserCourseModel> patchDoc)
+    public async Task<IActionResult> ChangeUserCourse(int courseId, [FromBody] JsonPatchDocument<ChangeUserCourseModel> patchDoc)
     {
         await userService.ChangeUserCourseAsync(courseId, patchDoc);
         return NoContent();
