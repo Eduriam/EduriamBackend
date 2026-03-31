@@ -1,4 +1,4 @@
-﻿using Eduriam.Application.Options;
+using Eduriam.Application.Options;
 using Microsoft.Extensions.Options;
 
 namespace Eduriam.Api.Middlewares;

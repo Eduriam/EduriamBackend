@@ -1,4 +1,5 @@
 using Eduriam.Application.Exceptions;
+using Eduriam.Application.Errors;
 using Eduriam.Application.Mappers;
 using Eduriam.Application.Models.Courses;
 using Eduriam.Data.Data;
@@ -94,7 +95,7 @@ public class CourseService(
         var course = await dbContext.Courses
             .Include(c => c.CourseTags)
             .FirstOrDefaultAsync(c => c.Id == courseId)
-            ?? throw new NotFoundException("Course does not exist.");
+            ?? throw new NotFoundException(ErrorCodes.CourseNotFound);
 
         course.Name = model.Name;
         course.Description = model.Description;
@@ -122,7 +123,7 @@ public class CourseService(
         if (await dbContext.Chapters.AnyAsync(ch => ch.CourseId == courseId)
             || await dbContext.UserCourses.AnyAsync(uc => uc.CourseId == courseId))
         {
-            throw new HandledException("Course cannot be deleted because dependent records exist.");
+            throw new HandledException(ErrorCodes.CourseDeleteHasDependencies);
         }
 
         dbContext.Courses.Remove(course);

@@ -1,4 +1,5 @@
 using Eduriam.Application.Exceptions;
+using Eduriam.Application.Errors;
 using Eduriam.Application.Models.Reports;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
@@ -15,7 +16,7 @@ public class ReportService(AppDbContext dbContext, ICurrentUserContext currentUs
         {
             var exists = await dbContext.StudyBlocks.AnyAsync(sb => sb.Id == model.Context.StudyBlockId.Value);
             if (!exists)
-                throw new NotFoundException("Study block does not exist.");
+                throw new NotFoundException(ErrorCodes.StudyBlockNotFound);
         }
 
         var report = new Report

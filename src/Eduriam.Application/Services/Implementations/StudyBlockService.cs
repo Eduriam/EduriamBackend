@@ -1,4 +1,5 @@
 using Eduriam.Application.Exceptions;
+using Eduriam.Application.Errors;
 using Eduriam.Application.Models.StudyBlocks;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
@@ -15,7 +16,7 @@ public class StudyBlockService(AppDbContext dbContext, StudyMapper studyMapper) 
     public async Task<int> CreateStudyBlockAsync(StudyBlockCreateModel model)
     {
         var atom = await dbContext.Atoms.FirstOrDefaultAsync(a => a.Id == model.AtomId)
-            ?? throw new NotFoundException("Atom does not exist.");
+            ?? throw new NotFoundException(ErrorCodes.AtomNotFound);
 
         var studyBlock = new StudyBlock
         {
@@ -54,10 +55,10 @@ public class StudyBlockService(AppDbContext dbContext, StudyMapper studyMapper) 
     public async Task UpdateStudyBlockAsync(int studyBlockId, StudyBlockUpdateModel model)
     {
         var studyBlock = await dbContext.StudyBlocks.FirstOrDefaultAsync(sb => sb.Id == studyBlockId)
-            ?? throw new NotFoundException("Study block does not exist.");
+            ?? throw new NotFoundException(ErrorCodes.StudyBlockNotFound);
 
         var atom = await dbContext.Atoms.FirstOrDefaultAsync(a => a.Id == model.AtomId)
-            ?? throw new NotFoundException("Atom does not exist.");
+            ?? throw new NotFoundException(ErrorCodes.AtomNotFound);
 
         studyBlock.Type = model.Type!.Value;
         studyBlock.Mode = model.Mode!.Value;

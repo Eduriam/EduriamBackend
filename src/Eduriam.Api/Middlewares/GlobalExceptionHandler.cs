@@ -1,4 +1,5 @@
 using Eduriam.Application.Exceptions;
+using Eduriam.Application.Errors;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
@@ -17,12 +18,13 @@ internal sealed class GlobalExceptionHandler(
 
         var (statusCode, title, type) = GetExceptionDetails(exception);
 
-        var problemDetails = new ProblemDetails
+        var problemDetails = new ApplicationProblemDetails
         {
             Status = statusCode,
             Title = title,
             Type = type,
             Detail = GetSafeExceptionMessage(exception),
+            Code = GetErrorCode(exception),
             Instance = $"{httpContext.Request.Method} {httpContext.Request.Path}"
         };
 
@@ -61,5 +63,12 @@ internal sealed class GlobalExceptionHandler(
             InternalServerErrorException => exception.Message,
 
             _ => "An unexpected error occurred. Please try again later."
+        };
+
+    private static string GetErrorCode(Exception exception)
+        => exception switch
+        {
+            IHasErrorCode withCode => withCode.Code,
+            _ => ErrorCodes.InternalServerError
         };
 }

@@ -2,6 +2,7 @@ using Eduriam.Application.Models.Sections;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Application.Exceptions;
+using Eduriam.Application.Errors;
 using Microsoft.EntityFrameworkCore;
 using Eduriam.Data.Results;
 using Eduriam.Data.Extensions;
@@ -15,7 +16,7 @@ public class SectionService(AppDbContext dbContext, SectionMapper sectionMapper)
     public async Task<int> CreateSectionAsync(SectionCreateModel model)
     {
         var chapter = await dbContext.Chapters.FirstOrDefaultAsync(ch => ch.Id == model.ChapterId)
-            ?? throw new NotFoundException("Chapter does not exist.");
+            ?? throw new NotFoundException(ErrorCodes.ChapterNotFound);
 
         var section = new Section
         {
@@ -51,7 +52,7 @@ public class SectionService(AppDbContext dbContext, SectionMapper sectionMapper)
     public async Task UpdateSectionAsync(int sectionId, SectionUpdateModel model)
     {
         var section = await dbContext.Sections.FirstOrDefaultAsync(s => s.Id == sectionId)
-            ?? throw new NotFoundException("Section does not exist.");
+            ?? throw new NotFoundException(ErrorCodes.SectionNotFound);
 
         section.Name = model.Name;
         section.Order = model.Order!.Value;
@@ -70,7 +71,7 @@ public class SectionService(AppDbContext dbContext, SectionMapper sectionMapper)
 
         if (await dbContext.Lessons.AnyAsync(l => l.SectionId == sectionId))
         {
-            throw new HandledException("Section cannot be deleted because dependent records exist.");
+            throw new HandledException(ErrorCodes.SectionDeleteHasDependencies);
         }
 
         dbContext.Sections.Remove(section);

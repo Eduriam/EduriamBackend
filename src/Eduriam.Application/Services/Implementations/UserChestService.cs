@@ -1,4 +1,5 @@
 using Eduriam.Application.Exceptions;
+using Eduriam.Application.Errors;
 using Eduriam.Data.Data;
 using Eduriam.Data.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -11,14 +12,14 @@ public class UserChestService(AppDbContext dbContext, ICurrentUserContext userCo
     {
         var chest = await dbContext.UserChests
             .FirstOrDefaultAsync(x => x.Id == userChestId && x.UserId == userContext.UserId)
-            ?? throw new NotFoundException("User chest not found.");
+            ?? throw new NotFoundException(ErrorCodes.UserChestNotFound);
 
         if (chest.OpenedAt.HasValue)
-            throw new HandledException("Chest is already opened.");
+            throw new HandledException(ErrorCodes.ChestAlreadyOpened);
 
         var user = await dbContext.Users
             .FirstOrDefaultAsync(x => x.Id == userContext.UserId)
-            ?? throw new NotFoundException("User does not exist.");
+            ?? throw new NotFoundException(ErrorCodes.UserNotFound);
 
         chest.OpenedAt = DateTime.UtcNow;
         user.Balance += chest.Value;
@@ -30,17 +31,17 @@ public class UserChestService(AppDbContext dbContext, ICurrentUserContext userCo
     {
         var chest = await dbContext.UserChests
             .FirstOrDefaultAsync(x => x.Id == userChestId && x.UserId == userContext.UserId)
-            ?? throw new NotFoundException("User chest not found.");
+            ?? throw new NotFoundException(ErrorCodes.UserChestNotFound);
 
         if (!chest.OpenedAt.HasValue)
-            throw new HandledException("Chest must be opened before it can be doubled.");
+            throw new HandledException(ErrorCodes.ChestMustBeOpenedBeforeDoubling);
 
         if (chest.DoubledAt.HasValue)
-            throw new HandledException("Chest reward is already doubled.");
+            throw new HandledException(ErrorCodes.ChestRewardAlreadyDoubled);
 
         var user = await dbContext.Users
             .FirstOrDefaultAsync(x => x.Id == userContext.UserId)
-            ?? throw new NotFoundException("User does not exist.");
+            ?? throw new NotFoundException(ErrorCodes.UserNotFound);
 
         chest.DoubledAt = DateTime.UtcNow;
         user.Balance += chest.Value;

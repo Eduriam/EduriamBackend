@@ -1,6 +1,7 @@
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Application.Exceptions;
+using Eduriam.Application.Errors;
 using Microsoft.EntityFrameworkCore;
 using Eduriam.Application.Models.Atoms;
 using Eduriam.Data.Results;
@@ -22,7 +23,7 @@ public class AtomsService(AppDbContext dbContext, AtomMapper atomMapper) : IAtom
     public async Task UpdateAtomAsync(int atomId, AtomUpdateModel model)
     {
         var atom = await dbContext.Atoms.FirstOrDefaultAsync(a => a.Id == atomId)
-            ?? throw new NotFoundException("Atom does not exist.");
+            ?? throw new NotFoundException(ErrorCodes.AtomNotFound);
 
         atom.ObjectiveName = model.ObjectiveName;
 
@@ -43,7 +44,7 @@ public class AtomsService(AppDbContext dbContext, AtomMapper atomMapper) : IAtom
             || await dbContext.UserAtomProgress.AnyAsync(uap => uap.AtomId == atomId)
             || await dbContext.StudyBlocks.AnyAsync(sb => sb.AtomId == atomId))
         {
-            throw new HandledException("Atom cannot be deleted because dependent records exist.");
+            throw new HandledException(ErrorCodes.AtomDeleteHasDependencies);
         }
 
         dbContext.Atoms.Remove(atom);

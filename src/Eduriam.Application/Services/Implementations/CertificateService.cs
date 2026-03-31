@@ -1,4 +1,5 @@
 using Eduriam.Application.Exceptions;
+using Eduriam.Application.Errors;
 using Eduriam.Application.Mappers;
 using Eduriam.Application.Models.Certificates;
 using Eduriam.Data.Data;
@@ -23,7 +24,7 @@ public class CertificateService(
             .FirstOrDefaultAsync();
 
         if (model is null)
-            throw new NotFoundException("Certificate does not exist.");
+            throw new NotFoundException(ErrorCodes.CertificateNotFound);
 
         return model;
     }
@@ -40,7 +41,7 @@ public class CertificateService(
             .FirstOrDefaultAsync();
 
         if (userCourse is null)
-            throw new NotFoundException("Enrollment does not exist.");
+            throw new NotFoundException(ErrorCodes.EnrollmentNotFound);
 
         if (!userCourse.CompletedAt.HasValue)
             return;

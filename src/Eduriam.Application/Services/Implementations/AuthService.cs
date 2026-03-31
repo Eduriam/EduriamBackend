@@ -1,6 +1,7 @@
 using Eduriam.Application.Models.Auth;
 using Eduriam.Application.Models.Users;
 using Eduriam.Application.Exceptions;
+using Eduriam.Application.Errors;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Identity;
@@ -35,7 +36,7 @@ public class AuthService(AppDbContext dbContext, ICurrentUserContext userContext
     public async Task<AuthResponseModel> ConfirmRegistrationAsync(RegistrationConfirmModel model)
     {
         var user = await userManager.FindByIdAsync(model.UserId.ToString())
-            ?? throw new HandledException("USER_NOT_FOUND");
+            ?? throw new HandledException(ErrorCodes.UserNotFound);
 
         var result = await userManager.ConfirmEmailAsync(user, model.ConfirmationToken);
 
@@ -53,7 +54,7 @@ public class AuthService(AppDbContext dbContext, ICurrentUserContext userContext
     {
         var user = await userManager.FindByEmailAsync(model.Email);
         if (user is null || !await userManager.CheckPasswordAsync(user, model.Password))
-            throw new HandledException("WRONG_EMAIL_OR_PASSWORD");
+            throw new HandledException(ErrorCodes.WrongEmailOrPassword);
 
         var resp = await tokenService.BuildAuthResponseAsync(user);
 
@@ -69,12 +70,12 @@ public class AuthService(AppDbContext dbContext, ICurrentUserContext userContext
             .FirstOrDefaultAsync(t => t.RefreshToken == tokenHash);
 
         if (userToken is null || userToken.ExpirationDate < DateTime.UtcNow)
-            throw new UnauthorizedException("INVALID_REFRESH_TOKEN");
+            throw new UnauthorizedException(ErrorCodes.InvalidRefreshToken);
 
         if (userToken.IsRevoked)
         {
             await RevokeFamilyTokens(userToken.FamilyId);
-            throw new UnauthorizedException("INVALID_REFRESH_TOKEN");
+            throw new UnauthorizedException(ErrorCodes.InvalidRefreshToken);
         }
 
         userToken.IsRevoked = true;
@@ -112,7 +113,7 @@ public class AuthService(AppDbContext dbContext, ICurrentUserContext userContext
     public async Task ResetPasswordAsync(ResetPasswordModel model)
     {
         var user = await userManager.FindByEmailAsync(model.Email)
-            ?? throw new HandledException("WRONG_EMAIL");
+            ?? throw new HandledException(ErrorCodes.WrongEmail);
 
         var token = await userManager.GeneratePasswordResetTokenAsync(user);
         await emailService.SendEmailForgottenPasswordAsync(user.Id, model.Email, token);
@@ -121,7 +122,7 @@ public class AuthService(AppDbContext dbContext, ICurrentUserContext userContext
     public async Task ChangePasswordAsync(ChangePasswordModel model)
     {
         var user = await userManager.FindByIdAsync(model.UserId.ToString())
-            ?? throw new HandledException("USER_NOT_FOUND");
+            ?? throw new HandledException(ErrorCodes.UserNotFound);
 
         var result = await userManager.ResetPasswordAsync(user, model.ResetToken, model.Password);
 
@@ -139,7 +140,7 @@ public class AuthService(AppDbContext dbContext, ICurrentUserContext userContext
     public async Task ChangeEmailConfirmAsync(ChangeEmailConfirmModel model)
     {
         var user = await userManager.FindByIdAsync(model.UserId.ToString())
-            ?? throw new HandledException("USER_NOT_FOUND");
+            ?? throw new HandledException(ErrorCodes.UserNotFound);
 
         var result = await userManager.ChangeEmailAsync(user, model.NewEmail, model.Token);
 
