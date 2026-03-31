@@ -1,6 +1,19 @@
+using Eduriam.Application.Errors;
+
 namespace Eduriam.Application.Exceptions;
 
-public class InternalServerErrorException(string? message = null)
-    : Exception(message ?? "An unexpected error occurred.")
+public class InternalServerErrorException : Exception, IHasErrorCode
 {
+    public InternalServerErrorException()
+        : this(ErrorCodes.InternalServerError)
+    {
+    }
+
+    public InternalServerErrorException(string code)
+        : base(code)
+    {
+        Code = code;
+    }
+
+    public string Code { get; }
 }

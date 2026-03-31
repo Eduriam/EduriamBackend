@@ -1,4 +1,5 @@
 using Eduriam.Application.Exceptions;
+using Eduriam.Application.Errors;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc.Filters;
 
@@ -24,7 +25,7 @@ internal sealed class FluentValidationActionFilter(IServiceProvider serviceProvi
             if (!result.IsValid)
             {
                 var message = string.Join("; ", result.Errors.Select(e => e.ErrorMessage));
-                throw new HandledException($"Validation failed: {message}");
+                throw new HandledException(ErrorCodes.ValidationFailed);
             }
         }
 

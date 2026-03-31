@@ -1,4 +1,5 @@
 using Eduriam.Application.Exceptions;
+using Eduriam.Application.Errors;
 using Eduriam.Application.Mappers;
 using Eduriam.Application.Models.Users;
 using Eduriam.Data.Data;
@@ -22,16 +23,16 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
     public async Task FollowUserAsync(int userId)
     {
         if (userId == userContext.UserId)
-            throw new HandledException("You cannot follow yourself.");
+            throw new HandledException(ErrorCodes.CannotFollowYourself);
 
         var currentUser = await dbContext.Users
             .FirstOrDefaultAsync(u => u.Id == userContext.UserId)
-                ?? throw new NotFoundException("User does not exist.");
+                ?? throw new NotFoundException(ErrorCodes.UserNotFound);
 
         var userToFollow = await dbContext.Users
             .Include(u => u.Followers)
             .FirstOrDefaultAsync(e => e.Id == userId)
-                ?? throw new NotFoundException("User does not exist.");
+                ?? throw new NotFoundException(ErrorCodes.UserNotFound);
 
         if (userToFollow.Followers.Any(f => f.Id == currentUser.Id))
             return;
@@ -45,7 +46,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         var userId = userContext.UserId;
 
         if (!await dbContext.Courses.AnyAsync(c => c.Id == courseId))
-            throw new NotFoundException("Course does not exist.");
+            throw new NotFoundException(ErrorCodes.CourseNotFound);
 
         if (await dbContext.UserCourses.AnyAsync(uc => uc.UserId == userId && uc.CourseId == courseId))
             return;
@@ -92,12 +93,12 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
     {
         var currentUser = await dbContext.Users
             .FirstOrDefaultAsync(u => u.Id == userContext.UserId)
-                ?? throw new NotFoundException("User does not exist.");
+                ?? throw new NotFoundException(ErrorCodes.UserNotFound);
 
         var userToUnfollow = await dbContext.Users
             .Include(u => u.Followers)
             .FirstOrDefaultAsync(e => e.Id == userId)
-                ?? throw new NotFoundException("User does not exist.");
+                ?? throw new NotFoundException(ErrorCodes.UserNotFound);
 
         if (!userToUnfollow.Followers.Any(f => f.Id == currentUser.Id))
             return;
@@ -113,7 +114,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
             .Include(u => u.Avatar)
             .Include(u => u.Subscriptions)
             .FirstOrDefaultAsync(e => e.Id == userId)
-                ?? throw new NotFoundException("User does not exist.");
+                ?? throw new NotFoundException(ErrorCodes.UserNotFound);
 
         await ResetStreakAsync(user);
 
@@ -145,7 +146,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
             .Include(u => u.UserCourses)
             .ThenInclude(uc => uc.Course)
             .FirstOrDefaultAsync(u => u.Id == userId)
-            ?? throw new NotFoundException("User does not exist.");
+            ?? throw new NotFoundException(ErrorCodes.UserNotFound);
 
         var followersCount = await dbContext.Following.CountAsync(f => f.FolloweeId == userId);
         var followingCount = await dbContext.Following.CountAsync(f => f.FollowerId == userId);
@@ -169,7 +170,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         var user = await dbContext.Users
             .Include(u => u.Following)
             .FirstOrDefaultAsync(e => e.Id == userId)
-                ?? throw new NotFoundException("User does not exist.");
+                ?? throw new NotFoundException(ErrorCodes.UserNotFound);
 
         var userModels = userMapper.ToGetFollowerModels(user.Following)
             .ToList();
@@ -191,7 +192,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         var user = await dbContext.Users
             .Include(u => u.Followers)
             .FirstOrDefaultAsync(e => e.Id == userId)
-                ?? throw new NotFoundException("User does not exist.");
+                ?? throw new NotFoundException(ErrorCodes.UserNotFound);
 
         var userModels = userMapper.ToGetFollowerModels(user.Followers).ToList();
 
@@ -276,7 +277,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         var user = await dbContext.Users
             .Include(u => u.Avatar)
             .FirstOrDefaultAsync(u => u.Id == userContext.UserId)
-                ?? throw new HandledException("User does not exist.");
+                ?? throw new HandledException(ErrorCodes.UserNotFound);
 
         return userMapper.ToGetUserSettingsModel(user);
     }
@@ -290,20 +291,18 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
             .Include(u => u.Preferences)
             .ThenInclude(u => u.Notifications)
             .FirstOrDefaultAsync(u => u.Id == userContext.UserId)
-                ?? throw new NotFoundException("");
+                ?? throw new NotFoundException(ErrorCodes.UserNotFound);
 
         var model = userMapper.ToChangeUserSettingsModel(user);
 
 
-        patchDoc.ApplyTo(model, error => {
-            throw new HandledException("Validation failed.");
-        });
+        patchDoc.ApplyTo(model, _ => throw new HandledException(ErrorCodes.ValidationFailed));
 
         var validationResult = await settingsValidator.ValidateAsync(model);
         if (!validationResult.IsValid)
         {
             var errors = string.Join("; ", validationResult.Errors.Select(e => e.ErrorMessage));
-            throw new HandledException($"Validation failed: {errors}");
+            throw new HandledException(ErrorCodes.ValidationFailed);
         }
 
         user.Name = model.Name!;
@@ -369,16 +368,16 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
 
         var userCourse = await dbContext.UserCourses
             .FirstOrDefaultAsync(uc => uc.UserId == userId && uc.CourseId == courseId)
-                ?? throw new NotFoundException("You are not enrolled in this course.");
+                ?? throw new NotFoundException(ErrorCodes.EnrollmentNotFound);
 
         var model = userMapper.ToChangeUserCourseModel(userCourse);
 
-        patchDoc.ApplyTo(model, _ => throw new HandledException("Validation failed."));
+        patchDoc.ApplyTo(model, _ => throw new HandledException(ErrorCodes.ValidationFailed));
 
         var validationResult = await changeUserCourseValidator.ValidateAsync(model);
         if (!validationResult.IsValid)
         {
-            throw new HandledException("Validation failed.");
+            throw new HandledException(ErrorCodes.ValidationFailed);
         }
 
         userCourse.StudyMode = model.StudyMode!.Value;
@@ -428,7 +427,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
 
         if (user == null)
         {
-            throw new NotFoundException("User does not exist.");
+            throw new NotFoundException(ErrorCodes.UserNotFound);
         }
 
         user.AccountInitialized = true;

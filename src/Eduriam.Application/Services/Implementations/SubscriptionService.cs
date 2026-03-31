@@ -3,6 +3,7 @@ using Stripe;
 using Eduriam.Data.Entities;
 using Eduriam.Application.Models.Subscriptions;
 using Eduriam.Application.Exceptions;
+using Eduriam.Application.Errors;
 using Eduriam.Application.Options;
 using Eduriam.Data.Data;
 using Eduriam.Data.Identity;
@@ -26,7 +27,7 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
             .FirstOrDefaultAsync(e => e.Id == userContext.UserId);
 
         if (user is null)
-            throw new NotFoundException("User not found.");
+            throw new NotFoundException(ErrorCodes.UserNotFound);
 
         var activeSubscription = user.Subscriptions.OrderByDescending(s => s.Id).FirstOrDefault();
 
@@ -35,7 +36,7 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
             null or SubscriptionStatus.Incomplete or SubscriptionStatus.Canceled or SubscriptionStatus.Unpaid => CreateNewSubscription(user),
             SubscriptionStatus.Trialing => SubscribeDuringTrial(activeSubscription),
             SubscriptionStatus.Paused => ResumeAfterTrial(activeSubscription),
-            _ => throw new HandledException("Oops, it seems you already have a subscription in progress.")
+            _ => throw new HandledException(ErrorCodes.SubscriptionInProgress)
         };
 
         await dbContext.SaveChangesAsync();
@@ -50,7 +51,7 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
             .FirstOrDefaultAsync(e => e.Id == userContext.UserId);
         
         if (user?.Subscriptions.Count > 0)
-            throw new HandledException("You are not eligible for a trial period anymore.");
+            throw new HandledException(ErrorCodes.TrialNotEligible);
 
         var customerId = CreateCustomer(user!);
         var newSubscription = new Data.Entities.Subscription { StripeCustomerId = customerId };
@@ -77,7 +78,7 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
         }
         catch (StripeException)
         {
-            throw new InternalServerErrorException("Failed to create subscription.");
+            throw new InternalServerErrorException(ErrorCodes.SubscriptionCreateFailed);
         }
     }
 
@@ -92,7 +93,7 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
         var activeSubscription = user?.Subscriptions.OrderByDescending(s => s.Id).FirstOrDefault();
 
         if (activeSubscription == null)
-            throw new HandledException("You have no active subscription.");
+            throw new HandledException(ErrorCodes.NoActiveSubscription);
 
         var options = new SubscriptionUpdateOptions
         {
@@ -125,7 +126,7 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
         var activeSubscription = user?.Subscriptions.OrderByDescending(s => s.Id).FirstOrDefault();
 
         if (activeSubscription == null)
-            throw new HandledException("You have no active subscription.");
+            throw new HandledException(ErrorCodes.NoActiveSubscription);
 
         var subscription = await service.GetAsync(activeSubscription.StripeSubscriptionId);
         return new GetSubscriptionModel 
@@ -140,7 +141,7 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
         var user = await dbContext.Users
             .Include(u => u.Subscriptions)
             .FirstOrDefaultAsync(u => u.Subscriptions.Any(s => s.StripeSubscriptionId == subscription.Id))
-                ?? throw new HandledException("Unknown subscription ID.");
+                ?? throw new HandledException(ErrorCodes.UnknownSubscriptionId);
 
         var activeSubscription = user.Subscriptions.First(s => s.StripeSubscriptionId == subscription.Id);
         
@@ -206,7 +207,7 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
         }
         catch (StripeException)
         {
-            throw new InternalServerErrorException("Failed to create subscription.");
+            throw new InternalServerErrorException(ErrorCodes.SubscriptionCreateFailed);
         }
     }
 
@@ -218,7 +219,7 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
         options.AddExpand("pending_setup_intent");
         
         var subscription = service.Get(activeSubscription.StripeSubscriptionId, options)
-            ?? throw new InternalServerErrorException("Failed to load your trialing subscription.");
+            ?? throw new InternalServerErrorException(ErrorCodes.SubscriptionLoadTrialingFailed);
 
         var resp = subscription.PendingSetupIntent != null
             ? new CreateSubscriptionRespModel
@@ -247,7 +248,7 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
         try
         {
             var subscription = service.Resume(activeSubscription.StripeSubscriptionId, options)
-                ?? throw new InternalServerErrorException("Failed to load your trialed subscription.");
+                ?? throw new InternalServerErrorException(ErrorCodes.SubscriptionLoadTrialedFailed);
 
             CreateSubscriptionRespModel? resp;
             if (subscription.LatestInvoice != null)
@@ -272,7 +273,7 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
         }
         catch (StripeException)
         {
-            throw new InternalServerErrorException("Failed to resume subscription.");
+            throw new InternalServerErrorException(ErrorCodes.SubscriptionResumeFailed);
         }
     }
 

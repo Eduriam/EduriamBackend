@@ -1,4 +1,4 @@
-﻿using Eduriam.Application.Options;
+using Eduriam.Application.Options;
 using Eduriam.Data.Entities;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;

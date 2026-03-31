@@ -2,6 +2,7 @@ using Eduriam.Application.Models.Chapters;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Application.Exceptions;
+using Eduriam.Application.Errors;
 using Microsoft.EntityFrameworkCore;
 using Eduriam.Data.Results;
 using Eduriam.Data.Extensions;
@@ -15,7 +16,7 @@ public class ChapterService(AppDbContext dbContext, ChapterMapper chapterMapper)
     public async Task<int> CreateChapterAsync(ChapterCreateModel model)
     {
         var course = await dbContext.Courses.FirstOrDefaultAsync(c => c.Id == model.CourseId)
-            ?? throw new NotFoundException("Course does not exist.");
+            ?? throw new NotFoundException(ErrorCodes.CourseNotFound);
 
         var chapter = new Chapter
         {
@@ -51,7 +52,7 @@ public class ChapterService(AppDbContext dbContext, ChapterMapper chapterMapper)
     public async Task UpdateChapterAsync(int chapterId, ChapterUpdateModel model)
     {
         var chapter = await dbContext.Chapters.FirstOrDefaultAsync(ch => ch.Id == chapterId)
-            ?? throw new NotFoundException("Chapter does not exist.");
+            ?? throw new NotFoundException(ErrorCodes.ChapterNotFound);
 
         chapter.Name = model.Name;
         chapter.Order = model.Order!.Value;
@@ -70,7 +71,7 @@ public class ChapterService(AppDbContext dbContext, ChapterMapper chapterMapper)
 
         if (await dbContext.Sections.AnyAsync(s => s.ChapterId == chapterId))
         {
-            throw new HandledException("Chapter cannot be deleted because dependent records exist.");
+            throw new HandledException(ErrorCodes.ChapterDeleteHasDependencies);
         }
 
         dbContext.Chapters.Remove(chapter);

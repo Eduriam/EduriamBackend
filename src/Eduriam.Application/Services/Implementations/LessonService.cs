@@ -3,6 +3,7 @@ using Eduriam.Application.Models.Lessons;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Application.Exceptions;
+using Eduriam.Application.Errors;
 using Eduriam.Data.Identity;
 using Microsoft.EntityFrameworkCore;
 using Eduriam.Application.Models.Atoms;
@@ -19,7 +20,7 @@ public class LessonService(
     public async Task<int> CreateLessonAsync(LessonCreateModel model)
     {
         var section = await dbContext.Sections.FirstOrDefaultAsync(s => s.Id == model.SectionId)
-            ?? throw new NotFoundException("Section does not exist.");
+            ?? throw new NotFoundException(ErrorCodes.SectionNotFound);
 
         var lesson = new Lesson
         {
@@ -54,14 +55,14 @@ public class LessonService(
             .AnyAsync(uc => uc.UserId == userContext.UserId);
 
         if (!isEnrolled)
-            throw new HandledException("There is no such course registered for this user.");
+            throw new HandledException(ErrorCodes.CourseNotRegisteredForUser);
 
         var lesson = await dbContext.Lessons
             .FirstOrDefaultAsync(l => l.Id == lessonId)
-                ?? throw new NotFoundException("Lesson does not exist.");
+                ?? throw new NotFoundException(ErrorCodes.LessonNotFound);
 
         if (lesson.Section.Chapter.CourseId != courseId)
-            throw new HandledException("No such lesson in this course.");
+            throw new HandledException(ErrorCodes.NoSuchLessonInCourse);
 
         var lessonModel = lessonMapper.ToGetLessonModel(lesson);
 
@@ -77,7 +78,7 @@ public class LessonService(
     public async Task UpdateLessonAsync(int lessonId, LessonUpdateModel model)
     {
         var lesson = await dbContext.Lessons.FirstOrDefaultAsync(l => l.Id == lessonId)
-            ?? throw new NotFoundException("Lesson does not exist.");
+            ?? throw new NotFoundException(ErrorCodes.LessonNotFound);
 
         lesson.Name = model.Name;
         lesson.Description = model.Description;
@@ -97,7 +98,7 @@ public class LessonService(
         if (await dbContext.LessonAtoms.AnyAsync(la => la.LessonId == lessonId)
             || await dbContext.UserLessons.AnyAsync(ul => ul.LessonId == lessonId))
         {
-            throw new HandledException("Lesson cannot be deleted because dependent records exist.");
+            throw new HandledException(ErrorCodes.LessonDeleteHasDependencies);
         }
 
         dbContext.Lessons.Remove(lesson);
@@ -107,10 +108,10 @@ public class LessonService(
     public async Task AddAtomAsync(AtomAddToLessonModel model, int lessonId, int atomId)
     {
         var atom = await dbContext.Atoms.FirstOrDefaultAsync(a => a.Id == atomId)
-            ?? throw new NotFoundException("Atom does not exist.");
+            ?? throw new NotFoundException(ErrorCodes.AtomNotFound);
 
         var lesson = await dbContext.Lessons.FirstOrDefaultAsync(l => l.Id == lessonId)
-            ?? throw new NotFoundException("Lesson does not exist.");
+            ?? throw new NotFoundException(ErrorCodes.LessonNotFound);
 
         var lessonAtom = new LessonAtom
         {
