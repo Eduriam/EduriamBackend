@@ -1,0 +1,26 @@
+---
+description: Use FluentValidation for all model validation (no DataAnnotations)
+alwaysApply: true
+---
+
+# Model validation (FluentValidation only)
+
+- Use **FluentValidation** (`AbstractValidator<T>`) for validating request/DTO models.
+- Do **not** use ASP.NET Core **DataAnnotations** (`[Required]`, `[MaxLength]`, `[Range]`, `[EmailAddress]`, etc.) for request validation.
+- Do **not** use `IValidatableObject` for request validation; express cross-field rules in FluentValidation instead.
+- Place validators under `src/Eduriam.Application/Validators/**` and ensure they’re discoverable by the application.
+
+## Examples
+
+```csharp
+// ✅ GOOD
+public class RegisterUserModelValidator : AbstractValidator<RegisterUserModel>
+{
+    public RegisterUserModelValidator()
+    {
+        RuleFor(x => x.Email).NotEmpty().EmailAddress();
+    }
+}
+
+```
+
