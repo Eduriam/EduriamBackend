@@ -13,6 +13,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<Chapter> Chapters { get; set; }
     public DbSet<Section> Sections { get; set; }
     public DbSet<UserCourse> UserCourses { get; set; }
+    public DbSet<Certificate> Certificates { get; set; }
     public DbSet<Lesson> Lessons { get; set; }
     public DbSet<UserLesson> UserLessons { get; set; }
     public DbSet<Atom> Atoms { get; set; }

@@ -99,6 +99,33 @@ namespace Eduriam.Data.Migrations
                     b.ToTable("Avatars");
                 });
 
+            modelBuilder.Entity("Eduriam.Data.Entities.Certificate", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("UserCourseId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserCourseId")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Certificates");
+                });
+
             modelBuilder.Entity("Eduriam.Data.Entities.Chapter", b =>
                 {
                     b.Property<int>("Id")
@@ -679,6 +706,9 @@ namespace Eduriam.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<int>("CourseId")
                         .HasColumnType("integer");
 
@@ -892,6 +922,25 @@ namespace Eduriam.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Eduriam.Data.Entities.Certificate", b =>
+                {
+                    b.HasOne("Eduriam.Data.Entities.UserCourse", "UserCourse")
+                        .WithMany()
+                        .HasForeignKey("UserCourseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Eduriam.Data.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("User");
+
+                    b.Navigation("UserCourse");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.Chapter", b =>

@@ -10,6 +10,7 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddApplicationServices(this IServiceCollection services)
         => services.AddScoped<IAuthService, AuthService>()
             .AddScoped<IUserService, UserService>()
+            .AddScoped<ICertificateService, CertificateService>()
             .AddScoped<ICourseService, CourseService>()
             .AddScoped<IChapterService, ChapterService>()
             .AddScoped<ISectionService, SectionService>()

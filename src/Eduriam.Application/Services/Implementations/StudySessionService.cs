@@ -14,7 +14,8 @@ public class StudySessionService(
     AppDbContext dbContext,
     ICurrentUserContext userContext,
     IDistributedCache cache,
-    StudyMapper studyMapper) : IStudySessionService
+    StudyMapper studyMapper,
+    ICertificateService certificateService) : IStudySessionService
 {
     private const string SessionCachePrefix = "study-session:";
     private const int MaxFallbackReviewAtoms = 10;
@@ -24,35 +25,69 @@ public class StudySessionService(
     {
         await ValidateEnrollmentAsync(userContext.UserId, model.LessonId, model.CourseId);
 
-        var blocks = model.Mode!.Value switch
+        var mode = model.Mode!.Value;
+        var sessionId = Guid.NewGuid();
+
+        var learnContext = await ResolveLearnContextAsync(mode, model);
+        var blocks = await LoadStudyBlocksAsync(mode, learnContext, model);
+        await CacheSessionAsync(sessionId, mode, learnContext, blocks);
+
+        return new StudySessionModel
         {
-            StudyBlockMode.Learn => await GetLearnBlocksAsync(userContext.UserId, model.LessonId, model.CourseId),
+            Id = sessionId,
+            StudyBlocks = studyMapper.ToStudySessionBlockModels(blocks).ToList()
+        };
+    }
+
+    private async Task<(int? CourseId, int? LessonId)> ResolveLearnContextAsync(StudyBlockMode mode, StudySessionCreateModel model)
+    {
+        if (mode != StudyBlockMode.Learn)
+            return (null, null);
+
+        return await ResolveCourseAndLessonForLearnAsync(
+            userContext.UserId,
+            model.LessonId,
+            model.CourseId);
+    }
+
+    private async Task<List<StudyBlock>> LoadStudyBlocksAsync(StudyBlockMode mode, (int? CourseId, int? LessonId) learnContext,
+        StudySessionCreateModel model)
+        => mode switch
+        {
+            StudyBlockMode.Learn => await GetLearnBlocksAsync(learnContext.LessonId!.Value),
             StudyBlockMode.Review => await GetReviewBlocksAsync(userContext.UserId, model.LessonId, model.CourseId),
             _ => throw new HandledException("Invalid study session mode.")
         };
 
-        var sessionId = Guid.NewGuid();
+    private async Task CacheSessionAsync(Guid sessionId, StudyBlockMode mode, (int? CourseId, int? LessonId) learnContext,
+        IEnumerable<StudyBlock> blocks)
+    {
         var atomIds = blocks.Select(b => b.AtomId)
             .Distinct()
             .ToHashSet();
 
-        var cachedSession = new CachedStudySession(userContext.UserId, atomIds);
+        var cachedSession = new CachedStudySession(userContext.UserId, atomIds, mode, learnContext.CourseId, learnContext.LessonId);
 
         await cache.SetStringAsync(SessionCachePrefix + sessionId, JsonSerializer.Serialize(cachedSession),
             new DistributedCacheEntryOptions
             {
                 AbsoluteExpirationRelativeToNow = SessionExpiration
             });
-
-        return new StudySessionModel
-        {
-            Id = sessionId,
-            StudyBlocks = studyMapper.ToStudySessionBlockModels(blocks)
-            .ToList()
-        };
     }
 
     public async Task SubmitStudySessionResultsAsync(Guid sessionId, StudySessionResultCreateModel model)
+    {
+        var cachedSession = await GetCachedSessionOrThrowAsync(sessionId);
+        await PersistAtomProgressAsync(model);
+        await MarkLessonCompletedIfNeededAsync(cachedSession);
+
+        await cache.RemoveAsync(SessionCachePrefix + sessionId);
+        await dbContext.SaveChangesAsync();
+
+        await CompleteCourseAndGenerateCertificateIfNeededAsync(cachedSession);
+    }
+
+    private async Task<CachedStudySession> GetCachedSessionOrThrowAsync(Guid sessionId)
     {
         var sessionJson = await cache.GetStringAsync(SessionCachePrefix + sessionId);
         if (sessionJson is null)
@@ -64,29 +99,105 @@ public class StudySessionService(
         if (cachedSession.UserId != userContext.UserId)
             throw new ForbiddenException("This study session does not belong to the current user.");
 
+        return cachedSession;
+    }
+
+    private async Task PersistAtomProgressAsync(StudySessionResultCreateModel model)
+    {
+        var atomIds = model.AtomProgress
+            .Select(x => x.AtomId!.Value)
+            .Distinct()
+            .ToList();
+
+        if (atomIds.Count == 0)
+            return;
+
+        var existing = await dbContext.UserAtomProgress
+            .Where(p => p.UserId == userContext.UserId && atomIds.Contains(p.AtomId))
+            .ToListAsync();
+
+        var byAtomId = existing.ToDictionary(p => p.AtomId);
+
         foreach (var atomProgress in model.AtomProgress)
         {
-            var progress = await dbContext.UserAtomProgress
-                .FirstOrDefaultAsync(p => p.UserId == userContext.UserId && p.AtomId == atomProgress.AtomId!.Value);
-
-            if (progress is null)
+            var atomId = atomProgress.AtomId!.Value;
+            if (!byAtomId.TryGetValue(atomId, out var progress))
             {
                 progress = new UserAtomProgress
                 {
                     UserId = userContext.UserId,
-                    AtomId = atomProgress.AtomId!.Value,
+                    AtomId = atomId,
                     Repetitions = 0,
                     Interval = 0,
                     Easiness = 2.5,
                     ItemState = LessonItemState.New
                 };
                 dbContext.UserAtomProgress.Add(progress);
+                byAtomId[atomId] = progress;
             }
 
             UpdateUserProgress(progress, atomProgress.Rating!.Value);
         }
+    }
 
-        await cache.RemoveAsync(SessionCachePrefix + sessionId);
+    private async Task MarkLessonCompletedIfNeededAsync(CachedStudySession cachedSession)
+    {
+        if (cachedSession.Mode != StudyBlockMode.Learn || !cachedSession.LessonId.HasValue)
+            return;
+
+        var userLesson = await dbContext.UserLessons
+            .FirstOrDefaultAsync(ul => ul.UserId == userContext.UserId && ul.LessonId == cachedSession.LessonId.Value);
+
+        if (userLesson is null)
+        {
+            dbContext.UserLessons.Add(new UserLesson
+            {
+                UserId = userContext.UserId,
+                LessonId = cachedSession.LessonId.Value,
+                IsCompleted = true
+            });
+            return;
+        }
+
+        userLesson.IsCompleted = true;
+    }
+
+    private async Task CompleteCourseAndGenerateCertificateIfNeededAsync(CachedStudySession cachedSession)
+    {
+        if (cachedSession.Mode != StudyBlockMode.Learn || !cachedSession.CourseId.HasValue)
+            return;
+
+        var courseId = cachedSession.CourseId.Value;
+        var userCourse = await dbContext.UserCourses
+            .FirstOrDefaultAsync(uc => uc.UserId == userContext.UserId && uc.CourseId == courseId)
+            ?? throw new NotFoundException("Enrollment does not exist.");
+
+        await EnsureUserCourseCompletedAtAsync(userCourse, courseId);
+        await certificateService.GenerateCertificateAsync(userCourse.Id);
+    }
+
+    private async Task EnsureUserCourseCompletedAtAsync(UserCourse userCourse, int courseId)
+    {
+        if (userCourse.CompletedAt.HasValue)
+            return;
+
+        var totalLessons = await dbContext.Lessons
+            .AsNoTracking()
+            .CountAsync(l => l.Section.Chapter.CourseId == courseId);
+
+        if (totalLessons <= 0)
+            return;
+
+        var completedLessons = await dbContext.UserLessons
+            .AsNoTracking()
+            .CountAsync(ul => ul.UserId == userContext.UserId
+                              && ul.IsCompleted
+                              && ul.Lesson.Section.Chapter.CourseId == courseId);
+
+        if (completedLessons < totalLessons)
+            return;
+
+        userCourse.CompletedAt = DateTime.UtcNow;
         await dbContext.SaveChangesAsync();
     }
 
@@ -123,10 +234,8 @@ public class StudySessionService(
             throw new HandledException("User is not enrolled in this course.");
     }
 
-    private async Task<List<StudyBlock>> GetLearnBlocksAsync(int userId, int? lessonId, int? courseId)
+    private async Task<List<StudyBlock>> GetLearnBlocksAsync(int targetLessonId)
     {
-        var targetLessonId = lessonId ?? await GetActiveLessonIdAsync(userId, courseId!.Value);
-
         var atomIds = await dbContext.LessonAtoms
             .Where(la => la.LessonId == targetLessonId)
             .OrderBy(la => la.Order)
@@ -148,6 +257,30 @@ public class StudySessionService(
             .OrderBy(b => atomOrderMap.GetValueOrDefault(b.AtomId))
             .ThenBy(b => b.Order)
             .ToList();
+    }
+
+    private async Task<(int CourseId, int LessonId)> ResolveCourseAndLessonForLearnAsync(
+        int userId,
+        int? lessonId,
+        int? courseId)
+    {
+        if (courseId.HasValue)
+        {
+            var resolvedLessonId = lessonId ?? await GetActiveLessonIdAsync(userId, courseId.Value);
+            return (courseId.Value, resolvedLessonId);
+        }
+
+        if (!lessonId.HasValue)
+            throw new HandledException("At least one of LessonId or CourseId must be provided.");
+
+        var lesson = await dbContext.Lessons
+            .AsNoTracking()
+            .Include(l => l.Section)
+            .ThenInclude(s => s.Chapter)
+            .FirstOrDefaultAsync(l => l.Id == lessonId.Value)
+            ?? throw new NotFoundException("Lesson not found.");
+
+        return (lesson.Section.Chapter.CourseId, lesson.Id);
     }
 
     private async Task<List<StudyBlock>> GetReviewBlocksAsync(int userId, int? lessonId, int? courseId)
@@ -266,4 +399,4 @@ public class StudySessionService(
     }
 }
 
-internal record CachedStudySession(int UserId, HashSet<int> AtomIds);
+internal record CachedStudySession(int UserId, HashSet<int> AtomIds, StudyBlockMode Mode, int? CourseId, int? LessonId);
