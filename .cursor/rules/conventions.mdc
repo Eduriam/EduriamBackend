@@ -123,6 +123,11 @@ Prefer passing `ICurrentUserContext` into services rather than reading claims di
 
 - Use Microsoft naming conventions
 
+## File organization conventions
+
+- Prefer **one public type per file** (one class/record/struct/enum per file).
+- If multiple related enums are needed, place each enum in its own file under the same folder (e.g. `src/Eduriam.Data/Enums/`).
+
 ## Code complexity conventions
 
 - Keep per-method **cognitive complexity ≤ 15**.
