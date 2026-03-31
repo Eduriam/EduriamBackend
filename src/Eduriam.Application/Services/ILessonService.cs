@@ -1,4 +1,4 @@
-﻿using Eduriam.Application.Models.Atoms;
+using Eduriam.Application.Models.Atoms;
 using Eduriam.Application.Models.Lessons;
 using Eduriam.Data.Results;
 

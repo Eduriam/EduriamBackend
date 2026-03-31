@@ -123,6 +123,23 @@ Prefer passing `ICurrentUserContext` into services rather than reading claims di
 
 - Use Microsoft naming conventions
 
+## Code complexity conventions
+
+- Keep per-method **cognitive complexity ≤ 15**.
+  - When a method grows beyond this, refactor by extracting private helpers and using guard clauses to reduce nesting.
+
+## Async / I-O conventions
+
+- Always use **async** APIs for I/O operations (especially database access).
+  - Prefer EF Core async methods like `FirstOrDefaultAsync`, `AnyAsync`, `CountAsync`, `ToListAsync`, `SaveChangesAsync`.
+  - Avoid sync database calls (`FirstOrDefault`, `Any`, `Count`, `ToList`) on `DbSet`/`IQueryable` in request flows.
+
+## Formatting conventions
+
+- Keep lines within **150 characters** where practical.
+- Do not wrap every parameter onto its own line by default.
+  - Prefer single-line method signatures, constructor signatures, and calls if they fit within 150 chars.
+  - Wrap only when it improves readability or exceeds 150 chars (then group parameters sensibly).
 
 
 ## Swagger conventions

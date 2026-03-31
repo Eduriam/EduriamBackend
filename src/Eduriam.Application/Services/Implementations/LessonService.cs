@@ -11,7 +11,10 @@ using Eduriam.Data.Extensions;
 
 namespace Eduriam.Application.Services.Implementations;
 
-public class LessonService(AppDbContext dbContext, ICurrentUserContext userContext, LessonMapper lessonMapper) : ILessonService
+public class LessonService(
+    AppDbContext dbContext,
+    ICurrentUserContext userContext,
+    LessonMapper lessonMapper) : ILessonService
 {
     public async Task<int> CreateLessonAsync(LessonCreateModel model)
     {

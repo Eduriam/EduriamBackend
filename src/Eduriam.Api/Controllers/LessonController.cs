@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Eduriam.Application.Services;
 
 namespace Eduriam.Api.Controllers;

@@ -10,4 +10,5 @@ public class UserCourse : EntityBase
     public int CourseId { get; set; }
     public virtual Course Course { get; set; } = default!;
     public CourseStudyMode StudyMode { get; set; } = CourseStudyMode.Learn;
+    public DateTime? CompletedAt { get; set; }
 }
