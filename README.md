@@ -1,17 +1,105 @@
-# Backend webové aplikace na učení se angličtiny Linguino
+# EduriamBackend
 
-## Spuštění
+.NET backend for Eduriam, consisting of:
 
-Spuštění aplikace je poměrně přímočaré, stačí v prostředí .NET 8 spustit soubor s řešením `LinguinoAPI.sln`. Případně je možné využít kontejnerizaci přes docker-compose, což kromě image s API vytvoří i MSSQL databázi.
+- **User API** under `api/*`
+- **CMS API** under `cms-api/*`
 
-## Konfigurační proměnné
+The code is split into `src/Eduriam.Api` (HTTP layer), `src/Eduriam.Application` (business logic), and `src/Eduriam.Data` (EF Core + Identity + migrations).
 
-Kromě konfiguračních proměnných, které jsou uvedeny v souboru `appsettings.json`, je potřeba pro plnou funkčnost aplikace nadefinovat několik dalších proměnných, které je v zájmu bezpečnosti vhodné udržovat pouze lokálně jako User Secrets. 
-Jsou jimi:
+## Requirements
 
-- `ConnectionStrings:MSSQL_DB` - připojovací řetězec k MSSQL databázi
-- `SecuritySettings:Key` - klíč pro podepisování JWT tokenů, v textové podobě, doporučuji náhodný řetězec o délce alespoň 64 bytů
-- `EmailSettings:Password` - heslo k e-mailové schránce specifikované v `appsettings.json`, ze které jsou odesílány autentizační tokeny
-- `SubscriptionSettings:StripeApiKey` - klíč pro komunikaci se službou Stripe
-- `SubscriptionSettings:WebhookSecret` - klíč pro využívání webhooků služby Stripe
+- .NET SDK compatible with the repo’s target framework (**net10.0**)
+- Local development is designed around **.NET Aspire AppHost** + **PostgreSQL**
+
+## Quickstart (recommended): Aspire AppHost
+
+Run the distributed app from `src/Aspire.AppHost` (this provisions Postgres + pgAdmin and starts the API with the DB wired in):
+
+```bash
+dotnet run --project src/Aspire.AppHost
+```
+
+Then open Swagger UI (two docs are configured):
+
+- `Eduriam API`: `v1`
+- `Eduriam CMS API`: `cms`
+
+The API registers these endpoints:
+
+- `/swagger/v1/swagger.json`
+- `/swagger/cms/swagger.json`
+
+## Run API only (without AppHost)
+
+```bash
+dotnet run --project src/Eduriam.Api
+```
+
+You must provide a reachable PostgreSQL connection string under:
+
+- `ConnectionStrings:eduriamdb`
+
+Note: the API runs EF migrations on startup (`MigrateAsync()`), so the DB must be reachable.
+
+## Configuration
+
+Configuration is primarily in `src/Eduriam.Api/appsettings.json` plus environment-specific overrides (e.g. `appsettings.Development.json`).
+
+Secrets should be kept locally using **User Secrets** for the API project (`src/Eduriam.Api/Eduriam.Api.csproj` contains `UserSecretsId`).
+
+### Required (core API)
+
+- `ConnectionStrings:eduriamdb` — PostgreSQL connection string
+- `Jwt:Key` — symmetric key for signing access/refresh tokens
+- `CmsApiJwt:Key` — symmetric key for CMS bearer tokens
+
+### Commonly configured
+
+- `Jwt:Issuer`, `Jwt:Audience`, `Jwt:AccessTokenExpirationMinutes`, `Jwt:RefreshTokenExpirationMinutes`
+- `CmsApiJwt:Issuer`, `CmsApiJwt:Audience`, `CmsApiJwt:TokenExpirationMinutes`
+- `Frontend:*` — used for building redirect URLs (registration, forgotten password, external login callback)
+- `GoogleAuth:*` — external Google OAuth flow
+
+### Google OAuth override via environment variable
+
+The API supports overriding Google auth settings via an environment variable:
+
+- `GoogleAuthJson` — JSON with:
+  - `clientId`
+  - `clientSecret`
+  - `redirectUri`
+
+This is parsed in `src/Eduriam.Api/Extensions/ServiceCollectionExtensions.cs` (`SetupConfiguration`).
+
+### Optional integrations
+
+- `EmailSettings:*` — outgoing email (provider-specific API key/credentials)
+- `Subscription:*` — subscription/trial settings
+- Stripe (if used in your environment): API key + webhook secret
+  - `Subscription:StripeApiKey`
+  - `Subscription:WebhookSecret`
+  - `Subscription:PriceId`
+
+## Database & migrations
+
+EF Core migrations live in `src/Eduriam.Data/Migrations/`. To add a migration:
+
+```bash
+dotnet ef migrations add <Name> --project src/Eduriam.Data --startup-project src/Eduriam.Api
+```
+
+To apply migrations (usually done automatically on API startup), you can also run:
+
+```bash
+dotnet ef database update --project src/Eduriam.Data --startup-project src/Eduriam.Api
+```
+
+## Development notes (important conventions)
+
+- Routes are derived from controller names, and the project applies **kebab-case** to controller routes
+- Use `BaseApiController` for user API and `BaseCmsApiController` for CMS API
+- Expected “user errors” should throw `HandledException` and are returned as `ProblemDetails` by the global exception handler
+
+For Cursor-specific repo conventions that help with implementation speed, see `.cursor/rules/conventions.mdc`.
 

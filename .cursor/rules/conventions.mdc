@@ -1,0 +1,147 @@
+---
+description: Always-on conventions + repo map for EduriamBackend
+alwaysApply: true
+---
+
+# EduriamBackend (Cursor conventions)
+
+## Repo map (where to look first)
+
+- **Solution definition**: `Eduriam.slnx`
+- **API host**: `src/Eduriam.Api/Program.cs`
+- **API DI wiring**: `src/Eduriam.Api/Extensions/ServiceCollectionExtensions.cs`
+- **Application DI wiring**: `src/Eduriam.Application/Extensions/ServiceCollectionExtensions.cs`
+- **DbContext**: `src/Eduriam.Data/Data/AppDbContenxt.cs` (filename has a typo; keep it)
+- **EF seed data**: `src/Eduriam.Data/Services/DataSeeder.cs`
+- **Global exceptions → ProblemDetails**: `src/Eduriam.Api/Middlewares/GlobalExceptionHandler.cs`
+- **Model validation (global filter)**: `src/Eduriam.Api/Filters/FluentValidationActionFilter.cs`
+- **Routing convention**: `src/Eduriam.Api/Conventions/KebabCaseControllerModelConvention.cs`
+- **Swagger**: configured in `src/Eduriam.Api/Extensions/ServiceCollectionExtensions.cs` and `src/Eduriam.Api/Program.cs`
+- **Aspire local dev orchestration**: `src/Aspire.AppHost/AppHost.cs`
+
+## Project structure (what belongs where)
+
+- `src/Eduriam.Api/`
+  - Controllers, auth schemes, middleware, swagger, CORS, HTTP layer concerns.
+  - Contains **two APIs**:
+    - User-facing API under route prefix `api/…`
+    - CMS API under route prefix `cms-api/…`
+
+- `src/Eduriam.Application/`
+  - Business logic in `Services/` + `Services/Implementations/`
+  - DTOs/models in `Models/`
+  - Validators in `Validators/` (FluentValidation)
+  - Mappers in `Mappers/`
+
+- `src/Eduriam.Data/`
+  - EF Core entities (`Entities/`), configs, migrations, DbContext, identity types.
+
+- `src/Aspire.AppHost/` + `src/Aspire.ServiceDefaults/`
+  - Local dev & observability defaults (health, OTEL, service discovery).
+
+## Platform and build facts (don’t rediscover)
+
+- **Target framework**: `net10.0` (see `Directory.Build.props`)
+- **Central package versions**: `Directory.Packages.props`
+- **Database provider**: PostgreSQL via Npgsql
+- **Connection string name**: `ConnectionStrings:eduriamdb`
+
+## Routing & URL conventions
+
+- **Controller names are kebab-cased in routes** via `KebabCaseControllerModelConvention`.
+  - Example: `UsersController` → `/api/users` (not `/api/Users`).
+
+### Base routes and auth
+
+- **User API** base:
+  - Base controller: `BaseApiController` (`[Route("api/[controller]")]`)
+  - Default auth: `[Authorize(AuthenticationSchemes = "ApiBearer")]`
+- **CMS API** base:
+  - Base controller: `BaseCmsApiController` (`[Route("cms-api/[controller]")]`)
+  - Default auth: `[Authorize(AuthenticationSchemes = "CmsBearer")]`
+  - Swagger group: `[ApiExplorerSettings(GroupName = "cms")]`
+
+When adding endpoints, inherit from the correct base controller and only add `[AllowAnonymous]` where required.
+
+## Response conventions
+
+Prefer the helpers on `ApiControllerBase`:
+- `Single(...)` and `Collection(...)` wrap data into the API response envelope.
+- For paginated results, `Collection(PagedResult<T>)` adds pagination meta.
+
+Do not introduce a new envelope shape unless explicitly requested.
+
+## Validation conventions
+
+- Validators are discovered and registered from `Eduriam.Application` assembly.
+- The API uses a global MVC filter (`FluentValidationActionFilter`) that:
+  - Finds an `IValidator<T>` for each complex action argument
+  - Runs it and throws `HandledException` on failure
+
+When adding a new request model:
+- Add a FluentValidation validator under `src/Eduriam.Application/Validators/**`.
+- Throw `HandledException` only for “expected user errors” (bad input, business rule failures).
+
+## Error handling conventions (ProblemDetails)
+
+All unhandled exceptions are mapped by `GlobalExceptionHandler`.
+Use typed exceptions from `src/Eduriam.Application/Exceptions/`:
+- `HandledException` → 400
+- `NotFoundException` → 404
+- `UnauthorizedException` → 401
+- `ForbiddenException` → 403
+- `InternalServerErrorException` → 500
+
+Avoid returning ad-hoc error objects from controllers; prefer throwing the appropriate exception and letting the global handler format `ProblemDetails`.
+
+Always prefer using fail fast principle with minimal level of nesting.
+
+## Database & EF Core conventions
+
+- `AppDbContext`:
+  - Inherits `IdentityDbContext<User, Role, int>`
+  - Applies entity configurations from assembly (`ApplyConfigurationsFromAssembly`)
+  - Seeds baseline data (`builder.Seed()`)
+- Migrations live in `src/Eduriam.Data/Migrations/`.
+- API runs `await dbContext.Database.MigrateAsync()` on startup (so local dev expects a reachable DB).
+
+When adding new entities:
+- Add entity in `src/Eduriam.Data/Entities/`
+- Add configuration in `src/Eduriam.Data/Configuration/` (Fluent API)
+- Add `DbSet<T>` to `AppDbContext` if needed
+- Add & run migration (see README for commands)
+
+## Authentication / Current user access
+
+- Use `ICurrentUserContext.UserId` for the authenticated user id.
+  - Interface: `src/Eduriam.Data/Identity/ICurrentUserContext.cs`
+  - Implementation reads `ClaimTypes.NameIdentifier` and throws `UnauthorizedException` when missing.
+
+Prefer passing `ICurrentUserContext` into services rather than reading claims directly in controllers.
+
+## Naming conventions
+
+- Use Microsoft naming conventions
+
+
+
+## Swagger conventions
+
+- Two swagger docs are configured:
+  - `v1` for user API
+  - `cms` for CMS API
+
+If you add a CMS controller, ensure it stays in swagger group `cms` by inheriting from `BaseCmsApiController`.
+
+## Aspire local dev (quick mental model)
+
+`src/Aspire.AppHost/AppHost.cs` provisions:
+- Postgres + pgAdmin
+- Database resource named `eduriamdb`
+- Project `eduriam-api` wired to the DB resource
+
+When debugging “can’t connect to DB”, check:
+- Aspire AppHost is running
+- `ConnectionStrings:eduriamdb` is present for the API
+- Migrations can run (API runs them at startup)
+
