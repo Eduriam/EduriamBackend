@@ -1,4 +1,4 @@
-﻿using Eduriam.Data.Constants;
+using Eduriam.Data.Constants;
 using Eduriam.Data.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -6,7 +6,8 @@ namespace Eduriam.Data.Services;
 internal static class DataSeeder
 {
     public static ModelBuilder Seed(this ModelBuilder builder)
-        => builder.SeedRoles();
+        => builder.SeedRoles()
+            .SeedChests();
 
     private static ModelBuilder SeedRoles(this ModelBuilder builder)
     {
@@ -34,6 +35,20 @@ internal static class DataSeeder
                     ConcurrencyStamp = "0445887c-fe78-447d-8543-cfab7c52be9b"
                 }
             );
+        return builder;
+    }
+
+    private static ModelBuilder SeedChests(this ModelBuilder builder)
+    {
+        builder.Entity<Chest>()
+            .HasData(new Chest
+            {
+                Id = 1,
+                Name = "Basic chest",
+                MinValue = 10,
+                MaxValue = 25
+            });
+
         return builder;
     }
 }

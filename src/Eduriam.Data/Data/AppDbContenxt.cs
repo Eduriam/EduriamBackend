@@ -26,6 +26,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<Avatar> Avatars { get; set; }
     public DbSet<Report> Reports { get; set; }
     public DbSet<ReportContext> ReportContexts { get; set; }
+    public DbSet<Chest> Chests { get; set; }
+    public DbSet<UserChest> UserChests { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

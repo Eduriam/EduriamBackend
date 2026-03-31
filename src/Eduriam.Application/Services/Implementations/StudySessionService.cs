@@ -79,7 +79,9 @@ public class StudySessionService(
     {
         var cachedSession = await GetCachedSessionOrThrowAsync(sessionId);
         await PersistAtomProgressAsync(model);
-        await MarkLessonCompletedIfNeededAsync(cachedSession);
+        var lessonJustCompleted = await MarkLessonCompletedIfNeededAsync(cachedSession);
+        if (lessonJustCompleted)
+            await AwardLessonCompletionChestAsync(cachedSession);
 
         await cache.RemoveAsync(SessionCachePrefix + sessionId);
         await dbContext.SaveChangesAsync();
@@ -140,10 +142,10 @@ public class StudySessionService(
         }
     }
 
-    private async Task MarkLessonCompletedIfNeededAsync(CachedStudySession cachedSession)
+    private async Task<bool> MarkLessonCompletedIfNeededAsync(CachedStudySession cachedSession)
     {
         if (cachedSession.Mode != StudyBlockMode.Learn || !cachedSession.LessonId.HasValue)
-            return;
+            return false;
 
         var userLesson = await dbContext.UserLessons
             .FirstOrDefaultAsync(ul => ul.UserId == userContext.UserId && ul.LessonId == cachedSession.LessonId.Value);
@@ -156,10 +158,45 @@ public class StudySessionService(
                 LessonId = cachedSession.LessonId.Value,
                 IsCompleted = true
             });
-            return;
+            return true;
         }
 
+        if (userLesson.IsCompleted)
+            return false;
+
         userLesson.IsCompleted = true;
+        return true;
+    }
+
+    private async Task AwardLessonCompletionChestAsync(CachedStudySession cachedSession)
+    {
+        if (!cachedSession.LessonId.HasValue)
+            return;
+
+        var lessonId = cachedSession.LessonId.Value;
+
+        var alreadyAwarded = await dbContext.UserChests
+            .AsNoTracking()
+            .AnyAsync(x => x.UserId == userContext.UserId && x.LessonId == lessonId);
+
+        if (alreadyAwarded)
+            return;
+
+        var chest = await dbContext.Chests
+            .AsNoTracking()
+            .FirstOrDefaultAsync()
+            ?? throw new InternalServerErrorException("No chests are configured in the system.");
+
+        var value = Random.Shared.Next(chest.MinValue, chest.MaxValue + 1);
+
+        dbContext.UserChests.Add(new UserChest
+        {
+            UserId = userContext.UserId,
+            ChestId = chest.Id,
+            LessonId = lessonId,
+            Value = value,
+            AwardedAt = DateTime.UtcNow
+        });
     }
 
     private async Task CompleteCourseAndGenerateCertificateIfNeededAsync(CachedStudySession cachedSession)
