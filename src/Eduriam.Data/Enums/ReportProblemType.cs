@@ -2,6 +2,16 @@ namespace Eduriam.Data.Enums;
 
 public enum ReportProblemType
 {
-    Other = 0,
+    ExplanationNotUnderstood,
+    ExerciseNotUnderstood,
+    AnswerShouldNotBeAccepted,
+    AnswerShouldBeAccepted,
+    AudioDoesNotSoundRight,
+    AudioMissing,
+    SomethingElseWentWrong,
+    ExplanationStructureShouldBeChanged,
+    ExerciseStructureShouldBeChanged,
+    LessonStructureShouldBeChanged,
+    BugReport,
+    ImprovementSuggestion,
 }
-
