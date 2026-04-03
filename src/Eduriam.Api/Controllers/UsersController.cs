@@ -10,7 +10,8 @@ namespace Eduriam.Api.Controllers;
 
 public class UsersController(IUserService userService, IStudySessionService studySessionService,
     IStudyPlanService studyPlanService, ICourseService courseService, IUserChestService userChestService,
-    IAchievementService achievementService, IShopService shopService, ICurrentUserContext currentUserContext) : BaseApiController
+    IAchievementService achievementService, IShopService shopService, INoticeService noticeService,
+    ICurrentUserContext currentUserContext) : BaseApiController
 {
     [HttpGet]
     public async Task<IActionResult> GetUsers([FromQuery] UserFilter filter)
@@ -49,6 +50,17 @@ public class UsersController(IUserService userService, IStudySessionService stud
     [HttpGet("me/achievements")]
     public async Task<IActionResult> GetMyAchievements()
         => Collection(await achievementService.GetMyAchievementsAsync());
+
+    [HttpGet("me/notices")]
+    public async Task<IActionResult> GetMyNotices()
+        => Collection(await noticeService.GetMyNoticesAsync());
+
+    [HttpDelete("me/notices/{noticeId:int}")]
+    public async Task<IActionResult> DismissMyNotice(int noticeId)
+    {
+        await noticeService.DismissNoticeAsync(noticeId);
+        return NoContent();
+    }
 
     [HttpGet("me/shop-items")]
     public async Task<IActionResult> GetMyShopItems()

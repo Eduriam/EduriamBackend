@@ -15,9 +15,11 @@ public class User : IdentityUser<int>
     public decimal Balance { get; set; }
     public int Energy { get; set; }
     public DateTime? LastSessionDate { get; set; }
-    public int EquippedStreakFreezes { get; set; }
     public bool AccountInitialized { get; set; }
     public int DailyGoal { get; set; }
+
+    /// <summary>UTC instant when the free-trial offer was last shown (marketing cadence).</summary>
+    public DateTime? LastFreeTrialOfferAt { get; set; }
 
     public virtual Preferences? Preferences { get; set; }
     public virtual Avatar? Avatar { get; set; }
@@ -30,4 +32,5 @@ public class User : IdentityUser<int>
     public virtual ICollection<UserToken> UserTokens { get; set; } = [];
     public virtual ICollection<UserAchievement> UserAchievements { get; set; } = [];
     public virtual ICollection<UserShopItem> UserShopItems { get; set; } = [];
+    public virtual ICollection<UserNotice> Notices { get; set; } = [];
 }

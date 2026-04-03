@@ -17,11 +17,13 @@ public class StudySessionService(
     ICurrentUserContext userContext,
     IDistributedCache cache,
     StudyMapper studyMapper,
-    ICertificateService certificateService) : IStudySessionService
+    ICertificateService certificateService,
+    IStreakService streakService,
+    INoticeService noticeService) : IStudySessionService
 {
     private const string SessionCachePrefix = "study-session:";
     private const int MaxFallbackReviewAtoms = 10;
-    private static readonly TimeSpan SessionExpiration = TimeSpan.FromHours(2);
+    private static readonly TimeSpan SessionExpiration = TimeSpan.FromMinutes(30);
 
     public async Task<StudySessionModel> CreateStudySessionAsync(StudySessionCreateModel model)
     {
@@ -82,11 +84,22 @@ public class StudySessionService(
         var cachedSession = await GetCachedSessionOrThrowAsync(sessionId);
         await PersistAtomProgressAsync(model);
         var lessonJustCompleted = await MarkLessonCompletedIfNeededAsync(cachedSession);
+        UserChest? newChest = null;
         if (lessonJustCompleted)
-            await AwardLessonCompletionChestAsync(cachedSession);
+            newChest = await AwardLessonCompletionChestAsync(cachedSession);
+
+        var streakMilestones = await streakService.ApplyAfterStudySessionCompletedAsync(userContext.UserId);
 
         await cache.RemoveAsync(SessionCachePrefix + sessionId);
         await dbContext.SaveChangesAsync();
+
+        if (newChest is not null)
+        {
+            await noticeService.TryAddChestRewardNoticeAsync(userContext.UserId, newChest.ChestId, newChest.Value);
+        }
+
+        foreach (var m in streakMilestones)
+            await noticeService.TryAddStreakMilestoneNoticeAsync(userContext.UserId, m);
 
         await CompleteCourseAndGenerateCertificateIfNeededAsync(cachedSession);
     }
@@ -170,10 +183,10 @@ public class StudySessionService(
         return true;
     }
 
-    private async Task AwardLessonCompletionChestAsync(CachedStudySession cachedSession)
+    private async Task<UserChest?> AwardLessonCompletionChestAsync(CachedStudySession cachedSession)
     {
         if (!cachedSession.LessonId.HasValue)
-            return;
+            return null;
 
         var lessonId = cachedSession.LessonId.Value;
 
@@ -182,7 +195,7 @@ public class StudySessionService(
             .AnyAsync(x => x.UserId == userContext.UserId && x.LessonId == lessonId);
 
         if (alreadyAwarded)
-            return;
+            return null;
 
         var chest = await dbContext.Chests
             .AsNoTracking()
@@ -191,14 +204,16 @@ public class StudySessionService(
 
         var value = Random.Shared.Next(chest.MinValue, chest.MaxValue + 1);
 
-        dbContext.UserChests.Add(new UserChest
+        var row = new UserChest
         {
             UserId = userContext.UserId,
             ChestId = chest.Id,
             LessonId = lessonId,
             Value = value,
             AwardedAt = DateTime.UtcNow
-        });
+        };
+        dbContext.UserChests.Add(row);
+        return row;
     }
 
     private async Task CompleteCourseAndGenerateCertificateIfNeededAsync(CachedStudySession cachedSession)

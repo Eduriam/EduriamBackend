@@ -9,7 +9,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Eduriam.Application.Services.Implementations;
 
-public class AchievementService(AppDbContext dbContext, ICurrentUserContext userContext, AchievementMapper achievementMapper)
+public class AchievementService(AppDbContext dbContext, ICurrentUserContext userContext, AchievementMapper achievementMapper,
+    INoticeService noticeService)
     : IAchievementService
 {
     public async Task<IReadOnlyList<UserAchievementModel>> GetMyAchievementsAsync()
@@ -50,5 +51,7 @@ public class AchievementService(AppDbContext dbContext, ICurrentUserContext user
             UnlockedAt = DateTime.UtcNow
         });
         await dbContext.SaveChangesAsync();
+
+        await noticeService.TryAddAchievementEarnedNoticeAsync(userId, achievement.Name, achievement.Description, achievement.Key);
     }
 }

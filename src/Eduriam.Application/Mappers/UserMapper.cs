@@ -12,6 +12,7 @@ public partial class UserMapper
     [MapProperty(nameof(User.UserName), nameof(GetUserModel.Username))]
     [MapperIgnoreTarget(nameof(GetUserModel.Role))]
     [MapperIgnoreTarget(nameof(GetUserModel.ActiveSubscription))]
+    [MapperIgnoreTarget(nameof(GetUserModel.StreakFreezes))]
     public partial GetUserModel ToGetUserModel(User user);
 
     [MapProperty(nameof(User.UserName), nameof(GetUserModel.Username))]

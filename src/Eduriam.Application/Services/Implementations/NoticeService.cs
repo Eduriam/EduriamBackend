@@ -1,0 +1,194 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Eduriam.Application.Errors;
+using Eduriam.Application.Exceptions;
+using Eduriam.Application.Mappers;
+using Eduriam.Application.Models.Notices;
+using Eduriam.Application.Options;
+using Eduriam.Data.Data;
+using Eduriam.Data.Entities;
+using Eduriam.Data.Enums;
+using Eduriam.Data.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using Stripe;
+
+namespace Eduriam.Application.Services.Implementations;
+
+public class NoticeService(
+    AppDbContext dbContext,
+    ICurrentUserContext userContext,
+    NoticeMapper noticeMapper,
+    IOptions<NoticeOptions> noticeOptions,
+    IOptions<SubscriptionOptions> subscriptionOptions) : INoticeService
+{
+    private readonly NoticeOptions _noticeOptions = noticeOptions.Value;
+    private readonly SubscriptionOptions _subscriptionOptions = subscriptionOptions.Value;
+
+    private static readonly JsonSerializerOptions PayloadJsonOptions = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+    };
+
+    public async Task<IReadOnlyList<NoticeModel>> GetMyNoticesAsync()
+    {
+        var userId = userContext.UserId;
+        await EnsureFreeTrialMarketingNoticesAsync(userId);
+        await EnsureFreeTrialEndNoticesAsync(userId);
+
+        var rows = await dbContext.UserNotices
+            .AsNoTracking()
+            .Where(n => n.UserId == userId)
+            .OrderByDescending(n => n.CreatedAt)
+            .ToListAsync();
+
+        return rows.Select(noticeMapper.ToNoticeModel).ToList();
+    }
+
+    public async Task DismissNoticeAsync(int noticeId)
+    {
+        var userId = userContext.UserId;
+        await dbContext.UserNotices
+            .Where(n => n.Id == noticeId && n.UserId == userId)
+            .ExecuteDeleteAsync();
+    }
+
+    public Task TryAddChestRewardNoticeAsync(int userId, int chestId, int reward)
+    {
+        var payload = new ChestRewardNoticeModel { ChestId = chestId, Reward = reward };
+        return TryAddNoticeAsync(userId, NoticeType.CHEST_REWARD, payload);
+    }
+
+    public Task TryAddAchievementEarnedNoticeAsync(int userId, string title, string description, string badgeIconName)
+    {
+        var payload = new AchievementEarnedNoticeModel
+        {
+            Title = title,
+            Description = description,
+            BadgeIconName = badgeIconName,
+        };
+        return TryAddNoticeAsync(userId, NoticeType.ACHIEVEMENT_EARNED, payload);
+    }
+
+    public Task TryAddStreakMilestoneNoticeAsync(int userId, int streakDays)
+    {
+        var payload = new StreakMilestoneNoticeModel { StreakDays = streakDays };
+        return TryAddNoticeAsync(userId, NoticeType.STREAK_MILESTONE, payload);
+    }
+
+    public Task TryAddStreakLostNoticeAsync(int userId, int previousStreakDays)
+    {
+        var payload = new StreakLostNoticeModel { PreviousStreakDays = previousStreakDays };
+        return TryAddNoticeAsync(userId, NoticeType.STREAK_LOST, payload);
+    }
+
+    public Task TryAddStreakSavedNoticeAsync(int userId, int streakDays, int freezesLeft)
+    {
+        var payload = new StreakSavedNoticeModel { StreakDays = streakDays, FreezesLeft = freezesLeft };
+        return TryAddNoticeAsync(userId, NoticeType.STREAK_SAVED, payload);
+    }
+
+    public Task TryAddLeaguePromotedNoticeAsync(int userId, LeaderboardLeague league)
+    {
+        var payload = new LeaguePromotedNoticeModel { League = league };
+        return TryAddNoticeAsync(userId, NoticeType.LEAGUE_PROMOTED, payload);
+    }
+
+    public Task TryAddLeagueDemotedNoticeAsync(int userId, LeaderboardLeague league)
+    {
+        var payload = new LeagueDemotedNoticeModel { League = league };
+        return TryAddNoticeAsync(userId, NoticeType.LEAGUE_DEMOTED, payload);
+    }
+
+    private async Task EnsureFreeTrialMarketingNoticesAsync(int userId)
+    {
+        var hasAnySubscription = await dbContext.Subscriptions
+            .AnyAsync(s => s.UserId == userId);
+        if (hasAnySubscription)
+            return;
+
+        var user = await dbContext.Users.FirstOrDefaultAsync(u => u.Id == userId)
+            ?? throw new NotFoundException(ErrorCodes.UserNotFound);
+        var now = DateTime.UtcNow;
+        var interval = TimeSpan.FromDays(_noticeOptions.FreeTrialIntervalDays);
+        if (user.LastFreeTrialOfferAt is DateTime last && now - last < interval)
+            return;
+
+        user.LastFreeTrialOfferAt = now;
+        var json = JsonSerializer.Serialize(new FreeTrialNoticeModel(), PayloadJsonOptions);
+        dbContext.UserNotices.Add(new UserNotice
+        {
+            UserId = userId,
+            Type = NoticeType.FREE_TRIAL,
+            PayloadJson = json,
+            CreatedAt = now,
+        });
+        await dbContext.SaveChangesAsync();
+    }
+
+    private async Task EnsureFreeTrialEndNoticesAsync(int userId)
+    {
+        if (string.IsNullOrEmpty(_subscriptionOptions.StripeApiKey))
+            return;
+
+        var sub = await dbContext.Subscriptions
+            .Where(s => s.UserId == userId && s.Status == SubscriptionStatus.Trialing)
+            .OrderByDescending(s => s.Id)
+            .FirstOrDefaultAsync();
+        if (sub is null)
+            return;
+
+        StripeConfiguration.ApiKey = _subscriptionOptions.StripeApiKey;
+        var stripeSubscriptionService = new Stripe.SubscriptionService();
+        Stripe.Subscription stripeSub;
+        try
+        {
+            stripeSub = await stripeSubscriptionService.GetAsync(sub.StripeSubscriptionId);
+        }
+        catch (StripeException)
+        {
+            return;
+        }
+
+        if (!stripeSub.TrialEnd.HasValue)
+            return;
+
+        var trialEnd = stripeSub.TrialEnd.Value;
+        var daysLeft = (int)Math.Ceiling((trialEnd - DateTime.UtcNow).TotalDays);
+        if (daysLeft < 0)
+            return;
+
+        foreach (var d in _noticeOptions.TrialEndNoticeDays)
+        {
+            if (daysLeft != d)
+                continue;
+
+            var payload = new FreeTrialEndNoticeModel { DaysLeft = daysLeft };
+            var json = JsonSerializer.Serialize(payload, PayloadJsonOptions);
+            if (await dbContext.UserNotices.AnyAsync(n =>
+                    n.UserId == userId
+                    && n.Type == NoticeType.FREE_TRIAL_END
+                    && n.PayloadJson == json))
+            {
+                continue;
+            }
+
+            await TryAddNoticeAsync(userId, NoticeType.FREE_TRIAL_END, payload);
+        }
+    }
+
+    private async Task TryAddNoticeAsync<T>(int userId, NoticeType type, T payload) where T : class
+    {
+        var json = JsonSerializer.Serialize(payload, PayloadJsonOptions);
+        dbContext.UserNotices.Add(new UserNotice
+        {
+            UserId = userId,
+            Type = type,
+            PayloadJson = json,
+            CreatedAt = DateTime.UtcNow,
+        });
+
+        await dbContext.SaveChangesAsync();
+    }
+}

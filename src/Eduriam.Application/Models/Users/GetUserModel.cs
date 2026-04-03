@@ -11,7 +11,7 @@ public class GetUserModel
     public DateTime? LastSessionDate { get; set; }
     public string Role { get; set; } = default!;
     public int Energy { get; set; }
-    public int EquippedStreakFreezes { get; set; }
+    public int StreakFreezes { get; set; }
     public bool AccountInitialized { get; set; }
     public SubscriptionModel? ActiveSubscription { get; set; }
     public AvatarModel? Avatar { get; set; }
