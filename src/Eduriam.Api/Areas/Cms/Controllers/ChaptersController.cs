@@ -19,20 +19,20 @@ public class ChaptersController(IChapterService chapterService) : BaseCmsApiCont
         return Collection(await chapterService.GetChaptersAsync(filter));
     }
 
-    [HttpGet("{chapterId}")]
+    [HttpGet("{chapterId:int}")]
     public async Task<IActionResult> GetChapterById(int chapterId)
     {
         return Single(await chapterService.GetChapterByIdAsync(chapterId));
     }
 
-    [HttpPut("{chapterId}")]
+    [HttpPut("{chapterId:int}")]
     public async Task<IActionResult> UpdateChapter(int chapterId, [FromBody] ChapterUpdateModel model)
     {
         await chapterService.UpdateChapterAsync(chapterId, model);
         return NoContent();
     }
 
-    [HttpDelete("{chapterId}")]
+    [HttpDelete("{chapterId:int}")]
     public async Task<IActionResult> DeleteChapter(int chapterId)
     {
         await chapterService.DeleteChapterAsync(chapterId);

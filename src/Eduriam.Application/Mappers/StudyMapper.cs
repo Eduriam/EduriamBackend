@@ -1,4 +1,5 @@
 using Eduriam.Application.Models.StudyBlocks;
+using Eduriam.Application.Models.StudyPlan;
 using Eduriam.Application.Models.StudySessions;
 using Eduriam.Data.Entities;
 using Riok.Mapperly.Abstractions;
@@ -8,6 +9,14 @@ namespace Eduriam.Application.Mappers;
 [Mapper]
 public partial class StudyMapper
 {
+    [MapProperty(nameof(Lesson.Name), nameof(StudyPlanUpcomingLessonModel.Title))]
+    public partial StudyPlanUpcomingLessonModel ToStudyPlanUpcomingLessonModel(Lesson lesson);
+
+    [MapProperty(nameof(UserCourse.Course) + "." + nameof(Course.Id), nameof(StudyPlanUpcomingCourseModel.Id))]
+    [MapProperty(nameof(UserCourse.Course) + "." + nameof(Course.Name), nameof(StudyPlanUpcomingCourseModel.Title))]
+    [MapProperty(nameof(UserCourse.Course) + "." + nameof(Course.ThumbnailUrl), nameof(StudyPlanUpcomingCourseModel.ThumbnailUrl))]
+    public partial StudyPlanUpcomingCourseModel ToStudyPlanUpcomingCourseModel(UserCourse userCourse);
+
     public partial StudyBlockModel ToStudyBlockModel(StudyBlock block);
     public partial IQueryable<StudyBlockModel> ToStudyBlockModelQueryable(IQueryable<StudyBlock> blocks);
 

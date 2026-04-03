@@ -20,27 +20,27 @@ public class LessonsController(ILessonService lessonService) : BaseCmsApiControl
         return Collection(await lessonService.GetLessonsAsync(filter));
     }
 
-    [HttpGet("{lessonId}")]
+    [HttpGet("{lessonId:int}")]
     public async Task<IActionResult> GetLessonById(int lessonId)
     {
         return Single(await lessonService.GetLessonByIdAsync(lessonId));
     }
 
-    [HttpPut("{lessonId}")]
+    [HttpPut("{lessonId:int}")]
     public async Task<IActionResult> UpdateLesson(int lessonId, [FromBody] LessonUpdateModel model)
     {
         await lessonService.UpdateLessonAsync(lessonId, model);
         return NoContent();
     }
 
-    [HttpDelete("{lessonId}")]
+    [HttpDelete("{lessonId:int}")]
     public async Task<IActionResult> DeleteLesson(int lessonId)
     {
         await lessonService.DeleteLessonAsync(lessonId);
         return NoContent();
     }
 
-    [HttpPost("{lessonId}/atoms/{atomId}")]
+    [HttpPost("{lessonId:int}/atoms/{atomId:int}")]
     public async Task<IActionResult> AddAtomToLesson(int lessonId, int atomId, [FromBody] AtomAddToLessonModel model)
     {
         await lessonService.AddAtomAsync(model, lessonId, atomId);

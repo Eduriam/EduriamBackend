@@ -59,5 +59,7 @@ public partial class UserMapper
     public partial IEnumerable<GetUserCourseModel> ToGetUserCourseModels(IEnumerable<UserCourse> userCourses);
 
     private static string NormalizeCourseThumbnailUrl(string? url) => url ?? string.Empty;
+
+    public partial SubscriptionModel ToSubscriptionModel(Subscription subscription);
 }
 

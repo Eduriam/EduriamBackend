@@ -140,7 +140,10 @@ public static class ServiceCollectionExtensions
             .AddSingleton<ExerciseMapper>()
             .AddSingleton<StudyMapper>()
             .AddSingleton<SectionMapper>()
-            .AddSingleton<ChapterMapper>();
+            .AddSingleton<ChapterMapper>()
+            .AddSingleton<CertificateMapper>()
+            .AddSingleton<ShopMapper>()
+            .AddSingleton<AchievementMapper>();
     }
 
     private static IServiceCollection AddSwagger(this IServiceCollection serviceCollection)

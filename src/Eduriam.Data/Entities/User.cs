@@ -28,4 +28,6 @@ public class User : IdentityUser<int>
     public virtual ICollection<UserAtomProgress> UserLessonItems { get; set; } = [];
     public virtual ICollection<LearningStatistics> LearningStats { get; set; } = [];
     public virtual ICollection<UserToken> UserTokens { get; set; } = [];
+    public virtual ICollection<UserAchievement> UserAchievements { get; set; } = [];
+    public virtual ICollection<UserShopItem> UserShopItems { get; set; } = [];
 }

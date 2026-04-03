@@ -19,20 +19,20 @@ public class StudyBlocksController(IStudyBlockService studyBlockService) : BaseC
         return Collection(await studyBlockService.GetStudyBlocksAsync(filter));
     }
 
-    [HttpGet("{studyBlockId}")]
+    [HttpGet("{studyBlockId:int}")]
     public async Task<IActionResult> GetStudyBlockById(int studyBlockId)
     {
         return Single(await studyBlockService.GetStudyBlockByIdAsync(studyBlockId));
     }
 
-    [HttpPut("{studyBlockId}")]
+    [HttpPut("{studyBlockId:int}")]
     public async Task<IActionResult> UpdateStudyBlock(int studyBlockId, [FromBody] StudyBlockUpdateModel model)
     {
         await studyBlockService.UpdateStudyBlockAsync(studyBlockId, model);
         return NoContent();
     }
 
-    [HttpDelete("{studyBlockId}")]
+    [HttpDelete("{studyBlockId:int}")]
     public async Task<IActionResult> DeleteStudyBlock(int studyBlockId)
     {
         await studyBlockService.DeleteStudyBlockAsync(studyBlockId);

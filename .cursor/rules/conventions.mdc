@@ -31,7 +31,7 @@ alwaysApply: true
   - Business logic in `Services/` + `Services/Implementations/`
   - DTOs/models in `Models/`
   - Validators in `Validators/` (FluentValidation)
-  - Mappers in `Mappers/`
+  - Mappers in `Mappers/` (Mapperly — prefer mappers over hand-built response/DTO construction; see **Mapping conventions**)
 
 - `src/Eduriam.Data/`
   - EF Core entities (`Entities/`), configs, migrations, DbContext, identity types.
@@ -50,6 +50,11 @@ alwaysApply: true
 
 - **Controller names are kebab-cased in routes** via `KebabCaseControllerModelConvention`.
   - Example: `UsersController` → `/api/users` (not `/api/Users`).
+
+- **Route parameter constraints** should always be used when the segment has a known type:
+  - Integer ids: `{userId:int}`, `{shopItemId:int}`, `{courseId:int}`, `{userShopItemId:int}`, `{userChestId:int}`, etc.
+  - GUIDs: `{sessionId:guid}` (or the appropriate constraint).
+  - Prefer `{id:int}` over bare `{id}` for numeric resource keys so non-matching paths fail at routing instead of binding or model errors in the action.
 
 ### Base routes and auth
 
@@ -146,6 +151,18 @@ Prefer passing `ICurrentUserContext` into services rather than reading claims di
   - Prefer single-line method signatures, constructor signatures, and calls if they fit within 150 chars.
   - Wrap only when it improves readability or exceeds 150 chars (then group parameters sensibly).
 
+- **Ternary (`?:`)**: when you use a conditional expression, format it on **multiple lines**—put the condition on one line, `?` + consequence on the next, `:` + alternative on the next (or align `?` / `:` vertically). Avoid long single-line `a ? b : c` except for trivial cases (e.g. very short names).
+
+## LINQ conventions
+
+- Put **each distinct fluent operator** on its own line (`.Where(...)`, `.Select(...)`, `.OrderBy(...)`, `.ThenBy(...)`, `.Include(...)`, `.AsNoTracking()`, `.CountAsync()`, etc.), with the chain indented on the following lines.
+- **Do not** express one logical row filter as **multiple chained `.Where()` calls** (e.g. `.Where(a).Where(b).Where(c)`). Prefer a **single** `.Where(x => a && b && c)` (or `||` as appropriate). Same for `CountAsync(predicate)` / `AnyAsync(predicate)`: use **one** combined predicate instead of several `.Where()` steps before the terminal call.
+- If the predicate is long, wrap **inside** that single `Where` / lambda (multi-line `&&` / `||`), not by adding more `.Where()` layers.
+
+## Mapping conventions
+
+- Prefer **Mapperly** mappers under `src/Eduriam.Application/Mappers/` when mapping entities or internal shapes to **response models / DTOs** exposed from services.
+- Avoid large **manual** `new SomeResponseModel { ... }` blocks in services when the same mapping can live on a mapper (add or extend `[Mapper]` / partial mapper methods instead).
 
 ## Swagger conventions
 
