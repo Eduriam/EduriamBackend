@@ -90,6 +90,38 @@ public class CourseService(
             .FirstOrDefaultAsync(c => c.Id == courseId);
     }
 
+    public async Task<CourseChapterModel> GetCourseChapterAsync(int courseId, int chapterId)
+    {
+        var chapter = await dbContext.Chapters
+            .AsNoTracking()
+            .Include(c => c.Sections)
+            .ThenInclude(s => s.Lessons)
+            .FirstOrDefaultAsync(c => c.Id == chapterId && c.CourseId == courseId)
+            ?? throw new NotFoundException(ErrorCodes.ChapterNotFound);
+
+        var userId = currentUserContext.UserId;
+        var isEnrolled = await dbContext.UserCourses
+            .AnyAsync(uc => uc.UserId == userId && uc.CourseId == courseId);
+
+        if (!isEnrolled)
+        {
+            return MapChapterWithProgress(chapter, completedIds: [], upcomingLessonId: null, enrolled: false);
+        }
+
+        var completedIds = await dbContext.UserLessons
+            .Where(ul => ul.UserId == userId && ul.IsCompleted && ul.Lesson.Section.Chapter.CourseId == courseId)
+            .Select(ul => ul.LessonId)
+            .ToListAsync();
+
+        var completedSet = completedIds.ToHashSet();
+        var upcomingLesson = await dbContext.Lessons
+            .Where(l => l.Section.Chapter.CourseId == courseId && !completedSet.Contains(l.Id))
+            .OrderByCourseStructure()
+            .FirstOrDefaultAsync();
+
+        return MapChapterWithProgress(chapter, completedSet, upcomingLesson?.Id, enrolled: true);
+    }
+
     public async Task UpdateCourseAsync(int courseId, CourseUpdateModel model)
     {
         var course = await dbContext.Courses
@@ -128,5 +160,38 @@ public class CourseService(
 
         dbContext.Courses.Remove(course);
         await dbContext.SaveChangesAsync();
+    }
+
+    private static CourseChapterModel MapChapterWithProgress(
+        Chapter chapter,
+        HashSet<int> completedIds,
+        int? upcomingLessonId,
+        bool enrolled)
+    {
+        var sections = chapter.Sections
+            .OrderBy(s => s.Order)
+            .Select(s => new ChapterSectionModel
+            {
+                Id = s.Id,
+                Name = s.Name,
+                Lessons = s.Lessons
+                    .OrderBy(l => l.Order)
+                    .Select(l => new ChapterLessonModel
+                    {
+                        Id = l.Id,
+                        Name = l.Name,
+                        Completed = enrolled && completedIds.Contains(l.Id),
+                        Upcoming = enrolled && upcomingLessonId == l.Id,
+                    })
+                    .ToList(),
+            })
+            .ToList();
+
+        return new CourseChapterModel
+        {
+            Id = chapter.Id,
+            Name = chapter.Name,
+            Sections = sections,
+        };
     }
 }

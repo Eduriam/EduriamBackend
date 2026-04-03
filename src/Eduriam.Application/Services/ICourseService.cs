@@ -11,6 +11,7 @@ public interface ICourseService
     Task<PagedResult<GetCourseModel>> GetCoursesAsync(PaginationFilter filter);
     Task<PagedResult<GetCourseModel>> GetRecommendedCoursesAsync(PaginationFilter filter);
     Task<Course?> GetCourseByIdAsync(int courseId);
+    Task<CourseChapterModel> GetCourseChapterAsync(int courseId, int chapterId);
     Task UpdateCourseAsync(int courseId, CourseUpdateModel model);
     Task DeleteCourseAsync(int courseId);
 }
