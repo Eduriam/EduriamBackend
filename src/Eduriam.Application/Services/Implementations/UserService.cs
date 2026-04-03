@@ -119,21 +119,20 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         await ResetStreakAsync(user);
 
         var userModel = userMapper.ToGetUserModel(user);
+        var shopStreakFreezes = await dbContext.UserShopItems
+            .CountAsync(i => i.UserId == user.Id && i.ConsumedAt == null && i.ShopItem.Type == ShopItemType.StreakFreeze);
+
+        userModel.EquippedStreakFreezes = user.EquippedStreakFreezes + shopStreakFreezes;
         userModel.Role = (await userManager.GetRolesAsync(user))[0];
         
         var now = DateTime.UtcNow;
         var activeSub = user.Subscriptions
             .Where(s => s.PeriodStart <= now && s.PeriodEnd >= now)
             .OrderByDescending(s => s.PeriodEnd)
-            .FirstOrDefault(); 
-            
-        if (activeSub != null) {
-            userModel.ActiveSubscription = new SubscriptionModel {
-                PeriodStart = activeSub.PeriodStart,
-                PeriodEnd = activeSub.PeriodEnd,
-                Status = activeSub.Status
-            };
-        }
+            .FirstOrDefault();
+
+        if (activeSub is not null)
+            userModel.ActiveSubscription = userMapper.ToSubscriptionModel(activeSub);
         
         return userModel;
     }
@@ -175,7 +174,8 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         var userModels = userMapper.ToGetFollowerModels(user.Following)
             .ToList();
 
-        var followedBackByIds = await dbContext.Following.Where(f => f.FolloweeId == userContext.UserId)
+        var followedBackByIds = await dbContext.Following
+            .Where(f => f.FolloweeId == userContext.UserId)
             .Select(f => f.FolloweeId)
             .ToHashSetAsync();
 
@@ -196,7 +196,8 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
 
         var userModels = userMapper.ToGetFollowerModels(user.Followers).ToList();
 
-        var followingIds = await dbContext.Following.Where(f => f.FollowerId == userContext.UserId)
+        var followingIds = await dbContext.Following
+            .Where(f => f.FollowerId == userContext.UserId)
             .Select(f => f.FolloweeId)
             .ToHashSetAsync();
 

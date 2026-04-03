@@ -10,7 +10,7 @@ namespace Eduriam.Api.Controllers;
 
 public class UsersController(IUserService userService, IStudySessionService studySessionService,
     IStudyPlanService studyPlanService, ICourseService courseService, IUserChestService userChestService,
-    ICurrentUserContext currentUserContext) : BaseApiController
+    IAchievementService achievementService, IShopService shopService, ICurrentUserContext currentUserContext) : BaseApiController
 {
     [HttpGet]
     public async Task<IActionResult> GetUsers([FromQuery] UserFilter filter)
@@ -35,7 +35,7 @@ public class UsersController(IUserService userService, IStudySessionService stud
     public async Task<IActionResult> CreateStudySession(StudySessionCreateModel model)
         => Ok(await studySessionService.CreateStudySessionAsync(model));
 
-    [HttpPost("me/study-sessions/{sessionId}/results")]
+    [HttpPost("me/study-sessions/{sessionId:guid}/results")]
     public async Task<IActionResult> PostStudySessionResults(Guid sessionId, StudySessionResultCreateModel model)
     {
         await studySessionService.SubmitStudySessionResultsAsync(sessionId, model);
@@ -45,6 +45,21 @@ public class UsersController(IUserService userService, IStudySessionService stud
     [HttpGet("me/study-plan")]
     public async Task<IActionResult> GetStudyPlan()
         => Ok(await studyPlanService.GetOverviewAsync());
+
+    [HttpGet("me/achievements")]
+    public async Task<IActionResult> GetMyAchievements()
+        => Collection(await achievementService.GetMyAchievementsAsync());
+
+    [HttpGet("me/shop-items")]
+    public async Task<IActionResult> GetMyShopItems()
+        => Collection(await shopService.GetMyShopItemsAsync());
+
+    [HttpPost("me/shop-items/{shopItemId:int}")]
+    public async Task<IActionResult> PurchaseMyShopItem(int shopItemId)
+    {
+        await shopService.PurchaseAsync(shopItemId);
+        return NoContent();
+    }
 
     [HttpGet("me")]
     public async Task<IActionResult> GetUser()
@@ -61,11 +76,11 @@ public class UsersController(IUserService userService, IStudySessionService stud
         return Ok();
     }
 
-    [HttpGet("{userId}")]
+    [HttpGet("{userId:int}")]
     public async Task<IActionResult> GetUserPublicProfile(int userId)
         => Ok(await userService.GetUserPublicProfileAsync(userId));
 
-    [HttpGet("{userId}/following")]
+    [HttpGet("{userId:int}/following")]
     public async Task<IActionResult> GetFollowing(int userId)
     {
         return Ok(await userService.GetFollowingAsync(userId));
@@ -77,7 +92,7 @@ public class UsersController(IUserService userService, IStudySessionService stud
         return Ok(await userService.GetFollowingAsync(currentUserContext.UserId));
     }
 
-    [HttpGet("{userId}/followers")]
+    [HttpGet("{userId:int}/followers")]
     public async Task<IActionResult> GetFollowers(int userId)
     {
         return Ok(await userService.GetFollowersAsync(userId));
@@ -102,49 +117,49 @@ public class UsersController(IUserService userService, IStudySessionService stud
         return Collection(result);
     }
 
-    [HttpPut("me/courses/{courseId}")]
+    [HttpPut("me/courses/{courseId:int}")]
     public async Task<IActionResult> EnrollInCourse(int courseId)
     {
         await userService.EnrollInCourseAsync(courseId);
         return NoContent();
     }
 
-    [HttpDelete("me/courses/{courseId}")]
+    [HttpDelete("me/courses/{courseId:int}")]
     public async Task<IActionResult> UnenrollFromCourse(int courseId)
     {
         await userService.UnenrollFromCourseAsync(courseId);
         return NoContent();
     }
 
-    [HttpPatch("me/courses/{courseId}")]
+    [HttpPatch("me/courses/{courseId:int}")]
     public async Task<IActionResult> ChangeUserCourse(int courseId, [FromBody] JsonPatchDocument<ChangeUserCourseModel> patchDoc)
     {
         await userService.ChangeUserCourseAsync(courseId, patchDoc);
         return NoContent();
     }
 
-    [HttpPut("me/following/{userId}")]
+    [HttpPut("me/following/{userId:int}")]
     public async Task<IActionResult> FollowUser(int userId)
     {
         await userService.FollowUserAsync(userId);
         return NoContent();
     }
 
-    [HttpDelete("me/following/{userId}")]
+    [HttpDelete("me/following/{userId:int}")]
     public async Task<IActionResult> UnfollowUser(int userId)
     {
         await userService.UnfollowUserAsync(userId);
         return NoContent();
     }
 
-    [HttpPost("me/user-chests/{userChestId}/open")]
+    [HttpPost("me/user-chests/{userChestId:int}/open")]
     public async Task<IActionResult> OpenUserChest(int userChestId)
     {
         await userChestService.OpenAsync(userChestId);
         return NoContent();
     }
 
-    [HttpPut("me/user-chests/{userChestId}/double")]
+    [HttpPut("me/user-chests/{userChestId:int}/double")]
     public async Task<IActionResult> DoubleUserChest(int userChestId)
     {
         await userChestService.DoubleAsync(userChestId);

@@ -393,8 +393,7 @@ public class StudySessionService(
             .ToListAsync();
 
         var activeLesson = await dbContext.Lessons
-            .Where(l => l.Section.Chapter.CourseId == courseId)
-            .Where(l => !completedLessonIds.Contains(l.Id))
+            .Where(l => l.Section.Chapter.CourseId == courseId && !completedLessonIds.Contains(l.Id))
             .OrderByCourseStructure()
             .FirstOrDefaultAsync()
             ?? throw new HandledException(ErrorCodes.AllLessonsCompleted);

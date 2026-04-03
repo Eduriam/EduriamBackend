@@ -19,20 +19,20 @@ public class SectionsController(ISectionService sectionService) : BaseCmsApiCont
         return Ok(await sectionService.GetSectionsAsync(filter));
     }
 
-    [HttpGet("{sectionId}")]
+    [HttpGet("{sectionId:int}")]
     public async Task<IActionResult> GetSectionById(int sectionId)
     {
         return Ok(await sectionService.GetSectionByIdAsync(sectionId));
     }
 
-    [HttpPut("{sectionId}")]
+    [HttpPut("{sectionId:int}")]
     public async Task<IActionResult> UpdateSection(int sectionId, SectionUpdateModel model)
     {
         await sectionService.UpdateSectionAsync(sectionId, model);
         return NoContent();
     }
 
-    [HttpDelete("{sectionId}")]
+    [HttpDelete("{sectionId:int}")]
     public async Task<IActionResult> DeleteSection(int sectionId)
     {
         await sectionService.DeleteSectionAsync(sectionId);

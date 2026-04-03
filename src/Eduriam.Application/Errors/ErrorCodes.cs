@@ -61,5 +61,15 @@ public static class ErrorCodes
     public const string GoogleTokenExchangeFailed = "GOOGLE_TOKEN_EXCHANGE_FAILED";
     public const string InvalidGoogleToken = "INVALID_GOOGLE_TOKEN";
     public const string FailedToGenerateUniqueUsername = "FAILED_TO_GENERATE_UNIQUE_USERNAME";
+
+    public const string ShopItemNotFound = "SHOP_ITEM_NOT_FOUND";
+    public const string InsufficientBalance = "INSUFFICIENT_BALANCE";
+    public const string ShopItemNotUnlocked = "SHOP_ITEM_NOT_UNLOCKED";
+    public const string PurchaseLimitReached = "PURCHASE_LIMIT_REACHED";
+    public const string UserShopItemNotFound = "USER_SHOP_ITEM_NOT_FOUND";
+    public const string StreakFreezeAlreadyConsumed = "STREAK_FREEZE_ALREADY_CONSUMED";
+    public const string AchievementNotFound = "ACHIEVEMENT_NOT_FOUND";
+    public const string ShopItemInvalidImage = "SHOP_ITEM_INVALID_IMAGE";
+    public const string ShopConsumeWrongItemType = "SHOP_CONSUME_WRONG_ITEM_TYPE";
 }
 

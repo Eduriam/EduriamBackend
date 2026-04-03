@@ -1,3 +1,4 @@
+using Eduriam.Application.Mappers;
 using Eduriam.Application.Models.StudyPlan;
 using Eduriam.Data.Data;
 using Eduriam.Data.Enums;
@@ -7,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Eduriam.Application.Services.Implementations;
 
-public class StudyPlanService(AppDbContext dbContext, ICurrentUserContext userContext) : IStudyPlanService
+public class StudyPlanService(AppDbContext dbContext, ICurrentUserContext userContext, StudyMapper studyMapper) : IStudyPlanService
 {
     public async Task<StudyPlanOverviewModel> GetOverviewAsync()
     {
@@ -40,11 +41,10 @@ public class StudyPlanService(AppDbContext dbContext, ICurrentUserContext userCo
                 .AsNoTracking()
                 .Where(l => l.Section.Chapter.CourseId == courseId && !completedLessonIds.Contains(l.Id))
                 .OrderByCourseStructure()
-                .Select(l => new StudyPlanUpcomingLessonModel { Id = l.Id, Title = l.Name })
                 .FirstOrDefaultAsync();
 
             if (lesson is not null)
-                return lesson;
+                return studyMapper.ToStudyPlanUpcomingLessonModel(lesson);
         }
 
         return null;
@@ -53,22 +53,21 @@ public class StudyPlanService(AppDbContext dbContext, ICurrentUserContext userCo
     private async Task<StudyPlanUpcomingCourseModel?> GetUpcomingReviewCourseAsync(int userId)
     {
         var today = DateTime.Today;
-        return await dbContext.UserCourses
+        var uc = await dbContext.UserCourses
             .AsNoTracking()
-            .Where(uc => uc.UserId == userId && uc.StudyMode == CourseStudyMode.Review)
-            .OrderBy(uc => uc.CourseId)
-            .Where(uc => dbContext.UserAtomProgress.Any(p =>
+            .Include(x => x.Course)
+            .Where(x => x.UserId == userId && x.StudyMode == CourseStudyMode.Review)
+            .OrderBy(x => x.CourseId)
+            .Where(x => dbContext.UserAtomProgress.Any(p =>
                 p.UserId == userId
                 && p.ItemState == LessonItemState.Review
                 && p.DateToReview <= today
                 && dbContext.LessonAtoms.Any(la =>
-                    la.AtomId == p.AtomId && la.Lesson.Section.Chapter.CourseId == uc.CourseId)))
-            .Select(uc => new StudyPlanUpcomingCourseModel
-            {
-                Id = uc.Course.Id,
-                Title = uc.Course.Name,
-                ThumbnailUrl = uc.Course.ThumbnailUrl
-            })
+                    la.AtomId == p.AtomId && la.Lesson.Section.Chapter.CourseId == x.CourseId)))
             .FirstOrDefaultAsync();
+
+        return uc is null
+            ? null
+            : studyMapper.ToStudyPlanUpcomingCourseModel(uc);
     }
 }

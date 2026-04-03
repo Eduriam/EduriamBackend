@@ -13,7 +13,7 @@ public class AtomsController(IAtomService lessonItemService) : BaseCmsApiControl
         return CreatedSingleAtAction(nameof(GetAtomById), new { id = atomId }, atomId);
     }
 
-    [HttpGet("{atomId}")]
+    [HttpGet("{atomId:int}")]
     public async Task<IActionResult> GetAtomById(int atomId)
     {
         return Single(await lessonItemService.GetAtomByIdAsync(atomId));
@@ -25,14 +25,14 @@ public class AtomsController(IAtomService lessonItemService) : BaseCmsApiControl
         return Collection(await lessonItemService.GetAtomsAsync(filter));
     }
 
-    [HttpPut("{atomId}")]
+    [HttpPut("{atomId:int}")]
     public async Task<IActionResult> UpdateAtom(int atomId, [FromBody] AtomUpdateModel model)
     {
         await lessonItemService.UpdateAtomAsync(atomId, model);
         return NoContent();
     }
 
-    [HttpDelete("{atomId}")]
+    [HttpDelete("{atomId:int}")]
     public async Task<IActionResult> DeleteAtom(int atomId)
     {
         await lessonItemService.DeleteAtomAsync(atomId);

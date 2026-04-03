@@ -21,20 +21,20 @@ public class CoursesController(ICourseService courseService) : BaseCmsApiControl
         return Collection(result);
     }
 
-    [HttpGet("{courseId}")]
+    [HttpGet("{courseId:int}")]
     public async Task<IActionResult> GetCourseById(int courseId)
     {
         return Single(await courseService.GetCourseByIdAsync(courseId));
     }
 
-    [HttpPut("{courseId}")]
+    [HttpPut("{courseId:int}")]
     public async Task<IActionResult> UpdateCourse(int courseId, [FromBody] CourseUpdateModel model)
     {
         await courseService.UpdateCourseAsync(courseId, model);
         return NoContent();
     }
 
-    [HttpDelete("{courseId}")]
+    [HttpDelete("{courseId:int}")]
     public async Task<IActionResult> DeleteCourse(int courseId)
     {
         await courseService.DeleteCourseAsync(courseId);

@@ -23,6 +23,50 @@ namespace Eduriam.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Eduriam.Data.Entities.Achievement", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("ThumbnailUrl")
+                        .HasMaxLength(2048)
+                        .HasColumnType("character varying(2048)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Key")
+                        .IsUnique();
+
+                    b.ToTable("Achievements");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Description = "Reserved for future achievement rules.",
+                            Key = "placeholder",
+                            Name = "Placeholder achievement"
+                        });
+                });
+
             modelBuilder.Entity("Eduriam.Data.Entities.Atom", b =>
                 {
                     b.Property<int>("Id")
@@ -585,6 +629,53 @@ namespace Eduriam.Data.Migrations
                     b.ToTable("Sections");
                 });
 
+            modelBuilder.Entity("Eduriam.Data.Entities.ShopItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ImageJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<int?>("MaxPurchasesPerUser")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<int?>("RequiredAchievementId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RequiredAchievementId");
+
+                    b.ToTable("ShopItems");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            ImageJson = "{\"id\":\"streak-freeze-1\",\"kind\":0,\"illustration\":{\"kind\":0}}",
+                            Name = "Streak freeze",
+                            Price = 100m,
+                            Type = 0
+                        });
+                });
+
             modelBuilder.Entity("Eduriam.Data.Entities.StudyBlock", b =>
                 {
                     b.Property<int>("Id")
@@ -752,6 +843,33 @@ namespace Eduriam.Data.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("Eduriam.Data.Entities.UserAchievement", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AchievementId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UnlockedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AchievementId");
+
+                    b.HasIndex("UserId", "AchievementId")
+                        .IsUnique();
+
+                    b.ToTable("UserAchievements");
+                });
+
             modelBuilder.Entity("Eduriam.Data.Entities.UserAtomProgress", b =>
                 {
                     b.Property<int>("Id")
@@ -907,6 +1025,35 @@ namespace Eduriam.Data.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("UserLessons");
+                });
+
+            modelBuilder.Entity("Eduriam.Data.Entities.UserShopItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("ConsumedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("PurchasedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("ShopItemId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ShopItemId");
+
+                    b.HasIndex("UserId", "ShopItemId");
+
+                    b.ToTable("UserShopItems");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.UserToken", b =>
@@ -1221,6 +1368,16 @@ namespace Eduriam.Data.Migrations
                     b.Navigation("Chapter");
                 });
 
+            modelBuilder.Entity("Eduriam.Data.Entities.ShopItem", b =>
+                {
+                    b.HasOne("Eduriam.Data.Entities.Achievement", "RequiredAchievement")
+                        .WithMany("ShopItemsRequiringThis")
+                        .HasForeignKey("RequiredAchievementId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("RequiredAchievement");
+                });
+
             modelBuilder.Entity("Eduriam.Data.Entities.StudyBlock", b =>
                 {
                     b.HasOne("Eduriam.Data.Entities.Atom", "Atom")
@@ -1239,6 +1396,25 @@ namespace Eduriam.Data.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Eduriam.Data.Entities.UserAchievement", b =>
+                {
+                    b.HasOne("Eduriam.Data.Entities.Achievement", "Achievement")
+                        .WithMany("UserAchievements")
+                        .HasForeignKey("AchievementId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Eduriam.Data.Entities.User", "User")
+                        .WithMany("UserAchievements")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Achievement");
 
                     b.Navigation("User");
                 });
@@ -1346,6 +1522,25 @@ namespace Eduriam.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Eduriam.Data.Entities.UserShopItem", b =>
+                {
+                    b.HasOne("Eduriam.Data.Entities.ShopItem", "ShopItem")
+                        .WithMany("UserShopItems")
+                        .HasForeignKey("ShopItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Eduriam.Data.Entities.User", "User")
+                        .WithMany("UserShopItems")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ShopItem");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Eduriam.Data.Entities.UserToken", b =>
                 {
                     b.HasOne("Eduriam.Data.Entities.User", "User")
@@ -1408,6 +1603,13 @@ namespace Eduriam.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Eduriam.Data.Entities.Achievement", b =>
+                {
+                    b.Navigation("ShopItemsRequiringThis");
+
+                    b.Navigation("UserAchievements");
+                });
+
             modelBuilder.Entity("Eduriam.Data.Entities.Atom", b =>
                 {
                     b.Navigation("LessonAtoms");
@@ -1458,6 +1660,11 @@ namespace Eduriam.Data.Migrations
                     b.Navigation("Lessons");
                 });
 
+            modelBuilder.Entity("Eduriam.Data.Entities.ShopItem", b =>
+                {
+                    b.Navigation("UserShopItems");
+                });
+
             modelBuilder.Entity("Eduriam.Data.Entities.User", b =>
                 {
                     b.Navigation("Avatar");
@@ -1468,9 +1675,13 @@ namespace Eduriam.Data.Migrations
 
                     b.Navigation("Subscriptions");
 
+                    b.Navigation("UserAchievements");
+
                     b.Navigation("UserCourses");
 
                     b.Navigation("UserLessonItems");
+
+                    b.Navigation("UserShopItems");
 
                     b.Navigation("UserTokens");
                 });
