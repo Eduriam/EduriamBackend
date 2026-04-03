@@ -9,7 +9,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace Eduriam.Api.Controllers;
 
 public class UsersController(IUserService userService, IStudySessionService studySessionService,
-    ICourseService courseService, IUserChestService userChestService, ICurrentUserContext currentUserContext) : BaseApiController
+    IStudyPlanService studyPlanService, ICourseService courseService, IUserChestService userChestService,
+    ICurrentUserContext currentUserContext) : BaseApiController
 {
     [HttpGet]
     public async Task<IActionResult> GetUsers([FromQuery] UserFilter filter)
@@ -40,6 +41,10 @@ public class UsersController(IUserService userService, IStudySessionService stud
         await studySessionService.SubmitStudySessionResultsAsync(sessionId, model);
         return NoContent();
     }
+
+    [HttpGet("me/study-plan")]
+    public async Task<IActionResult> GetStudyPlan()
+        => Ok(await studyPlanService.GetOverviewAsync());
 
     [HttpGet("me")]
     public async Task<IActionResult> GetUser()

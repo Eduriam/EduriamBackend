@@ -19,6 +19,7 @@ public static class ServiceCollectionExtensions
             .AddScoped<IAtomService, AtomsService>()
             .AddScoped<IStudyBlockService, StudyBlockService>()
             .AddScoped<IStudySessionService, StudySessionService>()
+            .AddScoped<IStudyPlanService, StudyPlanService>()
             .AddScoped<ISubscriptionService, SubscriptionService>()
             .AddScoped<IReportService, ReportService>()
             .AddScoped<IJwtService, JwtService>()

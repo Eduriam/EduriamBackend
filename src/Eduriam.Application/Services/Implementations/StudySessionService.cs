@@ -5,6 +5,7 @@ using Eduriam.Application.Models.StudySessions;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Enums;
+using Eduriam.Data.Extensions;
 using Eduriam.Data.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Distributed;
@@ -394,9 +395,7 @@ public class StudySessionService(
         var activeLesson = await dbContext.Lessons
             .Where(l => l.Section.Chapter.CourseId == courseId)
             .Where(l => !completedLessonIds.Contains(l.Id))
-            .OrderBy(l => l.Section.Chapter.Order)
-            .ThenBy(l => l.Section.Order)
-            .ThenBy(l => l.Order)
+            .OrderByCourseStructure()
             .FirstOrDefaultAsync()
             ?? throw new HandledException(ErrorCodes.AllLessonsCompleted);
 
