@@ -18,7 +18,7 @@ namespace Eduriam.Application.Services.Implementations;
 
 public class UserService(AppDbContext dbContext, ICurrentUserContext userContext, UserManager<User> userManager,
     UserMapper userMapper, IValidator<ChangeUserSettingsModel> settingsValidator,
-    IValidator<ChangeUserCourseModel> changeUserCourseValidator) : IUserService
+    IValidator<ChangeUserCourseModel> changeUserCourseValidator, INoticeService noticeService) : IUserService
 {
     public async Task FollowUserAsync(int userId)
     {
@@ -119,10 +119,8 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         await ResetStreakAsync(user);
 
         var userModel = userMapper.ToGetUserModel(user);
-        var shopStreakFreezes = await dbContext.UserShopItems
+        userModel.StreakFreezes = await dbContext.UserShopItems
             .CountAsync(i => i.UserId == user.Id && i.ConsumedAt == null && i.ShopItem.Type == ShopItemType.StreakFreeze);
-
-        userModel.EquippedStreakFreezes = user.EquippedStreakFreezes + shopStreakFreezes;
         userModel.Role = (await userManager.GetRolesAsync(user))[0];
         
         var now = DateTime.UtcNow;
@@ -266,8 +264,16 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
 
     private async Task ResetStreakAsync(User user)
     {
-        if (user.LastSessionDate != null && DateTime.Today > user.LastSessionDate.Value.AddDays(1))
+        var today = DateTime.UtcNow.Date;
+        var last = user.LastSessionDate?.Date;
+        if (last is null)
+            return;
+
+        if (today > last.Value.AddDays(1))
         {
+            if (user.Streak > 0)
+                await noticeService.TryAddStreakLostNoticeAsync(user.Id, user.Streak);
+
             user.Streak = 0;
             await dbContext.SaveChangesAsync();
         }
@@ -424,12 +430,8 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
 
     public async Task SetUpAccountAsync(int userId, AccountSetupModel model)
     {
-        var user = await dbContext.Users.FirstOrDefaultAsync(u => u.Id == userContext.UserId);
-
-        if (user == null)
-        {
-            throw new NotFoundException(ErrorCodes.UserNotFound);
-        }
+        var user = await dbContext.Users.FirstOrDefaultAsync(u => u.Id == userId)
+            ?? throw new NotFoundException(ErrorCodes.UserNotFound);
 
         user.AccountInitialized = true;
         user.DailyGoal = model.DailyGoal!.Value;

@@ -126,6 +126,7 @@ public static class ServiceCollectionExtensions
             .Configure<LearningOptions>(configuration.GetSection(LearningOptions.SectionName))
             .Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName))
             .Configure<SubscriptionOptions>(configuration.GetSection(SubscriptionOptions.SectionName))
+            .Configure<NoticeOptions>(configuration.GetSection(NoticeOptions.SectionName))
             .Configure<SwaggerOptions>(configuration.GetSection(SwaggerOptions.SectionName))
             .Configure<FrontendOptions>(configuration.GetSection(FrontendOptions.SectionName))
             .Configure<CmsApiOptions>(configuration.GetSection(CmsApiOptions.SectionName))
@@ -143,7 +144,8 @@ public static class ServiceCollectionExtensions
             .AddSingleton<ChapterMapper>()
             .AddSingleton<CertificateMapper>()
             .AddSingleton<ShopMapper>()
-            .AddSingleton<AchievementMapper>();
+            .AddSingleton<AchievementMapper>()
+            .AddSingleton<NoticeMapper>();
     }
 
     private static IServiceCollection AddSwagger(this IServiceCollection serviceCollection)

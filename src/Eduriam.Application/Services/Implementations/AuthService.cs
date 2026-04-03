@@ -132,7 +132,8 @@ public class AuthService(AppDbContext dbContext, ICurrentUserContext userContext
 
     public async Task ChangeEmailAsync(ChangeEmailModel model)
     {
-        var user = await dbContext.Users.FirstAsync(u => u.Id == userContext.UserId);
+        var user = await dbContext.Users.FirstOrDefaultAsync(u => u.Id == userContext.UserId)
+            ?? throw new NotFoundException(ErrorCodes.UserNotFound);
         var token = await userManager.GenerateChangeEmailTokenAsync(user, model.NewEmail);
         await emailService.SendEmailChangeEmailAsync(user.Id, model.NewEmail, token);
     }

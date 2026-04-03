@@ -32,6 +32,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<UserAchievement> UserAchievements { get; set; }
     public DbSet<ShopItem> ShopItems { get; set; }
     public DbSet<UserShopItem> UserShopItems { get; set; }
+    public DbSet<UserNotice> UserNotices { get; set; }
+    public DbSet<Subscription> Subscriptions { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
