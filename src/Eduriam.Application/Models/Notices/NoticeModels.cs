@@ -43,6 +43,7 @@ public sealed class LeagueDemotedNoticeModel : NoticeModel
 public sealed class AchievementEarnedNoticeModel : NoticeModel
 {
     public override NoticeType Type => NoticeType.ACHIEVEMENT_EARNED;
+    public int AchievementId { get; set; }
     public string Title { get; set; } = default!;
     public string Description { get; set; } = default!;
     public string BadgeIconName { get; set; } = default!;
@@ -64,4 +65,10 @@ public sealed class FreeTrialEndNoticeModel : NoticeModel
 {
     public override NoticeType Type => NoticeType.FREE_TRIAL_END;
     public int? DaysLeft { get; set; }
+}
+
+public sealed class CourseCompletedNoticeModel : NoticeModel
+{
+    public override NoticeType Type => NoticeType.COURSE_COMPLETED;
+    public string CourseName { get; set; } = default!;
 }
