@@ -18,7 +18,8 @@ namespace Eduriam.Application.Services.Implementations;
 
 public class UserService(AppDbContext dbContext, ICurrentUserContext userContext, UserManager<User> userManager,
     UserMapper userMapper, AchievementMapper achievementMapper, IValidator<ChangeUserSettingsModel> settingsValidator,
-    IValidator<ChangeUserCourseModel> changeUserCourseValidator, INoticeService noticeService) : IUserService
+    IValidator<ChangeUserCourseModel> changeUserCourseValidator, INoticeService noticeService,
+    ICourseProgressComputation courseProgressComputation) : IUserService
 {
     public async Task FollowUserAsync(int userId)
     {
@@ -227,50 +228,16 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
             throw new ArgumentException("Models and enrollments must align.", nameof(models));
 
         var courseIds = enrollments.Select(e => e.CourseId).Distinct().ToList();
-        var lessonTotals = await GetLessonCountsByCourseAsync(courseIds);
-        var completedByCourse = await GetCompletedLessonCountsByUserAndCoursesAsync(userId, courseIds);
+        var lessonTotals = await courseProgressComputation.GetLessonCountsByCourseAsync(courseIds);
+        var completedByCourse = await courseProgressComputation.GetCompletedLessonCountsByUserAndCoursesAsync(userId, courseIds);
 
         for (var i = 0; i < models.Count; i++)
         {
             var uc = enrollments[i];
             var total = lessonTotals.GetValueOrDefault(uc.CourseId);
             var done = completedByCourse.GetValueOrDefault(uc.CourseId);
-            models[i].UserProgress = total == 0
-                ? 0
-                : (int)Math.Clamp(Math.Round(100.0 * done / total), 0, 100);
+            models[i].UserProgress = CourseProgressMath.ToProgressPercent(done, total);
         }
-    }
-
-    private async Task<Dictionary<int, int>> GetLessonCountsByCourseAsync(List<int> courseIds)
-    {
-        if (courseIds.Count == 0)
-            return new Dictionary<int, int>();
-
-        var rows = await dbContext.Lessons
-            .AsNoTracking()
-            .Where(l => courseIds.Contains(l.Section.Chapter.CourseId))
-            .GroupBy(l => l.Section.Chapter.CourseId)
-            .Select(g => new { CourseId = g.Key, Count = g.Count() })
-            .ToListAsync();
-
-        return rows.ToDictionary(e => e.CourseId, e => e.Count);
-    }
-
-    private async Task<Dictionary<int, int>> GetCompletedLessonCountsByUserAndCoursesAsync(
-        int userId,
-        List<int> courseIds)
-    {
-        if (courseIds.Count == 0)
-            return new Dictionary<int, int>();
-
-        var rows = await dbContext.UserLessons
-            .AsNoTracking()
-            .Where(ul => ul.UserId == userId && ul.IsCompleted && courseIds.Contains(ul.Lesson.Section.Chapter.CourseId))
-            .GroupBy(ul => ul.Lesson.Section.Chapter.CourseId)
-            .Select(g => new { CourseId = g.Key, Count = g.Count() })
-            .ToListAsync();
-
-        return rows.ToDictionary(e => e.CourseId, e => e.Count);
     }
 
     private async Task ResetStreakAsync(User user)

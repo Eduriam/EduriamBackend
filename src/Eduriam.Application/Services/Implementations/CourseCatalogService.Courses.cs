@@ -1,0 +1,153 @@
+using Eduriam.Application.Errors;
+using Eduriam.Application.Exceptions;
+using Eduriam.Application.Models.Courses.Catalog;
+using Eduriam.Data.Entities;
+using Microsoft.EntityFrameworkCore;
+
+namespace Eduriam.Application.Services.Implementations;
+
+public partial class CourseCatalogService
+{
+    private sealed record CourseCatalogUserData(
+        Dictionary<int, int> LessonTotalsByCourse,
+        Dictionary<int, int> CompletedByCourse,
+        Dictionary<int, int> LessonTotalsByChapter,
+        Dictionary<int, int> CompletedByChapter,
+        HashSet<int> EnrolledCourseIds,
+        Dictionary<int, int> CertificateByCourseId,
+        HashSet<int> CompletedLessonIds,
+        Dictionary<int, List<int>> LessonsOrderedByCourse);
+
+    private async Task<Dictionary<int, CourseCatalogCourseModel>> BuildCourseModelsAsync(List<int> courseIds)
+    {
+        if (courseIds.Count == 0)
+            return [];
+
+        var courses = await dbContext.Courses
+            .AsNoTracking()
+            .Where(c => courseIds.Contains(c.Id))
+            .Include(c => c.Chapters)
+            .ToListAsync();
+
+        var byId = courses.ToDictionary(c => c.Id);
+        foreach (var id in courseIds)
+        {
+            if (!byId.ContainsKey(id))
+                throw new NotFoundException(ErrorCodes.CourseNotFound);
+        }
+
+        CourseCatalogUserData? userData = null;
+        if (currentUserContext.TryGetUserId(out var userId))
+        {
+            var chapterIds = courses.SelectMany(c => c.Chapters).Select(ch => ch.Id).Distinct().ToList();
+            userData = await LoadCourseCatalogUserDataAsync(userId, courseIds, chapterIds);
+        }
+
+        var result = new Dictionary<int, CourseCatalogCourseModel>(courseIds.Count);
+        foreach (var courseId in courseIds)
+        {
+            var course = byId[courseId];
+            var model = new CourseCatalogCourseModel
+            {
+                Id = course.Id,
+                Name = course.Name,
+                ThumbnailUrl = course.ThumbnailUrl,
+                Description = course.Description,
+                Chapters = MapCourseChapterSummaries(course, userData),
+            };
+
+            if (userData is not null)
+                ApplyUserStateToCourseModel(model, courseId, userData);
+
+            result[courseId] = model;
+        }
+
+        return result;
+    }
+
+    private async Task<CourseCatalogUserData> LoadCourseCatalogUserDataAsync(int userId, List<int> courseIds, List<int> chapterIds)
+    {
+        var lessonTotalsByCourse = await courseProgressComputation.GetLessonCountsByCourseAsync(courseIds);
+        var completedByCourse = await courseProgressComputation.GetCompletedLessonCountsByUserAndCoursesAsync(userId, courseIds);
+        var lessonTotalsByChapter = await courseProgressComputation.GetLessonCountsByChapterAsync(chapterIds);
+        var completedByChapter = await courseProgressComputation.GetCompletedLessonCountsByUserAndChaptersAsync(userId, chapterIds);
+
+        var enrolledCourseIds = await dbContext.UserCourses
+            .AsNoTracking()
+            .Where(uc => uc.UserId == userId && courseIds.Contains(uc.CourseId))
+            .Select(uc => uc.CourseId)
+            .ToListAsync();
+
+        var certRows = await (
+            from cert in dbContext.Certificates.AsNoTracking()
+            join uc in dbContext.UserCourses.AsNoTracking() on cert.UserCourseId equals uc.Id
+            where cert.UserId == userId && courseIds.Contains(uc.CourseId)
+            select new { cert.Id, uc.CourseId }).ToListAsync();
+
+        var certificateByCourseId = certRows
+            .GroupBy(r => r.CourseId)
+            .ToDictionary(g => g.Key, g => g.First().Id);
+
+        var completedLessonList = await dbContext.UserLessons
+            .AsNoTracking()
+            .Where(ul => ul.UserId == userId && ul.IsCompleted && courseIds.Contains(ul.Lesson.Section.Chapter.CourseId))
+            .Select(ul => ul.LessonId)
+            .ToListAsync();
+
+        var lessonRows = await OrderLessonsForCatalog(
+                dbContext.Lessons
+                    .AsNoTracking()
+                    .Where(l => courseIds.Contains(l.Section.Chapter.CourseId)))
+            .Select(l => new { l.Id, CourseId = l.Section.Chapter.CourseId })
+            .ToListAsync();
+
+        var lessonsOrderedByCourse = lessonRows
+            .GroupBy(r => r.CourseId)
+            .ToDictionary(g => g.Key, g => g.Select(r => r.Id).ToList());
+
+        return new CourseCatalogUserData(lessonTotalsByCourse, completedByCourse, lessonTotalsByChapter, completedByChapter,
+            enrolledCourseIds.ToHashSet(), certificateByCourseId, completedLessonList.ToHashSet(), lessonsOrderedByCourse);
+    }
+
+    private static List<CourseChapterSummaryModel> MapCourseChapterSummaries(Course course, CourseCatalogUserData? userData)
+    {
+        var orderedChapters = course.Chapters.OrderBy(ch => ch.Order).ToList();
+        var list = new List<CourseChapterSummaryModel>(orderedChapters.Count);
+
+        foreach (var ch in orderedChapters)
+        {
+            int? chProgress = null;
+            if (userData is not null)
+            {
+                var t = userData.LessonTotalsByChapter.GetValueOrDefault(ch.Id);
+                var d = userData.CompletedByChapter.GetValueOrDefault(ch.Id);
+                chProgress = CourseProgressMath.ToProgressPercent(d, t);
+            }
+
+            list.Add(new CourseChapterSummaryModel
+            {
+                Id = ch.Id,
+                Name = ch.Name,
+                UserProgress = chProgress,
+            });
+        }
+
+        return list;
+    }
+
+    private static void ApplyUserStateToCourseModel(CourseCatalogCourseModel model, int courseId, CourseCatalogUserData data)
+    {
+        model.Enrolled = data.EnrolledCourseIds.Contains(courseId);
+        var total = data.LessonTotalsByCourse.GetValueOrDefault(courseId);
+        var done = data.CompletedByCourse.GetValueOrDefault(courseId);
+        model.UserProgress = CourseProgressMath.ToProgressPercent(done, total);
+
+        if (data.CertificateByCourseId.TryGetValue(courseId, out var certId))
+            model.UserCertificate = certId;
+
+        if (model.Enrolled != true || !data.LessonsOrderedByCourse.TryGetValue(courseId, out var orderedLessons))
+            return;
+
+        model.UpcomingLessonId = FindFirstIncompleteLessonId(orderedLessons, data.CompletedLessonIds);
+    }
+}
