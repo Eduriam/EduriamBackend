@@ -1,0 +1,14 @@
+using Eduriam.Data.Entities.Base;
+
+namespace Eduriam.Data.Entities;
+
+public class StudyPath : EntityBase
+{
+    public const int NameMaxLength = 200;
+    public const int DescriptionMaxLength = 2000;
+
+    public string Name { get; set; } = default!;
+    public string Description { get; set; } = default!;
+    public string? ThumbnailUrl { get; set; }
+    public virtual ICollection<StudyPathCourse> StudyPathCourses { get; set; } = [];
+}

@@ -1,0 +1,30 @@
+using Eduriam.Application.Models.StudyPaths;
+using Eduriam.Data.Entities;
+using FluentValidation;
+
+namespace Eduriam.Application.Validators.StudyPaths;
+
+public class StudyPathUpdateModelValidator : AbstractValidator<StudyPathUpdateModel>
+{
+    public StudyPathUpdateModelValidator()
+    {
+        RuleFor(x => x.Name)
+            .NotEmpty()
+            .MaximumLength(StudyPath.NameMaxLength);
+
+        RuleFor(x => x.Description)
+            .NotEmpty()
+            .MaximumLength(StudyPath.DescriptionMaxLength);
+
+        RuleFor(x => x.ThumbnailUrl)
+            .Must(u => Uri.TryCreate(u, UriKind.Absolute, out _))
+            .When(x => !string.IsNullOrWhiteSpace(x.ThumbnailUrl));
+
+        RuleFor(x => x.CourseIds)
+            .NotNull();
+
+        RuleFor(x => x.CourseIds)
+            .Must(ids => ids.Distinct().Count() == ids.Count)
+            .WithMessage("Duplicate course ids are not allowed.");
+    }
+}

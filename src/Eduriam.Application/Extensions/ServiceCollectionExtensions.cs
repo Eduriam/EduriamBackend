@@ -13,6 +13,7 @@ public static class ServiceCollectionExtensions
             .AddScoped<IUserChestService, UserChestService>()
             .AddScoped<ICertificateService, CertificateService>()
             .AddScoped<ICourseService, CourseService>()
+            .AddScoped<IStudyPathService, StudyPathService>()
             .AddScoped<IChapterService, ChapterService>()
             .AddScoped<ISectionService, SectionService>()
             .AddScoped<ILessonService, LessonService>()

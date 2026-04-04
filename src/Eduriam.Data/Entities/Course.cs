@@ -13,4 +13,5 @@ public class Course : EntityBase
     public virtual ICollection<Chapter> Chapters { get; set; } = [];
     public virtual ICollection<UserCourse> UserCourses { get; set; } = [];
     public virtual ICollection<CourseTag> CourseTags { get; set; } = [];
+    public virtual ICollection<StudyPathCourse> StudyPathCourses { get; set; } = [];
 }
