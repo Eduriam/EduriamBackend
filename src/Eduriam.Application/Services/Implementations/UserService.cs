@@ -17,7 +17,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Eduriam.Application.Services.Implementations;
 
 public class UserService(AppDbContext dbContext, ICurrentUserContext userContext, UserManager<User> userManager,
-    UserMapper userMapper, IValidator<ChangeUserSettingsModel> settingsValidator,
+    UserMapper userMapper, AchievementMapper achievementMapper, IValidator<ChangeUserSettingsModel> settingsValidator,
     IValidator<ChangeUserCourseModel> changeUserCourseValidator, INoticeService noticeService) : IUserService
 {
     public async Task FollowUserAsync(int userId)
@@ -158,6 +158,17 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         var courseModels = userMapper.ToGetUserCourseModels(enrollments).ToList();
         await PopulateUserCourseModelsAsync(userId, enrollments, courseModels);
         model.Courses = courseModels;
+
+        var userAchievements = await dbContext.UserAchievements
+            .AsNoTracking()
+            .Where(ua => ua.UserId == userId)
+            .Include(ua => ua.Achievement)
+            .OrderByDescending(ua => ua.UnlockedAt)
+            .ThenByDescending(ua => ua.AchievementId)
+            .ToListAsync();
+        model.Achievements = userAchievements
+            .Select(ua => achievementMapper.ToUserAchievementModel(ua.Achievement, ua.UnlockedAt))
+            .ToList();
 
         return model;
     }

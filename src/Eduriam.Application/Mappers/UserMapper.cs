@@ -46,6 +46,7 @@ public partial class UserMapper
     [MapperIgnoreTarget(nameof(GetUserPublicProfileModel.Following))]
     [MapperIgnoreTarget(nameof(GetUserPublicProfileModel.IsFollowed))]
     [MapperIgnoreTarget(nameof(GetUserPublicProfileModel.Courses))]
+    [MapperIgnoreTarget(nameof(GetUserPublicProfileModel.Achievements))]
     public partial GetUserPublicProfileModel ToGetUserPublicProfileModel(User user);
 
     public partial AvatarModel ToAvatarModel(Avatar avatar);
