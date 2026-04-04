@@ -770,6 +770,62 @@ namespace Eduriam.Data.Migrations
                     b.ToTable("StudyBlocks");
                 });
 
+            modelBuilder.Entity("Eduriam.Data.Entities.StudyPath", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("ThumbnailUrl")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("StudyPaths");
+                });
+
+            modelBuilder.Entity("Eduriam.Data.Entities.StudyPathCourse", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("StudyPathId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseId");
+
+                    b.HasIndex("StudyPathId", "CourseId")
+                        .IsUnique();
+
+                    b.HasIndex("StudyPathId", "Order")
+                        .IsUnique();
+
+                    b.ToTable("StudyPathCourses");
+                });
+
             modelBuilder.Entity("Eduriam.Data.Entities.Subscription", b =>
                 {
                     b.Property<int>("Id")
@@ -1531,6 +1587,25 @@ namespace Eduriam.Data.Migrations
                     b.Navigation("Atom");
                 });
 
+            modelBuilder.Entity("Eduriam.Data.Entities.StudyPathCourse", b =>
+                {
+                    b.HasOne("Eduriam.Data.Entities.Course", "Course")
+                        .WithMany("StudyPathCourses")
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Eduriam.Data.Entities.StudyPath", "StudyPath")
+                        .WithMany("StudyPathCourses")
+                        .HasForeignKey("StudyPathId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Course");
+
+                    b.Navigation("StudyPath");
+                });
+
             modelBuilder.Entity("Eduriam.Data.Entities.Subscription", b =>
                 {
                     b.HasOne("Eduriam.Data.Entities.User", "User")
@@ -1786,6 +1861,8 @@ namespace Eduriam.Data.Migrations
 
                     b.Navigation("CourseTags");
 
+                    b.Navigation("StudyPathCourses");
+
                     b.Navigation("UserCourses");
                 });
 
@@ -1823,6 +1900,11 @@ namespace Eduriam.Data.Migrations
             modelBuilder.Entity("Eduriam.Data.Entities.ShopItem", b =>
                 {
                     b.Navigation("UserShopItems");
+                });
+
+            modelBuilder.Entity("Eduriam.Data.Entities.StudyPath", b =>
+                {
+                    b.Navigation("StudyPathCourses");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.User", b =>

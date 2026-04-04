@@ -153,7 +153,8 @@ public class CourseService(
         }
 
         if (await dbContext.Chapters.AnyAsync(ch => ch.CourseId == courseId)
-            || await dbContext.UserCourses.AnyAsync(uc => uc.CourseId == courseId))
+            || await dbContext.UserCourses.AnyAsync(uc => uc.CourseId == courseId)
+            || await dbContext.StudyPathCourses.AnyAsync(spc => spc.CourseId == courseId))
         {
             throw new HandledException(ErrorCodes.CourseDeleteHasDependencies);
         }
