@@ -74,5 +74,7 @@ public static class ErrorCodes
 
     public const string FeedItemNotFound = "FEED_ITEM_NOT_FOUND";
     public const string FeedItemForbidden = "FEED_ITEM_FORBIDDEN";
+    public const string FeedReactionInvalid = "FEED_REACTION_INVALID";
+    public const string FeedReactionNotFound = "FEED_REACTION_NOT_FOUND";
 }
 

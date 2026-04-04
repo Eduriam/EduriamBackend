@@ -141,13 +141,13 @@ public class FeedService(AppDbContext dbContext, ICurrentUserContext userContext
         await dbContext.SaveChangesAsync();
     }
 
-    public async Task ClearReactionAsync(int feedItemId)
+    public async Task ClearReactionAsync(int feedItemId, FeedReactionType reactionType)
     {
         var userId = userContext.UserId;
         await EnsureFeedItemAccessibleAsync(feedItemId, userId);
 
-        await dbContext.FeedItemReactions
-            .Where(r => r.FeedItemId == feedItemId && r.UserId == userId)
+        var deleted = await dbContext.FeedItemReactions
+            .Where(r => r.FeedItemId == feedItemId && r.UserId == userId && r.ReactionType == reactionType)
             .ExecuteDeleteAsync();
     }
 
