@@ -55,6 +55,7 @@ public static class ErrorCodes
     public const string SubscriptionLoadTrialingFailed = "SUBSCRIPTION_LOAD_TRIALING_FAILED";
     public const string SubscriptionLoadTrialedFailed = "SUBSCRIPTION_LOAD_TRIALED_FAILED";
     public const string SubscriptionResumeFailed = "SUBSCRIPTION_RESUME_FAILED";
+    public const string StripeWebhookInvalid = "STRIPE_WEBHOOK_INVALID";
 
     public const string InvalidOrExpiredState = "INVALID_OR_EXPIRED_STATE";
     public const string InvalidOrExpiredAuthCode = "INVALID_OR_EXPIRED_AUTH_CODE";
