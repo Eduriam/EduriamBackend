@@ -2,6 +2,7 @@ using Eduriam.Application.Models.Feed;
 using Eduriam.Application.Models.StudySessions;
 using Eduriam.Application.Models.Users;
 using Eduriam.Application.Services;
+using Eduriam.Data.Enums;
 using Eduriam.Data.Filters;
 using Eduriam.Data.Identity;
 using Microsoft.AspNetCore.JsonPatch;
@@ -67,17 +68,17 @@ public class UsersController(IUserService userService, IStudySessionService stud
     public async Task<IActionResult> GetMyFeed([FromQuery] PaginationFilter filter)
         => Collection(await feedService.GetMyFeedAsync(filter));
 
-    [HttpPost("me/feed/{feedItemId:int}/reactions")]
-    public async Task<IActionResult> AddFeedReaction(int feedItemId, AddFeedReactionModel model)
+    [HttpPut("me/feed/{feedItemId:int}/reactions/{reactionId:int}")]
+    public async Task<IActionResult> PutFeedReaction([FromRoute] FeedReactionPathModel path)
     {
-        await feedService.SetReactionAsync(feedItemId, model.ReactionType);
+        await feedService.SetReactionAsync(path.FeedItemId, (FeedReactionType)path.ReactionId);
         return NoContent();
     }
 
-    [HttpDelete("me/feed/{feedItemId:int}/reactions")]
-    public async Task<IActionResult> RemoveFeedReaction(int feedItemId)
+    [HttpDelete("me/feed/{feedItemId:int}/reactions/{reactionId:int}")]
+    public async Task<IActionResult> DeleteFeedReaction([FromRoute] FeedReactionPathModel path)
     {
-        await feedService.ClearReactionAsync(feedItemId);
+        await feedService.ClearReactionAsync(path.FeedItemId, (FeedReactionType)path.ReactionId);
         return NoContent();
     }
 
