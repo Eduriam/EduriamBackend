@@ -1,5 +1,6 @@
 using Eduriam.Application.Models.Feed;
 using Eduriam.Application.Models.StudySessions;
+using Eduriam.Application.Models.Subscriptions;
 using Eduriam.Application.Models.Users;
 using Eduriam.Application.Services;
 using Eduriam.Data.Enums;
@@ -13,7 +14,8 @@ namespace Eduriam.Api.Controllers;
 public class UsersController(IUserService userService, IStudySessionService studySessionService,
     IStudyPlanService studyPlanService, ICourseService courseService, IUserChestService userChestService,
     IAchievementService achievementService, IShopService shopService, INoticeService noticeService,
-    IFeedService feedService, ICurrentUserContext currentUserContext) : BaseApiController
+    IFeedService feedService, ISubscriptionService subscriptionService, ICurrentUserContext currentUserContext)
+    : BaseApiController
 {
     [HttpGet]
     public async Task<IActionResult> GetUsers([FromQuery] UserFilter filter)
@@ -92,6 +94,22 @@ public class UsersController(IUserService userService, IStudySessionService stud
     [HttpGet("me/shop-items")]
     public async Task<IActionResult> GetMyShopItems()
         => Collection(await shopService.GetMyShopItemsAsync());
+
+    [HttpGet("me/subscriptions/current")]
+    public async Task<IActionResult> GetMyCurrentSubscription()
+        => Ok(await subscriptionService.GetSubscriptionAsync());
+
+    [HttpPost("me/subscriptions/current/cancellation")]
+    public async Task<IActionResult> CancelMyCurrentSubscription(CancelSubscriptionModel model)
+        => Ok(await subscriptionService.CancelSubscriptionAsync(model));
+
+    [HttpPost("me/subscriptions")]
+    public async Task<IActionResult> StartMySubscription()
+        => Ok(await subscriptionService.StartSubscriptionAsync());
+
+    [HttpPost("me/subscriptions/trial")]
+    public async Task<IActionResult> StartMySubscriptionTrial()
+        => Ok(await subscriptionService.StartTrialAsync());
 
     [HttpPost("me/shop-items/{shopItemId:int}")]
     public async Task<IActionResult> PurchaseMyShopItem(int shopItemId)

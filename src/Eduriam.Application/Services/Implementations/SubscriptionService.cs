@@ -33,7 +33,7 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
 
         var responseModel = (activeSubscription?.Status) switch
         {
-            null or SubscriptionStatus.Incomplete or SubscriptionStatus.Canceled or SubscriptionStatus.Unpaid => CreateNewSubscription(user),
+            null or SubscriptionStatus.Incomplete or SubscriptionStatus.Canceled or SubscriptionStatus.Unpaid => await CreateNewSubscriptionAsync(user),
             SubscriptionStatus.Trialing => SubscribeDuringTrial(activeSubscription),
             SubscriptionStatus.Paused => ResumeAfterTrial(activeSubscription),
             _ => throw new HandledException(ErrorCodes.SubscriptionInProgress)
@@ -43,19 +43,22 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
         return responseModel;
     }
 
-    public async Task StartTrialAsync()
+    public async Task<CreateSubscriptionRespModel> StartTrialAsync()
     {
         StripeConfiguration.ApiKey = _configuration.StripeApiKey;
         var user = await dbContext.Users
             .Include(u => u.Subscriptions)
             .FirstOrDefaultAsync(e => e.Id == userContext.UserId);
-        
-        if (user?.Subscriptions.Count > 0)
+
+        if (user is null)
+            throw new NotFoundException(ErrorCodes.UserNotFound);
+
+        if (user.Subscriptions.Count > 0)
             throw new HandledException(ErrorCodes.TrialNotEligible);
 
-        var customerId = CreateCustomer(user!);
+        var customerId = await CreateCustomerAsync(user);
         var newSubscription = new Data.Entities.Subscription { StripeCustomerId = customerId };
-        user!.Subscriptions.Add(newSubscription);
+        user.Subscriptions.Add(newSubscription);
 
         var options = new SubscriptionCreateOptions
         {
@@ -66,6 +69,8 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
             PaymentSettings = new() { SaveDefaultPaymentMethod = "on_subscription" },
             PaymentBehavior = "default_incomplete"
         };
+        options.AddExpand("latest_invoice.confirmation_secret");
+        options.AddExpand("pending_setup_intent");
 
         var subscriptionService = new Stripe.SubscriptionService();
         try
@@ -74,7 +79,20 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
             newSubscription.StripeSubscriptionId = subscription.Id;
             newSubscription.Status = ParseSubscriptionStatus(subscription.Status);
 
+            var resp = subscription.PendingSetupIntent != null
+                ? new CreateSubscriptionRespModel
+                {
+                    Type = "setup",
+                    ClientSecret = subscription.PendingSetupIntent.ClientSecret,
+                }
+                : new CreateSubscriptionRespModel
+                {
+                    Type = "payment",
+                    ClientSecret = subscription.LatestInvoice?.ConfirmationSecret?.ClientSecret,
+                };
+
             await dbContext.SaveChangesAsync();
+            return resp;
         }
         catch (StripeException)
         {
@@ -89,11 +107,16 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
         var user = await dbContext.Users
             .Include(u => u.Subscriptions)
             .FirstOrDefaultAsync(e => e.Id == userContext.UserId);
-        
-        var activeSubscription = user?.Subscriptions.OrderByDescending(s => s.Id).FirstOrDefault();
+
+        if (user is null)
+            throw new NotFoundException(ErrorCodes.UserNotFound);
+
+        var activeSubscription = user.Subscriptions.OrderByDescending(s => s.Id)
+            .FirstOrDefault()
+                ?? throw new NotFoundException(ErrorCodes.NoActiveSubscription);
 
         if (activeSubscription == null)
-            throw new HandledException(ErrorCodes.NoActiveSubscription);
+            throw new NotFoundException(ErrorCodes.NoActiveSubscription);
 
         var options = new SubscriptionUpdateOptions
         {
@@ -122,11 +145,16 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
         var user = await dbContext.Users
             .Include(u => u.Subscriptions)
             .FirstOrDefaultAsync(e => e.Id == userContext.UserId);
-        
-        var activeSubscription = user?.Subscriptions.OrderByDescending(s => s.Id).FirstOrDefault();
+
+        if (user is null)
+            throw new NotFoundException(ErrorCodes.UserNotFound);
+
+        var activeSubscription = user.Subscriptions.OrderByDescending(s => s.Id)
+            .FirstOrDefault()
+                ?? throw new NotFoundException(ErrorCodes.NoActiveSubscription);
 
         if (activeSubscription == null)
-            throw new HandledException(ErrorCodes.NoActiveSubscription);
+            throw new NotFoundException(ErrorCodes.NoActiveSubscription);
 
         var subscription = await service.GetAsync(activeSubscription.StripeSubscriptionId);
         return new GetSubscriptionModel 
@@ -165,15 +193,21 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
         await dbContext.SaveChangesAsync();
     }
 
-    private CreateSubscriptionRespModel CreateNewSubscription(User user)
+    private async Task<CreateSubscriptionRespModel> CreateNewSubscriptionAsync(User user)
     {
         var service = new Stripe.SubscriptionService();
-        var latestSubscription = user.Subscriptions.OrderByDescending(s => s.Id).FirstOrDefault();
-        var customerId = latestSubscription?.StripeCustomerId ?? CreateCustomer(user);
-        
-        var newSubscription = new Data.Entities.Subscription { StripeCustomerId = customerId };
+        var latestSubscription = user.Subscriptions.OrderByDescending(s => s.Id)
+            .FirstOrDefault()
+                ?? throw new NotFoundException(ErrorCodes.NoActiveSubscription);
+        var customerId = latestSubscription?.StripeCustomerId ?? await CreateCustomerAsync(user);
+
+        var newSubscription = new Data.Entities.Subscription
+        {
+            StripeCustomerId = customerId
+        };
+
         user.Subscriptions.Add(newSubscription);
-        
+
         var options = new SubscriptionCreateOptions
         {
             Customer = customerId,
@@ -186,8 +220,8 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
 
         try
         {
-            var subscription = service.Create(options);
-            
+            var subscription = await service.CreateAsync(options);
+
             var resp = subscription.PendingSetupIntent != null
                 ? new CreateSubscriptionRespModel
                 {
@@ -197,7 +231,7 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
                 : new CreateSubscriptionRespModel
                 {
                     Type = "payment",
-                    ClientSecret = subscription.LatestInvoice.ConfirmationSecret.ClientSecret,
+                    ClientSecret = subscription.LatestInvoice?.ConfirmationSecret?.ClientSecret,
                 };
 
             newSubscription.StripeSubscriptionId = subscription.Id;
@@ -227,7 +261,11 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
                 Type = "setup",
                 ClientSecret = subscription.PendingSetupIntent.ClientSecret,
             }
-            : new CreateSubscriptionRespModel();
+            : new CreateSubscriptionRespModel
+            {
+                Type = "payment",
+                ClientSecret = subscription.LatestInvoice?.ConfirmationSecret?.ClientSecret,
+            };
 
         activeSubscription.StripeSubscriptionId = subscription.Id;
         activeSubscription.Status = ParseSubscriptionStatus(subscription.Status);
@@ -277,7 +315,7 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
         }
     }
 
-    private static string CreateCustomer(User user)
+    private static async Task<string> CreateCustomerAsync(User user)
     {
         var options = new CustomerCreateOptions
         {
@@ -285,7 +323,7 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
             Name = user.UserName,
         };
         var service = new CustomerService();
-        var customer = service.Create(options);
+        var customer = await service.CreateAsync(options);
         return customer.Id;
     }
 
