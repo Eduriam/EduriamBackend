@@ -1,3 +1,4 @@
+using Eduriam.Application.Models.Feed;
 using Eduriam.Application.Models.StudySessions;
 using Eduriam.Application.Models.Users;
 using Eduriam.Application.Services;
@@ -11,7 +12,7 @@ namespace Eduriam.Api.Controllers;
 public class UsersController(IUserService userService, IStudySessionService studySessionService,
     IStudyPlanService studyPlanService, ICourseService courseService, IUserChestService userChestService,
     IAchievementService achievementService, IShopService shopService, INoticeService noticeService,
-    ICurrentUserContext currentUserContext) : BaseApiController
+    IFeedService feedService, ICurrentUserContext currentUserContext) : BaseApiController
 {
     [HttpGet]
     public async Task<IActionResult> GetUsers([FromQuery] UserFilter filter)
@@ -52,13 +53,38 @@ public class UsersController(IUserService userService, IStudySessionService stud
         => Collection(await achievementService.GetMyAchievementsAsync());
 
     [HttpGet("me/notices")]
-    public async Task<IActionResult> GetMyNotices()
-        => Collection(await noticeService.GetMyNoticesAsync());
+    public async Task<IActionResult> GetMyNotices([FromQuery] PaginationFilter filter)
+        => Collection(await noticeService.GetMyNoticesAsync(filter));
 
     [HttpDelete("me/notices/{noticeId:int}")]
     public async Task<IActionResult> DismissMyNotice(int noticeId)
     {
         await noticeService.DismissNoticeAsync(noticeId);
+        return NoContent();
+    }
+
+    [HttpGet("me/feed")]
+    public async Task<IActionResult> GetMyFeed([FromQuery] PaginationFilter filter)
+        => Collection(await feedService.GetMyFeedAsync(filter));
+
+    [HttpPost("me/feed/{feedItemId:int}/reactions")]
+    public async Task<IActionResult> AddFeedReaction(int feedItemId, AddFeedReactionModel model)
+    {
+        await feedService.SetReactionAsync(feedItemId, model.ReactionType);
+        return NoContent();
+    }
+
+    [HttpDelete("me/feed/{feedItemId:int}/reactions")]
+    public async Task<IActionResult> RemoveFeedReaction(int feedItemId)
+    {
+        await feedService.ClearReactionAsync(feedItemId);
+        return NoContent();
+    }
+
+    [HttpPost("me/feed/mark-seen")]
+    public async Task<IActionResult> MarkFeedSeen(MarkFeedSeenModel model)
+    {
+        await feedService.MarkSeenAsync(model.FeedItemIds);
         return NoContent();
     }
 
@@ -85,7 +111,7 @@ public class UsersController(IUserService userService, IStudySessionService stud
     {
         var userId = currentUserContext.UserId;
         await userService.SetUpAccountAsync(userId, model);
-        return Ok();
+        return NoContent();
     }
 
     [HttpGet("{userId:int}")]

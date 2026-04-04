@@ -52,6 +52,7 @@ public class AchievementService(AppDbContext dbContext, ICurrentUserContext user
         });
         await dbContext.SaveChangesAsync();
 
-        await noticeService.TryAddAchievementEarnedNoticeAsync(userId, achievement.Name, achievement.Description, achievement.Key);
+        await noticeService.TryAddAchievementEarnedNoticeAsync(userId, achievement.Id, achievement.Name, achievement.Description,
+            achievement.Key);
     }
 }

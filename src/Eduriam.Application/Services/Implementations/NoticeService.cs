@@ -8,7 +8,10 @@ using Eduriam.Application.Options;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Enums;
+using Eduriam.Data.Extensions;
+using Eduriam.Data.Filters;
 using Eduriam.Data.Identity;
+using Eduriam.Data.Results;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Stripe;
@@ -19,6 +22,7 @@ public class NoticeService(
     AppDbContext dbContext,
     ICurrentUserContext userContext,
     NoticeMapper noticeMapper,
+    IFeedService feedService,
     IOptions<NoticeOptions> noticeOptions,
     IOptions<SubscriptionOptions> subscriptionOptions) : INoticeService
 {
@@ -31,19 +35,20 @@ public class NoticeService(
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
     };
 
-    public async Task<IReadOnlyList<NoticeModel>> GetMyNoticesAsync()
+    public async Task<PagedResult<NoticeModel>> GetMyNoticesAsync(PaginationFilter filter)
     {
         var userId = userContext.UserId;
         await EnsureFreeTrialMarketingNoticesAsync(userId);
         await EnsureFreeTrialEndNoticesAsync(userId);
 
-        var rows = await dbContext.UserNotices
+        var query = dbContext.UserNotices
             .AsNoTracking()
             .Where(n => n.UserId == userId)
-            .OrderByDescending(n => n.CreatedAt)
-            .ToListAsync();
+            .OrderByDescending(n => n.CreatedAt);
 
-        return rows.Select(noticeMapper.ToNoticeModel).ToList();
+        var paged = await query.ToPagedResultAsync(filter);
+        var items = paged.Items.Select(noticeMapper.ToNoticeModel).ToList();
+        return new PagedResult<NoticeModel>(items, paged.TotalItems, paged.Page, paged.PageSize);
     }
 
     public async Task DismissNoticeAsync(int noticeId)
@@ -60,10 +65,12 @@ public class NoticeService(
         return TryAddNoticeAsync(userId, NoticeType.CHEST_REWARD, payload);
     }
 
-    public Task TryAddAchievementEarnedNoticeAsync(int userId, string title, string description, string badgeIconName)
+    public Task TryAddAchievementEarnedNoticeAsync(int userId, int achievementId, string title, string description,
+        string badgeIconName)
     {
         var payload = new AchievementEarnedNoticeModel
         {
+            AchievementId = achievementId,
             Title = title,
             Description = description,
             BadgeIconName = badgeIconName,
@@ -99,6 +106,12 @@ public class NoticeService(
     {
         var payload = new LeagueDemotedNoticeModel { League = league };
         return TryAddNoticeAsync(userId, NoticeType.LEAGUE_DEMOTED, payload);
+    }
+
+    public Task TryAddCourseCompletedNoticeAsync(int userId, string courseName)
+    {
+        var payload = new CourseCompletedNoticeModel { CourseName = courseName };
+        return TryAddNoticeAsync(userId, NoticeType.COURSE_COMPLETED, payload);
     }
 
     private async Task EnsureFreeTrialMarketingNoticesAsync(int userId)
@@ -180,15 +193,17 @@ public class NoticeService(
 
     private async Task TryAddNoticeAsync<T>(int userId, NoticeType type, T payload) where T : class
     {
+        var createdAt = DateTime.UtcNow;
         var json = JsonSerializer.Serialize(payload, PayloadJsonOptions);
         dbContext.UserNotices.Add(new UserNotice
         {
             UserId = userId,
             Type = type,
             PayloadJson = json,
-            CreatedAt = DateTime.UtcNow,
+            CreatedAt = createdAt,
         });
 
+        await feedService.TryPublishFeedItemFromNoticeAsync(userId, type, payload, createdAt);
         await dbContext.SaveChangesAsync();
     }
 }

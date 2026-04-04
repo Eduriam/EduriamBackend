@@ -27,6 +27,7 @@ public class NoticeMapper
             NoticeType.CHEST_REWARD => Merge<ChestRewardNoticeModel>(entity, created),
             NoticeType.FREE_TRIAL => Merge<FreeTrialNoticeModel>(entity, created),
             NoticeType.FREE_TRIAL_END => Merge<FreeTrialEndNoticeModel>(entity, created),
+            NoticeType.COURSE_COMPLETED => Merge<CourseCompletedNoticeModel>(entity, created),
             _ => throw new InvalidOperationException($"Unknown notice type: {entity.Type}"),
         };
     }

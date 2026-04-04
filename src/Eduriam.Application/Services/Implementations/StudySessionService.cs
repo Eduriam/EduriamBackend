@@ -12,6 +12,7 @@ using Microsoft.Extensions.Caching.Distributed;
 using Eduriam.Application.Mappers;
 
 namespace Eduriam.Application.Services.Implementations;
+
 public class StudySessionService(
     AppDbContext dbContext,
     ICurrentUserContext userContext,
@@ -251,8 +252,17 @@ public class StudySessionService(
         if (completedLessons < totalLessons)
             return;
 
+        var courseName = await dbContext.Courses
+            .AsNoTracking()
+            .Where(c => c.Id == courseId)
+            .Select(c => c.Name)
+            .FirstOrDefaultAsync();
+
         userCourse.CompletedAt = DateTime.UtcNow;
         await dbContext.SaveChangesAsync();
+
+        if (!string.IsNullOrWhiteSpace(courseName))
+            await noticeService.TryAddCourseCompletedNoticeAsync(userContext.UserId, courseName);
     }
 
     private async Task ValidateEnrollmentAsync(int userId, int? lessonId, int? courseId)

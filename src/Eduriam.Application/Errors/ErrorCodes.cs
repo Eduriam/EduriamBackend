@@ -71,5 +71,8 @@ public static class ErrorCodes
     public const string AchievementNotFound = "ACHIEVEMENT_NOT_FOUND";
     public const string ShopItemInvalidImage = "SHOP_ITEM_INVALID_IMAGE";
     public const string ShopConsumeWrongItemType = "SHOP_CONSUME_WRONG_ITEM_TYPE";
+
+    public const string FeedItemNotFound = "FEED_ITEM_NOT_FOUND";
+    public const string FeedItemForbidden = "FEED_ITEM_FORBIDDEN";
 }
 
