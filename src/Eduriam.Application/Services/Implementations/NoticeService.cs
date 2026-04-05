@@ -59,9 +59,16 @@ public class NoticeService(
             .ExecuteDeleteAsync();
     }
 
-    public Task TryAddChestRewardNoticeAsync(int userId, int chestId, int reward)
+    public Task TryAddChestRewardNoticeAsync(int userId, int userChestId, int lessonId, int chestId, string chestName, int reward)
     {
-        var payload = new ChestRewardNoticeModel { ChestId = chestId, Reward = reward };
+        var payload = new ChestRewardNoticeModel
+        {
+            UserChestId = userChestId,
+            LessonId = lessonId,
+            ChestId = chestId,
+            ChestName = chestName,
+            Reward = reward,
+        };
         return TryAddNoticeAsync(userId, NoticeType.CHEST_REWARD, payload);
     }
 

@@ -52,7 +52,10 @@ public sealed class AchievementEarnedNoticeModel : NoticeModel
 public sealed class ChestRewardNoticeModel : NoticeModel
 {
     public override NoticeType Type => NoticeType.CHEST_REWARD;
+    public int UserChestId { get; set; }
+    public int LessonId { get; set; }
     public int ChestId { get; set; }
+    public string ChestName { get; set; } = string.Empty;
     public int Reward { get; set; }
 }
 
