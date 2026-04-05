@@ -5,7 +5,7 @@ namespace Eduriam.Application.Services;
 
 public interface IAuthService
 {
-    Task SignUpUserAsync(RegisterUserModel model);
+    Task<AuthResponseModel> SignUpUserAsync(RegisterUserModel model);
     Task<AuthResponseModel> ConfirmRegistrationAsync(RegistrationConfirmModel model);
     Task<AuthResponseModel> SignInUserAsync(LoginUserModel model);
     Task ResetPasswordAsync(ResetPasswordModel model);
@@ -13,4 +13,5 @@ public interface IAuthService
     Task ChangeEmailAsync(ChangeEmailModel model);
     Task ChangeEmailConfirmAsync(ChangeEmailConfirmModel model);
     Task<RefreshTokenRespModel> RefreshTokenAsync(string refreshToken);
+    Task ResendEmailConfirmationAsync(ResendEmailConfirmationModel model);
 }

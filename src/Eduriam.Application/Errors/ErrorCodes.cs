@@ -8,6 +8,8 @@ public static class ErrorCodes
     public const string UserNotFound = "USER_NOT_FOUND";
     public const string WrongEmailOrPassword = "WRONG_EMAIL_OR_PASSWORD";
     public const string WrongEmail = "WRONG_EMAIL";
+    public const string EmailNotConfirmed = "EMAIL_NOT_CONFIRMED";
+    public const string EmailConfirmationTokenExpired = "EMAIL_CONFIRMATION_TOKEN_EXPIRED";
     public const string UserNotAuthenticated = "USER_NOT_AUTHENTICATED";
     public const string InvalidRefreshToken = "INVALID_REFRESH_TOKEN";
     public const string InvalidClientCredentials = "INVALID_CLIENT_CREDENTIALS";
