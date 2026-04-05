@@ -85,18 +85,24 @@ public class StudySessionService(
         var cachedSession = await GetCachedSessionOrThrowAsync(sessionId);
         await PersistAtomProgressAsync(model);
         var lessonJustCompleted = await MarkLessonCompletedIfNeededAsync(cachedSession);
-        UserChest? newChest = null;
+        LessonChestAward? chestAward = null;
         if (lessonJustCompleted)
-            newChest = await AwardLessonCompletionChestAsync(cachedSession);
+            chestAward = await AwardLessonCompletionChestAsync(cachedSession);
 
         var streakMilestones = await streakService.ApplyAfterStudySessionCompletedAsync(userContext.UserId);
 
         await cache.RemoveAsync(SessionCachePrefix + sessionId);
         await dbContext.SaveChangesAsync();
 
-        if (newChest is not null)
+        if (chestAward is not null)
         {
-            await noticeService.TryAddChestRewardNoticeAsync(userContext.UserId, newChest.ChestId, newChest.Value);
+            await noticeService.TryAddChestRewardNoticeAsync(
+                userContext.UserId,
+                chestAward.UserChest.Id,
+                chestAward.UserChest.LessonId,
+                chestAward.UserChest.ChestId,
+                chestAward.ChestTemplateName,
+                chestAward.UserChest.Value);
         }
 
         foreach (var m in streakMilestones)
@@ -184,7 +190,7 @@ public class StudySessionService(
         return true;
     }
 
-    private async Task<UserChest?> AwardLessonCompletionChestAsync(CachedStudySession cachedSession)
+    private async Task<LessonChestAward?> AwardLessonCompletionChestAsync(CachedStudySession cachedSession)
     {
         if (!cachedSession.LessonId.HasValue)
             return null;
@@ -214,7 +220,7 @@ public class StudySessionService(
             AwardedAt = DateTime.UtcNow
         };
         dbContext.UserChests.Add(row);
-        return row;
+        return new LessonChestAward(row, chest.Name);
     }
 
     private async Task CompleteCourseAndGenerateCertificateIfNeededAsync(CachedStudySession cachedSession)

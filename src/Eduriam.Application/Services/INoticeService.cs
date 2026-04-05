@@ -9,7 +9,7 @@ public interface INoticeService
 {
     Task<PagedResult<NoticeModel>> GetMyNoticesAsync(PaginationFilter filter);
     Task DismissNoticeAsync(int noticeId);
-    Task TryAddChestRewardNoticeAsync(int userId, int chestId, int reward);
+    Task TryAddChestRewardNoticeAsync(int userId, int userChestId, int lessonId, int chestId, string chestName, int reward);
     Task TryAddAchievementEarnedNoticeAsync(int userId, int achievementId, string title, string description, string badgeIconName);
     Task TryAddStreakMilestoneNoticeAsync(int userId, int streakDays);
     Task TryAddStreakLostNoticeAsync(int userId, int previousStreakDays);
