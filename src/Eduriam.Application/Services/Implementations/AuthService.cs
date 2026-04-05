@@ -15,7 +15,7 @@ public class AuthService(AppDbContext dbContext, ICurrentUserContext userContext
     UserManager<User> userManager, ITokenService tokenService, IEmailService emailService) : IAuthService
 {
 
-    public async Task SignUpUserAsync(RegisterUserModel model)
+    public async Task<AuthResponseModel> SignUpUserAsync(RegisterUserModel model)
     {
         var result = await userManager.CreateAsync(new User()
         {
@@ -27,10 +27,17 @@ public class AuthService(AppDbContext dbContext, ICurrentUserContext userContext
         if (!result.Succeeded)
             throw new HandledException(MapIdentityErrorCode(result.Errors.First().Code));
 
-        var user = await userManager.FindByEmailAsync(model.Email);
-        var confirmationToken = await userManager.GenerateEmailConfirmationTokenAsync(user!);
+        var user = await userManager.FindByEmailAsync(model.Email)
+            ?? throw new HandledException(ErrorCodes.UserNotFound);
 
-        await emailService.SendRegistrationEmailAsync(user!.Id, user.Email!, confirmationToken);
+        await userManager.AddToRoleAsync(user, RoleNames.User);
+
+        var confirmationToken = await userManager.GenerateEmailConfirmationTokenAsync(user);
+        await emailService.SendRegistrationEmailAsync(user.Id, user.Email!, confirmationToken);
+
+        var resp = await tokenService.BuildAuthResponseAsync(user);
+        await dbContext.SaveChangesAsync();
+        return resp;
     }
 
     public async Task<AuthResponseModel> ConfirmRegistrationAsync(RegistrationConfirmModel model)
@@ -41,9 +48,10 @@ public class AuthService(AppDbContext dbContext, ICurrentUserContext userContext
         var result = await userManager.ConfirmEmailAsync(user, model.ConfirmationToken);
 
         if (!result.Succeeded)
-            throw new HandledException(MapIdentityErrorCode(result.Errors.First().Code));
+            throw new HandledException(ErrorCodes.EmailConfirmationTokenExpired);
 
-        await userManager.AddToRoleAsync(user, RoleNames.User);
+        if (!await userManager.IsInRoleAsync(user, RoleNames.User))
+            await userManager.AddToRoleAsync(user, RoleNames.User);
 
         var resp = await tokenService.BuildAuthResponseAsync(user);
         await dbContext.SaveChangesAsync();
@@ -55,6 +63,9 @@ public class AuthService(AppDbContext dbContext, ICurrentUserContext userContext
         var user = await userManager.FindByEmailAsync(model.Email);
         if (user is null || !await userManager.CheckPasswordAsync(user, model.Password))
             throw new HandledException(ErrorCodes.WrongEmailOrPassword);
+
+        if (!user.EmailConfirmed)
+            throw new HandledException(ErrorCodes.EmailNotConfirmed);
 
         var resp = await tokenService.BuildAuthResponseAsync(user);
 
@@ -136,6 +147,18 @@ public class AuthService(AppDbContext dbContext, ICurrentUserContext userContext
             ?? throw new NotFoundException(ErrorCodes.UserNotFound);
         var token = await userManager.GenerateChangeEmailTokenAsync(user, model.NewEmail);
         await emailService.SendEmailChangeEmailAsync(user.Id, model.NewEmail, token);
+    }
+
+    public async Task ResendEmailConfirmationAsync(ResendEmailConfirmationModel model)
+    {
+        var user = await userManager.FindByEmailAsync(model.Email)
+            ?? throw new HandledException(ErrorCodes.WrongEmail);
+
+        if (user.EmailConfirmed)
+            return;
+
+        var confirmationToken = await userManager.GenerateEmailConfirmationTokenAsync(user);
+        await emailService.SendRegistrationEmailAsync(user.Id, user.Email!, confirmationToken);
     }
 
     public async Task ChangeEmailConfirmAsync(ChangeEmailConfirmModel model)

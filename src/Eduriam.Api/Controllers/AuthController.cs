@@ -13,17 +13,19 @@ public class AuthController(IAuthService userService, IGoogleAuthService googleA
 {
     [AllowAnonymous]
     [HttpPost("signup")]
-    public async Task<IActionResult> SignUpUser(RegisterUserModel model)
-    {
-        await userService.SignUpUserAsync(model);
-        return NoContent();
-    }
+    public async Task<AuthResponseModel> SignUpUser(RegisterUserModel model)
+        => await userService.SignUpUserAsync(model);
 
     [AllowAnonymous]
     [HttpPost("signup-confirm")]
-    public async Task<IActionResult> ConfirmRegistration(RegistrationConfirmModel model)
+    public async Task<AuthResponseModel> ConfirmRegistration(RegistrationConfirmModel model)
+        => await userService.ConfirmRegistrationAsync(model);
+
+    [AllowAnonymous]
+    [HttpPost("signup-resend-confirmation")]
+    public async Task<IActionResult> ResendEmailConfirmation(ResendEmailConfirmationModel model)
     {
-        await userService.ConfirmRegistrationAsync(model);
+        await userService.ResendEmailConfirmationAsync(model);
         return NoContent();
     }
 

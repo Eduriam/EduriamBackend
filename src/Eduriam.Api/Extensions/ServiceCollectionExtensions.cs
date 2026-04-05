@@ -56,8 +56,12 @@ public static class ServiceCollectionExtensions
 
     private static IServiceCollection AddIdentityServices(this IServiceCollection serviceCollection)
     {
+        const string emailConfirmationProvider = "EmailConfirmation";
+
         serviceCollection.AddIdentity<User, Role>(options =>
         {
+            options.Tokens.EmailConfirmationTokenProvider = emailConfirmationProvider;
+
             options.SignIn.RequireConfirmedEmail = true;
 
             options.User.RequireUniqueEmail = true;
@@ -70,15 +74,24 @@ public static class ServiceCollectionExtensions
             options.Password.RequireDigit = true;
         })
         .AddEntityFrameworkStores<AppDbContext>()
-        .AddDefaultTokenProviders();
+        .AddDefaultTokenProviders()
+        .AddTokenProvider<DataProtectorTokenProvider<User>>(emailConfirmationProvider);
+
+        // Password reset, change email, etc. use the default data-protection provider (short-lived).
+        serviceCollection.Configure<DataProtectionTokenProviderOptions>(TokenOptions.DefaultProvider,
+            opts => opts.TokenLifespan = TimeSpan.FromHours(10));
+
+        serviceCollection.Configure<DataProtectionTokenProviderOptions>(emailConfirmationProvider, opts =>
+        {
+            opts.Name = emailConfirmationProvider;
+            opts.TokenLifespan = TimeSpan.FromDays(90);
+        });
 
         return serviceCollection;
     }
 
     private static IServiceCollection AddAuthenticationServices(this IServiceCollection serviceCollection, IConfiguration configuration)
     {
-        serviceCollection.Configure<DataProtectionTokenProviderOptions>(opts => opts.TokenLifespan = TimeSpan.FromHours(10));
-
         var jwtOptions = configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>()!;
         var cmsApiOptions = configuration.GetSection(CmsApiOptions.SectionName).Get<CmsApiOptions>()!;
 
