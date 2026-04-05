@@ -47,8 +47,16 @@ public class LessonService(
             .ToPagedResultAsync(filter);
     }
 
-    public async Task<GetLessonModel> GetLessonAsync(int courseId, int lessonId)
+    public async Task<GetLessonModel> GetLessonAsync(int lessonId)
     {
+        var lesson = await dbContext.Lessons
+            .Include(l => l.Section)
+            .ThenInclude(s => s.Chapter)
+            .FirstOrDefaultAsync(l => l.Id == lessonId)
+            ?? throw new NotFoundException(ErrorCodes.LessonNotFound);
+
+        var courseId = lesson.Section.Chapter.CourseId;
+
         var isEnrolled = await dbContext.Courses
             .Where(c => c.Id == courseId)
             .SelectMany(c => c.UserCourses)
@@ -57,16 +65,7 @@ public class LessonService(
         if (!isEnrolled)
             throw new HandledException(ErrorCodes.CourseNotRegisteredForUser);
 
-        var lesson = await dbContext.Lessons
-            .FirstOrDefaultAsync(l => l.Id == lessonId)
-                ?? throw new NotFoundException(ErrorCodes.LessonNotFound);
-
-        if (lesson.Section.Chapter.CourseId != courseId)
-            throw new HandledException(ErrorCodes.NoSuchLessonInCourse);
-
-        var lessonModel = lessonMapper.ToGetLessonModel(lesson);
-
-        return lessonModel;
+        return lessonMapper.ToGetLessonModel(lesson);
     }
 
     public async Task<LessonModel?> GetLessonByIdAsync(int lessonId)

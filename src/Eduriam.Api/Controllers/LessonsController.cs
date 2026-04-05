@@ -6,7 +6,7 @@ namespace Eduriam.Api.Controllers;
 
 public class LessonController(ILessonService lessonService) : BaseApiController
 {
-    [HttpGet("{lessonId:int}/in-course/{courseId:int}")]
-    public async Task<ActionResult<GetLessonModel>> GetLesson(int courseId, int lessonId)
-        => Single(await lessonService.GetLessonAsync(courseId, lessonId));
+    [HttpGet("{lessonId:int}")]
+    public async Task<ActionResult<GetLessonModel>> GetLesson(int lessonId)
+        => Single(await lessonService.GetLessonAsync(lessonId));
 }
