@@ -172,6 +172,7 @@ public static class ServiceCollectionExtensions
                options.UseAllOfToExtendReferenceSchemas();
 
                options.SchemaFilter<ProblemDetailsSchemaFilter>();
+               options.SchemaFilter<EnumVarNamesSchemaFilter>();
 
                options.DocInclusionPredicate((docName, apiDesc) =>
                {
