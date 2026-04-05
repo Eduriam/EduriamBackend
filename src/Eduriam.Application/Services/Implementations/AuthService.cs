@@ -91,7 +91,7 @@ public class AuthService(AppDbContext dbContext, ICurrentUserContext userContext
 
         return new RefreshTokenRespModel
         {
-            IdToken = authResp.AccessToken,
+            AccessToken = authResp.AccessToken,
             RefreshToken = authResp.RefreshToken
         };
     }

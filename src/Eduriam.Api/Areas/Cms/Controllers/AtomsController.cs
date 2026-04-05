@@ -1,5 +1,8 @@
+using Eduriam.Application.Errors;
+using Eduriam.Application.Exceptions;
 using Eduriam.Application.Models.Atoms;
 using Eduriam.Application.Services;
+using Eduriam.Data.Results;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Eduriam.Api.Areas.Cms.Controllers;
@@ -7,23 +10,25 @@ namespace Eduriam.Api.Areas.Cms.Controllers;
 public class AtomsController(IAtomService lessonItemService) : BaseCmsApiController
 {
     [HttpPost]
-    public async Task<IActionResult> CreateAtom([FromBody] AtomCreateModel model)
+    public async Task<ActionResult<int>> CreateAtom([FromBody] AtomCreateModel model)
     {
         var atomId = await lessonItemService.CreateAtomAsync(model);
-        return CreatedSingleAtAction(nameof(GetAtomById), new { id = atomId }, atomId);
+        return CreatedSingleAtAction(nameof(GetAtomById), new { atomId }, atomId);
     }
 
     [HttpGet("{atomId:int}")]
-    public async Task<IActionResult> GetAtomById(int atomId)
+    public async Task<ActionResult<AtomModel>> GetAtomById(int atomId)
     {
-        return Single(await lessonItemService.GetAtomByIdAsync(atomId));
+        var atom = await lessonItemService.GetAtomByIdAsync(atomId);
+        if (atom is null)
+            return NotFound();
+
+        return Single(atom);
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetAtoms([FromQuery] AtomFilter filter)
-    {
-        return Collection(await lessonItemService.GetAtomsAsync(filter));
-    }
+    public async Task<ActionResult<PagedResult<AtomModel>>> GetAtoms([FromQuery] AtomFilter filter)
+        => Collection(await lessonItemService.GetAtomsAsync(filter));
 
     [HttpPut("{atomId:int}")]
     public async Task<IActionResult> UpdateAtom(int atomId, [FromBody] AtomUpdateModel model)

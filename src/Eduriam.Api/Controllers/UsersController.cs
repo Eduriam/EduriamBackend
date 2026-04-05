@@ -1,4 +1,9 @@
+using Eduriam.Application.Models.Achievements;
+using Eduriam.Application.Models.Courses;
 using Eduriam.Application.Models.Feed;
+using Eduriam.Application.Models.Notices;
+using Eduriam.Application.Models.Shop;
+using Eduriam.Application.Models.StudyPlan;
 using Eduriam.Application.Models.StudySessions;
 using Eduriam.Application.Models.Subscriptions;
 using Eduriam.Application.Models.Users;
@@ -6,6 +11,7 @@ using Eduriam.Application.Services;
 using Eduriam.Data.Enums;
 using Eduriam.Data.Filters;
 using Eduriam.Data.Identity;
+using Eduriam.Data.Results;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 
@@ -18,27 +24,24 @@ public class UsersController(IUserService userService, IStudySessionService stud
     : BaseApiController
 {
     [HttpGet]
-    public async Task<IActionResult> GetUsers([FromQuery] UserFilter filter)
+    public async Task<ActionResult<PagedResult<GetUserSimpleModel>>> GetUsers([FromQuery] UserFilter filter)
     {
         var result = await userService.GetUsersAsync(filter);
         return Collection(result);
     }
 
     [HttpGet("me/settings")]
-    public async Task<IActionResult> GetSettings()
-    {
-        return Ok(await userService.GetSettingsAsync());
-    }
+    public async Task<ActionResult<GetUserSettingsModel>> GetSettings()
+        => Single(await userService.GetSettingsAsync());
 
     [HttpPatch("me/settings")]
-    public async Task<IActionResult> ChangeSettings([FromBody] JsonPatchDocument<ChangeUserSettingsModel> patchDoc)
-    {
-        return Ok(await userService.ChangeSettingsAsync(patchDoc));
-    }
+    public async Task<ActionResult<GetUserSettingsModel>> ChangeSettings(
+        [FromBody] JsonPatchDocument<ChangeUserSettingsModel> patchDoc)
+        => Single(await userService.ChangeSettingsAsync(patchDoc));
 
     [HttpPost("me/study-sessions")]
-    public async Task<IActionResult> CreateStudySession(StudySessionCreateModel model)
-        => Ok(await studySessionService.CreateStudySessionAsync(model));
+    public async Task<ActionResult<StudySessionModel>> CreateStudySession(StudySessionCreateModel model)
+        => Single(await studySessionService.CreateStudySessionAsync(model));
 
     [HttpPost("me/study-sessions/{sessionId:guid}/results")]
     public async Task<IActionResult> PostStudySessionResults(Guid sessionId, StudySessionResultCreateModel model)
@@ -48,15 +51,15 @@ public class UsersController(IUserService userService, IStudySessionService stud
     }
 
     [HttpGet("me/study-plan")]
-    public async Task<IActionResult> GetStudyPlan()
-        => Ok(await studyPlanService.GetOverviewAsync());
+    public async Task<ActionResult<StudyPlanOverviewModel>> GetStudyPlan()
+        => Single(await studyPlanService.GetOverviewAsync());
 
     [HttpGet("me/achievements")]
-    public async Task<IActionResult> GetMyAchievements()
+    public async Task<ActionResult<IReadOnlyList<UserAchievementModel>>> GetMyAchievements()
         => Collection(await achievementService.GetMyAchievementsAsync());
 
     [HttpGet("me/notices")]
-    public async Task<IActionResult> GetMyNotices([FromQuery] PaginationFilter filter)
+    public async Task<ActionResult<PagedResult<NoticeModel>>> GetMyNotices([FromQuery] PaginationFilter filter)
         => Collection(await noticeService.GetMyNoticesAsync(filter));
 
     [HttpDelete("me/notices/{noticeId:int}")]
@@ -67,7 +70,8 @@ public class UsersController(IUserService userService, IStudySessionService stud
     }
 
     [HttpGet("me/feed")]
-    public async Task<IActionResult> GetMyFeed([FromQuery] PaginationFilter filter)
+    public async Task<ActionResult<PagedResult<FeedItemResponseModel>>> GetMyFeed(
+        [FromQuery] PaginationFilter filter)
         => Collection(await feedService.GetMyFeedAsync(filter));
 
     [HttpPut("me/feed/{feedItemId:int}/reactions/{reactionId:int}")]
@@ -92,24 +96,24 @@ public class UsersController(IUserService userService, IStudySessionService stud
     }
 
     [HttpGet("me/shop-items")]
-    public async Task<IActionResult> GetMyShopItems()
+    public async Task<ActionResult<IReadOnlyList<UserOwnedShopItemModel>>> GetMyShopItems()
         => Collection(await shopService.GetMyShopItemsAsync());
 
     [HttpGet("me/subscriptions/current")]
-    public async Task<IActionResult> GetMyCurrentSubscription()
-        => Ok(await subscriptionService.GetSubscriptionAsync());
+    public async Task<ActionResult<GetSubscriptionModel>> GetMyCurrentSubscription()
+        => Single(await subscriptionService.GetSubscriptionAsync());
 
     [HttpPost("me/subscriptions/current/cancellation")]
-    public async Task<IActionResult> CancelMyCurrentSubscription(CancelSubscriptionModel model)
-        => Ok(await subscriptionService.CancelSubscriptionAsync(model));
+    public async Task<ActionResult<GetSubscriptionModel>> CancelMyCurrentSubscription(CancelSubscriptionModel model)
+        => Single(await subscriptionService.CancelSubscriptionAsync(model));
 
     [HttpPost("me/subscriptions")]
-    public async Task<IActionResult> StartMySubscription()
-        => Ok(await subscriptionService.StartSubscriptionAsync());
+    public async Task<ActionResult<CreateSubscriptionRespModel>> StartMySubscription()
+        => Single(await subscriptionService.StartSubscriptionAsync());
 
     [HttpPost("me/subscriptions/trial")]
-    public async Task<IActionResult> StartMySubscriptionTrial()
-        => Ok(await subscriptionService.StartTrialAsync());
+    public async Task<ActionResult<CreateSubscriptionRespModel>> StartMySubscriptionTrial()
+        => Single(await subscriptionService.StartTrialAsync());
 
     [HttpPost("me/shop-items/{shopItemId:int}")]
     public async Task<IActionResult> PurchaseMyShopItem(int shopItemId)
@@ -119,10 +123,10 @@ public class UsersController(IUserService userService, IStudySessionService stud
     }
 
     [HttpGet("me")]
-    public async Task<IActionResult> GetUser()
+    public async Task<ActionResult<GetUserModel>> GetUser()
     {
         var userId = currentUserContext.UserId;
-        return Ok(await userService.GetUserAsync(userId));
+        return Single(await userService.GetUserAsync(userId));
     }
 
     [HttpPost("me/account-setup")]
@@ -134,41 +138,32 @@ public class UsersController(IUserService userService, IStudySessionService stud
     }
 
     [HttpGet("{userId:int}")]
-    public async Task<IActionResult> GetUserPublicProfile(int userId)
-        => Ok(await userService.GetUserPublicProfileAsync(userId));
+    public async Task<ActionResult<GetUserPublicProfileModel>> GetUserPublicProfile(int userId)
+        => Single(await userService.GetUserPublicProfileAsync(userId));
 
     [HttpGet("{userId:int}/following")]
-    public async Task<IActionResult> GetFollowing(int userId)
-    {
-        return Ok(await userService.GetFollowingAsync(userId));
-    }
+    public async Task<ActionResult<IReadOnlyList<GetFollowerModel>>> GetFollowing(int userId)
+        => Collection(await userService.GetFollowingAsync(userId));
 
     [HttpGet("me/following")]
-    public async Task<IActionResult> GetFollowing()
-    {
-        return Ok(await userService.GetFollowingAsync(currentUserContext.UserId));
-    }
+    public async Task<ActionResult<IReadOnlyList<GetFollowerModel>>> GetFollowing()
+        => Collection(await userService.GetFollowingAsync(currentUserContext.UserId));
 
     [HttpGet("{userId:int}/followers")]
-    public async Task<IActionResult> GetFollowers(int userId)
-    {
-        return Ok(await userService.GetFollowersAsync(userId));
-    }
+    public async Task<ActionResult<IReadOnlyList<GetFollowerModel>>> GetFollowers(int userId)
+        => Collection(await userService.GetFollowersAsync(userId));
 
     [HttpGet("me/followers")]
-    public async Task<IActionResult> GetFollowers()
-    {
-        return Ok(await userService.GetFollowersAsync(currentUserContext.UserId));
-    }
+    public async Task<ActionResult<IReadOnlyList<GetFollowerModel>>> GetFollowers()
+        => Collection(await userService.GetFollowersAsync(currentUserContext.UserId));
 
     [HttpGet("me/courses")]
-    public async Task<IActionResult> GetUserCourses()
-    {
-        return Ok(await userService.GetUserCoursesAsync());
-    }
+    public async Task<ActionResult<IReadOnlyList<GetUserCourseModel>>> GetUserCourses()
+        => Collection(await userService.GetUserCoursesAsync());
 
     [HttpGet("me/courses/recommended")]
-    public async Task<IActionResult> GetRecommendedCourses([FromQuery] PaginationFilter filter)
+    public async Task<ActionResult<PagedResult<GetCourseModel>>> GetRecommendedCourses(
+        [FromQuery] PaginationFilter filter)
     {
         var result = await courseService.GetRecommendedCoursesAsync(filter);
         return Collection(result);

@@ -1,5 +1,9 @@
+using Eduriam.Application.Errors;
+using Eduriam.Application.Exceptions;
+using Eduriam.Application.Models.Base;
 using Eduriam.Application.Models.Sections;
 using Eduriam.Application.Services;
+using Eduriam.Data.Results;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Eduriam.Api.Areas.Cms.Controllers;
@@ -7,22 +11,27 @@ namespace Eduriam.Api.Areas.Cms.Controllers;
 public class SectionsController(ISectionService sectionService) : BaseCmsApiController
 {
     [HttpPost]
-    public async Task<IActionResult> CreateSection(SectionCreateModel model)
+    public async Task<ActionResult<CreatedEntityIdModel>> CreateSection(SectionCreateModel model)
     {
         var id = await sectionService.CreateSectionAsync(model);
-        return CreatedSingleAtAction(nameof(GetSectionById), new { sectionId = id }, new { id });
+        return CreatedSingleAtAction(nameof(GetSectionById), new { sectionId = id }, new CreatedEntityIdModel(id));
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetSections([FromQuery] SectionFilter filter)
+    public async Task<ActionResult<PagedResult<SectionModel>>> GetSections([FromQuery] SectionFilter filter)
     {
-        return Ok(await sectionService.GetSectionsAsync(filter));
+        var result = await sectionService.GetSectionsAsync(filter);
+        return Collection(result);
     }
 
     [HttpGet("{sectionId:int}")]
-    public async Task<IActionResult> GetSectionById(int sectionId)
+    public async Task<ActionResult<SectionModel>> GetSectionById(int sectionId)
     {
-        return Ok(await sectionService.GetSectionByIdAsync(sectionId));
+        var section = await sectionService.GetSectionByIdAsync(sectionId);
+        if (section is null)
+            return NotFound();
+
+        return Single(section);
     }
 
     [HttpPut("{sectionId:int}")]

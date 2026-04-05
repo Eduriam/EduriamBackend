@@ -1,3 +1,4 @@
+using Eduriam.Application.Models.Certificates;
 using Eduriam.Application.Services;
 using Eduriam.Data.Constants;
 using Microsoft.AspNetCore.Authorization;
@@ -9,7 +10,7 @@ public class CertificatesController(ICertificateService certificateService) : Ba
 {
     [HttpGet("{id:int}")]
     [Authorize(Roles = RoleNames.PremiumUser)]
-    public async Task<IActionResult> GetCertificate(int id)
+    public async Task<ActionResult<CertificateModel>> GetCertificate(int id)
     {
         var model = await certificateService.GetCertificateAsync(id);
         return Single(model);

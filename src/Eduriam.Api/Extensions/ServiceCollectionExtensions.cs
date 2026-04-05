@@ -154,6 +154,10 @@ public static class ServiceCollectionExtensions
                options.SwaggerDoc("v1", new OpenApiInfo { Title = "Eduriam API", Version = "v1" });
                options.SwaggerDoc("cms", new OpenApiInfo { Title = "Eduriam CMS API", Version = "v1" });
 
+               options.SupportNonNullableReferenceTypes();
+               options.NonNullableReferenceTypesAsRequired();
+               options.UseAllOfToExtendReferenceSchemas();
+
                options.SchemaFilter<ProblemDetailsSchemaFilter>();
 
                options.DocInclusionPredicate((docName, apiDesc) =>

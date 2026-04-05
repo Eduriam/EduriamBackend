@@ -1,4 +1,3 @@
-using Eduriam.Application.Models.Base;
 using Eduriam.Data.Results;
 using Microsoft.AspNetCore.Mvc;
 
@@ -15,69 +14,12 @@ namespace Eduriam.Api.Controllers;
 [ProducesResponseType(StatusCodes.Status500InternalServerError)]
 public abstract class ApiControllerBase : ControllerBase
 {
-    protected IActionResult Single<T>(T value, string? message = null, object? meta = null)
-    {
-        var response = new ApiResponse<T>
-        {
-            Data = value,
-            Message = message,
-            Meta = meta
-        };
+    protected ActionResult<T> Single<T>(T value) => Ok(value);
 
-        return Ok(response);
-    }
+    protected ActionResult<T> CreatedSingleAtAction<T>(string actionName, object routeValues, T value)
+        => CreatedAtAction(actionName, routeValues, value);
 
-    protected IActionResult CreatedSingleAtAction<T>(string actionName, object routeValues, T value, string? message = null,
-        object? meta = null)
-    {
-        var response = new ApiResponse<T>
-        {
-            Data = value,
-            Message = message,
-            Meta = meta
-        };
+    protected ActionResult<IReadOnlyList<T>> Collection<T>(IEnumerable<T> items) => Ok(items);
 
-        return CreatedAtAction(actionName, routeValues, response);
-    }
-
-    protected IActionResult Collection<T>(
-        IEnumerable<T> items,
-        object? meta = null,
-        string? message = null)
-    {
-        var list = items is IReadOnlyList<T> readOnlyList ? readOnlyList : items.ToList();
-
-        var response = new ApiResponse<IReadOnlyList<T>>
-        {
-            Data = list,
-            Message = message,
-            Meta = meta
-        };
-
-        return Ok(response);
-    }
-
-    protected IActionResult Collection<T>(
-        PagedResult<T> pagedResult,
-        string? message = null)
-    {
-        var meta = new PaginationMeta
-        {
-            Page = pagedResult.Page,
-            PageSize = pagedResult.PageSize,
-            TotalItems = pagedResult.TotalItems,
-            TotalPages = pagedResult.TotalPages,
-            HasNext = pagedResult.HasNext,
-            HasPrevious = pagedResult.HasPrevious
-        };
-
-        var response = new ApiResponse<IReadOnlyList<T>>
-        {
-            Data = pagedResult.Items,
-            Message = message,
-            Meta = meta
-        };
-
-        return Ok(response);
-    }
+    protected ActionResult<PagedResult<T>> Collection<T>(PagedResult<T> pagedResult) => Ok(pagedResult);
 }

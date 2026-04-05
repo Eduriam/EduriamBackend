@@ -1,6 +1,9 @@
+using Eduriam.Application.Models.Base;
 using Eduriam.Application.Models.Courses;
 using Eduriam.Application.Services;
+using Eduriam.Data.Entities;
 using Eduriam.Data.Filters;
+using Eduriam.Data.Results;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Eduriam.Api.Areas.Cms.Controllers;
@@ -8,23 +11,28 @@ namespace Eduriam.Api.Areas.Cms.Controllers;
 public class CoursesController(ICourseService courseService) : BaseCmsApiController
 {
     [HttpPost]
-    public async Task<IActionResult> CreateCourse([FromBody] CourseCreateModel model)
+    public async Task<ActionResult<CreatedEntityIdModel>> CreateCourse([FromBody] CourseCreateModel model)
     {
         var id = await courseService.CreateCourseAsync(model);
-        return CreatedSingleAtAction(nameof(GetCourseById), new { courseId = id }, new { id });
+        return CreatedSingleAtAction(nameof(GetCourseById), new { courseId = id }, new CreatedEntityIdModel(id));
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetCourses([FromQuery] PaginationFilter filter)
+    public async Task<ActionResult<PagedResult<GetCourseModel>>> GetCourses([FromQuery] PaginationFilter filter)
     {
         var result = await courseService.GetCoursesAsync(filter);
         return Collection(result);
     }
 
     [HttpGet("{courseId:int}")]
-    public async Task<IActionResult> GetCourseById(int courseId)
+    public async Task<ActionResult<Course>> GetCourseById(int courseId)
     {
-        return Single(await courseService.GetCourseByIdAsync(courseId));
+        var course = await courseService.GetCourseByIdAsync(courseId);
+
+        if (course is null)
+            return NotFound();
+
+        return Single(course);
     }
 
     [HttpPut("{courseId:int}")]
