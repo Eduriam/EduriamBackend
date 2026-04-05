@@ -70,11 +70,12 @@ When adding endpoints, inherit from the correct base controller and only add `[A
 
 ## Response conventions
 
-Prefer the helpers on `ApiControllerBase`:
-- `Single(...)` and `Collection(...)` wrap data into the API response envelope.
-- For paginated results, `Collection(PagedResult<T>)` adds pagination meta.
+Prefer the helpers on `ApiControllerBase` for consistent `Ok`/`CreatedAtAction` usage and Swagger return types:
+- `Single(value)` returns `200 OK` with body `T`.
+- `Collection(items)` returns `200 OK` with body `IReadOnlyList<T>`.
+- `Collection(pagedResult)` returns `200 OK` with body `PagedResult<T>` (items plus `page`, `pageSize`, `totalItems`, etc.).
 
-Do not introduce a new envelope shape unless explicitly requested.
+Do not introduce a generic `{ data, message, meta }` envelope unless explicitly requested.
 
 ## Validation conventions
 

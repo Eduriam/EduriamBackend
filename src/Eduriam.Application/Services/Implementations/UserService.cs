@@ -272,9 +272,9 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         var user = await dbContext.Users
             .Include(u => u.Avatar)
             .Include(u => u.Preferences)
-            .ThenInclude(u => u.Courses)
+            .ThenInclude(u => u!.Courses)
             .Include(u => u.Preferences)
-            .ThenInclude(u => u.Notifications)
+            .ThenInclude(u => u!.Notifications)
             .FirstOrDefaultAsync(u => u.Id == userContext.UserId)
                 ?? throw new NotFoundException(ErrorCodes.UserNotFound);
 
@@ -286,7 +286,6 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         var validationResult = await settingsValidator.ValidateAsync(model);
         if (!validationResult.IsValid)
         {
-            var errors = string.Join("; ", validationResult.Errors.Select(e => e.ErrorMessage));
             throw new HandledException(ErrorCodes.ValidationFailed);
         }
 

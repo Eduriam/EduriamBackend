@@ -29,8 +29,8 @@ public class AuthController(IAuthService userService, IGoogleAuthService googleA
 
     [AllowAnonymous]
     [HttpPost("signin")]
-    public async Task<IActionResult> SignInUser(LoginUserModel model)
-        => Ok(await userService.SignInUserAsync(model));
+    public async Task<AuthResponseModel> SignInUser(LoginUserModel model)
+        => await userService.SignInUserAsync(model);
 
     [AllowAnonymous]
     [HttpPost("reset-password")]
@@ -65,16 +65,13 @@ public class AuthController(IAuthService userService, IGoogleAuthService googleA
 
     [AllowAnonymous]
     [HttpPost("refresh-token")]
-    public async Task<IActionResult> RefreshToken(RefreshTokenModel model)
-        => Ok(await userService.RefreshTokenAsync(model.Token));
+    public async Task<RefreshTokenRespModel> RefreshToken(RefreshTokenModel model)
+        => await userService.RefreshTokenAsync(model.RefreshToken);
 
     [AllowAnonymous]
     [HttpGet("external/google/login")]
-    public async Task<IActionResult> GetGoogleAuthorizationUrl()
-    {
-        var result = await googleAuthService.GetAuthorizationUrlAsync();
-        return Single(result);
-    }
+    public async Task<GoogleAuthUrlResponseModel> GetGoogleAuthorizationUrl()
+        => await googleAuthService.GetAuthorizationUrlAsync();
 
     [AllowAnonymous]
     [HttpGet("external/google/callback")]
@@ -108,9 +105,6 @@ public class AuthController(IAuthService userService, IGoogleAuthService googleA
 
     [AllowAnonymous]
     [HttpPost("external/google/token")]
-    public async Task<IActionResult> ExchangeGoogleAuthCode(AuthCodeExchangeModel model)
-    {
-        var result = await googleAuthService.ExchangeAuthCodeAsync(model.Code);
-        return Single(result);
-    }
+    public async Task<AuthResponseModel> ExchangeGoogleAuthCode(AuthCodeExchangeModel model)
+        => await googleAuthService.ExchangeAuthCodeAsync(model.Code);
 }

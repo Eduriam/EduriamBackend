@@ -1,6 +1,10 @@
+using Eduriam.Application.Errors;
+using Eduriam.Application.Exceptions;
 using Eduriam.Application.Models.Atoms;
+using Eduriam.Application.Models.Base;
 using Eduriam.Application.Models.Lessons;
 using Eduriam.Application.Services;
+using Eduriam.Data.Results;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Eduriam.Api.Areas.Cms.Controllers;
@@ -8,22 +12,24 @@ namespace Eduriam.Api.Areas.Cms.Controllers;
 public class LessonsController(ILessonService lessonService) : BaseCmsApiController
 {
     [HttpPost]
-    public async Task<IActionResult> CreateLesson([FromBody] LessonCreateModel model)
+    public async Task<ActionResult<CreatedEntityIdModel>> CreateLesson([FromBody] LessonCreateModel model)
     {
         var id = await lessonService.CreateLessonAsync(model);
-        return CreatedSingleAtAction(nameof(GetLessonById), new { lessonId = id }, new { id });
+        return CreatedSingleAtAction(nameof(GetLessonById), new { lessonId = id }, new CreatedEntityIdModel(id));
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetLessons([FromQuery] LessonFilter filter)
-    {
-        return Collection(await lessonService.GetLessonsAsync(filter));
-    }
+    public async Task<ActionResult<PagedResult<LessonModel>>> GetLessons([FromQuery] LessonFilter filter)
+        => Collection(await lessonService.GetLessonsAsync(filter));
 
     [HttpGet("{lessonId:int}")]
-    public async Task<IActionResult> GetLessonById(int lessonId)
+    public async Task<ActionResult<LessonModel>> GetLessonById(int lessonId)
     {
-        return Single(await lessonService.GetLessonByIdAsync(lessonId));
+        var lesson = await lessonService.GetLessonByIdAsync(lessonId);
+        if (lesson is null)
+            return NotFound();
+
+        return Single(lesson);
     }
 
     [HttpPut("{lessonId:int}")]

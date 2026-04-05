@@ -1,3 +1,4 @@
+using Eduriam.Application.Models.Shop;
 using Eduriam.Application.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -6,7 +7,7 @@ namespace Eduriam.Api.Controllers;
 public class ShopController(IShopService shopService) : BaseApiController
 {
     [HttpGet("items")]
-    public async Task<IActionResult> GetItems()
+    public async Task<ActionResult<IReadOnlyList<ShopItemViewModel>>> GetItems()
         => Collection(await shopService.GetItemsAsync());
 
     [HttpPost("items/{shopItemId:int}/purchase")]

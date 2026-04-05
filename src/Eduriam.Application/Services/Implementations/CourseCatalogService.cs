@@ -18,12 +18,12 @@ public partial class CourseCatalogService(
 
     public async Task<PagedResult<CourseCatalogItemModelBase>> GetCatalogAsync(PaginationFilter filter)
     {
-        var courseRowsTask = await dbContext.Courses
+        var courseRows = await dbContext.Courses
             .AsNoTracking()
             .Select(c => new CatalogSortRow(CourseCatalogItemKind.Course, c.Id, c.Name))
             .ToListAsync();
 
-        var pathRowsTask = await dbContext.StudyPaths
+        var pathRows = await dbContext.StudyPaths
             .AsNoTracking()
             .Select(p => new CatalogSortRow(CourseCatalogItemKind.LearningPath, p.Id, p.Name))
             .ToListAsync();
@@ -42,7 +42,9 @@ public partial class CourseCatalogService(
         var items = new List<CourseCatalogItemModelBase>(pageRows.Count);
         foreach (var row in pageRows)
         {
-            items.Add(row.Kind == CourseCatalogItemKind.Course ? courseModels[row.Id] : pathModels[row.Id]);
+            items.Add(row.Kind == CourseCatalogItemKind.Course
+                ? courseModels[row.Id]
+                : pathModels[row.Id]);
         }
 
         return new PagedResult<CourseCatalogItemModelBase>(items, totalItems, filter.Page, filter.PageSize);
@@ -64,11 +66,12 @@ public partial class CourseCatalogService(
             : throw new NotFoundException(ErrorCodes.StudyPathNotFound);
     }
 
-    private static List<CatalogSortRow> MergeAndSortCatalogRows(IReadOnlyList<CatalogSortRow> courseRows,IReadOnlyList<CatalogSortRow> pathRows) =>
-        courseRows
-            .Concat(pathRows)
-            .OrderBy(r => r.Name, StringComparer.OrdinalIgnoreCase)
-            .ThenBy(r => r.Kind)
-            .ThenBy(r => r.Id)
-            .ToList();
+    private static List<CatalogSortRow> MergeAndSortCatalogRows(IReadOnlyList<CatalogSortRow> courseRows,
+        IReadOnlyList<CatalogSortRow> pathRows) =>
+            courseRows
+                .Concat(pathRows)
+                .OrderBy(r => r.Name, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(r => r.Kind)
+                .ThenBy(r => r.Id)
+                .ToList();
 }
