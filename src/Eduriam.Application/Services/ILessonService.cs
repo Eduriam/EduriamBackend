@@ -8,7 +8,7 @@ public interface ILessonService
 {
     Task<int> CreateLessonAsync(LessonCreateModel model);
     Task<PagedResult<LessonModel>> GetLessonsAsync(LessonFilter filter);
-    Task<GetLessonModel> GetLessonAsync(int courseId, int lessonId);
+    Task<GetLessonModel> GetLessonAsync(int lessonId);
     Task<LessonModel?> GetLessonByIdAsync(int lessonId);
     Task UpdateLessonAsync(int lessonId, LessonUpdateModel model);
     Task DeleteLessonAsync(int lessonId);
