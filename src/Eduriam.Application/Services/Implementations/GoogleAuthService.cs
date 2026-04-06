@@ -10,7 +10,7 @@ using Eduriam.Application.Exceptions;
 using Eduriam.Application.Models.Auth;
 using Eduriam.Application.Models.Users;
 using Eduriam.Application.Options;
-using Eduriam.Data.Constants;
+using Eduriam.Data.Enums;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Microsoft.AspNetCore.Identity;
@@ -216,7 +216,7 @@ public class GoogleAuthService(
         if (!result.Succeeded)
             throw new HandledException(result.Errors.First().Code);
 
-        await userManager.AddToRoleAsync(user, RoleNames.User);
+        await userManager.AddToRoleAsync(user, nameof(UserRole.User));
 
         await emailService.SendExternalRegistrationEmailAsync(user.Email, claims.FirstName);
 

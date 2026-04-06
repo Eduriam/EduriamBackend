@@ -6,7 +6,7 @@ using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Identity;
 using Microsoft.AspNetCore.Identity;
-using Eduriam.Data.Constants;
+using Eduriam.Data.Enums;
 using Microsoft.EntityFrameworkCore;
 
 namespace Eduriam.Application.Services.Implementations;
@@ -30,7 +30,7 @@ public class AuthService(AppDbContext dbContext, ICurrentUserContext userContext
         var user = await userManager.FindByEmailAsync(model.Email)
             ?? throw new HandledException(ErrorCodes.UserNotFound);
 
-        await userManager.AddToRoleAsync(user, RoleNames.User);
+        await userManager.AddToRoleAsync(user, nameof(UserRole.User));
 
         var confirmationToken = await userManager.GenerateEmailConfirmationTokenAsync(user);
         await emailService.SendRegistrationEmailAsync(user.Id, user.Email!, confirmationToken);
@@ -50,8 +50,8 @@ public class AuthService(AppDbContext dbContext, ICurrentUserContext userContext
         if (!result.Succeeded)
             throw new HandledException(ErrorCodes.EmailConfirmationTokenExpired);
 
-        if (!await userManager.IsInRoleAsync(user, RoleNames.User))
-            await userManager.AddToRoleAsync(user, RoleNames.User);
+        if (!await userManager.IsInRoleAsync(user, nameof(UserRole.User)))
+            await userManager.AddToRoleAsync(user, nameof(UserRole.User));
 
         var resp = await tokenService.BuildAuthResponseAsync(user);
         await dbContext.SaveChangesAsync();
