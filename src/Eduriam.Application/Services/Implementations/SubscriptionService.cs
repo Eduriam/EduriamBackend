@@ -181,13 +181,13 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
 
         if (status == SubscriptionStatus.Active || status == SubscriptionStatus.Trialing)
         {
-            await userManager.AddToRoleAsync(user, RoleNames.PremiumUser);
-            await userManager.RemoveFromRoleAsync(user, RoleNames.User);
+            await userManager.AddToRoleAsync(user, nameof(UserRole.PremiumUser));
+            await userManager.RemoveFromRoleAsync(user, nameof(UserRole.User));
         }
         else if (status == SubscriptionStatus.Unpaid || status == SubscriptionStatus.Canceled || status == SubscriptionStatus.Paused)
         {
-            await userManager.RemoveFromRoleAsync(user, RoleNames.PremiumUser);
-            await userManager.AddToRoleAsync(user, RoleNames.User);
+            await userManager.RemoveFromRoleAsync(user, nameof(UserRole.PremiumUser));
+            await userManager.AddToRoleAsync(user, nameof(UserRole.User));
         }
 
         await dbContext.SaveChangesAsync();

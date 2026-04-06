@@ -2,6 +2,7 @@ using Eduriam.Application.Exceptions;
 using Eduriam.Application.Errors;
 using Eduriam.Application.Mappers;
 using Eduriam.Application.Models.Users;
+using Eduriam.Data;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Enums;
@@ -122,7 +123,14 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         var userModel = userMapper.ToGetUserModel(user);
         userModel.StreakFreezes = await dbContext.UserShopItems
             .CountAsync(i => i.UserId == user.Id && i.ConsumedAt == null && i.ShopItem.Type == ShopItemType.StreakFreeze);
-        userModel.Role = (await userManager.GetRolesAsync(user))[0];
+        try
+        {
+            userModel.Role = UserRoleMapping.MapPrimaryRole(await userManager.GetRolesAsync(user));
+        }
+        catch (InvalidOperationException)
+        {
+            throw new InternalServerErrorException();
+        }
         
         var now = DateTime.UtcNow;
         var activeSub = user.Subscriptions
