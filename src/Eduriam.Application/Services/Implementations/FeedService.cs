@@ -210,7 +210,7 @@ public class FeedService(AppDbContext dbContext, ICurrentUserContext userContext
             Message = item.MessageType,
             SeenByUser = seen,
             Author = item.Actor.Name,
-            AvatarDefinition = item.Actor.Avatar is { } actorAvatar
+            Avatar = item.Actor.Avatar is { } actorAvatar
                 ? userMapper.ToAvatarModel(actorAvatar)
                 : null,
             Reactions = BuildReactionGroups(item.Reactions),

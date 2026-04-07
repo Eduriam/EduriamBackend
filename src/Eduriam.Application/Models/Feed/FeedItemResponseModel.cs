@@ -9,7 +9,7 @@ public class FeedItemResponseModel
     public FeedMessageType Message { get; set; }
     public bool? SeenByUser { get; set; }
     public string Author { get; set; } = default!;
-    public AvatarModel? AvatarDefinition { get; set; }
+    public AvatarModel? Avatar { get; set; }
     public IReadOnlyList<FeedReactionGroupModel> Reactions { get; set; } = [];
     public DateTime PublishedAt { get; set; }
     public int? Streak { get; set; }
