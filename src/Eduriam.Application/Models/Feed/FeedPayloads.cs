@@ -19,5 +19,5 @@ public sealed class LeaguePromotedFeedPayload
 
 public sealed class CourseCompletedFeedPayload
 {
-    public string CourseName { get; set; } = "";
+    public string ProductName { get; set; } = default!;
 }

@@ -10,5 +10,5 @@ public class StudyPathDetailModel
     public string? LogoId { get; set; }
     public string? ShortDescription { get; set; }
     public bool Premium { get; set; }
-    public IReadOnlyList<StudyPathCourseItemModel> Courses { get; set; } = [];
+    public IReadOnlyList<StudyPathProductItemModel> Courses { get; set; } = [];
 }

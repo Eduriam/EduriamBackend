@@ -15,8 +15,8 @@ public class ChapterConfiguration : IEntityTypeConfiguration<Chapter>
         builder.Property(c => c.Order)
             .IsRequired();
 
-        builder.HasOne(c => c.Course)
-            .WithMany(c => c.Chapters)
+        builder.HasOne(c => c.Product)
+            .WithMany(p => p.Chapters)
             .HasForeignKey(c => c.CourseId)
             .OnDelete(DeleteBehavior.Restrict);
     }

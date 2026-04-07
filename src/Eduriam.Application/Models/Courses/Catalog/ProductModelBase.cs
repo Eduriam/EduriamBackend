@@ -3,8 +3,8 @@ using System.Text.Json.Serialization;
 namespace Eduriam.Application.Models.Courses.Catalog;
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
-[JsonDerivedType(typeof(ProductCourseModel), CourseCatalogJsonTypes.Course)]
-[JsonDerivedType(typeof(CourseCatalogLearningPathModel), CourseCatalogJsonTypes.StudyPath)]
+[JsonDerivedType(typeof(ProductCourseModel), ProductCatalogJsonTypes.Course)]
+[JsonDerivedType(typeof(ProductLearningPathModel), ProductCatalogJsonTypes.StudyPath)]
 public abstract class ProductModelBase
 {
     public int Id { get; set; }

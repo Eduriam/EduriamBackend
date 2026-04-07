@@ -25,10 +25,10 @@ public class CourseService(
         if (courseIds.Count == 0)
             return [];
 
-        var prereqRows = await dbContext.CoursePrerequisites
+        var prereqRows = await dbContext.ProductPrerequisites
             .AsNoTracking()
-            .Where(cp => courseIds.Contains(cp.CourseId))
-            .Select(cp => new { cp.CourseId, PrereqId = cp.PrerequisiteCourseId, PrereqName = cp.PrerequisiteCourse.Product!.Name })
+            .Where(cp => courseIds.Contains(cp.ProductId))
+            .Select(cp => new { cp.ProductId, PrereqId = cp.PrerequisiteProductId, PrereqName = cp.PrerequisiteProduct.Name })
             .ToListAsync();
 
         if (prereqRows.Count == 0)
@@ -37,8 +37,8 @@ public class CourseService(
         var prereqCourseIds = prereqRows.Select(r => r.PrereqId).Distinct().ToList();
         var completedAtByPrereqCourseId = await dbContext.UserProducts
             .AsNoTracking()
-            .Where(up => up.UserId == userId && up.CourseId.HasValue && prereqCourseIds.Contains(up.CourseId.Value))
-            .Select(up => new { CourseId = up.CourseId!.Value, up.CompletedAt })
+            .Where(up => up.UserId == userId && up.Product.Type == ProductType.Course && prereqCourseIds.Contains(up.ProductId))
+            .Select(up => new { CourseId = up.ProductId, up.CompletedAt })
             .ToDictionaryAsync(x => x.CourseId, x => x.CompletedAt);
 
         return prereqRows
@@ -50,7 +50,7 @@ public class CourseService(
                     .Select(r => new PreRequisiteModel
                     {
                         Id = r.PrereqId,
-                        CourseName = r.PrereqName,
+                        ProductName = r.PrereqName,
                         CompletedAt = completedAtByPrereqCourseId.GetValueOrDefault(r.PrereqId),
                     })
                     .ToList());
@@ -58,7 +58,7 @@ public class CourseService(
 
     public async Task<int> CreateCourseAsync(CourseCreateModel model)
     {
-        var product = new Product
+        var course = new Product
         {
             Type = ProductType.Course,
             Name = model.Name,
@@ -70,87 +70,74 @@ public class CourseService(
             Premium = model.Premium,
         };
 
-        var course = new Course
-        {
-            Product = product,
-        };
-
         if (model.Tags is { Count: > 0 })
         {
             foreach (var t in model.Tags)
-                course.CourseTags.Add(new CourseTag { Dimension = t.Dimension, Value = t.Value });
+                course.ProductTags.Add(new ProductTag { Dimension = t.Dimension, Value = t.Value });
         }
 
         if (model.PrerequisiteCourseIds is { Count: > 0 })
         {
             foreach (var prereqId in model.PrerequisiteCourseIds.Distinct())
-                course.Prerequisites.Add(new CoursePrerequisite { PrerequisiteCourseId = prereqId });
+                course.Prerequisites.Add(new ProductPrerequisite { PrerequisiteProductId = prereqId });
         }
 
-        dbContext.Courses.Add(course);
+        dbContext.Products.Add(course);
         await dbContext.SaveChangesAsync();
+
         return course.Id;
     }
 
-    public async Task<PagedResult<GetCourseModel>> GetCoursesAsync(PaginationFilter filter)
+    public async Task<PagedResult<ProductModel>> GetProductsAsync(PaginationFilter filter)
     {
-        var query = dbContext.Courses
-            .Include(c => c.Product)
+        var query = dbContext.Products
+            .Where(p => p.Type == ProductType.Course)
             .AsQueryable();
 
         var pagedCourses = await query.ToPagedResultAsync(filter);
 
-        var courseModels = courseMapper.ToGetCourseModels(pagedCourses.Items).ToList();
+        var courseModels = courseMapper.ToProductModels(pagedCourses.Items).ToList();
 
-        return new PagedResult<GetCourseModel>(
-            courseModels,
-            pagedCourses.TotalItems,
-            pagedCourses.Page,
-            pagedCourses.PageSize);
+        return new PagedResult<ProductModel>(courseModels, pagedCourses.TotalItems, pagedCourses.Page, pagedCourses.PageSize);
     }
 
-    public async Task<PagedResult<GetCourseModel>> GetRecommendedCoursesAsync(PaginationFilter filter)
+    public async Task<PagedResult<ProductModel>> GetRecommendedProductsAsync(PaginationFilter filter)
     {
         var user = await dbContext.Users
             .AsNoTracking()
             .Include(u => u.Preferences)
-            .ThenInclude(p => p!.Courses)
+            .ThenInclude(p => p!.ProductPreferences)
             .FirstOrDefaultAsync(u => u.Id == currentUserContext.UserId);
 
-        var prefs = user?.Preferences?.Courses;
+        var prefs = user?.Preferences?.ProductPreferences;
 
-        var courses = await dbContext.Courses
+        var courses = await dbContext.Products
             .AsNoTracking()
-            .Include(c => c.Product)
-            .Include(c => c.CourseTags)
+            .Where(p => p.Type == ProductType.Course)
+            .Include(c => c.ProductTags)
             .ToListAsync();
 
         var orderedCourses = courses
-            .Select(c => (Course: c, Score: CourseRecommendationScoring.ComputeMatchScore(prefs, c.CourseTags)))
+            .Select(c => (Course: c, Score: CourseRecommendationScoring.ComputeMatchScore(prefs, c.ProductTags)))
             .OrderByDescending(x => x.Score)
             .ThenBy(x => x.Course.Id)
             .Select(x => x.Course);
 
         var pagedCourses = orderedCourses.ToPagedResult(filter);
-        var courseModels = courseMapper.ToGetCourseModels(pagedCourses.Items).ToList();
+        var courseModels = courseMapper.ToProductModels(pagedCourses.Items).ToList();
 
         var prereqByCourseId = await LoadPrerequisitesAsync(currentUserContext.UserId, pagedCourses.Items.Select(c => c.Id).ToList());
         foreach (var model in courseModels)
             model.Prerequisites = prereqByCourseId.GetValueOrDefault(model.Id) ?? [];
 
-        return new PagedResult<GetCourseModel>(
-            courseModels,
-            pagedCourses.TotalItems,
-            pagedCourses.Page,
-            pagedCourses.PageSize);
+        return new PagedResult<ProductModel>(courseModels, pagedCourses.TotalItems, pagedCourses.Page, pagedCourses.PageSize);
     }
 
-    public async Task<Course?> GetCourseByIdAsync(int courseId)
+    public async Task<Product?> GetCourseByIdAsync(int courseId)
     {
-        return await dbContext.Courses
-            .Include(c => c.Product)
-            .Include(c => c.CourseTags)
-            .FirstOrDefaultAsync(c => c.Id == courseId);
+        return await dbContext.Products
+            .Include(c => c.ProductTags)
+            .FirstOrDefaultAsync(c => c.Id == courseId && c.Type == ProductType.Course);
     }
 
     public async Task<CourseChapterModel> GetCourseChapterAsync(int courseId, int chapterId)
@@ -163,16 +150,16 @@ public class CourseService(
             ?? throw new NotFoundException(ErrorCodes.ChapterNotFound);
 
         var userId = currentUserContext.UserId;
-        var pathIdsForCourse = dbContext.StudyPathCourses
+        var pathIdsForCourse = dbContext.StudyPathProducts
             .AsNoTracking()
-            .Where(spc => spc.CourseId == courseId)
-            .Select(spc => spc.StudyPathId);
+            .Where(spc => spc.ProductId == courseId)
+            .Select(spc => spc.ParentProductId);
 
         var isEnrolled = await dbContext.UserProducts
             .AsNoTracking()
             .AnyAsync(up => up.UserId == userId && (
-                up.CourseId == courseId
-                || (up.StudyPathId.HasValue && pathIdsForCourse.Contains(up.StudyPathId.Value))));
+                (up.Product.Type == ProductType.Course && up.ProductId == courseId)
+                || (up.Product.Type == ProductType.StudyPath && pathIdsForCourse.Contains(up.ProductId))));
 
         if (!isEnrolled)
         {
@@ -195,38 +182,33 @@ public class CourseService(
 
     public async Task UpdateCourseAsync(int courseId, CourseUpdateModel model)
     {
-        var course = await dbContext.Courses
-            .Include(c => c.CourseTags)
+        var course = await dbContext.Products
+            .Include(c => c.ProductTags)
             .Include(c => c.Prerequisites)
-            .Include(c => c.Product)
-            .FirstOrDefaultAsync(c => c.Id == courseId)
+            .FirstOrDefaultAsync(c => c.Id == courseId && c.Type == ProductType.Course)
             ?? throw new NotFoundException(ErrorCodes.CourseNotFound);
 
-        if (course.Product is null)
-        {
-            course.Product = new Product { Type = ProductType.Course };
-        }
-
-        course.Product.Name = model.Name;
-        course.Product.Description = model.Description;
-        course.Product.ThumbnailUrl = model.ThumbnailUrl;
-        course.Product.Category = model.Category;
-        course.Product.LogoId = model.LogoId;
-        course.Product.ShortDescription = model.ShortDescription;
-        course.Product.Premium = model.Premium;
+        course.Type = ProductType.Course;
+        course.Name = model.Name;
+        course.Description = model.Description;
+        course.ThumbnailUrl = model.ThumbnailUrl;
+        course.Category = model.Category;
+        course.LogoId = model.LogoId;
+        course.ShortDescription = model.ShortDescription;
+        course.Premium = model.Premium;
 
         if (model.Tags is not null)
         {
-            course.CourseTags.Clear();
-            foreach (var t in model.Tags)
-                course.CourseTags.Add(new CourseTag { Dimension = t.Dimension, Value = t.Value });
+        course.ProductTags.Clear();
+        foreach (var t in model.Tags)
+                course.ProductTags.Add(new ProductTag { Dimension = t.Dimension, Value = t.Value });
         }
 
         course.Prerequisites.Clear();
         if (model.PrerequisiteCourseIds is { Count: > 0 })
         {
             foreach (var prereqId in model.PrerequisiteCourseIds.Distinct())
-                course.Prerequisites.Add(new CoursePrerequisite { CourseId = courseId, PrerequisiteCourseId = prereqId });
+                course.Prerequisites.Add(new ProductPrerequisite { ProductId = courseId, PrerequisiteProductId = prereqId });
         }
 
         await dbContext.SaveChangesAsync();
@@ -234,7 +216,7 @@ public class CourseService(
 
     public async Task DeleteCourseAsync(int courseId)
     {
-        var course = await dbContext.Courses.FirstOrDefaultAsync(c => c.Id == courseId);
+        var course = await dbContext.Products.FirstOrDefaultAsync(c => c.Id == courseId && c.Type == ProductType.Course);
 
         if (course is null)
         {
@@ -242,13 +224,13 @@ public class CourseService(
         }
 
         if (await dbContext.Chapters.AnyAsync(ch => ch.CourseId == courseId)
-            || await dbContext.UserProducts.AnyAsync(up => up.CourseId == courseId)
-            || await dbContext.StudyPathCourses.AnyAsync(spc => spc.CourseId == courseId))
+            || await dbContext.UserProducts.AnyAsync(up => up.ProductId == courseId)
+            || await dbContext.StudyPathProducts.AnyAsync(spc => spc.ProductId == courseId))
         {
             throw new HandledException(ErrorCodes.CourseDeleteHasDependencies);
         }
 
-        dbContext.Courses.Remove(course);
+        dbContext.Products.Remove(course);
         await dbContext.SaveChangesAsync();
     }
 

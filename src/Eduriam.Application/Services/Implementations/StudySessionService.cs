@@ -229,25 +229,18 @@ public class StudySessionService(
             return;
 
         var courseId = cachedSession.CourseId.Value;
-        var courseProductId = await dbContext.Courses
-            .AsNoTracking()
-            .Where(c => c.Id == courseId)
-            .Select(c => c.ProductId)
-            .FirstOrDefaultAsync();
-
-        if (courseProductId == 0)
+        if (!await dbContext.Products.AnyAsync(c => c.Id == courseId && c.Type == ProductType.Course))
             throw new NotFoundException(ErrorCodes.CourseNotFound);
 
         var userProduct = await dbContext.UserProducts
-            .FirstOrDefaultAsync(up => up.UserId == userContext.UserId && up.CourseId == courseId);
+            .FirstOrDefaultAsync(up => up.UserId == userContext.UserId && up.ProductId == courseId);
 
         if (userProduct is null)
         {
             userProduct = new UserProduct
             {
                 UserId = userContext.UserId,
-                ProductId = courseProductId,
-                CourseId = courseId,
+                ProductId = courseId,
                 StudyMode = CourseStudyMode.Learn
             };
             dbContext.UserProducts.Add(userProduct);
@@ -279,17 +272,17 @@ public class StudySessionService(
         if (completedLessons < totalLessons)
             return;
 
-        var courseName = await dbContext.Courses
+        var productName = await dbContext.Products
             .AsNoTracking()
-            .Where(c => c.Id == courseId)
-            .Select(c => c.Product.Name)
+            .Where(c => c.Id == courseId && c.Type == ProductType.Course)
+            .Select(c => c.Name)
             .FirstOrDefaultAsync();
 
         userProduct.CompletedAt = DateTime.UtcNow;
         await dbContext.SaveChangesAsync();
 
-        if (!string.IsNullOrWhiteSpace(courseName))
-            await noticeService.TryAddCourseCompletedNoticeAsync(userContext.UserId, courseName);
+        if (!string.IsNullOrWhiteSpace(productName))
+            await noticeService.TryAddCourseCompletedNoticeAsync(userContext.UserId, productName);
     }
 
     private async Task ValidateEnrollmentAsync(int userId, int? lessonId, int? courseId)
@@ -298,7 +291,7 @@ public class StudySessionService(
 
         if (courseId.HasValue)
         {
-            if (!await dbContext.Courses.AnyAsync(c => c.Id == courseId.Value))
+            if (!await dbContext.Products.AnyAsync(c => c.Id == courseId.Value && c.Type == ProductType.Course))
                 throw new NotFoundException(ErrorCodes.CourseNotFound);
 
             courseIdToCheck = courseId.Value;
@@ -318,16 +311,16 @@ public class StudySessionService(
             throw new HandledException(ErrorCodes.LessonIdOrCourseIdRequired);
         }
 
-        var pathIdsForCourse = dbContext.StudyPathCourses
+        var pathIdsForCourse = dbContext.StudyPathProducts
             .AsNoTracking()
-            .Where(spc => spc.CourseId == courseIdToCheck)
-            .Select(spc => spc.StudyPathId);
+            .Where(spc => spc.ProductId == courseIdToCheck)
+            .Select(spc => spc.ParentProductId);
 
         var isEnrolled = await dbContext.UserProducts
             .AsNoTracking()
             .AnyAsync(up => up.UserId == userId && (
-                up.CourseId == courseIdToCheck
-                || (up.StudyPathId.HasValue && pathIdsForCourse.Contains(up.StudyPathId.Value))));
+                (up.Product.Type == ProductType.Course && up.ProductId == courseIdToCheck)
+                || (up.Product.Type == ProductType.StudyPath && pathIdsForCourse.Contains(up.ProductId))));
 
         if (!isEnrolled)
             throw new HandledException(ErrorCodes.UserNotEnrolledInCourse);

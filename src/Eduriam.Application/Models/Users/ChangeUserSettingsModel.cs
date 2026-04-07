@@ -8,7 +8,7 @@ public class ChangeUserSettingsModel
     public string? Username { get; set; }
     public int? DailyGoal { get; set; }
     public UpdateAvatarModel? Avatar { get; set; }
-    public CoursePreferencesModel? CoursePreferences { get; set; }
+    public ProductPreferencesModel? ProductPreferences { get; set; }
     public ThemeMode? Theme { get; set; }
     public NotificationPreferencesModel? NotificationPreferences { get; set; }
 }

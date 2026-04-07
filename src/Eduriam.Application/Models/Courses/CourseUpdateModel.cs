@@ -1,5 +1,3 @@
-using Eduriam.Data.Entities;
-
 namespace Eduriam.Application.Models.Courses;
 
 public class CourseUpdateModel
@@ -12,5 +10,5 @@ public class CourseUpdateModel
     public string? ShortDescription { get; set; }
     public bool Premium { get; set; }
     public IReadOnlyList<int> PrerequisiteCourseIds { get; set; } = [];
-    public List<CourseTagInputModel>? Tags { get; set; }
+    public List<ProductTagInputModel>? Tags { get; set; }
 }

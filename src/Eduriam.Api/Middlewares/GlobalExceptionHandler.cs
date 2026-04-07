@@ -1,7 +1,6 @@
 using Eduriam.Application.Exceptions;
 using Eduriam.Application.Errors;
 using Microsoft.AspNetCore.Diagnostics;
-using Microsoft.AspNetCore.Mvc;
 
 namespace Eduriam.Api.Middlewares;
 

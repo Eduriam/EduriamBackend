@@ -7,9 +7,7 @@ using Stripe;
 
 namespace Eduriam.Application.Services.Implementations;
 
-public class StripeSubscriptionWebhookService(
-    ISubscriptionService subscriptionService,
-    IOptions<SubscriptionOptions> configuration,
+public class StripeSubscriptionWebhookService(ISubscriptionService subscriptionService, IOptions<SubscriptionOptions> configuration,
     ILogger<StripeSubscriptionWebhookService> logger) : IStripeSubscriptionWebhookService
 {
     private readonly SubscriptionOptions _configuration = configuration.Value;

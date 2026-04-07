@@ -9,7 +9,7 @@ public partial class CertificateMapper
 {
     [MapProperty(nameof(Certificate.Id), nameof(CertificateModel.Id))]
     [MapProperty(nameof(Certificate.User) + "." + nameof(User.Name), nameof(CertificateModel.UserName))]
-    [MapProperty(nameof(Certificate.UserProduct) + "." + nameof(UserProduct.Course) + "." + nameof(Course.Product) + "." + nameof(Product.Name), nameof(CertificateModel.CourseName))]
+    [MapProperty(nameof(Certificate.UserProduct) + "." + nameof(UserProduct.Product) + "." + nameof(Product.Name), nameof(CertificateModel.ProductName))]
     [MapProperty(nameof(Certificate.CreatedAt), nameof(CertificateModel.CreatedAt))]
     public partial CertificateModel ToCertificateModel(Certificate certificate);
 

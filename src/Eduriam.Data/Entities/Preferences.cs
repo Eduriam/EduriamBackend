@@ -10,5 +10,5 @@ public class Preferences : EntityBase
 
     public ThemeMode ThemeMode { get; set; } = ThemeMode.System;
     public virtual NotificationPreferences? Notifications { get; set; }
-    public virtual CoursePreferences? Courses { get; set; }
+    public virtual ProductPreferences? ProductPreferences { get; set; }
 }

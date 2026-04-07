@@ -66,9 +66,9 @@ public class FeedService(AppDbContext dbContext, ICurrentUserContext userContext
             (NoticeType.LEAGUE_PROMOTED, LeaguePromotedNoticeModel lp) => (
                 FeedMessageType.LeaguePromoted,
                 JsonSerializer.Serialize(new LeaguePromotedFeedPayload { League = lp.League }, PayloadJsonOptions)),
-            (NoticeType.COURSE_COMPLETED, CourseCompletedNoticeModel cc) when !string.IsNullOrWhiteSpace(cc.CourseName) => (
+            (NoticeType.COURSE_COMPLETED, CourseCompletedNoticeModel cc) when !string.IsNullOrWhiteSpace(cc.ProductName) => (
                 FeedMessageType.CourseCompleted,
-                JsonSerializer.Serialize(new CourseCompletedFeedPayload { CourseName = cc.CourseName }, PayloadJsonOptions)),
+                JsonSerializer.Serialize(new CourseCompletedFeedPayload { ProductName = cc.ProductName }, PayloadJsonOptions)),
             _ => null,
         };
     }
@@ -239,7 +239,7 @@ public class FeedService(AppDbContext dbContext, ICurrentUserContext userContext
                 break;
             case FeedMessageType.CourseCompleted:
                 if (JsonSerializer.Deserialize<CourseCompletedFeedPayload>(payloadJson, DeserializeFeedPayloadOptions) is { } cp)
-                    model.CourseName = cp.CourseName;
+                    model.ProductName = cp.ProductName;
                 break;
         }
     }

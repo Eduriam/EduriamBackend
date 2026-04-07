@@ -16,5 +16,5 @@ public interface INoticeService
     Task TryAddStreakSavedNoticeAsync(int userId, int streakDays, int freezesLeft);
     Task TryAddLeaguePromotedNoticeAsync(int userId, LeaderboardLeague league);
     Task TryAddLeagueDemotedNoticeAsync(int userId, LeaderboardLeague league);
-    Task TryAddCourseCompletedNoticeAsync(int userId, string courseName);
+    Task TryAddCourseCompletedNoticeAsync(int userId, string productName);
 }

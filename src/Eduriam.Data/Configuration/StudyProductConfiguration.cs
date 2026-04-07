@@ -32,4 +32,3 @@ public class ProductConfiguration : IEntityTypeConfiguration<Product>
             .HasMaxLength(Product.ShortDescriptionMaxLength);
     }
 }
-

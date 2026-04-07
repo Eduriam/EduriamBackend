@@ -1,6 +1,7 @@
 using Eduriam.Application.Models.Chapters;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
+using Eduriam.Data.Enums;
 using Eduriam.Application.Exceptions;
 using Eduriam.Application.Errors;
 using Microsoft.EntityFrameworkCore;
@@ -15,14 +16,14 @@ public class ChapterService(AppDbContext dbContext, ChapterMapper chapterMapper)
 {
     public async Task<int> CreateChapterAsync(ChapterCreateModel model)
     {
-        var course = await dbContext.Courses.FirstOrDefaultAsync(c => c.Id == model.CourseId)
+        var course = await dbContext.Products.FirstOrDefaultAsync(c => c.Id == model.CourseId && c.Type == ProductType.Course)
             ?? throw new NotFoundException(ErrorCodes.CourseNotFound);
 
         var chapter = new Chapter
         {
             Name = model.Name,
             Order = model.Order!.Value,
-            Course = course
+            CourseId = course.Id,
         };
         dbContext.Chapters.Add(chapter);
         await dbContext.SaveChangesAsync();

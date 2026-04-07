@@ -1,5 +1,3 @@
-using Eduriam.Data.Entities;
-
 namespace Eduriam.Application.Models.Reports;
 
 public class CreateReportContextModel
