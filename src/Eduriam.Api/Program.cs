@@ -11,7 +11,10 @@ builder.Services.AddControllers(options =>
 {
     options.Conventions.Add(new KebabCaseControllerModelConvention());
 })
-.AddNewtonsoftJson();
+.AddNewtonsoftJson(o =>
+{
+    o.SerializerSettings.Converters.Add(new Eduriam.Application.Models.Common.OptionalJsonConverterFactory());
+});
 
 builder.Services.AddServices(builder.Configuration);
 

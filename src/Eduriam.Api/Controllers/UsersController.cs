@@ -7,12 +7,12 @@ using Eduriam.Application.Models.StudyPlan;
 using Eduriam.Application.Models.StudySessions;
 using Eduriam.Application.Models.Subscriptions;
 using Eduriam.Application.Models.Users;
+using Eduriam.Application.Models.Users.Patch;
 using Eduriam.Application.Services;
 using Eduriam.Data.Enums;
 using Eduriam.Data.Filters;
 using Eduriam.Data.Identity;
 using Eduriam.Data.Results;
-using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Eduriam.Api.Controllers;
@@ -36,8 +36,8 @@ public class UsersController(IUserService userService, IStudySessionService stud
 
     [HttpPatch("me/settings")]
     public async Task<ActionResult<GetUserSettingsModel>> ChangeSettings(
-        [FromBody] JsonPatchDocument<ChangeUserSettingsModel> patchDoc)
-        => Single(await userService.ChangeSettingsAsync(patchDoc));
+        [FromBody] ChangeUserSettingsPatchModel patch)
+        => Single(await userService.ChangeSettingsAsync(patch));
 
     [HttpPost("me/study-sessions")]
     public async Task<ActionResult<StudySessionModel>> CreateStudySession(StudySessionCreateModel model)
@@ -184,9 +184,9 @@ public class UsersController(IUserService userService, IStudySessionService stud
     }
 
     [HttpPatch("me/courses/{courseId:int}")]
-    public async Task<IActionResult> ChangeUserCourse(int courseId, [FromBody] JsonPatchDocument<ChangeUserCourseModel> patchDoc)
+    public async Task<IActionResult> ChangeUserCourse(int courseId, [FromBody] ChangeUserCoursePatchModel patch)
     {
-        await userService.ChangeUserCourseAsync(courseId, patchDoc);
+        await userService.ChangeUserCourseAsync(courseId, patch);
         return NoContent();
     }
 

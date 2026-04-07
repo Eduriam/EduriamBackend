@@ -2,6 +2,7 @@ using Eduriam.Application.Exceptions;
 using Eduriam.Application.Errors;
 using Eduriam.Application.Mappers;
 using Eduriam.Application.Models.Users;
+using Eduriam.Application.Models.Users.Patch;
 using Eduriam.Data;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
@@ -12,7 +13,6 @@ using Eduriam.Data.Identity;
 using Eduriam.Data.Results;
 using FluentValidation;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.EntityFrameworkCore;
 
 namespace Eduriam.Application.Services.Implementations;
@@ -275,7 +275,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         return userMapper.ToGetUserSettingsModel(user);
     }
 
-    public async Task<GetUserSettingsModel> ChangeSettingsAsync(JsonPatchDocument<ChangeUserSettingsModel> patchDoc)
+    public async Task<GetUserSettingsModel> ChangeSettingsAsync(ChangeUserSettingsPatchModel patch)
     {
         var user = await dbContext.Users
             .Include(u => u.Avatar)
@@ -288,8 +288,14 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
 
         var model = userMapper.ToChangeUserSettingsModel(user);
 
-
-        patchDoc.ApplyTo(model, _ => throw new HandledException(ErrorCodes.ValidationFailed));
+        try
+        {
+            ApplySettingsPatch(patch, model);
+        }
+        catch (InvalidOperationException)
+        {
+            throw new HandledException(ErrorCodes.ValidationFailed);
+        }
 
         var validationResult = await settingsValidator.ValidateAsync(model);
         if (!validationResult.IsValid)
@@ -354,7 +360,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         }
     }
 
-    public async Task ChangeUserCourseAsync(int courseId, JsonPatchDocument<ChangeUserCourseModel> patchDoc)
+    public async Task ChangeUserCourseAsync(int courseId, ChangeUserCoursePatchModel patch)
     {
         var userId = userContext.UserId;
 
@@ -364,7 +370,14 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
 
         var model = userMapper.ToChangeUserCourseModel(userCourse);
 
-        patchDoc.ApplyTo(model, _ => throw new HandledException(ErrorCodes.ValidationFailed));
+        try
+        {
+            ApplyCoursePatch(patch, model);
+        }
+        catch (InvalidOperationException)
+        {
+            throw new HandledException(ErrorCodes.ValidationFailed);
+        }
 
         var validationResult = await changeUserCourseValidator.ValidateAsync(model);
         if (!validationResult.IsValid)
@@ -374,6 +387,135 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
 
         userCourse.StudyMode = model.StudyMode!.Value;
         await dbContext.SaveChangesAsync();
+    }
+
+    private static void ApplyCoursePatch(ChangeUserCoursePatchModel patch, ChangeUserCourseModel model)
+    {
+        if (patch.StudyMode.HasValue)
+            model.StudyMode = patch.StudyMode.Value;
+    }
+
+    private static void ApplySettingsPatch(ChangeUserSettingsPatchModel patch, ChangeUserSettingsModel model)
+    {
+        if (patch.Name.HasValue)
+        {
+            if (patch.Name.Value is null)
+                throw new InvalidOperationException("Name cannot be cleared.");
+
+            model.Name = patch.Name.Value;
+        }
+
+        if (patch.Username.HasValue)
+        {
+            if (patch.Username.Value is null)
+                throw new InvalidOperationException("Username cannot be cleared.");
+
+            model.Username = patch.Username.Value;
+        }
+
+        if (patch.DailyGoal.HasValue)
+        {
+            if (patch.DailyGoal.Value is null)
+                throw new InvalidOperationException("DailyGoal cannot be cleared.");
+
+            model.DailyGoal = patch.DailyGoal.Value;
+        }
+
+        if (patch.Theme.HasValue)
+            model.Theme = patch.Theme.Value;
+
+        if (patch.CoursePreferences.HasValue)
+        {
+            if (patch.CoursePreferences.Value is null)
+            {
+                model.CoursePreferences = null;
+            }
+            else
+            {
+                model.CoursePreferences ??= new CoursePreferencesModel();
+                ApplyCoursePreferencesPatch(patch.CoursePreferences.Value, model.CoursePreferences);
+            }
+        }
+
+        if (patch.NotificationPreferences.HasValue)
+        {
+            if (patch.NotificationPreferences.Value is null)
+            {
+                model.NotificationPreferences = null;
+            }
+            else
+            {
+                model.NotificationPreferences ??= new NotificationPreferencesModel();
+                ApplyNotificationPreferencesPatch(patch.NotificationPreferences.Value, model.NotificationPreferences);
+            }
+        }
+
+        if (patch.Avatar.HasValue)
+        {
+            if (patch.Avatar.Value is null)
+            {
+                model.Avatar = null;
+            }
+            else
+            {
+                model.Avatar ??= new UpdateAvatarModel();
+                ApplyAvatarPatch(patch.Avatar.Value, model.Avatar);
+            }
+        }
+    }
+
+    private static void ApplyCoursePreferencesPatch(CoursePreferencesPatchModel patch, CoursePreferencesModel model)
+    {
+        if (patch.AreaOfInterest.HasValue)
+            model.AreaOfInterest = patch.AreaOfInterest.Value;
+        if (patch.CodingExperience.HasValue)
+            model.CodingExperience = patch.CodingExperience.Value;
+        if (patch.UserGoal.HasValue)
+            model.UserGoal = patch.UserGoal.Value;
+    }
+
+    private static void ApplyNotificationPreferencesPatch(NotificationPreferencesPatchModel patch, NotificationPreferencesModel model)
+    {
+        if (patch.DailyPractice.HasValue)
+            model.DailyPractice = patch.DailyPractice.Value ?? false;
+        if (patch.StreakFreezeUsed.HasValue)
+            model.StreakFreezeUsed = patch.StreakFreezeUsed.Value ?? false;
+        if (patch.LeaderboardStatus.HasValue)
+            model.LeaderboardStatus = patch.LeaderboardStatus.Value ?? false;
+        if (patch.NewFollower.HasValue)
+            model.NewFollower = patch.NewFollower.Value ?? false;
+        if (patch.FriendActivity.HasValue)
+            model.FriendActivity = patch.FriendActivity.Value ?? false;
+    }
+
+    private static void ApplyAvatarPatch(UpdateAvatarPatchModel patch, UpdateAvatarModel model)
+    {
+        if (patch.SkinColor.HasValue)
+            model.SkinColor = patch.SkinColor.Value;
+        if (patch.Eyes.HasValue)
+            model.Eyes = patch.Eyes.Value;
+        if (patch.EyeColor.HasValue)
+            model.EyeColor = patch.EyeColor.Value;
+        if (patch.Expression.HasValue)
+            model.Expression = patch.Expression.Value;
+        if (patch.Hair.HasValue)
+            model.Hair = patch.Hair.Value;
+        if (patch.HairColor.HasValue)
+            model.HairColor = patch.HairColor.Value;
+        if (patch.Accessories.HasValue)
+            model.Accessories = patch.Accessories.Value;
+        if (patch.GlassesColor.HasValue)
+            model.GlassesColor = patch.GlassesColor.Value;
+        if (patch.Beard.HasValue)
+            model.Beard = patch.Beard.Value;
+        if (patch.BeardColor.HasValue)
+            model.BeardColor = patch.BeardColor.Value;
+        if (patch.Headwear.HasValue)
+            model.Headwear = patch.Headwear.Value;
+        if (patch.Clothing.HasValue)
+            model.Clothing = patch.Clothing.Value;
+        if (patch.BackgroundColor.HasValue)
+            model.BackgroundColor = patch.BackgroundColor.Value;
     }
 
     public async Task<PagedResult<GetUserSimpleModel>> GetUsersAsync(UserFilter filter)
