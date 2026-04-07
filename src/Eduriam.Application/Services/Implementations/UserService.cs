@@ -1,6 +1,7 @@
 using Eduriam.Application.Exceptions;
 using Eduriam.Application.Errors;
 using Eduriam.Application.Mappers;
+using Eduriam.Application.Models.Courses;
 using Eduriam.Application.Models.Users;
 using Eduriam.Application.Models.Users.Patch;
 using Eduriam.Data;
@@ -239,12 +240,44 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         var lessonTotals = await courseProgressComputation.GetLessonCountsByCourseAsync(courseIds);
         var completedByCourse = await courseProgressComputation.GetCompletedLessonCountsByUserAndCoursesAsync(userId, courseIds);
 
+        var prereqRows = await dbContext.CoursePrerequisites
+            .AsNoTracking()
+            .Where(cp => courseIds.Contains(cp.CourseId))
+            .Select(cp => new { cp.CourseId, PrereqId = cp.PrerequisiteCourseId, PrereqName = cp.PrerequisiteCourse.Name })
+            .ToListAsync();
+
+        var prereqByCourseId = prereqRows
+            .GroupBy(r => r.CourseId)
+            .ToDictionary(g => g.Key, g => g.ToList());
+
+        var prereqCourseIds = prereqRows.Select(r => r.PrereqId).Distinct().ToList();
+        var completedAtByPrereqCourseId = prereqCourseIds.Count == 0
+            ? new Dictionary<int, DateTime?>()
+            : await dbContext.UserCourses
+                .AsNoTracking()
+                .Where(uc => uc.UserId == userId && prereqCourseIds.Contains(uc.CourseId))
+                .Select(uc => new { uc.CourseId, uc.CompletedAt })
+                .ToDictionaryAsync(x => x.CourseId, x => x.CompletedAt);
+
         for (var i = 0; i < models.Count; i++)
         {
             var uc = enrollments[i];
             var total = lessonTotals.GetValueOrDefault(uc.CourseId);
             var done = completedByCourse.GetValueOrDefault(uc.CourseId);
             models[i].UserProgress = CourseProgressMath.ToProgressPercent(done, total);
+
+            if (prereqByCourseId.TryGetValue(uc.CourseId, out var rows) && rows.Count > 0)
+            {
+                models[i].Prerequisites = rows
+                    .OrderBy(r => r.PrereqId)
+                    .Select(r => new PreRequisiteModel
+                    {
+                        Id = r.PrereqId,
+                        CourseName = r.PrereqName,
+                        CompletedAt = completedAtByPrereqCourseId.GetValueOrDefault(r.PrereqId),
+                    })
+                    .ToList();
+            }
         }
     }
 

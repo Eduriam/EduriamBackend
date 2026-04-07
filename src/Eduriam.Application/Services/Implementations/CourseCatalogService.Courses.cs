@@ -1,5 +1,6 @@
 using Eduriam.Application.Errors;
 using Eduriam.Application.Exceptions;
+using Eduriam.Application.Models.Courses;
 using Eduriam.Application.Models.Courses.Catalog;
 using Eduriam.Data.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -8,6 +9,27 @@ namespace Eduriam.Application.Services.Implementations;
 
 public partial class CourseCatalogService
 {
+    private sealed record PrerequisiteCatalogRow(int CourseId, int PrerequisiteCourseId, string PrerequisiteCourseName);
+
+    private static IReadOnlyList<PreRequisiteModel> MapPrerequisitesForCourse(
+        int courseId,
+        IReadOnlyDictionary<int, List<PrerequisiteCatalogRow>> prereqByCourseId,
+        IReadOnlyDictionary<int, DateTime?> completedAtByPrereqCourseId)
+    {
+        if (!prereqByCourseId.TryGetValue(courseId, out var rows) || rows.Count == 0)
+            return [];
+
+        return rows
+            .OrderBy(r => r.PrerequisiteCourseId)
+            .Select(r => new PreRequisiteModel
+            {
+                Id = r.PrerequisiteCourseId,
+                CourseName = r.PrerequisiteCourseName,
+                CompletedAt = completedAtByPrereqCourseId.GetValueOrDefault(r.PrerequisiteCourseId),
+            })
+            .ToList();
+    }
+
     private sealed record CourseCatalogUserData(
         Dictionary<int, int> LessonTotalsByCourse,
         Dictionary<int, int> CompletedByCourse,
@@ -23,6 +45,16 @@ public partial class CourseCatalogService
         if (courseIds.Count == 0)
             return [];
 
+        var prereqRows = await dbContext.CoursePrerequisites
+            .AsNoTracking()
+            .Where(cp => courseIds.Contains(cp.CourseId))
+            .Select(cp => new PrerequisiteCatalogRow(cp.CourseId, cp.PrerequisiteCourseId, cp.PrerequisiteCourse.Name))
+            .ToListAsync();
+
+        var prereqByCourseId = prereqRows
+            .GroupBy(r => r.CourseId)
+            .ToDictionary(g => g.Key, g => g.ToList());
+
         var courses = await dbContext.Courses
             .AsNoTracking()
             .Where(c => courseIds.Contains(c.Id))
@@ -37,10 +69,21 @@ public partial class CourseCatalogService
         }
 
         CourseCatalogUserData? userData = null;
+        Dictionary<int, DateTime?> completedAtByPrereqCourseId = [];
         if (currentUserContext.TryGetUserId(out var userId))
         {
             var chapterIds = courses.SelectMany(c => c.Chapters).Select(ch => ch.Id).Distinct().ToList();
             userData = await LoadCourseCatalogUserDataAsync(userId, courseIds, chapterIds);
+
+            var prereqCourseIds = prereqRows.Select(r => r.PrerequisiteCourseId).Distinct().ToList();
+            if (prereqCourseIds.Count > 0)
+            {
+                completedAtByPrereqCourseId = await dbContext.UserCourses
+                    .AsNoTracking()
+                    .Where(uc => uc.UserId == userId && prereqCourseIds.Contains(uc.CourseId))
+                    .Select(uc => new { uc.CourseId, uc.CompletedAt })
+                    .ToDictionaryAsync(x => x.CourseId, x => x.CompletedAt);
+            }
         }
 
         var result = new Dictionary<int, CourseCatalogCourseModel>(courseIds.Count);
@@ -53,6 +96,11 @@ public partial class CourseCatalogService
                 Name = course.Name,
                 ThumbnailUrl = course.ThumbnailUrl,
                 Description = course.Description,
+                Category = course.Category,
+                LogoId = course.LogoId,
+                ShortDescription = course.ShortDescription,
+                Premium = course.Premium,
+                Prerequisites = MapPrerequisitesForCourse(courseId, prereqByCourseId, completedAtByPrereqCourseId),
                 Chapters = MapCourseChapterSummaries(course, userData),
             };
 

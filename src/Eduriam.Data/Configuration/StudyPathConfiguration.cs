@@ -15,5 +15,14 @@ public class StudyPathConfiguration : IEntityTypeConfiguration<StudyPath>
         builder.Property(p => p.Description)
             .IsRequired()
             .HasMaxLength(StudyPath.DescriptionMaxLength);
+
+        builder.Property(p => p.Category)
+            .HasMaxLength(StudyPath.CategoryMaxLength);
+
+        builder.Property(p => p.LogoId)
+            .HasMaxLength(StudyPath.LogoIdMaxLength);
+
+        builder.Property(p => p.ShortDescription)
+            .HasMaxLength(StudyPath.ShortDescriptionMaxLength);
     }
 }

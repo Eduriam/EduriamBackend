@@ -20,7 +20,11 @@ public class StudyPathService(AppDbContext dbContext) : IStudyPathService
         {
             Name = model.Name,
             Description = model.Description,
-            ThumbnailUrl = model.ThumbnailUrl
+            ThumbnailUrl = model.ThumbnailUrl,
+            Category = model.Category,
+            LogoId = model.LogoId,
+            ShortDescription = model.ShortDescription,
+            Premium = model.Premium,
         };
 
         for (var i = 0; i < model.CourseIds.Count; i++)
@@ -45,7 +49,11 @@ public class StudyPathService(AppDbContext dbContext) : IStudyPathService
             {
                 Id = p.Id,
                 Name = p.Name,
-                CourseCount = p.StudyPathCourses.Count
+                CourseCount = p.StudyPathCourses.Count,
+                Category = p.Category,
+                LogoId = p.LogoId,
+                ShortDescription = p.ShortDescription,
+                Premium = p.Premium,
             });
 
         return await query.ToPagedResultAsync(filter);
@@ -80,6 +88,10 @@ public class StudyPathService(AppDbContext dbContext) : IStudyPathService
             Name = path.Name,
             Description = path.Description,
             ThumbnailUrl = path.ThumbnailUrl,
+            Category = path.Category,
+            LogoId = path.LogoId,
+            ShortDescription = path.ShortDescription,
+            Premium = path.Premium,
             Courses = courses
         };
     }
@@ -96,6 +108,10 @@ public class StudyPathService(AppDbContext dbContext) : IStudyPathService
         path.Name = model.Name;
         path.Description = model.Description;
         path.ThumbnailUrl = model.ThumbnailUrl;
+        path.Category = model.Category;
+        path.LogoId = model.LogoId;
+        path.ShortDescription = model.ShortDescription;
+        path.Premium = model.Premium;
 
         path.StudyPathCourses.Clear();
         for (var i = 0; i < model.CourseIds.Count; i++)
