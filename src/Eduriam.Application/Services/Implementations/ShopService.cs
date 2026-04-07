@@ -103,39 +103,4 @@ public class ShopService(AppDbContext dbContext, ICurrentUserContext userContext
         dbContext.UserShopItems.Add(row);
         await dbContext.SaveChangesAsync();
     }
-
-    public async Task ConsumeStreakFreezeAsync(int userShopItemId)
-    {
-        var userId = userContext.UserId;
-        var row = await dbContext.UserShopItems
-            .Include(i => i.ShopItem)
-            .FirstOrDefaultAsync(i => i.Id == userShopItemId && i.UserId == userId)
-            ?? throw new NotFoundException(ErrorCodes.UserShopItemNotFound);
-
-        if (row.ShopItem.Type != ShopItemType.StreakFreeze)
-            throw new HandledException(ErrorCodes.ShopConsumeWrongItemType);
-
-        if (row.ConsumedAt.HasValue)
-            throw new HandledException(ErrorCodes.StreakFreezeAlreadyConsumed);
-
-        row.ConsumedAt = DateTime.UtcNow;
-
-        var user = await dbContext.Users.FirstOrDefaultAsync(u => u.Id == userId)
-            ?? throw new NotFoundException(ErrorCodes.UserNotFound);
-        var today = DateTime.UtcNow.Date;
-        var last = user.LastSessionDate?.Date;
-        if (last != null && today > last.Value.AddDays(1))
-            user.LastSessionDate = today.AddDays(-1);
-
-        await dbContext.SaveChangesAsync();
-
-        var freezesLeft = await GetStreakFreezesLeftAsync(userId);
-        await noticeService.TryAddStreakSavedNoticeAsync(userId, user.Streak, freezesLeft);
-    }
-
-    private Task<int> GetStreakFreezesLeftAsync(int userId)
-    {
-        return dbContext.UserShopItems
-            .CountAsync(i => i.UserId == userId && i.ConsumedAt == null && i.ShopItem.Type == ShopItemType.StreakFreeze);
-    }
 }
