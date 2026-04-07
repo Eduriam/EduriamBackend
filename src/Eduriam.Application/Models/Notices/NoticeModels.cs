@@ -73,5 +73,5 @@ public sealed class FreeTrialEndNoticeModel : NoticeModel
 public sealed class CourseCompletedNoticeModel : NoticeModel
 {
     public override NoticeType Type => NoticeType.COURSE_COMPLETED;
-    public string CourseName { get; set; } = default!;
+    public string ProductName { get; set; } = default!;
 }

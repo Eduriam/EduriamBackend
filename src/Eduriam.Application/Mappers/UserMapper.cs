@@ -1,6 +1,5 @@
 using Eduriam.Application.Models.Users;
 using Eduriam.Data.Entities;
-using Eduriam.Data.Enums;
 using Riok.Mapperly.Abstractions;
 
 namespace Eduriam.Application.Mappers;
@@ -22,13 +21,13 @@ public partial class UserMapper
 
     [MapProperty(nameof(User.Avatar), nameof(GetUserSettingsModel.Avatar))]
     [MapProperty(nameof(User.UserName), nameof(GetUserSettingsModel.Username))]
-    [MapProperty(nameof(User.Preferences) + "." + nameof(Preferences.Courses), nameof(GetUserSettingsModel.CoursePreferences))]
+    [MapProperty(nameof(User.Preferences) + "." + nameof(Preferences.ProductPreferences), nameof(GetUserSettingsModel.ProductPreferences))]
     [MapProperty(nameof(User.Preferences) + "." + nameof(Preferences.ThemeMode), nameof(GetUserSettingsModel.ThemeMode))]
     [MapProperty(nameof(User.Preferences) + "." + nameof(Preferences.Notifications), nameof(GetUserSettingsModel.NotificationPreferences))]
     public partial GetUserSettingsModel ToGetUserSettingsModel(User user);
 
     [MapProperty(nameof(User.Avatar), nameof(ChangeUserSettingsModel.Avatar))]
-    [MapProperty(nameof(User.Preferences) + "." + nameof(Preferences.Courses), nameof(ChangeUserSettingsModel.CoursePreferences))]
+    [MapProperty(nameof(User.Preferences) + "." + nameof(Preferences.ProductPreferences), nameof(ChangeUserSettingsModel.ProductPreferences))]
     [MapProperty(nameof(User.Preferences) + "." + nameof(Preferences.ThemeMode), nameof(ChangeUserSettingsModel.Theme))]
     [MapProperty(nameof(User.Preferences) + "." + nameof(Preferences.Notifications), nameof(ChangeUserSettingsModel.NotificationPreferences))]
     [MapProperty(nameof(User.UserName), nameof(ChangeUserSettingsModel.Username))]
@@ -53,13 +52,13 @@ public partial class UserMapper
 
     public partial ChangeUserCourseModel ToChangeUserCourseModel(UserProduct userProduct);
 
-    [MapProperty(nameof(UserProduct.Course) + "." + nameof(Course.Id), nameof(GetUserCourseModel.Id))]
-    [MapProperty(nameof(UserProduct.Course) + "." + nameof(Course.Product) + "." + nameof(Product.Name), nameof(GetUserCourseModel.Name))]
-    [MapProperty(nameof(UserProduct.Course) + "." + nameof(Course.Product) + "." + nameof(Product.ThumbnailUrl), nameof(GetUserCourseModel.ThumbnailUrl), Use = nameof(NormalizeCourseThumbnailUrl))]
-    [MapProperty(nameof(UserProduct.Course) + "." + nameof(Course.Product) + "." + nameof(Product.Category), nameof(GetUserCourseModel.Category))]
-    [MapProperty(nameof(UserProduct.Course) + "." + nameof(Course.Product) + "." + nameof(Product.LogoId), nameof(GetUserCourseModel.LogoId))]
-    [MapProperty(nameof(UserProduct.Course) + "." + nameof(Course.Product) + "." + nameof(Product.ShortDescription), nameof(GetUserCourseModel.ShortDescription))]
-    [MapProperty(nameof(UserProduct.Course) + "." + nameof(Course.Product) + "." + nameof(Product.Premium), nameof(GetUserCourseModel.Premium))]
+    [MapProperty(nameof(UserProduct.Product) + "." + nameof(Product.Id), nameof(GetUserCourseModel.Id))]
+    [MapProperty(nameof(UserProduct.Product) + "." + nameof(Product.Name), nameof(GetUserCourseModel.Name))]
+    [MapProperty(nameof(UserProduct.Product) + "." + nameof(Product.ThumbnailUrl), nameof(GetUserCourseModel.ThumbnailUrl), Use = nameof(NormalizeCourseThumbnailUrl))]
+    [MapProperty(nameof(UserProduct.Product) + "." + nameof(Product.Category), nameof(GetUserCourseModel.Category))]
+    [MapProperty(nameof(UserProduct.Product) + "." + nameof(Product.LogoId), nameof(GetUserCourseModel.LogoId))]
+    [MapProperty(nameof(UserProduct.Product) + "." + nameof(Product.ShortDescription), nameof(GetUserCourseModel.ShortDescription))]
+    [MapProperty(nameof(UserProduct.Product) + "." + nameof(Product.Premium), nameof(GetUserCourseModel.Premium))]
     [MapperIgnoreTarget(nameof(GetUserCourseModel.UserProgress))]
     [MapperIgnoreTarget(nameof(GetUserCourseModel.Prerequisites))]
     public partial GetUserCourseModel ToGetUserCourseModel(UserProduct userProduct);

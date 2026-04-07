@@ -97,39 +97,17 @@ public class ProductService(AppDbContext dbContext, ICourseProgressComputation c
             .FirstOrDefaultAsync(p => p.Id == productId)
             ?? throw new NotFoundException(ErrorCodes.ProductNotFound);
 
-        if (product.Type == ProductType.Course)
-        {
-            var courseId = await dbContext.Courses
-                .AsNoTracking()
-                .Where(c => c.ProductId == productId)
-                .Select(c => c.Id)
-                .FirstOrDefaultAsync();
-
-            if (courseId == 0)
-                throw new NotFoundException(ErrorCodes.CourseNotFound);
-
-            await EnrollMeInCourseAsync(productId, courseId);
-            return;
-        }
-
-        var studyPathId = await dbContext.StudyPaths
-            .AsNoTracking()
-            .Where(sp => sp.ProductId == productId)
-            .Select(sp => sp.Id)
-            .FirstOrDefaultAsync();
-
-        if (studyPathId == 0)
-            throw new NotFoundException(ErrorCodes.StudyPathNotFound);
-
         var userId = currentUserContext.UserId;
         if (await dbContext.UserProducts.AnyAsync(up => up.UserId == userId && up.ProductId == productId))
             return;
+
+        if (product.Type is not (ProductType.Course or ProductType.StudyPath))
+            throw new HandledException(ErrorCodes.ValidationFailed);
 
         dbContext.UserProducts.Add(new UserProduct
         {
             UserId = userId,
             ProductId = productId,
-            StudyPathId = studyPathId,
             StudyMode = CourseStudyMode.Learn
         });
 
@@ -138,30 +116,11 @@ public class ProductService(AppDbContext dbContext, ICourseProgressComputation c
 
     public async Task UnenrollMeFromProductAsync(int productId)
     {
-        var product = await dbContext.Products
-            .AsNoTracking()
-            .Select(p => new { p.Id, p.Type })
-            .FirstOrDefaultAsync(p => p.Id == productId)
-            ?? throw new NotFoundException(ErrorCodes.ProductNotFound);
+        if (await dbContext.Products.AnyAsync(x => x.Id == productId))
+            throw new NotFoundException(ErrorCodes.ProductNotFound);
 
-        if (product.Type == ProductType.Course)
-        {
-            var courseId = await dbContext.Courses
-                .AsNoTracking()
-                .Where(c => c.ProductId == productId)
-                .Select(c => c.Id)
-                .FirstOrDefaultAsync();
-
-            if (courseId == 0)
-                return;
-
-            await UnenrollMeFromCourseAsync(productId, courseId);
-            return;
-        }
-
-        var userId = currentUserContext.UserId;
-        var row = await dbContext.UserProducts
-            .FirstOrDefaultAsync(up => up.UserId == userId && up.ProductId == productId);
+        var row = await dbContext.UserProducts.FirstOrDefaultAsync(up => up.UserId == currentUserContext.UserId
+            && up.ProductId == productId);
 
         if (row is null)
             return;
@@ -178,115 +137,41 @@ public class ProductService(AppDbContext dbContext, ICourseProgressComputation c
             .FirstOrDefaultAsync(p => p.Id == productId)
             ?? throw new NotFoundException(ErrorCodes.ProductNotFound);
 
-        if (product.Type == ProductType.Course)
-        {
-            var courseId = await dbContext.Courses
-                .AsNoTracking()
-                .Where(c => c.ProductId == productId)
-                .Select(c => c.Id)
-                .FirstOrDefaultAsync();
-
-            if (courseId == 0)
-                throw new NotFoundException(ErrorCodes.CourseNotFound);
-
-            await ChangeMyCourseAsync(productId, courseId, patch);
-            return;
-        }
-
-        var studyPathId = await dbContext.StudyPaths
-            .AsNoTracking()
-            .Where(sp => sp.ProductId == productId)
-            .Select(sp => sp.Id)
-            .FirstOrDefaultAsync();
-
-        if (studyPathId == 0)
-            throw new NotFoundException(ErrorCodes.StudyPathNotFound);
-
         var userId = currentUserContext.UserId;
         var enrollment = await dbContext.UserProducts
-            .FirstOrDefaultAsync(up => up.UserId == userId && up.ProductId == productId && up.StudyPathId == studyPathId)
+            .FirstOrDefaultAsync(up => up.UserId == userId && up.ProductId == productId)
             ?? throw new NotFoundException(ErrorCodes.EnrollmentNotFound);
 
         if (!patch.StudyMode.HasValue)
             return;
 
-        var mode = patch.StudyMode.Value
-            ?? throw new HandledException(ErrorCodes.ValidationFailed);
-
-        enrollment.StudyMode = mode;
-
-        await dbContext.SaveChangesAsync();
-    }
-
-    private async Task EnrollMeInCourseAsync(int productId, int courseId)
-    {
-        var userId = currentUserContext.UserId;
-
-        if (!await dbContext.Courses.AnyAsync(c => c.Id == courseId))
-            throw new NotFoundException(ErrorCodes.CourseNotFound);
-
-        if (await dbContext.UserProducts.AnyAsync(up => up.UserId == userId && up.ProductId == productId))
-            return;
-
-        dbContext.UserProducts.Add(new UserProduct
-        {
-            UserId = userId,
-            ProductId = productId,
-            CourseId = courseId,
-            StudyMode = CourseStudyMode.Learn
-        });
-        await dbContext.SaveChangesAsync();
-    }
-
-    private async Task UnenrollMeFromCourseAsync(int productId, int courseId)
-    {
-        var userId = currentUserContext.UserId;
-
-        var enrollment = await dbContext.UserProducts
-            .FirstOrDefaultAsync(up => up.UserId == userId && up.ProductId == productId && up.CourseId == courseId);
-
-        if (enrollment is null)
-            return;
-
-        dbContext.UserProducts.Remove(enrollment);
-        await dbContext.SaveChangesAsync();
-    }
-
-    private async Task ChangeMyCourseAsync(int productId, int courseId, ChangeUserCoursePatchModel patch)
-    {
-        var userId = currentUserContext.UserId;
-
-        var enrollment = await dbContext.UserProducts
-            .FirstOrDefaultAsync(up => up.UserId == userId && up.ProductId == productId && up.CourseId == courseId)
-                ?? throw new NotFoundException(ErrorCodes.EnrollmentNotFound);
-
-        if (!patch.StudyMode.HasValue)
-            return;
+        if (product.Type is not (ProductType.Course or ProductType.StudyPath))
+            throw new HandledException(ErrorCodes.ValidationFailed);
 
         var mode = patch.StudyMode.Value
             ?? throw new HandledException(ErrorCodes.ValidationFailed);
 
         enrollment.StudyMode = mode;
+
         await dbContext.SaveChangesAsync();
     }
 
-    private sealed record PrerequisiteCatalogRow(int CourseId, int PrerequisiteCourseId, string PrerequisiteCourseName);
+    private sealed record PrerequisiteCatalogRow(int ProductId, int PrerequisiteProductId, string PrerequisiteProductName);
 
-    private static IReadOnlyList<PreRequisiteModel> MapPrerequisitesForCourse(
-        int courseId,
-        IReadOnlyDictionary<int, List<PrerequisiteCatalogRow>> prereqByCourseId,
-        IReadOnlyDictionary<int, DateTime?> completedAtByPrereqCourseId)
+    private static List<PreRequisiteModel> MapPrerequisitesForProduct(int productId,
+        IReadOnlyDictionary<int, List<PrerequisiteCatalogRow>> prereqByProductId,
+        IReadOnlyDictionary<int, DateTime?> completedAtByPrerequisiteProductId)
     {
-        if (!prereqByCourseId.TryGetValue(courseId, out var rows) || rows.Count == 0)
+        if (!prereqByProductId.TryGetValue(productId, out var rows) || rows.Count == 0)
             return [];
 
         return rows
-            .OrderBy(r => r.PrerequisiteCourseId)
+            .OrderBy(r => r.PrerequisiteProductId)
             .Select(r => new PreRequisiteModel
             {
-                Id = r.PrerequisiteCourseId,
-                CourseName = r.PrerequisiteCourseName,
-                CompletedAt = completedAtByPrereqCourseId.GetValueOrDefault(r.PrerequisiteCourseId),
+                Id = r.PrerequisiteProductId,
+                ProductName = r.PrerequisiteProductName,
+                CompletedAt = completedAtByPrerequisiteProductId.GetValueOrDefault(r.PrerequisiteProductId),
             })
             .ToList();
     }
@@ -306,69 +191,73 @@ public class ProductService(AppDbContext dbContext, ICourseProgressComputation c
         if (productIds.Count == 0)
             return [];
 
-        var prereqRows = await dbContext.CoursePrerequisites
+        var prereqRows = await dbContext.ProductPrerequisites
             .AsNoTracking()
-            .Where(cp => productIds.Contains(cp.Course.ProductId))
-            .Select(cp => new PrerequisiteCatalogRow(cp.CourseId, cp.PrerequisiteCourseId, cp.PrerequisiteCourse.Product!.Name))
+            .Where(cp => productIds.Contains(cp.ProductId))
+            .Select(cp => new PrerequisiteCatalogRow(cp.ProductId, cp.PrerequisiteProductId, cp.PrerequisiteProduct.Name))
             .ToListAsync();
 
-        var prereqByCourseId = prereqRows
-            .GroupBy(r => r.CourseId)
+        var prereqByProductId = prereqRows
+            .GroupBy(r => r.ProductId)
             .ToDictionary(g => g.Key, g => g.ToList());
 
-        var courses = await dbContext.Courses
+        var courses = await dbContext.Products
             .AsNoTracking()
-            .Where(c => productIds.Contains(c.ProductId))
-            .Include(c => c.Product)
+            .Where(c => productIds.Contains(c.Id) && c.Type == ProductType.Course)
             .Include(c => c.Chapters)
             .ToListAsync();
 
-        var byProductId = courses.ToDictionary(c => c.ProductId);
-        foreach (var id in productIds)
-        {
-            if (!byProductId.ContainsKey(id))
-                throw new NotFoundException(ErrorCodes.CourseNotFound);
-        }
+        var byProductId = courses.ToDictionary(c => c.Id);
+
+        if (productIds.Any(id => !byProductId.ContainsKey(id)))
+            throw new NotFoundException(ErrorCodes.CourseNotFound);
 
         CourseUserData? userData = null;
-        Dictionary<int, DateTime?> completedAtByPrereqCourseId = [];
+        Dictionary<int, DateTime?> completedAtByPrerequisiteProductId = [];
+
         if (currentUserContext.TryGetUserId(out var userId))
         {
-            var courseIds = courses.Select(c => c.Id).Distinct().ToList();
-            var chapterIds = courses.SelectMany(c => c.Chapters).Select(ch => ch.Id).Distinct().ToList();
+            var courseIds = courses.Select(c => c.Id)
+                .Distinct()
+                .ToList();
+            var chapterIds = courses.SelectMany(c => c.Chapters)
+                .Select(ch => ch.Id)
+                .Distinct()
+                .ToList();
             userData = await LoadCourseCatalogUserDataAsync(userId, courseIds, chapterIds);
 
-            var prereqCourseIds = prereqRows.Select(r => r.PrerequisiteCourseId).Distinct().ToList();
-            if (prereqCourseIds.Count > 0)
+            var prerequisiteProductIds = prereqRows.Select(r => r.PrerequisiteProductId).Distinct().ToList();
+            if (prerequisiteProductIds.Count > 0)
             {
-                completedAtByPrereqCourseId = await dbContext.UserProducts
+                completedAtByPrerequisiteProductId = await dbContext.UserProducts
                     .AsNoTracking()
-                    .Where(up => up.UserId == userId && up.CourseId.HasValue && prereqCourseIds.Contains(up.CourseId.Value))
-                    .Select(up => new { CourseId = up.CourseId!.Value, up.CompletedAt })
-                    .ToDictionaryAsync(x => x.CourseId, x => x.CompletedAt);
+                    .Where(up => up.UserId == userId && up.Product.Type == ProductType.Course
+                        && prerequisiteProductIds.Contains(up.ProductId))
+                    .Select(up => new { up.ProductId, up.CompletedAt })
+                    .ToDictionaryAsync(x => x.ProductId, x => x.CompletedAt);
             }
         }
 
         var result = new Dictionary<int, ProductCourseModel>(productIds.Count);
         foreach (var productId in productIds)
         {
-            var course = byProductId[productId];
+            var product = byProductId[productId];
             var model = new ProductCourseModel
             {
                 Id = productId,
-                Name = course.Product!.Name,
-                ThumbnailUrl = course.Product!.ThumbnailUrl,
-                Description = course.Product!.Description,
-                Category = course.Product!.Category,
-                LogoId = course.Product!.LogoId,
-                ShortDescription = course.Product!.ShortDescription,
-                Premium = course.Product!.Premium,
-                Prerequisites = MapPrerequisitesForCourse(course.Id, prereqByCourseId, completedAtByPrereqCourseId),
-                Chapters = MapCourseChapterSummaries(course, userData),
+                Name = product.Name,
+                ThumbnailUrl = product.ThumbnailUrl,
+                Description = product.Description,
+                Category = product.Category,
+                LogoId = product.LogoId,
+                ShortDescription = product.ShortDescription,
+                Premium = product.Premium,
+                Prerequisites = MapPrerequisitesForProduct(product.Id, prereqByProductId, completedAtByPrerequisiteProductId),
+                Chapters = MapCourseChapterSummaries(product, userData),
             };
 
             if (userData is not null)
-                ApplyUserStateToCourseModel(model, course.Id, userData);
+                ApplyUserStateToCourseModel(model, product.Id, userData);
 
             result[productId] = model;
         }
@@ -385,15 +274,15 @@ public class ProductService(AppDbContext dbContext, ICourseProgressComputation c
 
         var enrolledCourseIds = await dbContext.UserProducts
             .AsNoTracking()
-            .Where(up => up.UserId == userId && up.CourseId.HasValue && courseIds.Contains(up.CourseId.Value))
-            .Select(up => up.CourseId!.Value)
+            .Where(up => up.UserId == userId && up.Product.Type == ProductType.Course && courseIds.Contains(up.ProductId))
+            .Select(up => up.ProductId)
             .ToListAsync();
 
         var certRows = await (
             from cert in dbContext.Certificates.AsNoTracking()
             join up in dbContext.UserProducts.AsNoTracking() on cert.UserProductId equals up.Id
-            where cert.UserId == userId && up.CourseId.HasValue && courseIds.Contains(up.CourseId.Value)
-            select new { cert.Id, CourseId = up.CourseId!.Value }).ToListAsync();
+            where cert.UserId == userId && up.Product.Type == ProductType.Course && courseIds.Contains(up.ProductId)
+            select new { cert.Id, CourseId = up.ProductId }).ToListAsync();
 
         var certificateByCourseId = certRows
             .GroupBy(r => r.CourseId)
@@ -409,7 +298,7 @@ public class ProductService(AppDbContext dbContext, ICourseProgressComputation c
                 dbContext.Lessons
                     .AsNoTracking()
                     .Where(l => courseIds.Contains(l.Section.Chapter.CourseId)))
-            .Select(l => new { l.Id, CourseId = l.Section.Chapter.CourseId })
+            .Select(l => new { l.Id, l.Section.Chapter.CourseId })
             .ToListAsync();
 
         var lessonsOrderedByCourse = lessonRows
@@ -420,7 +309,7 @@ public class ProductService(AppDbContext dbContext, ICourseProgressComputation c
             enrolledCourseIds.ToHashSet(), certificateByCourseId, completedLessonList.ToHashSet(), lessonsOrderedByCourse);
     }
 
-    private static List<CourseChapterSummaryModel> MapCourseChapterSummaries(Course course, CourseUserData? userData)
+    private static List<CourseChapterSummaryModel> MapCourseChapterSummaries(Product course, CourseUserData? userData)
     {
         var orderedChapters = course.Chapters.OrderBy(ch => ch.Order).ToList();
         var list = new List<CourseChapterSummaryModel>(orderedChapters.Count);
@@ -468,36 +357,34 @@ public class ProductService(AppDbContext dbContext, ICourseProgressComputation c
         HashSet<int> CompletedLessonIds,
         Dictionary<int, List<int>> LessonsOrderedByCourse);
 
-    private async Task<Dictionary<int, CourseCatalogLearningPathModel>> BuildStudyPathModelsByProductIdsAsync(List<int> productIds)
+    private async Task<Dictionary<int, ProductLearningPathModel>> BuildStudyPathModelsByProductIdsAsync(List<int> productIds)
     {
         if (productIds.Count == 0)
             return [];
 
-        var paths = await dbContext.StudyPaths
+        var paths = await dbContext.Products
             .AsNoTracking()
-            .Where(p => productIds.Contains(p.ProductId))
-            .Include(p => p.Product)
-            .Include(p => p.StudyPathCourses)
-            .ThenInclude(spc => spc.Course)
-            .ThenInclude(c => c.Product)
+            .Where(p => productIds.Contains(p.Id) && p.Type == ProductType.StudyPath)
+            .Include(p => p.PathItems)
+            .ThenInclude(spc => spc.MemberProduct)
             .ToListAsync();
 
-        var byProductId = paths.ToDictionary(p => p.ProductId);
+        var byProductId = paths.ToDictionary(p => p.Id);
 
         if (productIds.Any(id => !byProductId.ContainsKey(id)))
             throw new NotFoundException(ErrorCodes.StudyPathNotFound);
 
         var hasUser = currentUserContext.TryGetUserId(out var userId);
-        var allMemberCourseIds = paths
-            .SelectMany(p => p.StudyPathCourses.OrderBy(spc => spc.Order).Select(spc => spc.CourseId))
+        var memberProductIds = paths
+            .SelectMany(p => p.PathItems.OrderBy(spc => spc.Order).Select(spc => spc.ProductId))
             .Distinct()
             .ToList();
 
         StudyPathUserData? userData = null;
-        if (hasUser && allMemberCourseIds.Count > 0)
-            userData = await LoadLearningPathCatalogUserDataAsync(userId, allMemberCourseIds);
+        if (hasUser && memberProductIds.Count > 0)
+            userData = await LoadLearningPathCatalogUserDataAsync(userId, memberProductIds);
 
-        var result = new Dictionary<int, CourseCatalogLearningPathModel>(productIds.Count);
+        var result = new Dictionary<int, ProductLearningPathModel>(productIds.Count);
         foreach (var productId in productIds)
         {
             var path = byProductId[productId];
@@ -536,54 +423,51 @@ public class ProductService(AppDbContext dbContext, ICourseProgressComputation c
         return new StudyPathUserData(lessonTotalsByCourse, completedByCourse, completedPathLessons.ToHashSet(), lessonsOrderedByCourse);
     }
 
-    private static CourseCatalogLearningPathModel MapStudyPathToCatalogModel(
-        StudyPath path,
-        int productId,
-        bool hasUser,
+    private static ProductLearningPathModel MapStudyPathToCatalogModel(Product path, int productId, bool hasUser,
         StudyPathUserData? userData)
     {
-        var orderedLinks = path.StudyPathCourses.OrderBy(spc => spc.Order).ToList();
-        var model = new CourseCatalogLearningPathModel
+        var orderedLinks = path.PathItems.OrderBy(spc => spc.Order).ToList();
+        var model = new ProductLearningPathModel
         {
             Id = productId,
-            Name = path.Product!.Name,
-            ThumbnailUrl = path.Product!.ThumbnailUrl,
-            Description = path.Product!.Description,
-            Category = path.Product!.Category,
-            LogoId = path.Product!.LogoId,
-            ShortDescription = path.Product!.ShortDescription,
-            Premium = path.Product!.Premium,
+            Name = path.Name,
+            ThumbnailUrl = path.ThumbnailUrl,
+            Description = path.Description,
+            Category = path.Category,
+            LogoId = path.LogoId,
+            ShortDescription = path.ShortDescription,
+            Premium = path.Premium,
             Enrolled = hasUser
                 ? false
                 : null,
             UserCertificate = null,
         };
 
-        var summaries = new List<StudyPathCourseSummaryModel>(orderedLinks.Count);
+        var summaries = new List<ProductMemberSummaryModel>(orderedLinks.Count);
         var sumTotal = 0;
         var sumDone = 0;
         foreach (var link in orderedLinks)
         {
-            var c = link.Course;
+            var memberProduct = link.MemberProduct;
             int? memberProgress = null;
             if (userData is not null)
             {
-                var t = userData.LessonTotalsByCourse.GetValueOrDefault(c.Id);
-                var d = userData.CompletedByCourse.GetValueOrDefault(c.Id);
+                var t = userData.LessonTotalsByCourse.GetValueOrDefault(memberProduct.Id);
+                var d = userData.CompletedByCourse.GetValueOrDefault(memberProduct.Id);
                 memberProgress = CourseProgressMath.ToProgressPercent(d, t);
                 sumTotal += t;
                 sumDone += d;
             }
 
-            summaries.Add(new StudyPathCourseSummaryModel
+            summaries.Add(new ProductMemberSummaryModel
             {
-                Id = c.ProductId,
-                Name = c.Product!.Name,
+                Id = memberProduct.Id,
+                Name = memberProduct.Name,
                 UserProgress = memberProgress,
             });
         }
 
-        model.Courses = summaries;
+        model.MemberProducts = summaries;
 
         if (hasUser)
             model.UserProgress = CourseProgressMath.ToProgressPercent(sumDone, sumTotal);
@@ -594,11 +478,11 @@ public class ProductService(AppDbContext dbContext, ICourseProgressComputation c
         return model;
     }
 
-    private static int? FindUpcomingLessonForPath(IReadOnlyList<StudyPathCourse> orderedLinks, StudyPathUserData userData)
+    private static int? FindUpcomingLessonForPath(IReadOnlyList<StudyPathProduct> orderedLinks, StudyPathUserData userData)
     {
         foreach (var link in orderedLinks)
         {
-            if (!userData.LessonsOrderedByCourse.TryGetValue(link.CourseId, out var orderedLessons))
+            if (!userData.LessonsOrderedByCourse.TryGetValue(link.ProductId, out var orderedLessons))
                 continue;
 
             var next = FindFirstIncompleteLessonId(orderedLessons, userData.CompletedLessonIds);

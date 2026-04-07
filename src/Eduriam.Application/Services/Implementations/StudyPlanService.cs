@@ -30,17 +30,17 @@ public class StudyPlanService(AppDbContext dbContext, ICurrentUserContext userCo
 
         var directLearnCourseIds = await dbContext.UserProducts
             .AsNoTracking()
-            .Where(up => up.UserId == userId && up.CourseId.HasValue && up.StudyMode == CourseStudyMode.Learn)
-            .OrderBy(up => up.CourseId)
-            .Select(up => up.CourseId!.Value)
+            .Where(up => up.UserId == userId && up.Product.Type == ProductType.Course && up.StudyMode == CourseStudyMode.Learn)
+            .OrderBy(up => up.ProductId)
+            .Select(up => up.ProductId)
             .ToListAsync();
 
         var pathLearnCourseIds = await (
             from up in dbContext.UserProducts.AsNoTracking()
-            join spc in dbContext.StudyPathCourses.AsNoTracking() on up.StudyPathId equals spc.StudyPathId
-            where up.UserId == userId && up.StudyPathId.HasValue && up.StudyMode == CourseStudyMode.Learn
-            orderby spc.CourseId
-            select spc.CourseId).Distinct().ToListAsync();
+            join spc in dbContext.StudyPathProducts.AsNoTracking() on up.ProductId equals spc.ParentProductId
+            where up.UserId == userId && up.Product.Type == ProductType.StudyPath && up.StudyMode == CourseStudyMode.Learn
+            orderby spc.ProductId
+            select spc.ProductId).Distinct().ToListAsync();
 
         var learnCourseIds = directLearnCourseIds
             .Concat(pathLearnCourseIds)
@@ -68,16 +68,15 @@ public class StudyPlanService(AppDbContext dbContext, ICurrentUserContext userCo
         var today = DateTime.Today;
         var uc = await dbContext.UserProducts
             .AsNoTracking()
-            .Include(x => x.Course)
-            .ThenInclude(c => c!.Product)
-            .Where(x => x.UserId == userId && x.CourseId.HasValue && x.StudyMode == CourseStudyMode.Review)
-            .OrderBy(x => x.CourseId)
+            .Include(x => x.Product)
+            .Where(x => x.UserId == userId && x.Product.Type == ProductType.Course && x.StudyMode == CourseStudyMode.Review)
+            .OrderBy(x => x.ProductId)
             .Where(x => dbContext.UserAtomProgress.Any(p =>
                 p.UserId == userId
                 && p.ItemState == LessonItemState.Review
                 && p.DateToReview <= today
                 && dbContext.LessonAtoms.Any(la =>
-                    la.AtomId == p.AtomId && la.Lesson.Section.Chapter.CourseId == x.CourseId!.Value)))
+                    la.AtomId == p.AtomId && la.Lesson.Section.Chapter.CourseId == x.ProductId)))
             .FirstOrDefaultAsync();
 
         return uc is null

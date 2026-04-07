@@ -18,16 +18,6 @@ public class UserProductConfiguration : IEntityTypeConfiguration<UserProduct>
             .HasForeignKey(up => up.ProductId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne(up => up.Course)
-            .WithMany(c => c.UserProducts)
-            .HasForeignKey(up => up.CourseId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne(up => up.StudyPath)
-            .WithMany(sp => sp.UserProducts)
-            .HasForeignKey(up => up.StudyPathId)
-            .OnDelete(DeleteBehavior.Restrict);
-
         builder.HasIndex(up => new { up.UserId, up.ProductId })
             .IsUnique();
     }

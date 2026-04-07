@@ -18,14 +18,14 @@ public class CoursesController(ICourseService courseService) : BaseCmsApiControl
     }
 
     [HttpGet]
-    public async Task<ActionResult<PagedResult<GetCourseModel>>> GetCourses([FromQuery] PaginationFilter filter)
+    public async Task<ActionResult<PagedResult<ProductModel>>> GetCourses([FromQuery] PaginationFilter filter)
     {
-        var result = await courseService.GetCoursesAsync(filter);
+        var result = await courseService.GetProductsAsync(filter);
         return Collection(result);
     }
 
     [HttpGet("{courseId:int}")]
-    public async Task<ActionResult<Course>> GetCourseById(int courseId)
+    public async Task<ActionResult<Product>> GetCourseById(int courseId)
     {
         var course = await courseService.GetCourseByIdAsync(courseId);
 

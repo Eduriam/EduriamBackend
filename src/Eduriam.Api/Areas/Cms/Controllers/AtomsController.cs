@@ -1,5 +1,3 @@
-using Eduriam.Application.Errors;
-using Eduriam.Application.Exceptions;
 using Eduriam.Application.Models.Atoms;
 using Eduriam.Application.Services;
 using Eduriam.Data.Results;

@@ -18,13 +18,9 @@ using Stripe;
 
 namespace Eduriam.Application.Services.Implementations;
 
-public class NoticeService(
-    AppDbContext dbContext,
-    ICurrentUserContext userContext,
-    NoticeMapper noticeMapper,
-    IFeedService feedService,
-    IOptions<NoticeOptions> noticeOptions,
-    IOptions<SubscriptionOptions> subscriptionOptions) : INoticeService
+public class NoticeService(AppDbContext dbContext, ICurrentUserContext userContext, NoticeMapper noticeMapper,
+    IFeedService feedService, IOptions<NoticeOptions> noticeOptions, IOptions<SubscriptionOptions> subscriptionOptions)
+    : INoticeService
 {
     private readonly NoticeOptions _noticeOptions = noticeOptions.Value;
     private readonly SubscriptionOptions _subscriptionOptions = subscriptionOptions.Value;
@@ -115,21 +111,20 @@ public class NoticeService(
         return TryAddNoticeAsync(userId, NoticeType.LEAGUE_DEMOTED, payload);
     }
 
-    public Task TryAddCourseCompletedNoticeAsync(int userId, string courseName)
+    public Task TryAddCourseCompletedNoticeAsync(int userId, string productName)
     {
-        var payload = new CourseCompletedNoticeModel { CourseName = courseName };
+        var payload = new CourseCompletedNoticeModel { ProductName = productName };
         return TryAddNoticeAsync(userId, NoticeType.COURSE_COMPLETED, payload);
     }
 
     private async Task EnsureFreeTrialMarketingNoticesAsync(int userId)
     {
-        var hasAnySubscription = await dbContext.Subscriptions
-            .AnyAsync(s => s.UserId == userId);
-        if (hasAnySubscription)
+        if (await dbContext.Subscriptions.AnyAsync(s => s.UserId == userId))
             return;
 
         var user = await dbContext.Users.FirstOrDefaultAsync(u => u.Id == userId)
             ?? throw new NotFoundException(ErrorCodes.UserNotFound);
+
         var now = DateTime.UtcNow;
         var interval = TimeSpan.FromDays(_noticeOptions.FreeTrialIntervalDays);
         if (user.LastFreeTrialOfferAt is DateTime last && now - last < interval)
@@ -144,6 +139,7 @@ public class NoticeService(
             PayloadJson = json,
             CreatedAt = now,
         });
+
         await dbContext.SaveChangesAsync();
     }
 
@@ -156,12 +152,14 @@ public class NoticeService(
             .Where(s => s.UserId == userId && s.Status == SubscriptionStatus.Trialing)
             .OrderByDescending(s => s.Id)
             .FirstOrDefaultAsync();
+
         if (sub is null)
             return;
 
         StripeConfiguration.ApiKey = _subscriptionOptions.StripeApiKey;
         var stripeSubscriptionService = new Stripe.SubscriptionService();
         Stripe.Subscription stripeSub;
+
         try
         {
             stripeSub = await stripeSubscriptionService.GetAsync(sub.StripeSubscriptionId);
@@ -186,8 +184,8 @@ public class NoticeService(
 
             var payload = new FreeTrialEndNoticeModel { DaysLeft = daysLeft };
             var json = JsonSerializer.Serialize(payload, PayloadJsonOptions);
-            if (await dbContext.UserNotices.AnyAsync(n =>
-                    n.UserId == userId
+
+            if (await dbContext.UserNotices.AnyAsync(n => n.UserId == userId
                     && n.Type == NoticeType.FREE_TRIAL_END
                     && n.PayloadJson == json))
             {

@@ -9,6 +9,6 @@ public class Chapter : EntityBase
     public string Name { get; set; } = default!;
     public int Order { get; set; }
     public int CourseId { get; set; }
-    public virtual Course Course { get; set; } = default!;
+    public virtual Product Product { get; set; } = default!;
     public virtual ICollection<Section> Sections { get; set; } = [];
 }

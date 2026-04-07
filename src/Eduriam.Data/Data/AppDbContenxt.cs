@@ -9,11 +9,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
 {
     public DbSet<UserFollow> Following { get; set; }
     public DbSet<Product> Products { get; set; }
-    public DbSet<Course> Courses { get; set; }
-    public DbSet<CoursePrerequisite> CoursePrerequisites { get; set; }
-    public DbSet<StudyPath> StudyPaths { get; set; }
-    public DbSet<StudyPathCourse> StudyPathCourses { get; set; }
-    public DbSet<CourseTag> CourseTags { get; set; }
+    public DbSet<ProductPrerequisite> ProductPrerequisites { get; set; }
+    public DbSet<StudyPathProduct> StudyPathProducts { get; set; }
+    public DbSet<ProductTag> ProductTags { get; set; }
     public DbSet<Chapter> Chapters { get; set; }
     public DbSet<Section> Sections { get; set; }
     public DbSet<UserProduct> UserProducts { get; set; }

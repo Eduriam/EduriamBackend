@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using Eduriam.Application.Models.Atoms;
 using Eduriam.Data.Results;
 using Eduriam.Data.Extensions;
+using Eduriam.Data.Enums;
 
 namespace Eduriam.Application.Services.Implementations;
 
@@ -59,16 +60,16 @@ public class LessonService(
 
         var courseId = lesson.Section.Chapter.CourseId;
 
-        var pathIdsForCourse = dbContext.StudyPathCourses
+        var pathIdsForCourse = dbContext.StudyPathProducts
             .AsNoTracking()
-            .Where(spc => spc.CourseId == courseId)
-            .Select(spc => spc.StudyPathId);
+            .Where(spc => spc.ProductId == courseId)
+            .Select(spc => spc.ParentProductId);
 
         var isEnrolled = await dbContext.UserProducts
             .AsNoTracking()
             .AnyAsync(up => up.UserId == userContext.UserId && (
-                up.CourseId == courseId
-                || (up.StudyPathId.HasValue && pathIdsForCourse.Contains(up.StudyPathId.Value))));
+                (up.Product.Type == ProductType.Course && up.ProductId == courseId)
+                || (up.Product.Type == ProductType.StudyPath && pathIdsForCourse.Contains(up.ProductId))));
 
         if (!isEnrolled)
             throw new HandledException(ErrorCodes.CourseNotRegisteredForUser);

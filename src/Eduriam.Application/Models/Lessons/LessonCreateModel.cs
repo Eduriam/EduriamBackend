@@ -1,5 +1,3 @@
-using Eduriam.Data.Entities;
-
 namespace Eduriam.Application.Models.Lessons;
 
 public class LessonCreateModel

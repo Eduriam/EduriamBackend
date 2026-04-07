@@ -7,20 +7,20 @@ namespace Eduriam.Application.Mappers;
 [Mapper]
 public partial class ExerciseMapper
 {
-    public GetExerciseModel ToGetExerciseModel(Exercise exercise)
+    public ExerciseModel ToGetExerciseModel(Exercise exercise)
     {
-        var model = MapToGetExerciseModel(exercise);
+        var model = ToExerciseModel(exercise);
         model.Type = exercise.GetType().Name;
         return model;
     }
 
-    [MapperIgnoreTarget(nameof(GetExerciseModel.Type))]
-    [MapperIgnoreTarget(nameof(GetExerciseModel.LessonItemId))]
-    [MapperIgnoreTarget(nameof(GetExerciseModel.IsNew))]
-    [MapperIgnoreTarget(nameof(GetExerciseModel.LessonId))]
-    private partial GetExerciseModel MapToGetExerciseModel(Exercise exercise);
+    [MapperIgnoreTarget(nameof(ExerciseModel.Type))]
+    [MapperIgnoreTarget(nameof(ExerciseModel.LessonItemId))]
+    [MapperIgnoreTarget(nameof(ExerciseModel.IsNew))]
+    [MapperIgnoreTarget(nameof(ExerciseModel.LessonId))]
+    private partial ExerciseModel ToExerciseModel(Exercise exercise);
 
-    public IEnumerable<GetExerciseModel> ToGetExerciseModels(IEnumerable<Exercise> exercises)
+    public IEnumerable<ExerciseModel> ToExerciseModels(IEnumerable<Exercise> exercises)
     {
         return exercises.Select(ToGetExerciseModel);
     }

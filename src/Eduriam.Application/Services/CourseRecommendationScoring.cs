@@ -5,30 +5,30 @@ namespace Eduriam.Application.Services;
 
 public static class CourseRecommendationScoring
 {
-    public static int ComputeMatchScore(CoursePreferences? prefs, IEnumerable<CourseTag> tags)
+    public static int ComputeMatchScore(ProductPreferences? prefs, IEnumerable<ProductTag> tags)
     {
         if (prefs is null)
             return 0;
 
-        var list = tags as IReadOnlyList<CourseTag> ?? tags.ToList();
+        var list = tags as IReadOnlyList<ProductTag> ?? tags.ToList();
 
         var score = 0;
         if (prefs.CodingExperience.HasValue
-            && list.Any(t => t.Dimension == CoursePreferenceDimension.CodingExperience
+            && list.Any(t => t.Dimension == ProductPreferenceDimension.CodingExperience
                             && t.Value == (int)prefs.CodingExperience.Value))
         {
             score++;
         }
 
         if (prefs.AreaOfInterest.HasValue
-            && list.Any(t => t.Dimension == CoursePreferenceDimension.AreaOfInterest
+            && list.Any(t => t.Dimension == ProductPreferenceDimension.AreaOfInterest
                             && t.Value == (int)prefs.AreaOfInterest.Value))
         {
             score++;
         }
 
         if (prefs.UserGoal.HasValue
-            && list.Any(t => t.Dimension == CoursePreferenceDimension.UserGoal
+            && list.Any(t => t.Dimension == ProductPreferenceDimension.UserGoal
                             && t.Value == (int)prefs.UserGoal.Value))
         {
             score++;

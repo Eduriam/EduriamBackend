@@ -103,8 +103,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
             .AsNoTracking()
             .Include(u => u.Avatar)
             .Include(u => u.UserProducts)
-            .ThenInclude(up => up.Course)
-            .ThenInclude(c => c!.Product)
+            .ThenInclude(up => up.Product)
             .FirstOrDefaultAsync(u => u.Id == userId)
             ?? throw new NotFoundException(ErrorCodes.UserNotFound);
 
@@ -118,8 +117,8 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
             f.FollowerId == userContext.UserId && f.FolloweeId == userId);
 
         var enrollments = user.UserProducts
-            .Where(up => up.CourseId.HasValue)
-            .OrderBy(up => up.CourseId)
+            .Where(up => up.Product.Type == ProductType.Course)
+            .OrderBy(up => up.ProductId)
             .ToList();
         var courseModels = userMapper.ToGetUserCourseModels(enrollments).ToList();
         await PopulateUserCourseModelsAsync(userId, enrollments, courseModels);
@@ -192,14 +191,14 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         if (models.Count != enrollments.Count)
             throw new ArgumentException("Models and enrollments must align.", nameof(models));
 
-        var courseIds = enrollments.Select(e => e.CourseId!.Value).Distinct().ToList();
+        var courseIds = enrollments.Select(e => e.ProductId).Distinct().ToList();
         var lessonTotals = await courseProgressComputation.GetLessonCountsByCourseAsync(courseIds);
         var completedByCourse = await courseProgressComputation.GetCompletedLessonCountsByUserAndCoursesAsync(userId, courseIds);
 
-        var prereqRows = await dbContext.CoursePrerequisites
+        var prereqRows = await dbContext.ProductPrerequisites
             .AsNoTracking()
-            .Where(cp => courseIds.Contains(cp.CourseId))
-            .Select(cp => new { cp.CourseId, PrereqId = cp.PrerequisiteCourseId, PrereqName = cp.PrerequisiteCourse.Product!.Name })
+            .Where(cp => courseIds.Contains(cp.ProductId))
+            .Select(cp => new { cp.ProductId, PrereqId = cp.PrerequisiteProductId, PrereqName = cp.PrerequisiteProduct.Name })
             .ToListAsync();
 
         var prereqByCourseId = prereqRows
@@ -211,14 +210,14 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
             ? new Dictionary<int, DateTime?>()
             : await dbContext.UserProducts
                 .AsNoTracking()
-                .Where(up => up.UserId == userId && up.CourseId.HasValue && prereqCourseIds.Contains(up.CourseId.Value))
-                .Select(up => new { CourseId = up.CourseId!.Value, up.CompletedAt })
+                .Where(up => up.UserId == userId && up.Product.Type == ProductType.Course && prereqCourseIds.Contains(up.ProductId))
+                .Select(up => new { CourseId = up.ProductId, up.CompletedAt })
                 .ToDictionaryAsync(x => x.CourseId, x => x.CompletedAt);
 
         for (var i = 0; i < models.Count; i++)
         {
             var uc = enrollments[i];
-            var courseId = uc.CourseId!.Value;
+            var courseId = uc.ProductId;
             var total = lessonTotals.GetValueOrDefault(courseId);
             var done = completedByCourse.GetValueOrDefault(courseId);
             models[i].UserProgress = CourseProgressMath.ToProgressPercent(done, total);
@@ -230,7 +229,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
                     .Select(r => new PreRequisiteModel
                     {
                         Id = r.PrereqId,
-                        CourseName = r.PrereqName,
+                        ProductName = r.PrereqName,
                         CompletedAt = completedAtByPrereqCourseId.GetValueOrDefault(r.PrereqId),
                     })
                     .ToList();
@@ -270,7 +269,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         var user = await dbContext.Users
             .Include(u => u.Avatar)
             .Include(u => u.Preferences)
-            .ThenInclude(u => u!.Courses)
+            .ThenInclude(u => u!.ProductPreferences)
             .Include(u => u.Preferences)
             .ThenInclude(u => u!.Notifications)
             .FirstOrDefaultAsync(u => u.Id == userContext.UserId)
@@ -300,21 +299,21 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
 
         user.Preferences.ThemeMode = model.Theme ?? ThemeMode.System;
 
-        UpdateCoursePreferences();
+        UpdateProductPreferences();
         UpdateNotifications();
         UpdateAvatar();
 
         await dbContext.SaveChangesAsync();
         return userMapper.ToGetUserSettingsModel(user);
 
-        void UpdateCoursePreferences()
+        void UpdateProductPreferences()
         {
-            model.CoursePreferences ??= new CoursePreferencesModel();
+            model.ProductPreferences ??= new ProductPreferencesModel();
 
-            user.Preferences.Courses ??= new CoursePreferences();
-            user.Preferences.Courses.AreaOfInterest = model.CoursePreferences.AreaOfInterest;
-            user.Preferences.Courses.CodingExperience = model.CoursePreferences.CodingExperience;
-            user.Preferences.Courses.UserGoal = model.CoursePreferences.UserGoal;
+            user.Preferences.ProductPreferences ??= new ProductPreferences();
+            user.Preferences.ProductPreferences.AreaOfInterest = model.ProductPreferences.AreaOfInterest;
+            user.Preferences.ProductPreferences.CodingExperience = model.ProductPreferences.CodingExperience;
+            user.Preferences.ProductPreferences.UserGoal = model.ProductPreferences.UserGoal;
         }
 
         void UpdateNotifications()
@@ -379,16 +378,16 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         if (patch.Theme.HasValue)
             model.Theme = patch.Theme.Value;
 
-        if (patch.CoursePreferences.HasValue)
+        if (patch.ProductPreferences.HasValue)
         {
-            if (patch.CoursePreferences.Value is null)
+            if (patch.ProductPreferences.Value is null)
             {
-                model.CoursePreferences = null;
+                model.ProductPreferences = null;
             }
             else
             {
-                model.CoursePreferences ??= new CoursePreferencesModel();
-                ApplyCoursePreferencesPatch(patch.CoursePreferences.Value, model.CoursePreferences);
+                model.ProductPreferences ??= new ProductPreferencesModel();
+                ApplyProductPreferencesPatch(patch.ProductPreferences.Value, model.ProductPreferences);
             }
         }
 
@@ -419,7 +418,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         }
     }
 
-    private static void ApplyCoursePreferencesPatch(CoursePreferencesPatchModel patch, CoursePreferencesModel model)
+    private static void ApplyProductPreferencesPatch(ProductPreferencesPatchModel patch, ProductPreferencesModel model)
     {
         if (patch.AreaOfInterest.HasValue)
             model.AreaOfInterest = patch.AreaOfInterest.Value;

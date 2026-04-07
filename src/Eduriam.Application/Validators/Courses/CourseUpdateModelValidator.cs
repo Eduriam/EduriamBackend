@@ -6,7 +6,7 @@ namespace Eduriam.Application.Validators.Courses;
 
 public class CourseUpdateModelValidator : AbstractValidator<CourseUpdateModel>
 {
-    public CourseUpdateModelValidator(IValidator<CourseTagInputModel> tagValidator)
+    public CourseUpdateModelValidator(IValidator<ProductTagInputModel> tagValidator)
     {
         RuleFor(x => x.Name)
             .NotEmpty()

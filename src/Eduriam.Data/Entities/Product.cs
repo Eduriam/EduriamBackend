@@ -20,6 +20,11 @@ public class Product : EntityBase
     public string? ShortDescription { get; set; }
     public bool Premium { get; set; }
 
+    public virtual ICollection<Chapter> Chapters { get; set; } = [];
+    public virtual ICollection<ProductTag> ProductTags { get; set; } = [];
+    public virtual ICollection<StudyPathProduct> PathItems { get; set; } = [];
+    public virtual ICollection<StudyPathProduct> PathMemberships { get; set; } = [];
+    public virtual ICollection<ProductPrerequisite> Prerequisites { get; set; } = [];
+    public virtual ICollection<ProductPrerequisite> RequiredFor { get; set; } = [];
     public virtual ICollection<UserProduct> UserProducts { get; set; } = [];
 }
-

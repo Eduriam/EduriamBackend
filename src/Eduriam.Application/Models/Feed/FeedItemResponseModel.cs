@@ -15,5 +15,5 @@ public class FeedItemResponseModel
     public int? Streak { get; set; }
     public int? AchievementId { get; set; }
     public LeaderboardLeague? League { get; set; }
-    public string? CourseName { get; set; }
+    public string? ProductName { get; set; }
 }

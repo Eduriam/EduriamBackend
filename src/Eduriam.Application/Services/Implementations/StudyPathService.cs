@@ -17,7 +17,7 @@ public class StudyPathService(AppDbContext dbContext) : IStudyPathService
     {
         await EnsureAllCoursesExistAsync(model.CourseIds);
 
-        var product = new Product
+        var path = new Product
         {
             Type = ProductType.StudyPath,
             Name = model.Name,
@@ -29,38 +29,34 @@ public class StudyPathService(AppDbContext dbContext) : IStudyPathService
             Premium = model.Premium,
         };
 
-        var path = new StudyPath
-        {
-            Product = product,
-        };
-
         for (var i = 0; i < model.CourseIds.Count; i++)
         {
-            path.StudyPathCourses.Add(new StudyPathCourse
+            path.PathItems.Add(new StudyPathProduct
             {
-                CourseId = model.CourseIds[i],
+                ProductId = model.CourseIds[i],
                 Order = i
             });
         }
 
-        dbContext.StudyPaths.Add(path);
+        dbContext.Products.Add(path);
         await dbContext.SaveChangesAsync();
         return path.Id;
     }
 
     public async Task<PagedResult<StudyPathListItemModel>> GetStudyPathsAsync(PaginationFilter filter)
     {
-        var query = dbContext.StudyPaths
+        var query = dbContext.Products
+            .Where(p => p.Type == ProductType.StudyPath)
             .OrderBy(p => p.Id)
             .Select(p => new StudyPathListItemModel
             {
                 Id = p.Id,
-                Name = p.Product!.Name,
-                CourseCount = p.StudyPathCourses.Count,
-                Category = p.Product!.Category,
-                LogoId = p.Product!.LogoId,
-                ShortDescription = p.Product!.ShortDescription,
-                Premium = p.Product!.Premium,
+                Name = p.Name,
+                CourseCount = p.PathItems.Count,
+                Category = p.Category,
+                LogoId = p.LogoId,
+                ShortDescription = p.ShortDescription,
+                Premium = p.Premium,
             });
 
         return await query.ToPagedResultAsync(filter);
@@ -68,12 +64,11 @@ public class StudyPathService(AppDbContext dbContext) : IStudyPathService
 
     public async Task<StudyPathDetailModel?> GetStudyPathByIdAsync(int studyPathId)
     {
-        var path = await dbContext.StudyPaths
+        var path = await dbContext.Products
             .AsNoTracking()
-            .Include(p => p.Product)
-            .Include(p => p.StudyPathCourses)
-            .ThenInclude(spc => spc.Course)
-            .ThenInclude(c => c.Product)
+            .Where(p => p.Type == ProductType.StudyPath)
+            .Include(p => p.PathItems)
+            .ThenInclude(spc => spc.MemberProduct)
             .FirstOrDefaultAsync(p => p.Id == studyPathId);
 
         if (path is null)
@@ -81,59 +76,55 @@ public class StudyPathService(AppDbContext dbContext) : IStudyPathService
             return null;
         }
 
-        var courses = path.StudyPathCourses
+        var courses = path.PathItems
             .OrderBy(spc => spc.Order)
-            .Select(spc => new StudyPathCourseItemModel
+            .Select(spc => new StudyPathProductItemModel
             {
-                Id = spc.Course.Id,
-                Name = spc.Course.Product!.Name,
-                ThumbnailUrl = spc.Course.Product!.ThumbnailUrl,
+                Id = spc.MemberProduct.Id,
+                Name = spc.MemberProduct.Name,
+                ThumbnailUrl = spc.MemberProduct.ThumbnailUrl,
             })
             .ToList();
 
         return new StudyPathDetailModel
         {
             Id = path.Id,
-            Name = path.Product!.Name,
-            Description = path.Product!.Description,
-            ThumbnailUrl = path.Product!.ThumbnailUrl,
-            Category = path.Product!.Category,
-            LogoId = path.Product!.LogoId,
-            ShortDescription = path.Product!.ShortDescription,
-            Premium = path.Product!.Premium,
+            Name = path.Name,
+            Description = path.Description,
+            ThumbnailUrl = path.ThumbnailUrl,
+            Category = path.Category,
+            LogoId = path.LogoId,
+            ShortDescription = path.ShortDescription,
+            Premium = path.Premium,
             Courses = courses,
         };
     }
 
     public async Task UpdateStudyPathAsync(int studyPathId, StudyPathUpdateModel model)
     {
-        var path = await dbContext.StudyPaths
-            .Include(p => p.StudyPathCourses)
-            .Include(p => p.Product)
+        var path = await dbContext.Products
+            .Where(p => p.Type == ProductType.StudyPath)
+            .Include(p => p.PathItems)
             .FirstOrDefaultAsync(p => p.Id == studyPathId)
             ?? throw new NotFoundException(ErrorCodes.StudyPathNotFound);
 
         await EnsureAllCoursesExistAsync(model.CourseIds);
 
-        if (path.Product is null)
-        {
-            path.Product = new Product { Type = ProductType.StudyPath };
-        }
+        path.Type = ProductType.StudyPath;
+        path.Name = model.Name;
+        path.Description = model.Description;
+        path.ThumbnailUrl = model.ThumbnailUrl;
+        path.Category = model.Category;
+        path.LogoId = model.LogoId;
+        path.ShortDescription = model.ShortDescription;
+        path.Premium = model.Premium;
 
-        path.Product.Name = model.Name;
-        path.Product.Description = model.Description;
-        path.Product.ThumbnailUrl = model.ThumbnailUrl;
-        path.Product.Category = model.Category;
-        path.Product.LogoId = model.LogoId;
-        path.Product.ShortDescription = model.ShortDescription;
-        path.Product.Premium = model.Premium;
-
-        path.StudyPathCourses.Clear();
+        path.PathItems.Clear();
         for (var i = 0; i < model.CourseIds.Count; i++)
         {
-            path.StudyPathCourses.Add(new StudyPathCourse
+            path.PathItems.Add(new StudyPathProduct
             {
-                CourseId = model.CourseIds[i],
+                ProductId = model.CourseIds[i],
                 Order = i
             });
         }
@@ -143,13 +134,13 @@ public class StudyPathService(AppDbContext dbContext) : IStudyPathService
 
     public async Task DeleteStudyPathAsync(int studyPathId)
     {
-        var path = await dbContext.StudyPaths.FirstOrDefaultAsync(p => p.Id == studyPathId);
+        var path = await dbContext.Products.FirstOrDefaultAsync(p => p.Id == studyPathId && p.Type == ProductType.StudyPath);
         if (path is null)
         {
             return;
         }
 
-        dbContext.StudyPaths.Remove(path);
+        dbContext.Products.Remove(path);
         await dbContext.SaveChangesAsync();
     }
 
@@ -160,7 +151,7 @@ public class StudyPathService(AppDbContext dbContext) : IStudyPathService
             return;
         }
 
-        var existingCount = await dbContext.Courses.CountAsync(c => courseIds.Contains(c.Id));
+        var existingCount = await dbContext.Products.CountAsync(p => courseIds.Contains(p.Id) && p.Type == ProductType.Course);
         if (existingCount != courseIds.Count)
         {
             throw new HandledException(ErrorCodes.ValidationFailed);

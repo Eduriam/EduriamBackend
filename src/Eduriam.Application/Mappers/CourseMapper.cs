@@ -7,16 +7,16 @@ namespace Eduriam.Application.Mappers;
 [Mapper]
 public partial class CourseMapper
 {
-    [MapProperty(nameof(Course.Product) + "." + nameof(Product.Id), nameof(GetCourseModel.Id))]
-    [MapProperty(nameof(Course.Product) + "." + nameof(Product.Name), nameof(GetCourseModel.Name))]
-    [MapProperty(nameof(Course.Product) + "." + nameof(Product.ThumbnailUrl), nameof(GetCourseModel.ThumbnailUrl), Use = nameof(NormalizeThumbnailUrl))]
-    [MapProperty(nameof(Course.Product) + "." + nameof(Product.Category), nameof(GetCourseModel.Category))]
-    [MapProperty(nameof(Course.Product) + "." + nameof(Product.LogoId), nameof(GetCourseModel.LogoId))]
-    [MapProperty(nameof(Course.Product) + "." + nameof(Product.ShortDescription), nameof(GetCourseModel.ShortDescription))]
-    [MapProperty(nameof(Course.Product) + "." + nameof(Product.Premium), nameof(GetCourseModel.Premium))]
-    [MapperIgnoreTarget(nameof(GetCourseModel.IsEnrolled))]
-    [MapperIgnoreTarget(nameof(GetCourseModel.Prerequisites))]
-    public partial GetCourseModel ToGetCourseModel(Course course);
-    public partial IEnumerable<GetCourseModel> ToGetCourseModels(IEnumerable<Course> courses);
+    [MapProperty(nameof(Product.Id), nameof(ProductModel.Id))]
+    [MapProperty(nameof(Product.Name), nameof(ProductModel.Name))]
+    [MapProperty(nameof(Product.ThumbnailUrl), nameof(ProductModel.ThumbnailUrl), Use = nameof(NormalizeThumbnailUrl))]
+    [MapProperty(nameof(Product.Category), nameof(ProductModel.Category))]
+    [MapProperty(nameof(Product.LogoId), nameof(ProductModel.LogoId))]
+    [MapProperty(nameof(Product.ShortDescription), nameof(ProductModel.ShortDescription))]
+    [MapProperty(nameof(Product.Premium), nameof(ProductModel.Premium))]
+    [MapperIgnoreTarget(nameof(ProductModel.IsEnrolled))]
+    [MapperIgnoreTarget(nameof(ProductModel.Prerequisites))]
+    public partial ProductModel ToProductModel(Product course);
+    public partial IEnumerable<ProductModel> ToProductModels(IEnumerable<Product> courses);
     private static string NormalizeThumbnailUrl(string? url) => url ?? string.Empty;
 }

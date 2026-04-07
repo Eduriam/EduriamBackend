@@ -9,7 +9,7 @@ public class ChangeUserSettingsPatchModel
     public Optional<string?> Username { get; set; }
     public Optional<int?> DailyGoal { get; set; }
     public Optional<UpdateAvatarPatchModel?> Avatar { get; set; }
-    public Optional<CoursePreferencesPatchModel?> CoursePreferences { get; set; }
+    public Optional<ProductPreferencesPatchModel?> ProductPreferences { get; set; }
     public Optional<ThemeMode?> Theme { get; set; }
     public Optional<NotificationPreferencesPatchModel?> NotificationPreferences { get; set; }
 }

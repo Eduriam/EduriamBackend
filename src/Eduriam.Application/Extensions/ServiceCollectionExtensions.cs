@@ -1,6 +1,5 @@
 using Eduriam.Application.Services;
 using Eduriam.Application.Services.Implementations;
-using Eduriam.Application.Validators.Users;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -13,7 +12,7 @@ public static class ServiceCollectionExtensions
             .AddScoped<IUserChestService, UserChestService>()
             .AddScoped<ICertificateService, CertificateService>()
             .AddScoped<ICourseService, CourseService>()
-            .AddScoped<ICourseProgressComputation, CourseProgressComputation>()
+            .AddScoped<ICourseProgressComputation, ProductProgressComputation>()
             .AddScoped<IProductService, ProductService>()
             .AddScoped<IStudyPathService, StudyPathService>()
             .AddScoped<IChapterService, ChapterService>()
