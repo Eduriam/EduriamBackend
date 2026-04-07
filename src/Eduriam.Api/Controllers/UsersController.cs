@@ -1,5 +1,6 @@
 using Eduriam.Application.Models.Achievements;
 using Eduriam.Application.Models.Courses;
+using Eduriam.Application.Models.Courses.Catalog;
 using Eduriam.Application.Models.Feed;
 using Eduriam.Application.Models.Notices;
 using Eduriam.Application.Models.Shop;
@@ -20,7 +21,7 @@ namespace Eduriam.Api.Controllers;
 public class UsersController(IUserService userService, IStudySessionService studySessionService,
     IStudyPlanService studyPlanService, ICourseService courseService, IUserChestService userChestService,
     IAchievementService achievementService, IShopService shopService, INoticeService noticeService,
-    IFeedService feedService, ISubscriptionService subscriptionService, ICurrentUserContext currentUserContext)
+    IFeedService feedService, ISubscriptionService subscriptionService, IProductService productService, ICurrentUserContext currentUserContext)
     : BaseApiController
 {
     [HttpGet]
@@ -157,11 +158,11 @@ public class UsersController(IUserService userService, IStudySessionService stud
     public async Task<ActionResult<IReadOnlyList<GetFollowerModel>>> GetFollowers()
         => Collection(await userService.GetFollowersAsync(currentUserContext.UserId));
 
-    [HttpGet("me/courses")]
-    public async Task<ActionResult<IReadOnlyList<GetUserCourseModel>>> GetUserCourses()
-        => Collection(await userService.GetUserCoursesAsync());
+    [HttpGet("me/products")]
+    public async Task<ActionResult<IReadOnlyList<CourseCatalogItemModelBase>>> GetUserProducts()
+        => Collection(await productService.GetMyProductsAsync());
 
-    [HttpGet("me/courses/recommended")]
+    [HttpGet("me/products/recommended")]
     public async Task<ActionResult<PagedResult<GetCourseModel>>> GetRecommendedCourses(
         [FromQuery] PaginationFilter filter)
     {
@@ -169,24 +170,24 @@ public class UsersController(IUserService userService, IStudySessionService stud
         return Collection(result);
     }
 
-    [HttpPut("me/courses/{courseId:int}")]
-    public async Task<IActionResult> EnrollInCourse(int courseId)
+    [HttpPut("me/products/{productId:int}")]
+    public async Task<IActionResult> EnrollInProduct(int productId)
     {
-        await userService.EnrollInCourseAsync(courseId);
+        await productService.EnrollMeInProductAsync(productId);
         return NoContent();
     }
 
-    [HttpDelete("me/courses/{courseId:int}")]
-    public async Task<IActionResult> UnenrollFromCourse(int courseId)
+    [HttpDelete("me/products/{productId:int}")]
+    public async Task<IActionResult> UnenrollFromProduct(int productId)
     {
-        await userService.UnenrollFromCourseAsync(courseId);
+        await productService.UnenrollMeFromProductAsync(productId);
         return NoContent();
     }
 
-    [HttpPatch("me/courses/{courseId:int}")]
-    public async Task<IActionResult> ChangeUserCourse(int courseId, [FromBody] ChangeUserCoursePatchModel patch)
+    [HttpPatch("me/products/{productId:int}")]
+    public async Task<IActionResult> ChangeUserProduct(int productId, [FromBody] ChangeUserCoursePatchModel patch)
     {
-        await userService.ChangeUserCourseAsync(courseId, patch);
+        await productService.ChangeMyProductAsync(productId, patch);
         return NoContent();
     }
 

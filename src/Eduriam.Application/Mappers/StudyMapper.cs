@@ -13,8 +13,8 @@ public partial class StudyMapper
     public partial StudyPlanUpcomingLessonModel ToStudyPlanUpcomingLessonModel(Lesson lesson);
 
     [MapProperty(nameof(UserCourse.Course) + "." + nameof(Course.Id), nameof(StudyPlanUpcomingCourseModel.Id))]
-    [MapProperty(nameof(UserCourse.Course) + "." + nameof(Course.Name), nameof(StudyPlanUpcomingCourseModel.Title))]
-    [MapProperty(nameof(UserCourse.Course) + "." + nameof(Course.ThumbnailUrl), nameof(StudyPlanUpcomingCourseModel.ThumbnailUrl))]
+    [MapProperty(nameof(UserCourse.Course) + "." + nameof(Course.Product) + "." + nameof(Product.Name), nameof(StudyPlanUpcomingCourseModel.Title))]
+    [MapProperty(nameof(UserCourse.Course) + "." + nameof(Course.Product) + "." + nameof(Product.ThumbnailUrl), nameof(StudyPlanUpcomingCourseModel.ThumbnailUrl))]
     public partial StudyPlanUpcomingCourseModel ToStudyPlanUpcomingCourseModel(UserCourse userCourse);
 
     public partial StudyBlockModel ToStudyBlockModel(StudyBlock block);

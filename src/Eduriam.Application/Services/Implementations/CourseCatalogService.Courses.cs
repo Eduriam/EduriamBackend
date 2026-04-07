@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Eduriam.Application.Services.Implementations;
 
-public partial class CourseCatalogService
+public partial class ProductService
 {
     private sealed record PrerequisiteCatalogRow(int CourseId, int PrerequisiteCourseId, string PrerequisiteCourseName);
 
@@ -40,15 +40,15 @@ public partial class CourseCatalogService
         HashSet<int> CompletedLessonIds,
         Dictionary<int, List<int>> LessonsOrderedByCourse);
 
-    private async Task<Dictionary<int, CourseCatalogCourseModel>> BuildCourseModelsAsync(List<int> courseIds)
+    private async Task<Dictionary<int, CourseCatalogCourseModel>> BuildCourseModelsByProductIdsAsync(List<int> productIds)
     {
-        if (courseIds.Count == 0)
+        if (productIds.Count == 0)
             return [];
 
         var prereqRows = await dbContext.CoursePrerequisites
             .AsNoTracking()
-            .Where(cp => courseIds.Contains(cp.CourseId))
-            .Select(cp => new PrerequisiteCatalogRow(cp.CourseId, cp.PrerequisiteCourseId, cp.PrerequisiteCourse.Name))
+            .Where(cp => productIds.Contains(cp.Course.ProductId))
+            .Select(cp => new PrerequisiteCatalogRow(cp.CourseId, cp.PrerequisiteCourseId, cp.PrerequisiteCourse.Product!.Name))
             .ToListAsync();
 
         var prereqByCourseId = prereqRows
@@ -57,14 +57,15 @@ public partial class CourseCatalogService
 
         var courses = await dbContext.Courses
             .AsNoTracking()
-            .Where(c => courseIds.Contains(c.Id))
+            .Where(c => productIds.Contains(c.ProductId))
+            .Include(c => c.Product)
             .Include(c => c.Chapters)
             .ToListAsync();
 
-        var byId = courses.ToDictionary(c => c.Id);
-        foreach (var id in courseIds)
+        var byProductId = courses.ToDictionary(c => c.ProductId);
+        foreach (var id in productIds)
         {
-            if (!byId.ContainsKey(id))
+            if (!byProductId.ContainsKey(id))
                 throw new NotFoundException(ErrorCodes.CourseNotFound);
         }
 
@@ -72,6 +73,7 @@ public partial class CourseCatalogService
         Dictionary<int, DateTime?> completedAtByPrereqCourseId = [];
         if (currentUserContext.TryGetUserId(out var userId))
         {
+            var courseIds = courses.Select(c => c.Id).Distinct().ToList();
             var chapterIds = courses.SelectMany(c => c.Chapters).Select(ch => ch.Id).Distinct().ToList();
             userData = await LoadCourseCatalogUserDataAsync(userId, courseIds, chapterIds);
 
@@ -86,28 +88,28 @@ public partial class CourseCatalogService
             }
         }
 
-        var result = new Dictionary<int, CourseCatalogCourseModel>(courseIds.Count);
-        foreach (var courseId in courseIds)
+        var result = new Dictionary<int, CourseCatalogCourseModel>(productIds.Count);
+        foreach (var productId in productIds)
         {
-            var course = byId[courseId];
+            var course = byProductId[productId];
             var model = new CourseCatalogCourseModel
             {
-                Id = course.Id,
-                Name = course.Name,
-                ThumbnailUrl = course.ThumbnailUrl,
-                Description = course.Description,
-                Category = course.Category,
-                LogoId = course.LogoId,
-                ShortDescription = course.ShortDescription,
-                Premium = course.Premium,
-                Prerequisites = MapPrerequisitesForCourse(courseId, prereqByCourseId, completedAtByPrereqCourseId),
+                Id = productId,
+                Name = course.Product!.Name,
+                ThumbnailUrl = course.Product!.ThumbnailUrl,
+                Description = course.Product!.Description,
+                Category = course.Product!.Category,
+                LogoId = course.Product!.LogoId,
+                ShortDescription = course.Product!.ShortDescription,
+                Premium = course.Product!.Premium,
+                Prerequisites = MapPrerequisitesForCourse(course.Id, prereqByCourseId, completedAtByPrereqCourseId),
                 Chapters = MapCourseChapterSummaries(course, userData),
             };
 
             if (userData is not null)
-                ApplyUserStateToCourseModel(model, courseId, userData);
+                ApplyUserStateToCourseModel(model, course.Id, userData);
 
-            result[courseId] = model;
+            result[productId] = model;
         }
 
         return result;

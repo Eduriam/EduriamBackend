@@ -261,7 +261,7 @@ public class StudySessionService(
         var courseName = await dbContext.Courses
             .AsNoTracking()
             .Where(c => c.Id == courseId)
-            .Select(c => c.Name)
+            .Select(c => c.Product.Name)
             .FirstOrDefaultAsync();
 
         userCourse.CompletedAt = DateTime.UtcNow;

@@ -85,6 +85,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
             .AsNoTracking()
             .Where(uc => uc.UserId == userId)
             .Include(uc => uc.Course)
+            .ThenInclude(c => c.Product)
             .ToListAsync();
 
         var models = userMapper.ToGetUserCourseModels(rows).ToList();
@@ -243,7 +244,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         var prereqRows = await dbContext.CoursePrerequisites
             .AsNoTracking()
             .Where(cp => courseIds.Contains(cp.CourseId))
-            .Select(cp => new { cp.CourseId, PrereqId = cp.PrerequisiteCourseId, PrereqName = cp.PrerequisiteCourse.Name })
+            .Select(cp => new { cp.CourseId, PrereqId = cp.PrerequisiteCourseId, PrereqName = cp.PrerequisiteCourse.Product!.Name })
             .ToListAsync();
 
         var prereqByCourseId = prereqRows

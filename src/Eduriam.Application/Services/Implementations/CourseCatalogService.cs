@@ -2,6 +2,8 @@ using Eduriam.Application.Errors;
 using Eduriam.Application.Exceptions;
 using Eduriam.Application.Models.Courses.Catalog;
 using Eduriam.Data.Data;
+using Eduriam.Data.Entities;
+using Eduriam.Data.Enums;
 using Eduriam.Data.Filters;
 using Eduriam.Data.Identity;
 using Eduriam.Data.Results;
@@ -9,35 +11,35 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Eduriam.Application.Services.Implementations;
 
-public partial class CourseCatalogService(
-    AppDbContext dbContext,
-    ICourseProgressComputation courseProgressComputation,
-    ICurrentUserContext currentUserContext) : ICourseCatalogService
+public partial class ProductService(AppDbContext dbContext, ICourseProgressComputation courseProgressComputation, ICurrentUserContext currentUserContext) : IProductService
 {
     private sealed record CatalogSortRow(CourseCatalogItemKind Kind, int Id, string Name);
 
     public async Task<PagedResult<CourseCatalogItemModelBase>> GetCatalogAsync(PaginationFilter filter)
     {
-        var courseRows = await dbContext.Courses
+        var baseQuery = dbContext.Products
             .AsNoTracking()
-            .Select(c => new CatalogSortRow(CourseCatalogItemKind.Course, c.Id, c.Name))
-            .ToListAsync();
+            .Select(p => new CatalogSortRow(
+                p.Type == ProductType.Course ? CourseCatalogItemKind.Course : CourseCatalogItemKind.LearningPath,
+                p.Id,
+                p.Name));
 
-        var pathRows = await dbContext.StudyPaths
-            .AsNoTracking()
-            .Select(p => new CatalogSortRow(CourseCatalogItemKind.LearningPath, p.Id, p.Name))
-            .ToListAsync();
-
-        var merged = MergeAndSortCatalogRows(courseRows, pathRows);
-        var totalItems = merged.Count;
+        var totalItems = await baseQuery.CountAsync();
         var skip = (filter.Page - 1) * filter.PageSize;
-        var pageRows = merged.Skip(skip).Take(filter.PageSize).ToList();
 
-        var courseIdsOnPage = pageRows.Where(r => r.Kind == CourseCatalogItemKind.Course).Select(r => r.Id).ToList();
-        var pathIdsOnPage = pageRows.Where(r => r.Kind == CourseCatalogItemKind.LearningPath).Select(r => r.Id).ToList();
+        var pageRows = await baseQuery
+            .OrderBy(r => r.Name, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(r => r.Kind)
+            .ThenBy(r => r.Id)
+            .Skip(skip)
+            .Take(filter.PageSize)
+            .ToListAsync();
 
-        var courseModels = await BuildCourseModelsAsync(courseIdsOnPage);
-        var pathModels = await BuildLearningPathModelsAsync(pathIdsOnPage);
+        var courseStudyProductIds = pageRows.Where(r => r.Kind == CourseCatalogItemKind.Course).Select(r => r.Id).ToList();
+        var pathStudyProductIds = pageRows.Where(r => r.Kind == CourseCatalogItemKind.LearningPath).Select(r => r.Id).ToList();
+
+        var courseModels = await BuildCourseModelsByProductIdsAsync(courseStudyProductIds);
+        var pathModels = await BuildLearningPathModelsByProductIdsAsync(pathStudyProductIds);
 
         var items = new List<CourseCatalogItemModelBase>(pageRows.Count);
         foreach (var row in pageRows)
@@ -50,20 +52,24 @@ public partial class CourseCatalogService(
         return new PagedResult<CourseCatalogItemModelBase>(items, totalItems, filter.Page, filter.PageSize);
     }
 
-    public async Task<CourseCatalogItemModelBase> GetByIdAsync(int id, CourseCatalogItemKind kind)
+    public async Task<CourseCatalogItemModelBase> GetByIdAsync(int productId)
     {
-        if (kind == CourseCatalogItemKind.Course)
+        var product = await dbContext.Products
+            .AsNoTracking()
+            .Select(p => new { p.Id, p.Type })
+            .FirstOrDefaultAsync(p => p.Id == productId);
+
+        if (product is null)
+            throw new NotFoundException(ErrorCodes.ProductNotFound);
+
+        if (product.Type == ProductType.Course)
         {
-            var map = await BuildCourseModelsAsync([id]);
-            return map.TryGetValue(id, out var model)
-                ? model
-                : throw new NotFoundException(ErrorCodes.CourseNotFound);
+            var map = await BuildCourseModelsByProductIdsAsync([productId]);
+            return map[productId];
         }
 
-        var pathMap = await BuildLearningPathModelsAsync([id]);
-        return pathMap.TryGetValue(id, out var pathModel)
-            ? pathModel
-            : throw new NotFoundException(ErrorCodes.StudyPathNotFound);
+        var pathMap = await BuildLearningPathModelsByProductIdsAsync([productId]);
+        return pathMap[productId];
     }
 
     private static List<CatalogSortRow> MergeAndSortCatalogRows(IReadOnlyList<CatalogSortRow> courseRows,
