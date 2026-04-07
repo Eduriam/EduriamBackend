@@ -13,8 +13,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Eduriam.Data.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260407182557_UpdateCourseStructure")]
-    partial class UpdateCourseStructure
+    [Migration("20260407193326_Init")]
+    partial class Init
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
