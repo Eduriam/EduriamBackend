@@ -202,7 +202,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
             .ToListAsync();
 
         var prereqByCourseId = prereqRows
-            .GroupBy(r => r.CourseId)
+            .GroupBy(r => r.ProductId)
             .ToDictionary(g => g.Key, g => g.ToList());
 
         var prereqCourseIds = prereqRows.Select(r => r.PrereqId).Distinct().ToList();
