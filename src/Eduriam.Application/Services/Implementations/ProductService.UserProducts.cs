@@ -10,7 +10,7 @@ namespace Eduriam.Application.Services.Implementations;
 
 public partial class ProductService
 {
-    public async Task<IReadOnlyList<CourseCatalogItemModelBase>> GetMyProductsAsync()
+    public async Task<IReadOnlyList<CourseCatalogProductModelBase>> GetMyProductsAsync()
     {
         var userId = currentUserContext.UserId;
 
@@ -34,7 +34,7 @@ public partial class ProductService
             .OrderBy(id => id)
             .ToList();
 
-        var models = new List<CourseCatalogItemModelBase>(productIds.Count);
+        var models = new List<CourseCatalogProductModelBase>(productIds.Count);
         foreach (var productId in productIds)
             models.Add(await GetByIdAsync(productId));
 

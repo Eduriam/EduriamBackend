@@ -15,10 +15,6 @@ public interface IUserService
     Task<IEnumerable<GetFollowerModel>> GetFollowersAsync(int userId);
     Task<GetUserSettingsModel> GetSettingsAsync();
     Task<GetUserSettingsModel> ChangeSettingsAsync(ChangeUserSettingsPatchModel patch);
-    Task ChangeUserCourseAsync(int courseId, ChangeUserCoursePatchModel patch);
     Task<PagedResult<GetUserSimpleModel>> GetUsersAsync(UserFilter filter);
     Task SetUpAccountAsync(int userId, AccountSetupModel model);
-    Task EnrollInCourseAsync(int courseId);
-    Task UnenrollFromCourseAsync(int courseId);
-    Task<IReadOnlyList<GetUserCourseModel>> GetUserCoursesAsync();
 }

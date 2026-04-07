@@ -6,10 +6,9 @@ using Eduriam.Application.Errors;
 using Microsoft.EntityFrameworkCore;
 using Eduriam.Data.Results;
 using Eduriam.Data.Extensions;
+using Eduriam.Application.Mappers;
 
 namespace Eduriam.Application.Services.Implementations;
-
-using Eduriam.Application.Mappers;
 
 public class SectionService(AppDbContext dbContext, SectionMapper sectionMapper) : ISectionService
 {

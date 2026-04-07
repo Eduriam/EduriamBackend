@@ -44,55 +44,6 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         await dbContext.SaveChangesAsync();
     }
 
-    public async Task EnrollInCourseAsync(int courseId)
-    {
-        var userId = userContext.UserId;
-
-        if (!await dbContext.Courses.AnyAsync(c => c.Id == courseId))
-            throw new NotFoundException(ErrorCodes.CourseNotFound);
-
-        if (await dbContext.UserCourses.AnyAsync(uc => uc.UserId == userId && uc.CourseId == courseId))
-            return;
-
-        dbContext.UserCourses.Add(new UserCourse
-        {
-            UserId = userId,
-            CourseId = courseId,
-            StudyMode = CourseStudyMode.Learn
-        });
-        await dbContext.SaveChangesAsync();
-    }
-
-    public async Task UnenrollFromCourseAsync(int courseId)
-    {
-        var userId = userContext.UserId;
-
-        var userCourse = await dbContext.UserCourses
-            .FirstOrDefaultAsync(uc => uc.UserId == userId && uc.CourseId == courseId);
-
-        if (userCourse is null)
-            return;
-
-        dbContext.UserCourses.Remove(userCourse);
-        await dbContext.SaveChangesAsync();
-    }
-
-    public async Task<IReadOnlyList<GetUserCourseModel>> GetUserCoursesAsync()
-    {
-        var userId = userContext.UserId;
-
-        var rows = await dbContext.UserCourses
-            .AsNoTracking()
-            .Where(uc => uc.UserId == userId)
-            .Include(uc => uc.Course)
-            .ThenInclude(c => c.Product)
-            .ToListAsync();
-
-        var models = userMapper.ToGetUserCourseModels(rows).ToList();
-        await PopulateUserCourseModelsAsync(userId, rows, models);
-        return models;
-    }
-
     public async Task UnfollowUserAsync(int userId)
     {
         var currentUser = await dbContext.Users
@@ -392,41 +343,6 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
             user.Avatar.Headwear = model.Avatar.Headwear;
             user.Avatar.SkinColor = model.Avatar.SkinColor;
         }
-    }
-
-    public async Task ChangeUserCourseAsync(int courseId, ChangeUserCoursePatchModel patch)
-    {
-        var userId = userContext.UserId;
-
-        var userCourse = await dbContext.UserCourses
-            .FirstOrDefaultAsync(uc => uc.UserId == userId && uc.CourseId == courseId)
-                ?? throw new NotFoundException(ErrorCodes.EnrollmentNotFound);
-
-        var model = userMapper.ToChangeUserCourseModel(userCourse);
-
-        try
-        {
-            ApplyCoursePatch(patch, model);
-        }
-        catch (InvalidOperationException)
-        {
-            throw new HandledException(ErrorCodes.ValidationFailed);
-        }
-
-        var validationResult = await changeUserCourseValidator.ValidateAsync(model);
-        if (!validationResult.IsValid)
-        {
-            throw new HandledException(ErrorCodes.ValidationFailed);
-        }
-
-        userCourse.StudyMode = model.StudyMode!.Value;
-        await dbContext.SaveChangesAsync();
-    }
-
-    private static void ApplyCoursePatch(ChangeUserCoursePatchModel patch, ChangeUserCourseModel model)
-    {
-        if (patch.StudyMode.HasValue)
-            model.StudyMode = patch.StudyMode.Value;
     }
 
     private static void ApplySettingsPatch(ChangeUserSettingsPatchModel patch, ChangeUserSettingsModel model)

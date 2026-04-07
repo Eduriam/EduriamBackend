@@ -2,7 +2,6 @@ using Eduriam.Application.Errors;
 using Eduriam.Application.Exceptions;
 using Eduriam.Application.Models.Courses.Catalog;
 using Eduriam.Data.Data;
-using Eduriam.Data.Entities;
 using Eduriam.Data.Enums;
 using Eduriam.Data.Filters;
 using Eduriam.Data.Identity;
@@ -11,16 +10,17 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Eduriam.Application.Services.Implementations;
 
-public partial class ProductService(AppDbContext dbContext, ICourseProgressComputation courseProgressComputation, ICurrentUserContext currentUserContext) : IProductService
+public partial class ProductService(AppDbContext dbContext, ICourseProgressComputation courseProgressComputation,
+    ICurrentUserContext currentUserContext) : IProductService
 {
-    private sealed record CatalogSortRow(CourseCatalogItemKind Kind, int Id, string Name);
+    private sealed record CatalogSortRow(CourseCatalogProductKind Kind, int Id, string Name);
 
-    public async Task<PagedResult<CourseCatalogItemModelBase>> GetCatalogAsync(PaginationFilter filter)
+    public async Task<PagedResult<CourseCatalogProductModelBase>> GetCatalogAsync(PaginationFilter filter)
     {
         var baseQuery = dbContext.Products
             .AsNoTracking()
             .Select(p => new CatalogSortRow(
-                p.Type == ProductType.Course ? CourseCatalogItemKind.Course : CourseCatalogItemKind.LearningPath,
+                p.Type == ProductType.Course ? CourseCatalogProductKind.Course : CourseCatalogProductKind.LearningPath,
                 p.Id,
                 p.Name));
 
@@ -35,24 +35,24 @@ public partial class ProductService(AppDbContext dbContext, ICourseProgressCompu
             .Take(filter.PageSize)
             .ToListAsync();
 
-        var courseStudyProductIds = pageRows.Where(r => r.Kind == CourseCatalogItemKind.Course).Select(r => r.Id).ToList();
-        var pathStudyProductIds = pageRows.Where(r => r.Kind == CourseCatalogItemKind.LearningPath).Select(r => r.Id).ToList();
+        var courseStudyProductIds = pageRows.Where(r => r.Kind == CourseCatalogProductKind.Course).Select(r => r.Id).ToList();
+        var pathStudyProductIds = pageRows.Where(r => r.Kind == CourseCatalogProductKind.LearningPath).Select(r => r.Id).ToList();
 
         var courseModels = await BuildCourseModelsByProductIdsAsync(courseStudyProductIds);
         var pathModels = await BuildLearningPathModelsByProductIdsAsync(pathStudyProductIds);
 
-        var items = new List<CourseCatalogItemModelBase>(pageRows.Count);
+        var items = new List<CourseCatalogProductModelBase>(pageRows.Count);
         foreach (var row in pageRows)
         {
-            items.Add(row.Kind == CourseCatalogItemKind.Course
+            items.Add(row.Kind == CourseCatalogProductKind.Course
                 ? courseModels[row.Id]
                 : pathModels[row.Id]);
         }
 
-        return new PagedResult<CourseCatalogItemModelBase>(items, totalItems, filter.Page, filter.PageSize);
+        return new PagedResult<CourseCatalogProductModelBase>(items, totalItems, filter.Page, filter.PageSize);
     }
 
-    public async Task<CourseCatalogItemModelBase> GetByIdAsync(int productId)
+    public async Task<CourseCatalogProductModelBase> GetByIdAsync(int productId)
     {
         var product = await dbContext.Products
             .AsNoTracking()
@@ -62,22 +62,17 @@ public partial class ProductService(AppDbContext dbContext, ICourseProgressCompu
         if (product is null)
             throw new NotFoundException(ErrorCodes.ProductNotFound);
 
-        if (product.Type == ProductType.Course)
-        {
-            var map = await BuildCourseModelsByProductIdsAsync([productId]);
-            return map[productId];
-        }
-
-        var pathMap = await BuildLearningPathModelsByProductIdsAsync([productId]);
-        return pathMap[productId];
+        return product.Type == ProductType.Course
+            ? (await BuildCourseModelsByProductIdsAsync([productId]))[productId]
+            : (await BuildLearningPathModelsByProductIdsAsync([productId]))[productId];
     }
 
     private static List<CatalogSortRow> MergeAndSortCatalogRows(IReadOnlyList<CatalogSortRow> courseRows,
         IReadOnlyList<CatalogSortRow> pathRows) =>
-            courseRows
-                .Concat(pathRows)
-                .OrderBy(r => r.Name, StringComparer.OrdinalIgnoreCase)
-                .ThenBy(r => r.Kind)
-                .ThenBy(r => r.Id)
-                .ToList();
+        courseRows
+            .Concat(pathRows)
+            .OrderBy(r => r.Name, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(r => r.Kind)
+            .ThenBy(r => r.Id)
+            .ToList();
 }

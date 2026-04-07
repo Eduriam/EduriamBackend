@@ -71,7 +71,7 @@ public partial class ProductService
                     .Select(l => new
                     {
                         l.Id,
-                        CourseId = l.Section.Chapter.CourseId
+                        l.Section.Chapter.CourseId
                     })
                     .ToListAsync();
 
