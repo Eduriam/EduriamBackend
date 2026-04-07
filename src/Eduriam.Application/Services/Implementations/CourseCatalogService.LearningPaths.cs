@@ -86,6 +86,10 @@ public partial class CourseCatalogService
             Name = path.Name,
             ThumbnailUrl = path.ThumbnailUrl,
             Description = path.Description,
+            Category = path.Category,
+            LogoId = path.LogoId,
+            ShortDescription = path.ShortDescription,
+            Premium = path.Premium,
             Enrolled = hasUser
                 ? false
                 : null,

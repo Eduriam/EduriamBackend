@@ -15,5 +15,14 @@ public class CourseConfiguration : IEntityTypeConfiguration<Course>
         builder.Property(c => c.Description)
             .IsRequired()
             .HasMaxLength(Course.DescriptionMaxLength);
+
+        builder.Property(c => c.Category)
+            .HasMaxLength(Course.CategoryMaxLength);
+
+        builder.Property(c => c.LogoId)
+            .HasMaxLength(Course.LogoIdMaxLength);
+
+        builder.Property(c => c.ShortDescription)
+            .HasMaxLength(Course.ShortDescriptionMaxLength);
     }
 }

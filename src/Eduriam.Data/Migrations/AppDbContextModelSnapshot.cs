@@ -256,15 +256,30 @@ namespace Eduriam.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Category")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)");
 
+                    b.Property<string>("LogoId")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
+
+                    b.Property<bool>("Premium")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("ShortDescription")
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)");
 
                     b.Property<string>("ThumbnailUrl")
                         .HasColumnType("text");
@@ -300,6 +315,30 @@ namespace Eduriam.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("CoursePreferences");
+                });
+
+            modelBuilder.Entity("Eduriam.Data.Entities.CoursePrerequisite", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PrerequisiteCourseId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PrerequisiteCourseId");
+
+                    b.HasIndex("CourseId", "PrerequisiteCourseId")
+                        .IsUnique();
+
+                    b.ToTable("CoursePrerequisites");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.CourseTag", b =>
@@ -783,15 +822,30 @@ namespace Eduriam.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Category")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)");
 
+                    b.Property<string>("LogoId")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
+
+                    b.Property<bool>("Premium")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("ShortDescription")
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)");
 
                     b.Property<string>("ThumbnailUrl")
                         .HasColumnType("text");
@@ -1399,6 +1453,25 @@ namespace Eduriam.Data.Migrations
                     b.Navigation("Preferences");
                 });
 
+            modelBuilder.Entity("Eduriam.Data.Entities.CoursePrerequisite", b =>
+                {
+                    b.HasOne("Eduriam.Data.Entities.Course", "Course")
+                        .WithMany("Prerequisites")
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Eduriam.Data.Entities.Course", "PrerequisiteCourse")
+                        .WithMany("RequiredFor")
+                        .HasForeignKey("PrerequisiteCourseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Course");
+
+                    b.Navigation("PrerequisiteCourse");
+                });
+
             modelBuilder.Entity("Eduriam.Data.Entities.CourseTag", b =>
                 {
                     b.HasOne("Eduriam.Data.Entities.Course", "Course")
@@ -1865,6 +1938,10 @@ namespace Eduriam.Data.Migrations
                     b.Navigation("Chapters");
 
                     b.Navigation("CourseTags");
+
+                    b.Navigation("Prerequisites");
+
+                    b.Navigation("RequiredFor");
 
                     b.Navigation("StudyPathCourses");
 

@@ -20,6 +20,18 @@ public class StudyPathUpdateModelValidator : AbstractValidator<StudyPathUpdateMo
             .Must(u => Uri.TryCreate(u, UriKind.Absolute, out _))
             .When(x => !string.IsNullOrWhiteSpace(x.ThumbnailUrl));
 
+        RuleFor(x => x.Category)
+            .MaximumLength(StudyPath.CategoryMaxLength)
+            .When(x => !string.IsNullOrWhiteSpace(x.Category));
+
+        RuleFor(x => x.LogoId)
+            .MaximumLength(StudyPath.LogoIdMaxLength)
+            .When(x => !string.IsNullOrWhiteSpace(x.LogoId));
+
+        RuleFor(x => x.ShortDescription)
+            .MaximumLength(StudyPath.ShortDescriptionMaxLength)
+            .When(x => !string.IsNullOrWhiteSpace(x.ShortDescription));
+
         RuleFor(x => x.CourseIds)
             .NotNull();
 

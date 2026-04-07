@@ -17,19 +17,67 @@ public class CourseService(
     CourseMapper courseMapper,
     ICurrentUserContext currentUserContext) : ICourseService
 {
+    private async Task<Dictionary<int, IReadOnlyList<PreRequisiteModel>>> LoadPrerequisitesAsync(
+        int userId,
+        IReadOnlyList<int> courseIds)
+    {
+        if (courseIds.Count == 0)
+            return [];
+
+        var prereqRows = await dbContext.CoursePrerequisites
+            .AsNoTracking()
+            .Where(cp => courseIds.Contains(cp.CourseId))
+            .Select(cp => new { cp.CourseId, PrereqId = cp.PrerequisiteCourseId, PrereqName = cp.PrerequisiteCourse.Name })
+            .ToListAsync();
+
+        if (prereqRows.Count == 0)
+            return [];
+
+        var prereqCourseIds = prereqRows.Select(r => r.PrereqId).Distinct().ToList();
+        var completedAtByPrereqCourseId = await dbContext.UserCourses
+            .AsNoTracking()
+            .Where(uc => uc.UserId == userId && prereqCourseIds.Contains(uc.CourseId))
+            .Select(uc => new { uc.CourseId, uc.CompletedAt })
+            .ToDictionaryAsync(x => x.CourseId, x => x.CompletedAt);
+
+        return prereqRows
+            .GroupBy(r => r.CourseId)
+            .ToDictionary(
+                g => g.Key,
+                g => (IReadOnlyList<PreRequisiteModel>)g
+                    .OrderBy(r => r.PrereqId)
+                    .Select(r => new PreRequisiteModel
+                    {
+                        Id = r.PrereqId,
+                        CourseName = r.PrereqName,
+                        CompletedAt = completedAtByPrereqCourseId.GetValueOrDefault(r.PrereqId),
+                    })
+                    .ToList());
+    }
+
     public async Task<int> CreateCourseAsync(CourseCreateModel model)
     {
         var course = new Course
         {
             Name = model.Name,
             Description = model.Description,
-            ThumbnailUrl = model.ThumbnailUrl
+            ThumbnailUrl = model.ThumbnailUrl,
+            Category = model.Category,
+            LogoId = model.LogoId,
+            ShortDescription = model.ShortDescription,
+            Premium = model.Premium,
         };
 
         if (model.Tags is { Count: > 0 })
         {
             foreach (var t in model.Tags)
                 course.CourseTags.Add(new CourseTag { Dimension = t.Dimension, Value = t.Value });
+        }
+
+        if (model.PrerequisiteCourseIds is { Count: > 0 })
+        {
+            foreach (var prereqId in model.PrerequisiteCourseIds.Distinct())
+                course.Prerequisites.Add(new CoursePrerequisite { PrerequisiteCourseId = prereqId });
         }
 
         dbContext.Courses.Add(course);
@@ -75,6 +123,10 @@ public class CourseService(
 
         var pagedCourses = orderedCourses.ToPagedResult(filter);
         var courseModels = courseMapper.ToGetCourseModels(pagedCourses.Items).ToList();
+
+        var prereqByCourseId = await LoadPrerequisitesAsync(currentUserContext.UserId, pagedCourses.Items.Select(c => c.Id).ToList());
+        foreach (var model in courseModels)
+            model.Prerequisites = prereqByCourseId.GetValueOrDefault(model.Id) ?? [];
 
         return new PagedResult<GetCourseModel>(
             courseModels,
@@ -126,18 +178,30 @@ public class CourseService(
     {
         var course = await dbContext.Courses
             .Include(c => c.CourseTags)
+            .Include(c => c.Prerequisites)
             .FirstOrDefaultAsync(c => c.Id == courseId)
             ?? throw new NotFoundException(ErrorCodes.CourseNotFound);
 
         course.Name = model.Name;
         course.Description = model.Description;
         course.ThumbnailUrl = model.ThumbnailUrl;
+        course.Category = model.Category;
+        course.LogoId = model.LogoId;
+        course.ShortDescription = model.ShortDescription;
+        course.Premium = model.Premium;
 
         if (model.Tags is not null)
         {
             course.CourseTags.Clear();
             foreach (var t in model.Tags)
                 course.CourseTags.Add(new CourseTag { Dimension = t.Dimension, Value = t.Value });
+        }
+
+        course.Prerequisites.Clear();
+        if (model.PrerequisiteCourseIds is { Count: > 0 })
+        {
+            foreach (var prereqId in model.PrerequisiteCourseIds.Distinct())
+                course.Prerequisites.Add(new CoursePrerequisite { CourseId = courseId, PrerequisiteCourseId = prereqId });
         }
 
         await dbContext.SaveChangesAsync();

@@ -3,9 +3,12 @@ namespace Eduriam.Application.Models.Courses;
 public class GetCourseModel
 {
     public int Id { get; set; }
-    public string Language1 { get; set; } = default!;
-    public string Language2 { get; set; } = default!;
     public string Name { get; set; } = default!;
-    public string? ThumbnailUrl { get; set; }
+    public string ThumbnailUrl { get; set; } = default!;
     public bool IsEnrolled { get; set; }
+    public string? Category { get; set; }
+    public string? LogoId { get; set; }
+    public string? ShortDescription { get; set; }
+    public bool Premium { get; set; }
+    public IReadOnlyList<PreRequisiteModel> Prerequisites { get; set; } = [];
 }
