@@ -1,4 +1,5 @@
 using Eduriam.Application.Models.Reports;
+using Eduriam.Data.Entities;
 using FluentValidation;
 
 namespace Eduriam.Application.Validators.Reports;
@@ -25,7 +26,8 @@ public class CreateReportModelValidator : AbstractValidator<CreateReportModel>
         {
             RuleFor(x => x.Context!.Answer)
                 .NotEmpty()
-                .WithMessage("Answer is required.");
+                .WithMessage("Answer is required.")
+                .MaximumLength(ReportContext.AnswerMaxLength);
         });
     }
 }
