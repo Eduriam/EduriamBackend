@@ -572,17 +572,17 @@ namespace Eduriam.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("CourseId")
+                    b.Property<int>("PrerequisiteProductId")
                         .HasColumnType("integer");
 
-                    b.Property<int>("PrerequisiteCourseId")
+                    b.Property<int>("ProductId")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("PrerequisiteCourseId");
+                    b.HasIndex("PrerequisiteProductId");
 
-                    b.HasIndex("CourseId", "PrerequisiteCourseId")
+                    b.HasIndex("ProductId", "PrerequisiteProductId")
                         .IsUnique();
 
                     b.ToTable("ProductPrerequisites");
@@ -826,23 +826,23 @@ namespace Eduriam.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("CourseId")
-                        .HasColumnType("integer");
-
                     b.Property<int>("Order")
                         .HasColumnType("integer");
 
-                    b.Property<int>("StudyPathId")
+                    b.Property<int>("ParentProductId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ProductId")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CourseId");
+                    b.HasIndex("ProductId");
 
-                    b.HasIndex("StudyPathId", "CourseId")
+                    b.HasIndex("ParentProductId", "Order")
                         .IsUnique();
 
-                    b.HasIndex("StudyPathId", "Order")
+                    b.HasIndex("ParentProductId", "ProductId")
                         .IsUnique();
 
                     b.ToTable("StudyPathProducts");
@@ -1540,16 +1540,16 @@ namespace Eduriam.Data.Migrations
 
             modelBuilder.Entity("Eduriam.Data.Entities.ProductPrerequisite", b =>
                 {
-                    b.HasOne("Eduriam.Data.Entities.Product", "Product")
-                        .WithMany("Prerequisites")
-                        .HasForeignKey("CourseId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.HasOne("Eduriam.Data.Entities.Product", "PrerequisiteProduct")
                         .WithMany("RequiredFor")
-                        .HasForeignKey("PrerequisiteCourseId")
+                        .HasForeignKey("PrerequisiteProductId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Eduriam.Data.Entities.Product", "Product")
+                        .WithMany("Prerequisites")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("PrerequisiteProduct");
@@ -1631,21 +1631,21 @@ namespace Eduriam.Data.Migrations
 
             modelBuilder.Entity("Eduriam.Data.Entities.StudyPathProduct", b =>
                 {
-                    b.HasOne("Eduriam.Data.Entities.Product", "MemberCourse")
-                        .WithMany("PathMemberships")
-                        .HasForeignKey("CourseId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("Eduriam.Data.Entities.Product", "ParentPath")
+                    b.HasOne("Eduriam.Data.Entities.Product", "ParentProduct")
                         .WithMany("PathItems")
-                        .HasForeignKey("StudyPathId")
+                        .HasForeignKey("ParentProductId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("MemberCourse");
+                    b.HasOne("Eduriam.Data.Entities.Product", "MemberProduct")
+                        .WithMany("PathMemberships")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
-                    b.Navigation("ParentPath");
+                    b.Navigation("MemberProduct");
+
+                    b.Navigation("ParentProduct");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.Subscription", b =>
