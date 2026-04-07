@@ -16,11 +16,4 @@ public class ShopController(IShopService shopService) : BaseApiController
         await shopService.PurchaseAsync(shopItemId);
         return NoContent();
     }
-
-    [HttpPost("user-items/{userShopItemId:int}/consume")]
-    public async Task<IActionResult> Consume(int userShopItemId)
-    {
-        await shopService.ConsumeStreakFreezeAsync(userShopItemId);
-        return NoContent();
-    }
 }
