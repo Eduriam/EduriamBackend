@@ -12,6 +12,10 @@ public class LessonConfiguration : IEntityTypeConfiguration<Lesson>
             .IsRequired()
             .HasMaxLength(Lesson.NameMaxLength);
 
+        builder.Property(l => l.ThumbnailUrl)
+            .IsRequired()
+            .HasMaxLength(Lesson.ThumbnailUrlMaxLength);
+
         builder.HasOne(l => l.Section)
             .WithMany(s => s.Lessons)
             .HasForeignKey(l => l.SectionId)
