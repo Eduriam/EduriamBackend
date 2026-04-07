@@ -26,6 +26,8 @@ public class LessonService(
         {
             Name = model.Name,
             Description = model.Description,
+            ThumbnailUrl = model.ThumbnailUrl,
+            Order = model.Order ?? 0,
             SectionId = section.Id
         };
         dbContext.Lessons.Add(lesson);
@@ -81,6 +83,8 @@ public class LessonService(
 
         lesson.Name = model.Name;
         lesson.Description = model.Description;
+        lesson.ThumbnailUrl = model.ThumbnailUrl;
+        lesson.Order = model.Order ?? lesson.Order;
 
         await dbContext.SaveChangesAsync();
     }

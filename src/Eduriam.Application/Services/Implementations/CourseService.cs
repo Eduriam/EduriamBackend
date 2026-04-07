@@ -181,6 +181,7 @@ public class CourseService(
                     {
                         Id = l.Id,
                         Name = l.Name,
+                        ThumbnailUrl = l.ThumbnailUrl,
                         Completed = enrolled && completedIds.Contains(l.Id),
                         Upcoming = enrolled && upcomingLessonId == l.Id,
                     })
