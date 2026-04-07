@@ -174,6 +174,7 @@ public static class ServiceCollectionExtensions
                options.SchemaFilter<ProblemDetailsSchemaFilter>();
                options.SchemaFilter<EnumVarNamesSchemaFilter>();
                options.SchemaFilter<OptionalSchemaFilter>();
+               options.SchemaFilter<OptionalPatchPropertiesSchemaFilter>();
 
                options.DocInclusionPredicate((docName, apiDesc) =>
                {
