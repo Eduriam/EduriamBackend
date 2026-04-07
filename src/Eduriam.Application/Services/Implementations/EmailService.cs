@@ -38,8 +38,7 @@ public class EmailService : IEmailService
     {
         var uri = new UriBuilder(_frontendOptions.BaseUrl + _frontendOptions.ChangeEmailPath)
         {
-            Query = $"token={Uri.EscapeDataString(token)}&userId={userId}" +
-                $"&newEmail={Uri.EscapeDataString(newEmail)}"
+            Query = $"token={Uri.EscapeDataString(token)}&userId={userId}&newEmail={Uri.EscapeDataString(newEmail)}"
         }.ToString();
 
         var subject = EmailTemplates.EmailChangeSubject;
