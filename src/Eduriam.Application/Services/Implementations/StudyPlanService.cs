@@ -28,12 +28,25 @@ public class StudyPlanService(AppDbContext dbContext, ICurrentUserContext userCo
             .Select(ul => ul.LessonId)
             .ToListAsync();
 
-        var learnCourseIds = await dbContext.UserCourses
+        var directLearnCourseIds = await dbContext.UserProducts
             .AsNoTracking()
-            .Where(uc => uc.UserId == userId && uc.StudyMode == CourseStudyMode.Learn)
-            .OrderBy(uc => uc.CourseId)
-            .Select(uc => uc.CourseId)
+            .Where(up => up.UserId == userId && up.CourseId.HasValue && up.StudyMode == CourseStudyMode.Learn)
+            .OrderBy(up => up.CourseId)
+            .Select(up => up.CourseId!.Value)
             .ToListAsync();
+
+        var pathLearnCourseIds = await (
+            from up in dbContext.UserProducts.AsNoTracking()
+            join spc in dbContext.StudyPathCourses.AsNoTracking() on up.StudyPathId equals spc.StudyPathId
+            where up.UserId == userId && up.StudyPathId.HasValue && up.StudyMode == CourseStudyMode.Learn
+            orderby spc.CourseId
+            select spc.CourseId).Distinct().ToListAsync();
+
+        var learnCourseIds = directLearnCourseIds
+            .Concat(pathLearnCourseIds)
+            .Distinct()
+            .OrderBy(id => id)
+            .ToList();
 
         foreach (var courseId in learnCourseIds)
         {
@@ -53,17 +66,18 @@ public class StudyPlanService(AppDbContext dbContext, ICurrentUserContext userCo
     private async Task<StudyPlanUpcomingCourseModel?> GetUpcomingReviewCourseAsync(int userId)
     {
         var today = DateTime.Today;
-        var uc = await dbContext.UserCourses
+        var uc = await dbContext.UserProducts
             .AsNoTracking()
             .Include(x => x.Course)
-            .Where(x => x.UserId == userId && x.StudyMode == CourseStudyMode.Review)
+            .ThenInclude(c => c!.Product)
+            .Where(x => x.UserId == userId && x.CourseId.HasValue && x.StudyMode == CourseStudyMode.Review)
             .OrderBy(x => x.CourseId)
             .Where(x => dbContext.UserAtomProgress.Any(p =>
                 p.UserId == userId
                 && p.ItemState == LessonItemState.Review
                 && p.DateToReview <= today
                 && dbContext.LessonAtoms.Any(la =>
-                    la.AtomId == p.AtomId && la.Lesson.Section.Chapter.CourseId == x.CourseId)))
+                    la.AtomId == p.AtomId && la.Lesson.Section.Chapter.CourseId == x.CourseId!.Value)))
             .FirstOrDefaultAsync();
 
         return uc is null

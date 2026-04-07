@@ -59,10 +59,16 @@ public class LessonService(
 
         var courseId = lesson.Section.Chapter.CourseId;
 
-        var isEnrolled = await dbContext.Courses
-            .Where(c => c.Id == courseId)
-            .SelectMany(c => c.UserCourses)
-            .AnyAsync(uc => uc.UserId == userContext.UserId);
+        var pathIdsForCourse = dbContext.StudyPathCourses
+            .AsNoTracking()
+            .Where(spc => spc.CourseId == courseId)
+            .Select(spc => spc.StudyPathId);
+
+        var isEnrolled = await dbContext.UserProducts
+            .AsNoTracking()
+            .AnyAsync(up => up.UserId == userContext.UserId && (
+                up.CourseId == courseId
+                || (up.StudyPathId.HasValue && pathIdsForCourse.Contains(up.StudyPathId.Value))));
 
         if (!isEnrolled)
             throw new HandledException(ErrorCodes.CourseNotRegisteredForUser);

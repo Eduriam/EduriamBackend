@@ -12,10 +12,10 @@ public partial class StudyMapper
     [MapProperty(nameof(Lesson.Name), nameof(StudyPlanUpcomingLessonModel.Title))]
     public partial StudyPlanUpcomingLessonModel ToStudyPlanUpcomingLessonModel(Lesson lesson);
 
-    [MapProperty(nameof(UserCourse.Course) + "." + nameof(Course.Id), nameof(StudyPlanUpcomingCourseModel.Id))]
-    [MapProperty(nameof(UserCourse.Course) + "." + nameof(Course.Product) + "." + nameof(Product.Name), nameof(StudyPlanUpcomingCourseModel.Title))]
-    [MapProperty(nameof(UserCourse.Course) + "." + nameof(Course.Product) + "." + nameof(Product.ThumbnailUrl), nameof(StudyPlanUpcomingCourseModel.ThumbnailUrl))]
-    public partial StudyPlanUpcomingCourseModel ToStudyPlanUpcomingCourseModel(UserCourse userCourse);
+    [MapProperty(nameof(UserProduct.Course) + "." + nameof(Course.Id), nameof(StudyPlanUpcomingCourseModel.Id))]
+    [MapProperty(nameof(UserProduct.Course) + "." + nameof(Course.Product) + "." + nameof(Product.Name), nameof(StudyPlanUpcomingCourseModel.Title))]
+    [MapProperty(nameof(UserProduct.Course) + "." + nameof(Course.Product) + "." + nameof(Product.ThumbnailUrl), nameof(StudyPlanUpcomingCourseModel.ThumbnailUrl))]
+    public partial StudyPlanUpcomingCourseModel ToStudyPlanUpcomingCourseModel(UserProduct userProduct);
 
     public partial StudyBlockModel ToStudyBlockModel(StudyBlock block);
     public partial IQueryable<StudyBlockModel> ToStudyBlockModelQueryable(IQueryable<StudyBlock> blocks);

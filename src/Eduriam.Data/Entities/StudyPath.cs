@@ -10,4 +10,5 @@ public class StudyPath : EntityBase
     public virtual Product Product { get; set; } = default!;
 
     public virtual ICollection<StudyPathCourse> StudyPathCourses { get; set; } = [];
+    public virtual ICollection<UserProduct> UserProducts { get; set; } = [];
 }

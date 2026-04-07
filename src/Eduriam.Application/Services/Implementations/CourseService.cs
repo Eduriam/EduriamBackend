@@ -35,10 +35,10 @@ public class CourseService(
             return [];
 
         var prereqCourseIds = prereqRows.Select(r => r.PrereqId).Distinct().ToList();
-        var completedAtByPrereqCourseId = await dbContext.UserCourses
+        var completedAtByPrereqCourseId = await dbContext.UserProducts
             .AsNoTracking()
-            .Where(uc => uc.UserId == userId && prereqCourseIds.Contains(uc.CourseId))
-            .Select(uc => new { uc.CourseId, uc.CompletedAt })
+            .Where(up => up.UserId == userId && up.CourseId.HasValue && prereqCourseIds.Contains(up.CourseId.Value))
+            .Select(up => new { CourseId = up.CourseId!.Value, up.CompletedAt })
             .ToDictionaryAsync(x => x.CourseId, x => x.CompletedAt);
 
         return prereqRows
@@ -163,8 +163,16 @@ public class CourseService(
             ?? throw new NotFoundException(ErrorCodes.ChapterNotFound);
 
         var userId = currentUserContext.UserId;
-        var isEnrolled = await dbContext.UserCourses
-            .AnyAsync(uc => uc.UserId == userId && uc.CourseId == courseId);
+        var pathIdsForCourse = dbContext.StudyPathCourses
+            .AsNoTracking()
+            .Where(spc => spc.CourseId == courseId)
+            .Select(spc => spc.StudyPathId);
+
+        var isEnrolled = await dbContext.UserProducts
+            .AsNoTracking()
+            .AnyAsync(up => up.UserId == userId && (
+                up.CourseId == courseId
+                || (up.StudyPathId.HasValue && pathIdsForCourse.Contains(up.StudyPathId.Value))));
 
         if (!isEnrolled)
         {
@@ -234,7 +242,7 @@ public class CourseService(
         }
 
         if (await dbContext.Chapters.AnyAsync(ch => ch.CourseId == courseId)
-            || await dbContext.UserCourses.AnyAsync(uc => uc.CourseId == courseId)
+            || await dbContext.UserProducts.AnyAsync(up => up.CourseId == courseId)
             || await dbContext.StudyPathCourses.AnyAsync(spc => spc.CourseId == courseId))
         {
             throw new HandledException(ErrorCodes.CourseDeleteHasDependencies);

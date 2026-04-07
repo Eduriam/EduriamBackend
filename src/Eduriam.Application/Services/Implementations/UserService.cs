@@ -102,8 +102,9 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         var user = await dbContext.Users
             .AsNoTracking()
             .Include(u => u.Avatar)
-            .Include(u => u.UserCourses)
-            .ThenInclude(uc => uc.Course)
+            .Include(u => u.UserProducts)
+            .ThenInclude(up => up.Course)
+            .ThenInclude(c => c!.Product)
             .FirstOrDefaultAsync(u => u.Id == userId)
             ?? throw new NotFoundException(ErrorCodes.UserNotFound);
 
@@ -116,7 +117,10 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         model.IsFollowed = await dbContext.Following.AnyAsync(f =>
             f.FollowerId == userContext.UserId && f.FolloweeId == userId);
 
-        var enrollments = user.UserCourses.OrderBy(uc => uc.CourseId).ToList();
+        var enrollments = user.UserProducts
+            .Where(up => up.CourseId.HasValue)
+            .OrderBy(up => up.CourseId)
+            .ToList();
         var courseModels = userMapper.ToGetUserCourseModels(enrollments).ToList();
         await PopulateUserCourseModelsAsync(userId, enrollments, courseModels);
         model.Courses = courseModels;
@@ -182,13 +186,13 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
 
     private async Task PopulateUserCourseModelsAsync(
         int userId,
-        IReadOnlyList<UserCourse> enrollments,
+        IReadOnlyList<UserProduct> enrollments,
         List<GetUserCourseModel> models)
     {
         if (models.Count != enrollments.Count)
             throw new ArgumentException("Models and enrollments must align.", nameof(models));
 
-        var courseIds = enrollments.Select(e => e.CourseId).Distinct().ToList();
+        var courseIds = enrollments.Select(e => e.CourseId!.Value).Distinct().ToList();
         var lessonTotals = await courseProgressComputation.GetLessonCountsByCourseAsync(courseIds);
         var completedByCourse = await courseProgressComputation.GetCompletedLessonCountsByUserAndCoursesAsync(userId, courseIds);
 
@@ -205,20 +209,21 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         var prereqCourseIds = prereqRows.Select(r => r.PrereqId).Distinct().ToList();
         var completedAtByPrereqCourseId = prereqCourseIds.Count == 0
             ? new Dictionary<int, DateTime?>()
-            : await dbContext.UserCourses
+            : await dbContext.UserProducts
                 .AsNoTracking()
-                .Where(uc => uc.UserId == userId && prereqCourseIds.Contains(uc.CourseId))
-                .Select(uc => new { uc.CourseId, uc.CompletedAt })
+                .Where(up => up.UserId == userId && up.CourseId.HasValue && prereqCourseIds.Contains(up.CourseId.Value))
+                .Select(up => new { CourseId = up.CourseId!.Value, up.CompletedAt })
                 .ToDictionaryAsync(x => x.CourseId, x => x.CompletedAt);
 
         for (var i = 0; i < models.Count; i++)
         {
             var uc = enrollments[i];
-            var total = lessonTotals.GetValueOrDefault(uc.CourseId);
-            var done = completedByCourse.GetValueOrDefault(uc.CourseId);
+            var courseId = uc.CourseId!.Value;
+            var total = lessonTotals.GetValueOrDefault(courseId);
+            var done = completedByCourse.GetValueOrDefault(courseId);
             models[i].UserProgress = CourseProgressMath.ToProgressPercent(done, total);
 
-            if (prereqByCourseId.TryGetValue(uc.CourseId, out var rows) && rows.Count > 0)
+            if (prereqByCourseId.TryGetValue(courseId, out var rows) && rows.Count > 0)
             {
                 models[i].Prerequisites = rows
                     .OrderBy(r => r.PrereqId)

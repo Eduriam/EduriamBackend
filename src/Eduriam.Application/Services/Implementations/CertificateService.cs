@@ -29,28 +29,28 @@ public class CertificateService(
         return model;
     }
 
-    public async Task GenerateCertificateAsync(int userCourseId)
+    public async Task GenerateCertificateAsync(int userProductId)
     {
-        if (await dbContext.Certificates.AnyAsync(c => c.UserCourseId == userCourseId))
+        if (await dbContext.Certificates.AnyAsync(c => c.UserProductId == userProductId))
             return;
 
-        var userCourse = await dbContext.UserCourses
+        var userProduct = await dbContext.UserProducts
             .AsNoTracking()
-            .Where(uc => uc.Id == userCourseId && uc.UserId == currentUserContext.UserId)
-            .Select(uc => new { uc.Id, uc.UserId, uc.CompletedAt })
+            .Where(up => up.Id == userProductId && up.UserId == currentUserContext.UserId)
+            .Select(up => new { up.Id, up.UserId, up.CompletedAt })
             .FirstOrDefaultAsync();
 
-        if (userCourse is null)
+        if (userProduct is null)
             throw new NotFoundException(ErrorCodes.EnrollmentNotFound);
 
-        if (!userCourse.CompletedAt.HasValue)
+        if (!userProduct.CompletedAt.HasValue)
             return;
 
         dbContext.Certificates.Add(new Certificate
         {
-            UserId = userCourse.UserId,
-            UserCourseId = userCourse.Id,
-            CreatedAt = userCourse.CompletedAt.Value
+            UserId = userProduct.UserId,
+            UserProductId = userProduct.Id,
+            CreatedAt = userProduct.CompletedAt.Value
         });
 
         await dbContext.SaveChangesAsync();

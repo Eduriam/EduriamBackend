@@ -1,6 +1,6 @@
 namespace Eduriam.Application.Models.Courses.Catalog;
 
-public class CourseCatalogCourseModel : CourseCatalogProductModelBase
+public class ProductCourseModel : ProductModelBase
 {
     public IReadOnlyList<CourseChapterSummaryModel> Chapters { get; set; } = [];
 }

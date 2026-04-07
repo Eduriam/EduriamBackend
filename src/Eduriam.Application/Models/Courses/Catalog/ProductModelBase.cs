@@ -1,12 +1,11 @@
 using System.Text.Json.Serialization;
-using Eduriam.Application.Models.Courses;
 
 namespace Eduriam.Application.Models.Courses.Catalog;
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
-[JsonDerivedType(typeof(CourseCatalogCourseModel), CourseCatalogJsonTypes.Course)]
-[JsonDerivedType(typeof(CourseCatalogLearningPathModel), CourseCatalogJsonTypes.LearningPath)]
-public abstract class CourseCatalogProductModelBase
+[JsonDerivedType(typeof(ProductCourseModel), CourseCatalogJsonTypes.Course)]
+[JsonDerivedType(typeof(CourseCatalogLearningPathModel), CourseCatalogJsonTypes.StudyPath)]
+public abstract class ProductModelBase
 {
     public int Id { get; set; }
     public string Name { get; set; } = default!;

@@ -229,17 +229,38 @@ public class StudySessionService(
             return;
 
         var courseId = cachedSession.CourseId.Value;
-        var userCourse = await dbContext.UserCourses
-            .FirstOrDefaultAsync(uc => uc.UserId == userContext.UserId && uc.CourseId == courseId)
-            ?? throw new NotFoundException(ErrorCodes.EnrollmentNotFound);
+        var courseProductId = await dbContext.Courses
+            .AsNoTracking()
+            .Where(c => c.Id == courseId)
+            .Select(c => c.ProductId)
+            .FirstOrDefaultAsync();
 
-        await EnsureUserCourseCompletedAtAsync(userCourse, courseId);
-        await certificateService.GenerateCertificateAsync(userCourse.Id);
+        if (courseProductId == 0)
+            throw new NotFoundException(ErrorCodes.CourseNotFound);
+
+        var userProduct = await dbContext.UserProducts
+            .FirstOrDefaultAsync(up => up.UserId == userContext.UserId && up.CourseId == courseId);
+
+        if (userProduct is null)
+        {
+            userProduct = new UserProduct
+            {
+                UserId = userContext.UserId,
+                ProductId = courseProductId,
+                CourseId = courseId,
+                StudyMode = CourseStudyMode.Learn
+            };
+            dbContext.UserProducts.Add(userProduct);
+            await dbContext.SaveChangesAsync();
+        }
+
+        await EnsureUserCourseCompletedAtAsync(userProduct, courseId);
+        await certificateService.GenerateCertificateAsync(userProduct.Id);
     }
 
-    private async Task EnsureUserCourseCompletedAtAsync(UserCourse userCourse, int courseId)
+    private async Task EnsureUserCourseCompletedAtAsync(UserProduct userProduct, int courseId)
     {
-        if (userCourse.CompletedAt.HasValue)
+        if (userProduct.CompletedAt.HasValue)
             return;
 
         var totalLessons = await dbContext.Lessons
@@ -264,7 +285,7 @@ public class StudySessionService(
             .Select(c => c.Product.Name)
             .FirstOrDefaultAsync();
 
-        userCourse.CompletedAt = DateTime.UtcNow;
+        userProduct.CompletedAt = DateTime.UtcNow;
         await dbContext.SaveChangesAsync();
 
         if (!string.IsNullOrWhiteSpace(courseName))
@@ -297,8 +318,16 @@ public class StudySessionService(
             throw new HandledException(ErrorCodes.LessonIdOrCourseIdRequired);
         }
 
-        var isEnrolled = await dbContext.UserCourses
-            .AnyAsync(uc => uc.UserId == userId && uc.CourseId == courseIdToCheck);
+        var pathIdsForCourse = dbContext.StudyPathCourses
+            .AsNoTracking()
+            .Where(spc => spc.CourseId == courseIdToCheck)
+            .Select(spc => spc.StudyPathId);
+
+        var isEnrolled = await dbContext.UserProducts
+            .AsNoTracking()
+            .AnyAsync(up => up.UserId == userId && (
+                up.CourseId == courseIdToCheck
+                || (up.StudyPathId.HasValue && pathIdsForCourse.Contains(up.StudyPathId.Value))));
 
         if (!isEnrolled)
             throw new HandledException(ErrorCodes.UserNotEnrolledInCourse);
