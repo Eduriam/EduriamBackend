@@ -51,19 +51,19 @@ public partial class UserMapper
 
     public partial AvatarModel ToAvatarModel(Avatar avatar);
 
-    public partial ChangeUserCourseModel ToChangeUserCourseModel(UserCourse userCourse);
+    public partial ChangeUserCourseModel ToChangeUserCourseModel(UserProduct userProduct);
 
-    [MapProperty(nameof(UserCourse.Course) + "." + nameof(Course.Id), nameof(GetUserCourseModel.Id))]
-    [MapProperty(nameof(UserCourse.Course) + "." + nameof(Course.Product) + "." + nameof(Product.Name), nameof(GetUserCourseModel.Name))]
-    [MapProperty(nameof(UserCourse.Course) + "." + nameof(Course.Product) + "." + nameof(Product.ThumbnailUrl), nameof(GetUserCourseModel.ThumbnailUrl), Use = nameof(NormalizeCourseThumbnailUrl))]
-    [MapProperty(nameof(UserCourse.Course) + "." + nameof(Course.Product) + "." + nameof(Product.Category), nameof(GetUserCourseModel.Category))]
-    [MapProperty(nameof(UserCourse.Course) + "." + nameof(Course.Product) + "." + nameof(Product.LogoId), nameof(GetUserCourseModel.LogoId))]
-    [MapProperty(nameof(UserCourse.Course) + "." + nameof(Course.Product) + "." + nameof(Product.ShortDescription), nameof(GetUserCourseModel.ShortDescription))]
-    [MapProperty(nameof(UserCourse.Course) + "." + nameof(Course.Product) + "." + nameof(Product.Premium), nameof(GetUserCourseModel.Premium))]
+    [MapProperty(nameof(UserProduct.Course) + "." + nameof(Course.Id), nameof(GetUserCourseModel.Id))]
+    [MapProperty(nameof(UserProduct.Course) + "." + nameof(Course.Product) + "." + nameof(Product.Name), nameof(GetUserCourseModel.Name))]
+    [MapProperty(nameof(UserProduct.Course) + "." + nameof(Course.Product) + "." + nameof(Product.ThumbnailUrl), nameof(GetUserCourseModel.ThumbnailUrl), Use = nameof(NormalizeCourseThumbnailUrl))]
+    [MapProperty(nameof(UserProduct.Course) + "." + nameof(Course.Product) + "." + nameof(Product.Category), nameof(GetUserCourseModel.Category))]
+    [MapProperty(nameof(UserProduct.Course) + "." + nameof(Course.Product) + "." + nameof(Product.LogoId), nameof(GetUserCourseModel.LogoId))]
+    [MapProperty(nameof(UserProduct.Course) + "." + nameof(Course.Product) + "." + nameof(Product.ShortDescription), nameof(GetUserCourseModel.ShortDescription))]
+    [MapProperty(nameof(UserProduct.Course) + "." + nameof(Course.Product) + "." + nameof(Product.Premium), nameof(GetUserCourseModel.Premium))]
     [MapperIgnoreTarget(nameof(GetUserCourseModel.UserProgress))]
     [MapperIgnoreTarget(nameof(GetUserCourseModel.Prerequisites))]
-    public partial GetUserCourseModel ToGetUserCourseModel(UserCourse userCourse);
-    public partial IEnumerable<GetUserCourseModel> ToGetUserCourseModels(IEnumerable<UserCourse> userCourses);
+    public partial GetUserCourseModel ToGetUserCourseModel(UserProduct userProduct);
+    public partial IEnumerable<GetUserCourseModel> ToGetUserCourseModels(IEnumerable<UserProduct> userProducts);
 
     private static string NormalizeCourseThumbnailUrl(string? url) => url ?? string.Empty;
 

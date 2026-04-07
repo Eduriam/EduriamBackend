@@ -16,7 +16,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<CourseTag> CourseTags { get; set; }
     public DbSet<Chapter> Chapters { get; set; }
     public DbSet<Section> Sections { get; set; }
-    public DbSet<UserCourse> UserCourses { get; set; }
+    public DbSet<UserProduct> UserProducts { get; set; }
     public DbSet<Certificate> Certificates { get; set; }
     public DbSet<Lesson> Lessons { get; set; }
     public DbSet<UserLesson> UserLessons { get; set; }

@@ -12,5 +12,5 @@ public class CourseCatalogGetByIdQueryValidator : AbstractValidator<CourseCatalo
 
     private static bool BeKnownCatalogType(string type) =>
         string.Equals(type, CourseCatalogJsonTypes.Course, StringComparison.OrdinalIgnoreCase)
-        || string.Equals(type, CourseCatalogJsonTypes.LearningPath, StringComparison.OrdinalIgnoreCase);
+        || string.Equals(type, CourseCatalogJsonTypes.StudyPath, StringComparison.OrdinalIgnoreCase);
 }

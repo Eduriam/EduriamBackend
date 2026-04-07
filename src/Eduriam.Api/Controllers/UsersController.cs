@@ -159,7 +159,7 @@ public class UsersController(IUserService userService, IStudySessionService stud
         => Collection(await userService.GetFollowersAsync(currentUserContext.UserId));
 
     [HttpGet("me/products")]
-    public async Task<ActionResult<IReadOnlyList<CourseCatalogProductModelBase>>> GetUserProducts()
+    public async Task<ActionResult<IReadOnlyList<ProductModelBase>>> GetUserProducts()
         => Collection(await productService.GetMyProductsAsync());
 
     [HttpGet("me/products/recommended")]

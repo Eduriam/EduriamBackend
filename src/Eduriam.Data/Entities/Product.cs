@@ -19,5 +19,7 @@ public class Product : EntityBase
     public string? LogoId { get; set; }
     public string? ShortDescription { get; set; }
     public bool Premium { get; set; }
+
+    public virtual ICollection<UserProduct> UserProducts { get; set; } = [];
 }
 

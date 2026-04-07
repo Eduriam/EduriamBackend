@@ -9,7 +9,7 @@ public class Course : EntityBase
 
     public virtual Product Product { get; set; } = default!;
     public virtual ICollection<Chapter> Chapters { get; set; } = [];
-    public virtual ICollection<UserCourse> UserCourses { get; set; } = [];
+    public virtual ICollection<UserProduct> UserProducts { get; set; } = [];
     public virtual ICollection<CourseTag> CourseTags { get; set; } = [];
     public virtual ICollection<StudyPathCourse> StudyPathCourses { get; set; } = [];
     public virtual ICollection<CoursePrerequisite> Prerequisites { get; set; } = [];

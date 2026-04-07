@@ -8,7 +8,7 @@ public class CertificateConfiguration : IEntityTypeConfiguration<Certificate>
 {
     public void Configure(EntityTypeBuilder<Certificate> builder)
     {
-        builder.HasIndex(c => c.UserCourseId)
+        builder.HasIndex(c => c.UserProductId)
             .IsUnique();
 
         builder.HasOne(c => c.User)
@@ -16,9 +16,9 @@ public class CertificateConfiguration : IEntityTypeConfiguration<Certificate>
             .HasForeignKey(c => c.UserId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne(c => c.UserCourse)
+        builder.HasOne(c => c.UserProduct)
             .WithMany()
-            .HasForeignKey(c => c.UserCourseId)
+            .HasForeignKey(c => c.UserProductId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

@@ -145,18 +145,18 @@ namespace Eduriam.Data.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int>("UserCourseId")
+                    b.Property<int>("UserId")
                         .HasColumnType("integer");
 
-                    b.Property<int>("UserId")
+                    b.Property<int>("UserProductId")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserCourseId")
-                        .IsUnique();
-
                     b.HasIndex("UserId");
+
+                    b.HasIndex("UserProductId")
+                        .IsUnique();
 
                     b.ToTable("Certificates");
                 });
@@ -1128,35 +1128,6 @@ namespace Eduriam.Data.Migrations
                     b.ToTable("UserChests");
                 });
 
-            modelBuilder.Entity("Eduriam.Data.Entities.UserCourse", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<DateTime?>("CompletedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<int>("CourseId")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("StudyMode")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("UserId")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CourseId");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("UserCourses");
-                });
-
             modelBuilder.Entity("Eduriam.Data.Entities.UserFollow", b =>
                 {
                     b.Property<int>("Id")
@@ -1234,6 +1205,46 @@ namespace Eduriam.Data.Migrations
                     b.HasIndex("UserId", "CreatedAt");
 
                     b.ToTable("UserNotices");
+                });
+
+            modelBuilder.Entity("Eduriam.Data.Entities.UserProduct", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("CourseId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("StudyMode")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("StudyPathId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseId");
+
+                    b.HasIndex("ProductId");
+
+                    b.HasIndex("StudyPathId");
+
+                    b.HasIndex("UserId", "ProductId")
+                        .IsUnique();
+
+                    b.ToTable("UserProducts");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.UserShopItem", b =>
@@ -1415,21 +1426,21 @@ namespace Eduriam.Data.Migrations
 
             modelBuilder.Entity("Eduriam.Data.Entities.Certificate", b =>
                 {
-                    b.HasOne("Eduriam.Data.Entities.UserCourse", "UserCourse")
-                        .WithMany()
-                        .HasForeignKey("UserCourseId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
                     b.HasOne("Eduriam.Data.Entities.User", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Eduriam.Data.Entities.UserProduct", "UserProduct")
+                        .WithMany()
+                        .HasForeignKey("UserProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.Navigation("User");
 
-                    b.Navigation("UserCourse");
+                    b.Navigation("UserProduct");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.Chapter", b =>
@@ -1783,25 +1794,6 @@ namespace Eduriam.Data.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Eduriam.Data.Entities.UserCourse", b =>
-                {
-                    b.HasOne("Eduriam.Data.Entities.Course", "Course")
-                        .WithMany("UserCourses")
-                        .HasForeignKey("CourseId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("Eduriam.Data.Entities.User", "User")
-                        .WithMany("UserCourses")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Course");
-
-                    b.Navigation("User");
-                });
-
             modelBuilder.Entity("Eduriam.Data.Entities.UserFollow", b =>
                 {
                     b.HasOne("Eduriam.Data.Entities.User", "Followee")
@@ -1847,6 +1839,39 @@ namespace Eduriam.Data.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Eduriam.Data.Entities.UserProduct", b =>
+                {
+                    b.HasOne("Eduriam.Data.Entities.Course", "Course")
+                        .WithMany("UserProducts")
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Eduriam.Data.Entities.Product", "Product")
+                        .WithMany("UserProducts")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Eduriam.Data.Entities.StudyPath", "StudyPath")
+                        .WithMany("UserProducts")
+                        .HasForeignKey("StudyPathId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Eduriam.Data.Entities.User", "User")
+                        .WithMany("UserProducts")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Course");
+
+                    b.Navigation("Product");
+
+                    b.Navigation("StudyPath");
 
                     b.Navigation("User");
                 });
@@ -1968,7 +1993,7 @@ namespace Eduriam.Data.Migrations
 
                     b.Navigation("StudyPathCourses");
 
-                    b.Navigation("UserCourses");
+                    b.Navigation("UserProducts");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.FeedItem", b =>
@@ -1992,6 +2017,11 @@ namespace Eduriam.Data.Migrations
                     b.Navigation("Notifications");
                 });
 
+            modelBuilder.Entity("Eduriam.Data.Entities.Product", b =>
+                {
+                    b.Navigation("UserProducts");
+                });
+
             modelBuilder.Entity("Eduriam.Data.Entities.Report", b =>
                 {
                     b.Navigation("Context");
@@ -2010,6 +2040,8 @@ namespace Eduriam.Data.Migrations
             modelBuilder.Entity("Eduriam.Data.Entities.StudyPath", b =>
                 {
                     b.Navigation("StudyPathCourses");
+
+                    b.Navigation("UserProducts");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.User", b =>
@@ -2026,9 +2058,9 @@ namespace Eduriam.Data.Migrations
 
                     b.Navigation("UserAchievements");
 
-                    b.Navigation("UserCourses");
-
                     b.Navigation("UserLessonItems");
+
+                    b.Navigation("UserProducts");
 
                     b.Navigation("UserShopItems");
 
