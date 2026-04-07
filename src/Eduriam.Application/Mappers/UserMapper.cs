@@ -20,7 +20,7 @@ public partial class UserMapper
     public partial GetFollowerModel ToGetFollowerModel(User user);
     public partial IEnumerable<GetFollowerModel> ToGetFollowerModels(IEnumerable<User> users);
 
-    [MapProperty(nameof(User.Avatar), nameof(GetUserSettingsModel.AvatarDefinition))]
+    [MapProperty(nameof(User.Avatar), nameof(GetUserSettingsModel.Avatar))]
     [MapProperty(nameof(User.UserName), nameof(GetUserSettingsModel.Username))]
     [MapProperty(nameof(User.Preferences) + "." + nameof(Preferences.Courses), nameof(GetUserSettingsModel.CoursePreferences))]
     [MapProperty(nameof(User.Preferences) + "." + nameof(Preferences.ThemeMode), nameof(GetUserSettingsModel.ThemeMode))]
@@ -34,13 +34,13 @@ public partial class UserMapper
     [MapProperty(nameof(User.UserName), nameof(ChangeUserSettingsModel.Username))]
     public partial ChangeUserSettingsModel ToChangeUserSettingsModel(User user);
 
-    [MapProperty(nameof(User.Avatar), nameof(GetUserSimpleModel.AvatarDefinition))]
+    [MapProperty(nameof(User.Avatar), nameof(GetUserSimpleModel.Avatar))]
     [MapProperty(nameof(User.UserName), nameof(GetUserSimpleModel.Username))]
     [MapperIgnoreTarget(nameof(GetUserSimpleModel.IsFollowed))]
     public partial GetUserSimpleModel ToGetUserSimpleModel(User user);
     public partial IEnumerable<GetUserSimpleModel> ToGetUserSimpleModels(IEnumerable<User> users);
 
-    [MapProperty(nameof(User.Avatar), nameof(GetUserPublicProfileModel.AvatarDefinition))]
+    [MapProperty(nameof(User.Avatar), nameof(GetUserPublicProfileModel.Avatar))]
     [MapProperty(nameof(User.UserName), nameof(GetUserPublicProfileModel.Username))]
     [MapperIgnoreTarget(nameof(GetUserPublicProfileModel.Followers))]
     [MapperIgnoreTarget(nameof(GetUserPublicProfileModel.Following))]
