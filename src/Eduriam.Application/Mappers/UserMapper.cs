@@ -54,12 +54,12 @@ public partial class UserMapper
     public partial ChangeUserCourseModel ToChangeUserCourseModel(UserCourse userCourse);
 
     [MapProperty(nameof(UserCourse.Course) + "." + nameof(Course.Id), nameof(GetUserCourseModel.Id))]
-    [MapProperty(nameof(UserCourse.Course) + "." + nameof(Course.Name), nameof(GetUserCourseModel.Name))]
-    [MapProperty(nameof(UserCourse.Course) + "." + nameof(Course.ThumbnailUrl), nameof(GetUserCourseModel.ThumbnailUrl), Use = nameof(NormalizeCourseThumbnailUrl))]
-    [MapProperty(nameof(UserCourse.Course) + "." + nameof(Course.Category), nameof(GetUserCourseModel.Category))]
-    [MapProperty(nameof(UserCourse.Course) + "." + nameof(Course.LogoId), nameof(GetUserCourseModel.LogoId))]
-    [MapProperty(nameof(UserCourse.Course) + "." + nameof(Course.ShortDescription), nameof(GetUserCourseModel.ShortDescription))]
-    [MapProperty(nameof(UserCourse.Course) + "." + nameof(Course.Premium), nameof(GetUserCourseModel.Premium))]
+    [MapProperty(nameof(UserCourse.Course) + "." + nameof(Course.Product) + "." + nameof(Product.Name), nameof(GetUserCourseModel.Name))]
+    [MapProperty(nameof(UserCourse.Course) + "." + nameof(Course.Product) + "." + nameof(Product.ThumbnailUrl), nameof(GetUserCourseModel.ThumbnailUrl), Use = nameof(NormalizeCourseThumbnailUrl))]
+    [MapProperty(nameof(UserCourse.Course) + "." + nameof(Course.Product) + "." + nameof(Product.Category), nameof(GetUserCourseModel.Category))]
+    [MapProperty(nameof(UserCourse.Course) + "." + nameof(Course.Product) + "." + nameof(Product.LogoId), nameof(GetUserCourseModel.LogoId))]
+    [MapProperty(nameof(UserCourse.Course) + "." + nameof(Course.Product) + "." + nameof(Product.ShortDescription), nameof(GetUserCourseModel.ShortDescription))]
+    [MapProperty(nameof(UserCourse.Course) + "." + nameof(Course.Product) + "." + nameof(Product.Premium), nameof(GetUserCourseModel.Premium))]
     [MapperIgnoreTarget(nameof(GetUserCourseModel.UserProgress))]
     [MapperIgnoreTarget(nameof(GetUserCourseModel.Prerequisites))]
     public partial GetUserCourseModel ToGetUserCourseModel(UserCourse userCourse);

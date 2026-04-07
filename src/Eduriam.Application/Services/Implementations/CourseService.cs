@@ -4,6 +4,7 @@ using Eduriam.Application.Mappers;
 using Eduriam.Application.Models.Courses;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
+using Eduriam.Data.Enums;
 using Eduriam.Data.Extensions;
 using Eduriam.Data.Filters;
 using Eduriam.Data.Identity;
@@ -27,7 +28,7 @@ public class CourseService(
         var prereqRows = await dbContext.CoursePrerequisites
             .AsNoTracking()
             .Where(cp => courseIds.Contains(cp.CourseId))
-            .Select(cp => new { cp.CourseId, PrereqId = cp.PrerequisiteCourseId, PrereqName = cp.PrerequisiteCourse.Name })
+            .Select(cp => new { cp.CourseId, PrereqId = cp.PrerequisiteCourseId, PrereqName = cp.PrerequisiteCourse.Product!.Name })
             .ToListAsync();
 
         if (prereqRows.Count == 0)
@@ -57,8 +58,9 @@ public class CourseService(
 
     public async Task<int> CreateCourseAsync(CourseCreateModel model)
     {
-        var course = new Course
+        var product = new Product
         {
+            Type = ProductType.Course,
             Name = model.Name,
             Description = model.Description,
             ThumbnailUrl = model.ThumbnailUrl,
@@ -66,6 +68,11 @@ public class CourseService(
             LogoId = model.LogoId,
             ShortDescription = model.ShortDescription,
             Premium = model.Premium,
+        };
+
+        var course = new Course
+        {
+            Product = product,
         };
 
         if (model.Tags is { Count: > 0 })
@@ -87,7 +94,9 @@ public class CourseService(
 
     public async Task<PagedResult<GetCourseModel>> GetCoursesAsync(PaginationFilter filter)
     {
-        var query = dbContext.Courses.AsQueryable();
+        var query = dbContext.Courses
+            .Include(c => c.Product)
+            .AsQueryable();
 
         var pagedCourses = await query.ToPagedResultAsync(filter);
 
@@ -112,6 +121,7 @@ public class CourseService(
 
         var courses = await dbContext.Courses
             .AsNoTracking()
+            .Include(c => c.Product)
             .Include(c => c.CourseTags)
             .ToListAsync();
 
@@ -138,6 +148,7 @@ public class CourseService(
     public async Task<Course?> GetCourseByIdAsync(int courseId)
     {
         return await dbContext.Courses
+            .Include(c => c.Product)
             .Include(c => c.CourseTags)
             .FirstOrDefaultAsync(c => c.Id == courseId);
     }
@@ -179,16 +190,22 @@ public class CourseService(
         var course = await dbContext.Courses
             .Include(c => c.CourseTags)
             .Include(c => c.Prerequisites)
+            .Include(c => c.Product)
             .FirstOrDefaultAsync(c => c.Id == courseId)
             ?? throw new NotFoundException(ErrorCodes.CourseNotFound);
 
-        course.Name = model.Name;
-        course.Description = model.Description;
-        course.ThumbnailUrl = model.ThumbnailUrl;
-        course.Category = model.Category;
-        course.LogoId = model.LogoId;
-        course.ShortDescription = model.ShortDescription;
-        course.Premium = model.Premium;
+        if (course.Product is null)
+        {
+            course.Product = new Product { Type = ProductType.Course };
+        }
+
+        course.Product.Name = model.Name;
+        course.Product.Description = model.Description;
+        course.Product.ThumbnailUrl = model.ThumbnailUrl;
+        course.Product.Category = model.Category;
+        course.Product.LogoId = model.LogoId;
+        course.Product.ShortDescription = model.ShortDescription;
+        course.Product.Premium = model.Premium;
 
         if (model.Tags is not null)
         {

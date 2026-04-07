@@ -14,7 +14,7 @@ public static class ServiceCollectionExtensions
             .AddScoped<ICertificateService, CertificateService>()
             .AddScoped<ICourseService, CourseService>()
             .AddScoped<ICourseProgressComputation, CourseProgressComputation>()
-            .AddScoped<ICourseCatalogService, CourseCatalogService>()
+            .AddScoped<IProductService, ProductService>()
             .AddScoped<IStudyPathService, StudyPathService>()
             .AddScoped<IChapterService, ChapterService>()
             .AddScoped<ISectionService, SectionService>()

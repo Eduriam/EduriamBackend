@@ -10,26 +10,26 @@ public class StudyPathUpdateModelValidator : AbstractValidator<StudyPathUpdateMo
     {
         RuleFor(x => x.Name)
             .NotEmpty()
-            .MaximumLength(StudyPath.NameMaxLength);
+            .MaximumLength(Product.NameMaxLength);
 
         RuleFor(x => x.Description)
             .NotEmpty()
-            .MaximumLength(StudyPath.DescriptionMaxLength);
+            .MaximumLength(Product.DescriptionMaxLength);
 
         RuleFor(x => x.ThumbnailUrl)
-            .Must(u => Uri.TryCreate(u, UriKind.Absolute, out _))
-            .When(x => !string.IsNullOrWhiteSpace(x.ThumbnailUrl));
+            .NotEmpty()
+            .Must(u => Uri.TryCreate(u, UriKind.Absolute, out _));
 
         RuleFor(x => x.Category)
-            .MaximumLength(StudyPath.CategoryMaxLength)
+            .MaximumLength(Product.CategoryMaxLength)
             .When(x => !string.IsNullOrWhiteSpace(x.Category));
 
         RuleFor(x => x.LogoId)
-            .MaximumLength(StudyPath.LogoIdMaxLength)
+            .MaximumLength(Product.LogoIdMaxLength)
             .When(x => !string.IsNullOrWhiteSpace(x.LogoId));
 
         RuleFor(x => x.ShortDescription)
-            .MaximumLength(StudyPath.ShortDescriptionMaxLength)
+            .MaximumLength(Product.ShortDescriptionMaxLength)
             .When(x => !string.IsNullOrWhiteSpace(x.ShortDescription));
 
         RuleFor(x => x.CourseIds)

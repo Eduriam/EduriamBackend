@@ -21,6 +21,7 @@ public static class ErrorCodes
     public const string AtomNotFound = "ATOM_NOT_FOUND";
     public const string CourseNotFound = "COURSE_NOT_FOUND";
     public const string StudyPathNotFound = "STUDY_PATH_NOT_FOUND";
+    public const string ProductNotFound = "PRODUCT_NOT_FOUND";
     public const string LessonNotFound = "LESSON_NOT_FOUND";
     public const string ChapterNotFound = "CHAPTER_NOT_FOUND";
     public const string SectionNotFound = "SECTION_NOT_FOUND";

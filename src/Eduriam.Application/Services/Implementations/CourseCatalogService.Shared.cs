@@ -2,7 +2,7 @@ using Eduriam.Data.Entities;
 
 namespace Eduriam.Application.Services.Implementations;
 
-public partial class CourseCatalogService
+public partial class ProductService
 {
     private static IOrderedQueryable<Lesson> OrderLessonsForCatalog(IQueryable<Lesson> lessons) =>
         lessons

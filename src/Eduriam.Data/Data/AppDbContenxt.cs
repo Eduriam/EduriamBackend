@@ -8,6 +8,7 @@ namespace Eduriam.Data.Data;
 public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbContext<User, Role, int>(options)
 {
     public DbSet<UserFollow> Following { get; set; }
+    public DbSet<Product> Products { get; set; }
     public DbSet<Course> Courses { get; set; }
     public DbSet<CoursePrerequisite> CoursePrerequisites { get; set; }
     public DbSet<StudyPath> StudyPaths { get; set; }

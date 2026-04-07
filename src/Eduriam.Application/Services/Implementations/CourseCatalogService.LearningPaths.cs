@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Eduriam.Application.Services.Implementations;
 
-public partial class CourseCatalogService
+public partial class ProductService
 {
     private sealed record LearningPathCatalogUserData(
         Dictionary<int, int> LessonTotalsByCourse,
@@ -14,21 +14,23 @@ public partial class CourseCatalogService
         HashSet<int> CompletedLessonIds,
         Dictionary<int, List<int>> LessonsOrderedByCourse);
 
-    private async Task<Dictionary<int, CourseCatalogLearningPathModel>> BuildLearningPathModelsAsync(List<int> studyPathIds)
+    private async Task<Dictionary<int, CourseCatalogLearningPathModel>> BuildLearningPathModelsByProductIdsAsync(List<int> productIds)
     {
-        if (studyPathIds.Count == 0)
+        if (productIds.Count == 0)
             return [];
 
         var paths = await dbContext.StudyPaths
             .AsNoTracking()
-            .Where(p => studyPathIds.Contains(p.Id))
+            .Where(p => productIds.Contains(p.ProductId))
+            .Include(p => p.Product)
             .Include(p => p.StudyPathCourses)
             .ThenInclude(spc => spc.Course)
+            .ThenInclude(c => c.Product)
             .ToListAsync();
 
-        var byId = paths.ToDictionary(p => p.Id);
+        var byProductId = paths.ToDictionary(p => p.ProductId);
 
-        if (studyPathIds.Any(id => !byId.ContainsKey(id)))
+        if (productIds.Any(id => !byProductId.ContainsKey(id)))
             throw new NotFoundException(ErrorCodes.StudyPathNotFound);
 
         var hasUser = currentUserContext.TryGetUserId(out var userId);
@@ -41,9 +43,12 @@ public partial class CourseCatalogService
         if (hasUser && allMemberCourseIds.Count > 0)
             userData = await LoadLearningPathCatalogUserDataAsync(userId, allMemberCourseIds);
 
-        var result = new Dictionary<int, CourseCatalogLearningPathModel>(studyPathIds.Count);
-        foreach (var pathId in studyPathIds)
-            result[pathId] = MapStudyPathToCatalogModel(byId[pathId], hasUser, userData);
+        var result = new Dictionary<int, CourseCatalogLearningPathModel>(productIds.Count);
+        foreach (var productId in productIds)
+        {
+            var path = byProductId[productId];
+            result[productId] = MapStudyPathToCatalogModel(path, productId, hasUser, userData);
+        }
 
         return result;
     }
@@ -77,19 +82,23 @@ public partial class CourseCatalogService
         return new LearningPathCatalogUserData(lessonTotalsByCourse, completedByCourse, completedPathLessons.ToHashSet(), lessonsOrderedByCourse);
     }
 
-    private static CourseCatalogLearningPathModel MapStudyPathToCatalogModel(StudyPath path, bool hasUser, LearningPathCatalogUserData? userData)
+    private static CourseCatalogLearningPathModel MapStudyPathToCatalogModel(
+        StudyPath path,
+        int productId,
+        bool hasUser,
+        LearningPathCatalogUserData? userData)
     {
         var orderedLinks = path.StudyPathCourses.OrderBy(spc => spc.Order).ToList();
         var model = new CourseCatalogLearningPathModel
         {
-            Id = path.Id,
-            Name = path.Name,
-            ThumbnailUrl = path.ThumbnailUrl,
-            Description = path.Description,
-            Category = path.Category,
-            LogoId = path.LogoId,
-            ShortDescription = path.ShortDescription,
-            Premium = path.Premium,
+            Id = productId,
+            Name = path.Product!.Name,
+            ThumbnailUrl = path.Product!.ThumbnailUrl,
+            Description = path.Product!.Description,
+            Category = path.Product!.Category,
+            LogoId = path.Product!.LogoId,
+            ShortDescription = path.Product!.ShortDescription,
+            Premium = path.Product!.Premium,
             Enrolled = hasUser
                 ? false
                 : null,
@@ -114,8 +123,8 @@ public partial class CourseCatalogService
 
             summaries.Add(new LearningPathCourseSummaryModel
             {
-                Id = c.Id,
-                Name = c.Name,
+                Id = c.ProductId,
+                Name = c.Product!.Name,
                 UserProgress = memberProgress,
             });
         }

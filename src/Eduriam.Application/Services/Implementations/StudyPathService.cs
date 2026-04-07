@@ -3,6 +3,7 @@ using Eduriam.Application.Exceptions;
 using Eduriam.Application.Models.StudyPaths;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
+using Eduriam.Data.Enums;
 using Eduriam.Data.Extensions;
 using Eduriam.Data.Filters;
 using Eduriam.Data.Results;
@@ -16,8 +17,9 @@ public class StudyPathService(AppDbContext dbContext) : IStudyPathService
     {
         await EnsureAllCoursesExistAsync(model.CourseIds);
 
-        var path = new StudyPath
+        var product = new Product
         {
+            Type = ProductType.StudyPath,
             Name = model.Name,
             Description = model.Description,
             ThumbnailUrl = model.ThumbnailUrl,
@@ -25,6 +27,11 @@ public class StudyPathService(AppDbContext dbContext) : IStudyPathService
             LogoId = model.LogoId,
             ShortDescription = model.ShortDescription,
             Premium = model.Premium,
+        };
+
+        var path = new StudyPath
+        {
+            Product = product,
         };
 
         for (var i = 0; i < model.CourseIds.Count; i++)
@@ -48,12 +55,12 @@ public class StudyPathService(AppDbContext dbContext) : IStudyPathService
             .Select(p => new StudyPathListItemModel
             {
                 Id = p.Id,
-                Name = p.Name,
+                Name = p.Product!.Name,
                 CourseCount = p.StudyPathCourses.Count,
-                Category = p.Category,
-                LogoId = p.LogoId,
-                ShortDescription = p.ShortDescription,
-                Premium = p.Premium,
+                Category = p.Product!.Category,
+                LogoId = p.Product!.LogoId,
+                ShortDescription = p.Product!.ShortDescription,
+                Premium = p.Product!.Premium,
             });
 
         return await query.ToPagedResultAsync(filter);
@@ -63,8 +70,10 @@ public class StudyPathService(AppDbContext dbContext) : IStudyPathService
     {
         var path = await dbContext.StudyPaths
             .AsNoTracking()
+            .Include(p => p.Product)
             .Include(p => p.StudyPathCourses)
             .ThenInclude(spc => spc.Course)
+            .ThenInclude(c => c.Product)
             .FirstOrDefaultAsync(p => p.Id == studyPathId);
 
         if (path is null)
@@ -77,22 +86,22 @@ public class StudyPathService(AppDbContext dbContext) : IStudyPathService
             .Select(spc => new StudyPathCourseItemModel
             {
                 Id = spc.Course.Id,
-                Name = spc.Course.Name,
-                ThumbnailUrl = spc.Course.ThumbnailUrl
+                Name = spc.Course.Product!.Name,
+                ThumbnailUrl = spc.Course.Product!.ThumbnailUrl,
             })
             .ToList();
 
         return new StudyPathDetailModel
         {
             Id = path.Id,
-            Name = path.Name,
-            Description = path.Description,
-            ThumbnailUrl = path.ThumbnailUrl,
-            Category = path.Category,
-            LogoId = path.LogoId,
-            ShortDescription = path.ShortDescription,
-            Premium = path.Premium,
-            Courses = courses
+            Name = path.Product!.Name,
+            Description = path.Product!.Description,
+            ThumbnailUrl = path.Product!.ThumbnailUrl,
+            Category = path.Product!.Category,
+            LogoId = path.Product!.LogoId,
+            ShortDescription = path.Product!.ShortDescription,
+            Premium = path.Product!.Premium,
+            Courses = courses,
         };
     }
 
@@ -100,18 +109,24 @@ public class StudyPathService(AppDbContext dbContext) : IStudyPathService
     {
         var path = await dbContext.StudyPaths
             .Include(p => p.StudyPathCourses)
+            .Include(p => p.Product)
             .FirstOrDefaultAsync(p => p.Id == studyPathId)
             ?? throw new NotFoundException(ErrorCodes.StudyPathNotFound);
 
         await EnsureAllCoursesExistAsync(model.CourseIds);
 
-        path.Name = model.Name;
-        path.Description = model.Description;
-        path.ThumbnailUrl = model.ThumbnailUrl;
-        path.Category = model.Category;
-        path.LogoId = model.LogoId;
-        path.ShortDescription = model.ShortDescription;
-        path.Premium = model.Premium;
+        if (path.Product is null)
+        {
+            path.Product = new Product { Type = ProductType.StudyPath };
+        }
+
+        path.Product.Name = model.Name;
+        path.Product.Description = model.Description;
+        path.Product.ThumbnailUrl = model.ThumbnailUrl;
+        path.Product.Category = model.Category;
+        path.Product.LogoId = model.LogoId;
+        path.Product.ShortDescription = model.ShortDescription;
+        path.Product.Premium = model.Premium;
 
         path.StudyPathCourses.Clear();
         for (var i = 0; i < model.CourseIds.Count; i++)
