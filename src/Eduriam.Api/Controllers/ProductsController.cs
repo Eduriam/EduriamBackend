@@ -11,7 +11,7 @@ public class ProductsController(IProductService productService) : BaseApiControl
 {
     [AllowAnonymous]
     [HttpGet]
-    public async Task<ActionResult<PagedResult<CourseCatalogItemModelBase>>> GetProducts([FromQuery] PaginationFilter filter)
+    public async Task<ActionResult<PagedResult<CourseCatalogProductModelBase>>> GetProducts([FromQuery] PaginationFilter filter)
     {
         var result = await productService.GetCatalogAsync(filter);
         return Collection(result);
@@ -19,7 +19,7 @@ public class ProductsController(IProductService productService) : BaseApiControl
 
     [AllowAnonymous]
     [HttpGet("{productId:int}")]
-    public async Task<ActionResult<CourseCatalogItemModelBase>> GetProductById(int productId)
+    public async Task<ActionResult<CourseCatalogProductModelBase>> GetProductById(int productId)
     {
         var model = await productService.GetByIdAsync(productId);
         return Single(model);

@@ -6,10 +6,9 @@ using Eduriam.Data.Entities;
 using Eduriam.Data.Extensions;
 using Eduriam.Data.Results;
 using Microsoft.EntityFrameworkCore;
+using Eduriam.Application.Mappers;
 
 namespace Eduriam.Application.Services.Implementations;
-
-using Eduriam.Application.Mappers;
 
 public class StudyBlockService(AppDbContext dbContext, StudyMapper studyMapper) : IStudyBlockService
 {

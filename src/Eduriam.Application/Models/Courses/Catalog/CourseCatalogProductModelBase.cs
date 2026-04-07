@@ -6,7 +6,7 @@ namespace Eduriam.Application.Models.Courses.Catalog;
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
 [JsonDerivedType(typeof(CourseCatalogCourseModel), CourseCatalogJsonTypes.Course)]
 [JsonDerivedType(typeof(CourseCatalogLearningPathModel), CourseCatalogJsonTypes.LearningPath)]
-public abstract class CourseCatalogItemModelBase
+public abstract class CourseCatalogProductModelBase
 {
     public int Id { get; set; }
     public string Name { get; set; } = default!;
@@ -22,3 +22,4 @@ public abstract class CourseCatalogItemModelBase
     public IReadOnlyList<PreRequisiteModel> Prerequisites { get; set; } = [];
     public int? UpcomingLessonId { get; set; }
 }
+
