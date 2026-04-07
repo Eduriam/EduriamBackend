@@ -42,7 +42,7 @@ public class CourseService(
             .ToDictionaryAsync(x => x.CourseId, x => x.CompletedAt);
 
         return prereqRows
-            .GroupBy(r => r.CourseId)
+            .GroupBy(r => r.ProductId)
             .ToDictionary(
                 g => g.Key,
                 g => (IReadOnlyList<PreRequisiteModel>)g
