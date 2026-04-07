@@ -5,14 +5,12 @@ using Eduriam.Application.Models.Shop;
 using Eduriam.Application.Utilities;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
-using Eduriam.Data.Enums;
 using Eduriam.Data.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace Eduriam.Application.Services.Implementations;
 
-public class ShopService(AppDbContext dbContext, ICurrentUserContext userContext, ShopMapper shopMapper,
-    INoticeService noticeService) : IShopService
+public class ShopService(AppDbContext dbContext, ICurrentUserContext userContext, ShopMapper shopMapper) : IShopService
 {
     public async Task<IReadOnlyList<ShopItemViewModel>> GetItemsAsync()
     {
