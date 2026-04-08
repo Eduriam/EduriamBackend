@@ -5,9 +5,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace Eduriam.Api.Controllers;
 
 [AllowAnonymous]
-[ApiController]
-[Route("api/webhooks")]
-public class StripeWebhookController(IStripeSubscriptionWebhookService stripeSubscriptionWebhookService) : ControllerBase
+[Route("api/[controller]")]
+public class WebhooksController(IStripeSubscriptionWebhookService stripeSubscriptionWebhookService) : ApiControllerBase
 {
     [HttpPost("stripe")]
     public async Task<IActionResult> StripeWebhook()
