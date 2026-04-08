@@ -24,6 +24,7 @@ public static class ServiceCollectionExtensions
     public const string CorsPolicyName = "_allowEduriamFrontendOrigins";
     public const string ApiAuthScheme = "ApiBearer";
     public const string CmsApiAuthScheme = "CmsBearer";
+    private const string DatabaseName = "eduriamdb";
 
     public static IServiceCollection AddServices(this IServiceCollection serviceCollection, IConfiguration configuration)
         => serviceCollection.AddApiServices(configuration)
@@ -31,7 +32,7 @@ public static class ServiceCollectionExtensions
 
     private static IServiceCollection AddApiServices(this IServiceCollection serviceCollection, IConfiguration configuration)
         => serviceCollection.AddDatabase(configuration)
-            .AddDistributedMemoryCache()
+            .AddCustomDistributedCaching(configuration)
             .AddIdentityServices()
             .AddAuthenticationServices(configuration)
             .AddConfiguration(configuration)
@@ -52,7 +53,7 @@ public static class ServiceCollectionExtensions
     }
 
     private static IServiceCollection AddDatabase(this IServiceCollection serviceCollection, IConfiguration configuration)
-        => serviceCollection.AddDbContext<AppDbContext>(o => o.UseNpgsql(configuration.GetConnectionString("eduriamdb")));
+        => serviceCollection.AddDbContext<AppDbContext>(o => o.UseNpgsql(configuration.GetConnectionString(name: DatabaseName)));
 
     private static IServiceCollection AddIdentityServices(this IServiceCollection serviceCollection)
     {
@@ -252,5 +253,20 @@ public static class ServiceCollectionExtensions
         public string ClientId { get; set; } = default!;
         public string ClientSecret { get; set; } = default!;
         public string RedirectUri { get; set; } = default!;
+    }
+
+    private static IServiceCollection AddCustomDistributedCaching(this IServiceCollection serviceCollection,
+        IConfiguration configuration)
+    {
+        const string name = "PostgresCache";
+
+        serviceCollection.AddDistributedPostgresCache(options =>
+        {
+            options.ConnectionString = configuration.GetConnectionString(DatabaseName);
+            configuration.GetSection(name).Bind(options);
+        });
+
+
+        return serviceCollection;
     }
 }

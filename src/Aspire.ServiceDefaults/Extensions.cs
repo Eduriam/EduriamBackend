@@ -62,7 +62,11 @@ public static class Extensions
             })
             .WithTracing(tracing =>
             {
-                tracing.AddSource(builder.Environment.ApplicationName)
+                tracing
+                    .SetSampler(new AlwaysOnSampler())
+                    .AddSource(builder.Environment.ApplicationName)
+                    .AddSource("Microsoft.EntityFrameworkCore")
+                    .AddSource("Npgsql")
                     .AddAspNetCoreInstrumentation(tracing =>
                         // Exclude health check requests from tracing
                         tracing.Filter = context =>
