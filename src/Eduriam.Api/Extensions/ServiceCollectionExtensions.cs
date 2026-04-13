@@ -171,6 +171,7 @@ public static class ServiceCollectionExtensions
                options.SupportNonNullableReferenceTypes();
                options.NonNullableReferenceTypesAsRequired();
                options.UseAllOfToExtendReferenceSchemas();
+               options.UseOneOfForPolymorphism();
 
                options.SchemaFilter<ProblemDetailsSchemaFilter>();
                options.SchemaFilter<EnumVarNamesSchemaFilter>();
