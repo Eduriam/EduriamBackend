@@ -2,6 +2,7 @@ using Eduriam.Application.Exceptions;
 using Eduriam.Application.Errors;
 using Eduriam.Application.Mappers;
 using Eduriam.Application.Models.Courses;
+using Eduriam.Application.Models.Courses.Catalog;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Enums;
@@ -88,7 +89,7 @@ public class CourseService(
         return course.Id;
     }
 
-    public async Task<PagedResult<ProductModel>> GetProductsAsync(PaginationFilter filter)
+    public async Task<PagedResult<ProductModelBase>> GetProductsAsync(PaginationFilter filter)
     {
         var query = dbContext.Products
             .Where(p => p.Type == ProductType.Course)
@@ -98,10 +99,10 @@ public class CourseService(
 
         var courseModels = courseMapper.ToProductModels(pagedCourses.Items).ToList();
 
-        return new PagedResult<ProductModel>(courseModels, pagedCourses.TotalItems, pagedCourses.Page, pagedCourses.PageSize);
+        return new PagedResult<ProductModelBase>(courseModels, pagedCourses.TotalItems, pagedCourses.Page, pagedCourses.PageSize);
     }
 
-    public async Task<PagedResult<ProductModel>> GetRecommendedProductsAsync(PaginationFilter filter)
+    public async Task<PagedResult<ProductModelBase>> GetRecommendedProductsAsync(PaginationFilter filter)
     {
         var user = await dbContext.Users
             .AsNoTracking()
@@ -130,7 +131,7 @@ public class CourseService(
         foreach (var model in courseModels)
             model.Prerequisites = prereqByCourseId.GetValueOrDefault(model.Id) ?? [];
 
-        return new PagedResult<ProductModel>(courseModels, pagedCourses.TotalItems, pagedCourses.Page, pagedCourses.PageSize);
+        return new PagedResult<ProductModelBase>(courseModels, pagedCourses.TotalItems, pagedCourses.Page, pagedCourses.PageSize);
     }
 
     public async Task<Product?> GetCourseByIdAsync(int courseId)
@@ -147,7 +148,7 @@ public class CourseService(
             .Include(c => c.Sections)
             .ThenInclude(s => s.Lessons)
             .FirstOrDefaultAsync(c => c.Id == chapterId && c.CourseId == courseId)
-            ?? throw new NotFoundException(ErrorCodes.ChapterNotFound);
+            ?? throw new NotFoundException(ErrorCodes.Courses.ChapterNotFound);
 
         var userId = currentUserContext.UserId;
         var pathIdsForCourse = dbContext.StudyPathProducts
@@ -186,7 +187,7 @@ public class CourseService(
             .Include(c => c.ProductTags)
             .Include(c => c.Prerequisites)
             .FirstOrDefaultAsync(c => c.Id == courseId && c.Type == ProductType.Course)
-            ?? throw new NotFoundException(ErrorCodes.CourseNotFound);
+            ?? throw new NotFoundException(ErrorCodes.Courses.CourseNotFound);
 
         course.Type = ProductType.Course;
         course.Name = model.Name;
@@ -227,7 +228,7 @@ public class CourseService(
             || await dbContext.UserProducts.AnyAsync(up => up.ProductId == courseId)
             || await dbContext.StudyPathProducts.AnyAsync(spc => spc.ProductId == courseId))
         {
-            throw new HandledException(ErrorCodes.CourseDeleteHasDependencies);
+            throw new HandledException(ErrorCodes.Courses.CourseDeleteHasDependencies);
         }
 
         dbContext.Products.Remove(course);

@@ -10,10 +10,10 @@ namespace Eduriam.Api.Areas.Cms.Controllers;
 public class StudyPathsController(IStudyPathService studyPathService) : BaseCmsApiController
 {
     [HttpPost]
-    public async Task<ActionResult<CreatedEntityIdModel>> CreateStudyPath([FromBody] StudyPathCreateModel model)
+    public async Task<ActionResult<EntityBaseModel>> CreateStudyPath([FromBody] StudyPathCreateModel model)
     {
         var id = await studyPathService.CreateStudyPathAsync(model);
-        return CreatedSingleAtAction(nameof(GetStudyPathById), new { studyPathId = id }, new CreatedEntityIdModel(id));
+        return CreatedSingleAtAction(nameof(GetStudyPathById), new { studyPathId = id }, new EntityBaseModel(id));
     }
 
     [HttpGet]

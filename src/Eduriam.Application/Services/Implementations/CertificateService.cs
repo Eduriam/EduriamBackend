@@ -24,7 +24,7 @@ public class CertificateService(
             .FirstOrDefaultAsync();
 
         if (model is null)
-            throw new NotFoundException(ErrorCodes.CertificateNotFound);
+            throw new NotFoundException(ErrorCodes.Courses.CertificateNotFound);
 
         return model;
     }
@@ -41,7 +41,7 @@ public class CertificateService(
             .FirstOrDefaultAsync();
 
         if (userProduct is null)
-            throw new NotFoundException(ErrorCodes.EnrollmentNotFound);
+            throw new NotFoundException(ErrorCodes.Courses.EnrollmentNotFound);
 
         if (!userProduct.CompletedAt.HasValue)
             return;

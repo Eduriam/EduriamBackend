@@ -10,10 +10,10 @@ namespace Eduriam.Api.Areas.Cms.Controllers;
 public class LessonsController(ILessonService lessonService) : BaseCmsApiController
 {
     [HttpPost]
-    public async Task<ActionResult<CreatedEntityIdModel>> CreateLesson([FromBody] LessonCreateModel model)
+    public async Task<ActionResult<EntityBaseModel>> CreateLesson([FromBody] LessonCreateModel model)
     {
         var id = await lessonService.CreateLessonAsync(model);
-        return CreatedSingleAtAction(nameof(GetLessonById), new { lessonId = id }, new CreatedEntityIdModel(id));
+        return CreatedSingleAtAction(nameof(GetLessonById), new { lessonId = id }, new EntityBaseModel(id));
     }
 
     [HttpGet]

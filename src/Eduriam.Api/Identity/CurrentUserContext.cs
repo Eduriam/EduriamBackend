@@ -36,6 +36,6 @@ public class CurrentUserContext(IHttpContextAccessor httpContextAccessor) : ICur
         EnsureClaimParsed();
         return _parsedClaimOk
             ? _parsedUserId
-            : throw new UnauthorizedException(ErrorCodes.UserNotAuthenticated);
+            : throw new UnauthorizedException(ErrorCodes.Auth.UserNotAuthenticated);
     }
 }

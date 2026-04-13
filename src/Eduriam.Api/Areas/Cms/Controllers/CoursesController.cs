@@ -1,5 +1,6 @@
 using Eduriam.Application.Models.Base;
 using Eduriam.Application.Models.Courses;
+using Eduriam.Application.Models.Courses.Catalog;
 using Eduriam.Application.Services;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Filters;
@@ -11,14 +12,14 @@ namespace Eduriam.Api.Areas.Cms.Controllers;
 public class CoursesController(ICourseService courseService) : BaseCmsApiController
 {
     [HttpPost]
-    public async Task<ActionResult<CreatedEntityIdModel>> CreateCourse([FromBody] CourseCreateModel model)
+    public async Task<ActionResult<EntityBaseModel>> CreateCourse([FromBody] CourseCreateModel model)
     {
         var id = await courseService.CreateCourseAsync(model);
-        return CreatedSingleAtAction(nameof(GetCourseById), new { courseId = id }, new CreatedEntityIdModel(id));
+        return CreatedSingleAtAction(nameof(GetCourseById), new { courseId = id }, new EntityBaseModel(id));
     }
 
     [HttpGet]
-    public async Task<ActionResult<PagedResult<ProductModel>>> GetCourses([FromQuery] PaginationFilter filter)
+    public async Task<ActionResult<PagedResult<ProductModelBase>>> GetCourses([FromQuery] PaginationFilter filter)
     {
         var result = await courseService.GetProductsAsync(filter);
         return Collection(result);

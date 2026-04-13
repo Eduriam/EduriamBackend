@@ -9,10 +9,10 @@ namespace Eduriam.Api.Areas.Cms.Controllers;
 public class StudyBlocksController(IStudyBlockService studyBlockService) : BaseCmsApiController
 {
     [HttpPost]
-    public async Task<ActionResult<CreatedEntityIdModel>> CreateStudyBlock([FromBody] StudyBlockCreateModel model)
+    public async Task<ActionResult<EntityBaseModel>> CreateStudyBlock([FromBody] StudyBlockCreateModel model)
     {
         var id = await studyBlockService.CreateStudyBlockAsync(model);
-        return CreatedSingleAtAction(nameof(GetStudyBlockById), new { studyBlockId = id }, new CreatedEntityIdModel(id));
+        return CreatedSingleAtAction(nameof(GetStudyBlockById), new { studyBlockId = id }, new EntityBaseModel(id));
     }
 
     [HttpGet]

@@ -5,6 +5,7 @@ namespace Eduriam.Data.Entities;
 public class User : IdentityUser<int>
 {
     public const int UserNameMaxLength = 30;
+    public const int NameMaxLength = 100;
     public const int EmailMaxLength = 256;
     public const int PasswordMaxLength = 128;
 
@@ -18,7 +19,6 @@ public class User : IdentityUser<int>
     public bool AccountInitialized { get; set; }
     public int DailyGoal { get; set; }
 
-    /// <summary>UTC instant when the free-trial offer was last shown (marketing cadence).</summary>
     public DateTime? LastFreeTrialOfferAt { get; set; }
 
     public virtual Preferences? Preferences { get; set; }

@@ -12,5 +12,5 @@ public class GetLessonModel
     public string? VideoId { get; set; }
     public string? Icon { get; set; }
     public int? OrderOnMap { get; set; }
-    public List<GetLessonItemInLessonModel> LessonItems { get; set; } = default!;
+    public List<GetLessonItemInLessonModel> LessonItems { get; set; } = [];
 }

@@ -15,9 +15,8 @@ public partial class ExerciseMapper
     }
 
     [MapperIgnoreTarget(nameof(ExerciseModel.Type))]
-    [MapperIgnoreTarget(nameof(ExerciseModel.LessonItemId))]
+    [MapperIgnoreTarget(nameof(ExerciseModel.AtomId))]
     [MapperIgnoreTarget(nameof(ExerciseModel.IsNew))]
-    [MapperIgnoreTarget(nameof(ExerciseModel.LessonId))]
     private partial ExerciseModel ToExerciseModel(Exercise exercise);
 
     public IEnumerable<ExerciseModel> ToExerciseModels(IEnumerable<Exercise> exercises)

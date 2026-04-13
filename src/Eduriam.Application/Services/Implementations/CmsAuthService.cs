@@ -21,13 +21,13 @@ public class CmsAuthService(
     public async Task<string> AuthenticateAsync(string clientId, string clientSecret)
     {
         var client = await dbContext.CmsClients.FirstOrDefaultAsync(c => c.ClientId == clientId)
-            ?? throw new UnauthorizedException(ErrorCodes.InvalidClientCredentials);
+            ?? throw new UnauthorizedException(ErrorCodes.Auth.InvalidClientCredentials);
 
         if (!VerifySecret(clientSecret, client.ClientSecret))
-            throw new UnauthorizedException(ErrorCodes.InvalidClientCredentials);
+            throw new UnauthorizedException(ErrorCodes.Auth.InvalidClientCredentials);
 
         if (client.ExpirationDate < DateTime.UtcNow)
-            throw new UnauthorizedException(ErrorCodes.ClientCredentialsExpired);
+            throw new UnauthorizedException(ErrorCodes.Auth.ClientCredentialsExpired);
 
         return CreateToken(client.ClientId, client.Name);
     }
