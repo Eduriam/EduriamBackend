@@ -8,7 +8,9 @@ alwaysApply: true
 - Use **FluentValidation** (`AbstractValidator<T>`) for validating request/DTO models.
 - Do **not** use ASP.NET Core **DataAnnotations** (`[Required]`, `[MaxLength]`, `[Range]`, `[EmailAddress]`, etc.) for request validation.
 - Do **not** use `IValidatableObject` for request validation; express cross-field rules in FluentValidation instead.
-- Place validators under `src/Eduriam.Application/Validators/**` and ensure they’re discoverable by the application.
+- Prefer co-locating request model validators in the same file under `src/Eduriam.Application/Models/**`.
+- Keep co-located validators as `internal sealed class <ModelName>Validator : AbstractValidator<<ModelName>>`.
+- Keeping standalone validators under `src/Eduriam.Application/Validators/**` is allowed for exceptional cases.
 
 ## Examples
 
