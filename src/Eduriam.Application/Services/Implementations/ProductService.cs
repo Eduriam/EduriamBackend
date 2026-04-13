@@ -19,7 +19,7 @@ public class ProductService(AppDbContext dbContext, ICourseProgressComputation c
 {
     private sealed record CatalogSortRow(ProductType Type, int Id, string Name);
 
-    public async Task<PagedResult<ProductlBaseModel>> GetCatalogAsync(PaginationFilter filter)
+    public async Task<PagedResult<ProductBaseModel>> GetCatalogAsync(PaginationFilter filter)
     {
         var baseQuery = dbContext.Products
             .AsNoTracking()
@@ -44,7 +44,7 @@ public class ProductService(AppDbContext dbContext, ICourseProgressComputation c
         var courseModels = await BuildCourseModelsByProductIdsAsync(courseStudyProductIds);
         var pathModels = await BuildStudyPathModelsByProductIdsAsync(pathStudyProductIds);
 
-        var items = new List<ProductlBaseModel>(pagedResult.Items.Count);
+        var items = new List<ProductBaseModel>(pagedResult.Items.Count);
         foreach (var row in pagedResult.Items)
         {
             items.Add(row.Type == ProductType.Course
@@ -52,10 +52,10 @@ public class ProductService(AppDbContext dbContext, ICourseProgressComputation c
                 : pathModels[row.Id]);
         }
 
-        return new PagedResult<ProductlBaseModel>(items, pagedResult.TotalItems, filter.Page, filter.PageSize);
+        return new PagedResult<ProductBaseModel>(items, pagedResult.TotalItems, filter.Page, filter.PageSize);
     }
 
-    public async Task<ProductlBaseModel> GetByIdAsync(int productId)
+    public async Task<ProductBaseModel> GetByIdAsync(int productId)
     {
         var product = await dbContext.Products
             .AsNoTracking()
@@ -70,7 +70,7 @@ public class ProductService(AppDbContext dbContext, ICourseProgressComputation c
             : (await BuildStudyPathModelsByProductIdsAsync([productId]))[productId];
     }
 
-    public async Task<IReadOnlyList<ProductlBaseModel>> GetMyProductsAsync()
+    public async Task<IReadOnlyList<ProductBaseModel>> GetMyProductsAsync()
     {
         var userId = currentUserContext.UserId;
 
@@ -82,7 +82,7 @@ public class ProductService(AppDbContext dbContext, ICourseProgressComputation c
             .OrderBy(id => id)
             .ToListAsync();
 
-        var models = new List<ProductlBaseModel>(productIds.Count);
+        var models = new List<ProductBaseModel>(productIds.Count);
         foreach (var productId in productIds)
             models.Add(await GetByIdAsync(productId));
 

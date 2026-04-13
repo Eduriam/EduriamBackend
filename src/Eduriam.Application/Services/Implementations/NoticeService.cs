@@ -19,7 +19,7 @@ using Stripe;
 namespace Eduriam.Application.Services.Implementations;
 
 public class NoticeService(AppDbContext dbContext, ICurrentUserContext userContext, NoticeMapper noticeMapper,
-    IFeedService feedService, IOptions<NoticeOptions> noticeOptions, IOptions<SubscriptionOptions> subscriptionOptions)
+    IFeedNoticePublisher feedNoticePublisher, IOptions<NoticeOptions> noticeOptions, IOptions<SubscriptionOptions> subscriptionOptions)
     : INoticeService
 {
     private readonly NoticeOptions _noticeOptions = noticeOptions.Value;
@@ -208,7 +208,7 @@ public class NoticeService(AppDbContext dbContext, ICurrentUserContext userConte
             CreatedAt = createdAt,
         });
 
-        await feedService.TryPublishFeedItemFromNoticeAsync(userId, type, payload, createdAt);
+        await feedNoticePublisher.TryPublishFeedItemFromNoticeAsync(userId, type, payload, createdAt);
         await dbContext.SaveChangesAsync();
     }
 }

@@ -1,3 +1,4 @@
+using Eduriam.Data.Enums;
 using Microsoft.AspNetCore.Identity;
 
 namespace Eduriam.Data.Entities;
@@ -16,6 +17,7 @@ public class User : IdentityUser<int>
     public decimal Balance { get; set; }
     public int Energy { get; set; }
     public DateTime? LastSessionDate { get; set; }
+    public LeagueType? CurrentLeague { get; set; }
     public bool AccountInitialized { get; set; }
     public int DailyGoal { get; set; }
 

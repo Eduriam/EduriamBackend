@@ -4,7 +4,7 @@ using Eduriam.Application.Errors;
 using Eduriam.Application.Exceptions;
 using Eduriam.Application.Mappers;
 using Eduriam.Application.Models.Feed;
-using Eduriam.Application.Models.Notices;
+using Eduriam.Application.Services;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Enums;
@@ -16,62 +16,16 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Eduriam.Application.Services.Implementations;
 
-public class FeedService(AppDbContext dbContext, ICurrentUserContext userContext, UserMapper userMapper) : IFeedService
+public class FeedService(AppDbContext dbContext, ICurrentUserContext userContext, UserMapper userMapper,
+    IAchievementProgressService achievementProgressService, INoticeService noticeService) : IFeedService
 {
     private const int FeedVisibleDays = 7;
-
-    private static readonly JsonSerializerOptions PayloadJsonOptions = new()
-    {
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-    };
 
     private static readonly JsonSerializerOptions DeserializeFeedPayloadOptions = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         PropertyNameCaseInsensitive = true,
     };
-
-    public async Task TryPublishFeedItemFromNoticeAsync<T>(int actorUserId, NoticeType noticeType, T payload,
-        DateTime publishedAt) where T : class
-    {
-        var mapped = TryMapNoticePayloadToFeed(noticeType, payload);
-        if (mapped is null)
-            return;
-
-        if (!await dbContext.Following.AnyAsync(f => f.FolloweeId == actorUserId))
-            return;
-
-        var (messageType, feedPayloadJson) = mapped.Value;
-        dbContext.FeedItems.Add(new FeedItem
-        {
-            ActorUserId = actorUserId,
-            MessageType = messageType,
-            PayloadJson = feedPayloadJson,
-            PublishedAt = publishedAt,
-        });
-    }
-
-    private static (FeedMessageType MessageType, string PayloadJson)? TryMapNoticePayloadToFeed<T>(NoticeType noticeType, T payload)
-        where T : class
-    {
-        return (noticeType, payload) switch
-        {
-            (NoticeType.STREAK_MILESTONE, StreakMilestoneNoticeModel sm) => (
-                FeedMessageType.StreakMilestone,
-                JsonSerializer.Serialize(new StreakMilestoneFeedPayload { Streak = sm.StreakDays }, PayloadJsonOptions)),
-            (NoticeType.ACHIEVEMENT_EARNED, AchievementEarnedNoticeModel ae) when ae.AchievementId > 0 => (
-                FeedMessageType.AchievementEarned,
-                JsonSerializer.Serialize(new AchievementEarnedFeedPayload { AchievementId = ae.AchievementId }, PayloadJsonOptions)),
-            (NoticeType.LEAGUE_PROMOTED, LeaguePromotedNoticeModel lp) => (
-                FeedMessageType.LeaguePromoted,
-                JsonSerializer.Serialize(new LeaguePromotedFeedPayload { League = lp.League }, PayloadJsonOptions)),
-            (NoticeType.COURSE_COMPLETED, CourseCompletedNoticeModel cc) when !string.IsNullOrWhiteSpace(cc.ProductName) => (
-                FeedMessageType.CourseCompleted,
-                JsonSerializer.Serialize(new CourseCompletedFeedPayload { ProductName = cc.ProductName }, PayloadJsonOptions)),
-            _ => null,
-        };
-    }
 
     public async Task<PagedResult<FeedItemResponseModel>> GetMyFeedAsync(PaginationFilter filter)
     {
@@ -131,12 +85,15 @@ public class FeedService(AppDbContext dbContext, ICurrentUserContext userContext
                 ReactionType = reactionType,
                 ReactedAt = now,
             });
+            var achievementNotices = await achievementProgressService.AddFeedReactionsAsync(userId, 1);
+            await dbContext.SaveChangesAsync();
+            foreach (var n in achievementNotices)
+                await noticeService.TryAddAchievementEarnedNoticeAsync(userId, n.AchievementId, n.Name, n.Description, string.Empty);
+            return;
         }
-        else
-        {
-            existing.ReactionType = reactionType;
-            existing.ReactedAt = now;
-        }
+
+        existing.ReactionType = reactionType;
+        existing.ReactedAt = now;
 
         await dbContext.SaveChangesAsync();
     }

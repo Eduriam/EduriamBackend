@@ -17,7 +17,7 @@ public class ShopService(AppDbContext dbContext, ICurrentUserContext userContext
         var userId = userContext.UserId;
         var unlockedAchievementIds = await dbContext.UserAchievements
             .AsNoTracking()
-            .Where(ua => ua.UserId == userId)
+            .Where(ua => ua.UserId == userId && ua.HighestAchievementLevelId != null)
             .Select(ua => ua.AchievementId)
             .ToListAsync();
 
@@ -78,7 +78,7 @@ public class ShopService(AppDbContext dbContext, ICurrentUserContext userContext
         if (shopItem.RequiredAchievementId is int reqId)
         {
             var hasAchievement = await dbContext.UserAchievements
-                .AnyAsync(ua => ua.UserId == userId && ua.AchievementId == reqId);
+                .AnyAsync(ua => ua.UserId == userId && ua.AchievementId == reqId && ua.HighestAchievementLevelId != null);
             if (!hasAchievement)
                 throw new HandledException(ErrorCodes.Shop.ShopItemNotUnlocked);
         }

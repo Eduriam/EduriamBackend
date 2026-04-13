@@ -31,6 +31,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<Chest> Chests { get; set; }
     public DbSet<UserChest> UserChests { get; set; }
     public DbSet<Achievement> Achievements { get; set; }
+    public DbSet<AchievementLevel> AchievementLevels { get; set; }
     public DbSet<UserAchievement> UserAchievements { get; set; }
     public DbSet<ShopItem> ShopItems { get; set; }
     public DbSet<UserShopItem> UserShopItems { get; set; }
