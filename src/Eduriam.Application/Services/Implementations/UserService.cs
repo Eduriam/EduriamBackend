@@ -2,6 +2,7 @@ using Eduriam.Application.Exceptions;
 using Eduriam.Application.Errors;
 using Eduriam.Application.Mappers;
 using Eduriam.Application.Models.Courses;
+using Eduriam.Application.Models.Courses.Catalog;
 using Eduriam.Application.Models.Users;
 using Eduriam.Application.Models.Users.Patch;
 using Eduriam.Data;
@@ -120,7 +121,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
             .Where(up => up.Product.Type == ProductType.Course)
             .OrderBy(up => up.ProductId)
             .ToList();
-        var courseModels = userMapper.ToGetUserCourseModels(enrollments).ToList();
+        var courseModels = userMapper.ToProductCourseModels(enrollments).ToList();
         await PopulateUserCourseModelsAsync(userId, enrollments, courseModels);
         model.Courses = courseModels;
 
@@ -186,7 +187,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
     private async Task PopulateUserCourseModelsAsync(
         int userId,
         IReadOnlyList<UserProduct> enrollments,
-        List<GetUserCourseModel> models)
+        List<ProductCourseModel> models)
     {
         if (models.Count != enrollments.Count)
             throw new ArgumentException("Models and enrollments must align.", nameof(models));
