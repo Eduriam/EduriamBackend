@@ -2,7 +2,7 @@ namespace Eduriam.Application.Models.Lessons;
 
 public class LessonCreateModel
 {
-    public int? SectionId { get; set; }
+    public int SectionId { get; set; }
 
     public string Name { get; set; } = default!;
 

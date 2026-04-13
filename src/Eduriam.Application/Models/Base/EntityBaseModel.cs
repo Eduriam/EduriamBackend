@@ -1,3 +1,3 @@
 namespace Eduriam.Application.Models.Base;
 
-public record CreatedEntityIdModel(int Id);
+public record EntityBaseModel(int Id);

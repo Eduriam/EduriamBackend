@@ -6,12 +6,8 @@ namespace Eduriam.Application.Models.StudyBlocks;
 public class StudyBlockCreateModel
 {
     public StudyBlockType? Type { get; set; }
-
     public StudyBlockMode? Mode { get; set; }
-
     public int? Order { get; set; }
-
     public JsonDocument Content { get; set; } = default!;
-
-    public int? AtomId { get; set; }
+    public int AtomId { get; set; }
 }

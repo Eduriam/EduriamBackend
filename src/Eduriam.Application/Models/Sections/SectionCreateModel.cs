@@ -2,7 +2,7 @@ namespace Eduriam.Application.Models.Sections;
 
 public class SectionCreateModel
 {
-    public int? ChapterId { get; set; }
+    public int ChapterId { get; set; }
 
     public string Name { get; set; } = default!;
 
