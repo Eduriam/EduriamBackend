@@ -23,7 +23,7 @@ public class AtomsService(AppDbContext dbContext, AtomMapper atomMapper) : IAtom
     public async Task UpdateAtomAsync(int atomId, AtomUpdateModel model)
     {
         var atom = await dbContext.Atoms.FirstOrDefaultAsync(a => a.Id == atomId)
-            ?? throw new NotFoundException(ErrorCodes.AtomNotFound);
+            ?? throw new NotFoundException(ErrorCodes.Atoms.AtomNotFound);
 
         atom.ObjectiveName = model.ObjectiveName;
 
@@ -44,7 +44,7 @@ public class AtomsService(AppDbContext dbContext, AtomMapper atomMapper) : IAtom
             || await dbContext.UserAtomProgress.AnyAsync(uap => uap.AtomId == atomId)
             || await dbContext.StudyBlocks.AnyAsync(sb => sb.AtomId == atomId))
         {
-            throw new HandledException(ErrorCodes.AtomDeleteHasDependencies);
+            throw new HandledException(ErrorCodes.Courses.AtomDeleteHasDependencies);
         }
 
         dbContext.Atoms.Remove(atom);

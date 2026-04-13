@@ -14,10 +14,10 @@ public class ReportService(AppDbContext dbContext, ICurrentUserContext currentUs
     {
         if (model.Context?.StudyBlockId is not null)
         {
-            var exists = await dbContext.StudyBlocks.AnyAsync(sb => sb.Id == model.Context.StudyBlockId.Value);
+            var exists = await dbContext.StudyBlocks.AnyAsync(sb => sb.Id == model.Context.StudyBlockId);
 
             if (!exists)
-                throw new NotFoundException(ErrorCodes.StudyBlockNotFound);
+                throw new NotFoundException(ErrorCodes.StudySessions.StudyBlockNotFound);
         }
 
         var report = new Report

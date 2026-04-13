@@ -23,7 +23,7 @@ public class StripeSubscriptionWebhookService(ISubscriptionService subscriptionS
         catch (StripeException ex)
         {
             logger.LogWarning(ex, "Stripe webhook verification failed");
-            throw new HandledException(ErrorCodes.StripeWebhookInvalid);
+            throw new HandledException(ErrorCodes.Subscriptions.StripeWebhookInvalid);
         }
 
         switch (stripeEvent.Type)

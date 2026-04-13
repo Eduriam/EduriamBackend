@@ -6,6 +6,6 @@ public class LessonModel
     public string Name { get; set; } = default!;
     public string? Description { get; set; }
     public string ThumbnailUrl { get; set; } = default!;
-    public int? Order { get; set; }
+    public int Order { get; set; }
     public int SectionId { get; set; }
 }

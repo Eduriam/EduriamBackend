@@ -1,4 +1,5 @@
 using Eduriam.Application.Models.Achievements;
+using Eduriam.Application.Models.Courses.Catalog;
 
 namespace Eduriam.Application.Models.Users;
 
@@ -12,6 +13,6 @@ public class GetUserPublicProfileModel
     public int Followers { get; set; }
     public int Following { get; set; }
     public int Streak { get; set; }
-    public IReadOnlyList<GetUserCourseModel> Courses { get; set; } = [];
+    public IReadOnlyList<ProductCourseModel> Courses { get; set; } = [];
     public IReadOnlyList<UserAchievementModel> Achievements { get; set; } = [];
 }

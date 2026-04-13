@@ -6,11 +6,6 @@ using Swashbuckle.AspNetCore.SwaggerGen;
 
 namespace Eduriam.Api.Filters;
 
-/// <summary>
-/// Swashbuckle marks non-nullable reference types as <c>required</c>. <see cref="Optional{T}"/> is a struct, so
-/// <c>Optional&lt;string?&gt;</c> properties are treated as required even though PATCH payloads may omit them.
-/// This filter removes <c>required</c> for properties whose CLR type is <see cref="Optional{T}"/>.
-/// </summary>
 public sealed class OptionalPatchPropertiesSchemaFilter : ISchemaFilter
 {
     public void Apply(IOpenApiSchema schema, SchemaFilterContext context)

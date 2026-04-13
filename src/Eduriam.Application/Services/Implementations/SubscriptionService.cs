@@ -27,7 +27,7 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
             .FirstOrDefaultAsync(e => e.Id == userContext.UserId);
 
         if (user is null)
-            throw new NotFoundException(ErrorCodes.UserNotFound);
+            throw new NotFoundException(ErrorCodes.Auth.UserNotFound);
 
         var activeSubscription = user.Subscriptions.OrderByDescending(s => s.Id).FirstOrDefault();
 
@@ -36,7 +36,7 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
             null or SubscriptionStatus.Incomplete or SubscriptionStatus.Canceled or SubscriptionStatus.Unpaid => await CreateNewSubscriptionAsync(user),
             SubscriptionStatus.Trialing => SubscribeDuringTrial(activeSubscription),
             SubscriptionStatus.Paused => ResumeAfterTrial(activeSubscription),
-            _ => throw new HandledException(ErrorCodes.SubscriptionInProgress)
+            _ => throw new HandledException(ErrorCodes.Subscriptions.SubscriptionInProgress)
         };
 
         await dbContext.SaveChangesAsync();
@@ -51,10 +51,10 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
             .FirstOrDefaultAsync(e => e.Id == userContext.UserId);
 
         if (user is null)
-            throw new NotFoundException(ErrorCodes.UserNotFound);
+            throw new NotFoundException(ErrorCodes.Auth.UserNotFound);
 
         if (user.Subscriptions.Count > 0)
-            throw new HandledException(ErrorCodes.TrialNotEligible);
+            throw new HandledException(ErrorCodes.Subscriptions.TrialNotEligible);
 
         var customerId = await CreateCustomerAsync(user);
         var newSubscription = new Data.Entities.Subscription { StripeCustomerId = customerId };
@@ -96,7 +96,7 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
         }
         catch (StripeException)
         {
-            throw new InternalServerErrorException(ErrorCodes.SubscriptionCreateFailed);
+            throw new InternalServerErrorException(ErrorCodes.Subscriptions.SubscriptionCreateFailed);
         }
     }
 
@@ -109,14 +109,14 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
             .FirstOrDefaultAsync(e => e.Id == userContext.UserId);
 
         if (user is null)
-            throw new NotFoundException(ErrorCodes.UserNotFound);
+            throw new NotFoundException(ErrorCodes.Auth.UserNotFound);
 
         var activeSubscription = user.Subscriptions.OrderByDescending(s => s.Id)
             .FirstOrDefault()
-                ?? throw new NotFoundException(ErrorCodes.NoActiveSubscription);
+                ?? throw new NotFoundException(ErrorCodes.Subscriptions.NoActiveSubscription);
 
         if (activeSubscription == null)
-            throw new NotFoundException(ErrorCodes.NoActiveSubscription);
+            throw new NotFoundException(ErrorCodes.Subscriptions.NoActiveSubscription);
 
         var options = new SubscriptionUpdateOptions
         {
@@ -147,14 +147,14 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
             .FirstOrDefaultAsync(e => e.Id == userContext.UserId);
 
         if (user is null)
-            throw new NotFoundException(ErrorCodes.UserNotFound);
+            throw new NotFoundException(ErrorCodes.Auth.UserNotFound);
 
         var activeSubscription = user.Subscriptions.OrderByDescending(s => s.Id)
             .FirstOrDefault()
-                ?? throw new NotFoundException(ErrorCodes.NoActiveSubscription);
+                ?? throw new NotFoundException(ErrorCodes.Subscriptions.NoActiveSubscription);
 
         if (activeSubscription == null)
-            throw new NotFoundException(ErrorCodes.NoActiveSubscription);
+            throw new NotFoundException(ErrorCodes.Subscriptions.NoActiveSubscription);
 
         var subscription = await service.GetAsync(activeSubscription.StripeSubscriptionId);
         return new GetSubscriptionModel 
@@ -169,7 +169,7 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
         var user = await dbContext.Users
             .Include(u => u.Subscriptions)
             .FirstOrDefaultAsync(u => u.Subscriptions.Any(s => s.StripeSubscriptionId == subscription.Id))
-                ?? throw new HandledException(ErrorCodes.UnknownSubscriptionId);
+                ?? throw new HandledException(ErrorCodes.Subscriptions.UnknownSubscriptionId);
 
         var activeSubscription = user.Subscriptions.First(s => s.StripeSubscriptionId == subscription.Id);
         
@@ -198,7 +198,7 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
         var service = new Stripe.SubscriptionService();
         var latestSubscription = user.Subscriptions.OrderByDescending(s => s.Id)
             .FirstOrDefault()
-                ?? throw new NotFoundException(ErrorCodes.NoActiveSubscription);
+                ?? throw new NotFoundException(ErrorCodes.Subscriptions.NoActiveSubscription);
         var customerId = latestSubscription?.StripeCustomerId ?? await CreateCustomerAsync(user);
 
         var newSubscription = new Data.Entities.Subscription
@@ -241,7 +241,7 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
         }
         catch (StripeException)
         {
-            throw new InternalServerErrorException(ErrorCodes.SubscriptionCreateFailed);
+            throw new InternalServerErrorException(ErrorCodes.Subscriptions.SubscriptionCreateFailed);
         }
     }
 
@@ -253,7 +253,7 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
         options.AddExpand("pending_setup_intent");
         
         var subscription = service.Get(activeSubscription.StripeSubscriptionId, options)
-            ?? throw new InternalServerErrorException(ErrorCodes.SubscriptionLoadTrialingFailed);
+            ?? throw new InternalServerErrorException(ErrorCodes.Subscriptions.SubscriptionLoadTrialingFailed);
 
         var resp = subscription.PendingSetupIntent != null
             ? new CreateSubscriptionRespModel
@@ -286,7 +286,7 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
         try
         {
             var subscription = service.Resume(activeSubscription.StripeSubscriptionId, options)
-                ?? throw new InternalServerErrorException(ErrorCodes.SubscriptionLoadTrialedFailed);
+                ?? throw new InternalServerErrorException(ErrorCodes.Subscriptions.SubscriptionLoadTrialedFailed);
 
             CreateSubscriptionRespModel? resp;
             if (subscription.LatestInvoice != null)
@@ -311,7 +311,7 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
         }
         catch (StripeException)
         {
-            throw new InternalServerErrorException(ErrorCodes.SubscriptionResumeFailed);
+            throw new InternalServerErrorException(ErrorCodes.Subscriptions.SubscriptionResumeFailed);
         }
     }
 

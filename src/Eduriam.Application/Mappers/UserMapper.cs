@@ -1,4 +1,5 @@
 using Eduriam.Application.Models.Users;
+using Eduriam.Application.Models.Courses.Catalog;
 using Eduriam.Data.Entities;
 using Riok.Mapperly.Abstractions;
 
@@ -52,17 +53,22 @@ public partial class UserMapper
 
     public partial ChangeUserCourseModel ToChangeUserCourseModel(UserProduct userProduct);
 
-    [MapProperty(nameof(UserProduct.Product) + "." + nameof(Product.Id), nameof(GetUserCourseModel.Id))]
-    [MapProperty(nameof(UserProduct.Product) + "." + nameof(Product.Name), nameof(GetUserCourseModel.Name))]
-    [MapProperty(nameof(UserProduct.Product) + "." + nameof(Product.ThumbnailUrl), nameof(GetUserCourseModel.ThumbnailUrl), Use = nameof(NormalizeCourseThumbnailUrl))]
-    [MapProperty(nameof(UserProduct.Product) + "." + nameof(Product.Category), nameof(GetUserCourseModel.Category))]
-    [MapProperty(nameof(UserProduct.Product) + "." + nameof(Product.LogoId), nameof(GetUserCourseModel.LogoId))]
-    [MapProperty(nameof(UserProduct.Product) + "." + nameof(Product.ShortDescription), nameof(GetUserCourseModel.ShortDescription))]
-    [MapProperty(nameof(UserProduct.Product) + "." + nameof(Product.Premium), nameof(GetUserCourseModel.Premium))]
-    [MapperIgnoreTarget(nameof(GetUserCourseModel.UserProgress))]
-    [MapperIgnoreTarget(nameof(GetUserCourseModel.Prerequisites))]
-    public partial GetUserCourseModel ToGetUserCourseModel(UserProduct userProduct);
-    public partial IEnumerable<GetUserCourseModel> ToGetUserCourseModels(IEnumerable<UserProduct> userProducts);
+    [MapProperty(nameof(UserProduct.Product) + "." + nameof(Product.Id), nameof(ProductCourseModel.Id))]
+    [MapProperty(nameof(UserProduct.Product) + "." + nameof(Product.Name), nameof(ProductCourseModel.Name))]
+    [MapProperty(nameof(UserProduct.Product) + "." + nameof(Product.ThumbnailUrl), nameof(ProductCourseModel.ThumbnailUrl), Use = nameof(NormalizeCourseThumbnailUrl))]
+    [MapProperty(nameof(UserProduct.Product) + "." + nameof(Product.Category), nameof(ProductCourseModel.Category))]
+    [MapProperty(nameof(UserProduct.Product) + "." + nameof(Product.LogoId), nameof(ProductCourseModel.LogoId))]
+    [MapProperty(nameof(UserProduct.Product) + "." + nameof(Product.ShortDescription), nameof(ProductCourseModel.ShortDescription))]
+    [MapProperty(nameof(UserProduct.Product) + "." + nameof(Product.Premium), nameof(ProductCourseModel.Premium))]
+    [MapperIgnoreTarget(nameof(ProductCourseModel.Enrolled))]
+    [MapperIgnoreTarget(nameof(ProductCourseModel.UserCertificate))]
+    [MapperIgnoreTarget(nameof(ProductCourseModel.Description))]
+    [MapperIgnoreTarget(nameof(ProductCourseModel.UpcomingLessonId))]
+    [MapperIgnoreTarget(nameof(ProductCourseModel.UserProgress))]
+    [MapperIgnoreTarget(nameof(ProductCourseModel.Prerequisites))]
+    [MapperIgnoreTarget(nameof(ProductCourseModel.Chapters))]
+    public partial ProductCourseModel ToProductCourseModel(UserProduct userProduct);
+    public partial IEnumerable<ProductCourseModel> ToProductCourseModels(IEnumerable<UserProduct> userProducts);
 
     private static string NormalizeCourseThumbnailUrl(string? url) => url ?? string.Empty;
 

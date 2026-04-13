@@ -30,7 +30,8 @@ alwaysApply: true
 - `src/Eduriam.Application/`
   - Business logic in `Services/` + `Services/Implementations/`
   - DTOs/models in `Models/`
-  - Validators in `Validators/` (FluentValidation)
+  - Prefer co-located FluentValidation validators in `Models/` (same file as the request model)
+  - `Validators/` remains available for exceptional standalone validators
   - Mappers in `Mappers/` (Mapperly — prefer mappers over hand-built response/DTO construction; see **Mapping conventions**)
 
 - `src/Eduriam.Data/`
@@ -85,7 +86,8 @@ Do not introduce a generic `{ data, message, meta }` envelope unless explicitly 
   - Runs it and throws `HandledException` on failure
 
 When adding a new request model:
-- Add a FluentValidation validator under `src/Eduriam.Application/Validators/**`.
+- Prefer adding a co-located FluentValidation validator in the same `src/Eduriam.Application/Models/**` file as the request model.
+- Co-located validators should use `internal sealed class <ModelName>Validator : AbstractValidator<<ModelName>>`.
 - Throw `HandledException` only for “expected user errors” (bad input, business rule failures).
 
 ## Error handling conventions (ProblemDetails)
@@ -138,6 +140,7 @@ Prefer passing `ICurrentUserContext` into services rather than reading claims di
 ## File organization conventions
 
 - Prefer **one public type per file** (one class/record/struct/enum per file).
+- Exception: request model files may include a second type for validation as `internal sealed <ModelName>Validator : AbstractValidator<<ModelName>>`.
 - If multiple related enums are needed, place each enum in its own file under the same folder (e.g. `src/Eduriam.Data/Enums/`).
 
 ## Code complexity conventions

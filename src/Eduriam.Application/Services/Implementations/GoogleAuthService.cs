@@ -85,7 +85,7 @@ public class GoogleAuthService(
     {
         var cacheKey = $"{CacheKeyPrefix}{state}";
         var cachedJson = await cache.GetStringAsync(cacheKey)
-            ?? throw new HandledException(ErrorCodes.InvalidOrExpiredState);
+            ?? throw new HandledException(ErrorCodes.Auth.InvalidOrExpiredState);
 
         await cache.RemoveAsync(cacheKey);
 
@@ -122,7 +122,7 @@ public class GoogleAuthService(
     {
         var cacheKey = $"{AuthCodeCacheKeyPrefix}{code}";
         var cachedJson = await cache.GetStringAsync(cacheKey)
-            ?? throw new HandledException(ErrorCodes.InvalidOrExpiredAuthCode);
+            ?? throw new HandledException(ErrorCodes.Auth.InvalidOrExpiredAuthCode);
 
         await cache.RemoveAsync(cacheKey);
 
@@ -148,7 +148,7 @@ public class GoogleAuthService(
             new FormUrlEncodedContent(requestBody));
 
         if (!response.IsSuccessStatusCode)
-            throw new HandledException(ErrorCodes.GoogleTokenExchangeFailed);
+            throw new HandledException(ErrorCodes.Auth.GoogleTokenExchangeFailed);
 
         return (await response.Content.ReadFromJsonAsync<GoogleTokenResponse>())!;
     }
@@ -176,13 +176,13 @@ public class GoogleAuthService(
             var jwt = (JwtSecurityToken)validatedToken;
 
             var googleId = jwt.Claims.FirstOrDefault(c => c.Type == "sub")?.Value
-                ?? throw new HandledException(ErrorCodes.InvalidGoogleToken);
+                ?? throw new HandledException(ErrorCodes.Auth.InvalidGoogleToken);
             var email = jwt.Claims.FirstOrDefault(c => c.Type == "email")?.Value
-                ?? throw new HandledException(ErrorCodes.InvalidGoogleToken);
+                ?? throw new HandledException(ErrorCodes.Auth.InvalidGoogleToken);
             var firstName = jwt.Claims.FirstOrDefault(c => c.Type == "given_name")?.Value
-                ?? throw new HandledException(ErrorCodes.InvalidGoogleToken);
+                ?? throw new HandledException(ErrorCodes.Auth.InvalidGoogleToken);
             var lastName = jwt.Claims.FirstOrDefault(c => c.Type == "family_name")?.Value
-                ?? throw new HandledException(ErrorCodes.InvalidGoogleToken);
+                ?? throw new HandledException(ErrorCodes.Auth.InvalidGoogleToken);
 
             return new GoogleIdTokenClaims
             {
@@ -194,7 +194,7 @@ public class GoogleAuthService(
         }
         catch (SecurityTokenException)
         {
-            throw new HandledException(ErrorCodes.InvalidGoogleToken);
+            throw new HandledException(ErrorCodes.Auth.InvalidGoogleToken);
         }
     }
 
@@ -249,7 +249,7 @@ public class GoogleAuthService(
         do
         {
             if (--maxAttempts <= 0)
-                throw new HandledException(ErrorCodes.FailedToGenerateUniqueUsername);
+                throw new HandledException(ErrorCodes.Auth.FailedToGenerateUniqueUsername);
 
             var identifier = UserIdentifierService.GenerateRandomIdentifier();
             username = $"{baseName}{identifier}";

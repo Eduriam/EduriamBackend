@@ -12,14 +12,14 @@ public class UserChestService(AppDbContext dbContext, ICurrentUserContext userCo
     {
         var chest = await dbContext.UserChests
             .FirstOrDefaultAsync(x => x.Id == userChestId && x.UserId == userContext.UserId)
-            ?? throw new NotFoundException(ErrorCodes.UserChestNotFound);
+            ?? throw new NotFoundException(ErrorCodes.StudySessions.UserChestNotFound);
 
         if (chest.OpenedAt.HasValue)
-            throw new HandledException(ErrorCodes.ChestAlreadyOpened);
+            throw new HandledException(ErrorCodes.StudySessions.ChestAlreadyOpened);
 
         var user = await dbContext.Users
             .FirstOrDefaultAsync(x => x.Id == userContext.UserId)
-            ?? throw new NotFoundException(ErrorCodes.UserNotFound);
+            ?? throw new NotFoundException(ErrorCodes.Auth.UserNotFound);
 
         chest.OpenedAt = DateTime.UtcNow;
         user.Balance += chest.Value;
@@ -31,17 +31,17 @@ public class UserChestService(AppDbContext dbContext, ICurrentUserContext userCo
     {
         var chest = await dbContext.UserChests
             .FirstOrDefaultAsync(x => x.Id == userChestId && x.UserId == userContext.UserId)
-            ?? throw new NotFoundException(ErrorCodes.UserChestNotFound);
+            ?? throw new NotFoundException(ErrorCodes.StudySessions.UserChestNotFound);
 
         if (!chest.OpenedAt.HasValue)
-            throw new HandledException(ErrorCodes.ChestMustBeOpenedBeforeDoubling);
+            throw new HandledException(ErrorCodes.StudySessions.ChestMustBeOpenedBeforeDoubling);
 
         if (chest.DoubledAt.HasValue)
-            throw new HandledException(ErrorCodes.ChestRewardAlreadyDoubled);
+            throw new HandledException(ErrorCodes.StudySessions.ChestRewardAlreadyDoubled);
 
         var user = await dbContext.Users
             .FirstOrDefaultAsync(x => x.Id == userContext.UserId)
-            ?? throw new NotFoundException(ErrorCodes.UserNotFound);
+            ?? throw new NotFoundException(ErrorCodes.Auth.UserNotFound);
 
         chest.DoubledAt = DateTime.UtcNow;
         user.Balance += chest.Value;

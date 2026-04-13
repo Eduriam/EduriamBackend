@@ -70,26 +70,26 @@ public class ShopService(AppDbContext dbContext, ICurrentUserContext userContext
     {
         var userId = userContext.UserId;
         var user = await dbContext.Users.FirstOrDefaultAsync(u => u.Id == userId)
-            ?? throw new NotFoundException(ErrorCodes.UserNotFound);
+            ?? throw new NotFoundException(ErrorCodes.Auth.UserNotFound);
 
         var shopItem = await dbContext.ShopItems.FirstOrDefaultAsync(s => s.Id == shopItemId)
-            ?? throw new NotFoundException(ErrorCodes.ShopItemNotFound);
+            ?? throw new NotFoundException(ErrorCodes.Shop.ShopItemNotFound);
 
         if (shopItem.RequiredAchievementId is int reqId)
         {
             var hasAchievement = await dbContext.UserAchievements
                 .AnyAsync(ua => ua.UserId == userId && ua.AchievementId == reqId);
             if (!hasAchievement)
-                throw new HandledException(ErrorCodes.ShopItemNotUnlocked);
+                throw new HandledException(ErrorCodes.Shop.ShopItemNotUnlocked);
         }
 
         var purchaseCount = await dbContext.UserShopItems
             .CountAsync(i => i.UserId == userId && i.ShopItemId == shopItemId);
         if (shopItem.MaxPurchasesPerUser is int max && purchaseCount >= max)
-            throw new HandledException(ErrorCodes.PurchaseLimitReached);
+            throw new HandledException(ErrorCodes.Shop.PurchaseLimitReached);
 
         if (user.Balance < shopItem.Price)
-            throw new HandledException(ErrorCodes.InsufficientBalance);
+            throw new HandledException(ErrorCodes.Shop.InsufficientBalance);
 
         user.Balance -= shopItem.Price;
         var row = new UserShopItem

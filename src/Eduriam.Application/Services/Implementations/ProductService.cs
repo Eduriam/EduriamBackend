@@ -63,7 +63,7 @@ public class ProductService(AppDbContext dbContext, ICourseProgressComputation c
             .FirstOrDefaultAsync(p => p.Id == productId);
 
         if (product is null)
-            throw new NotFoundException(ErrorCodes.ProductNotFound);
+            throw new NotFoundException(ErrorCodes.Courses.ProductNotFound);
 
         return product.Type == ProductType.Course
             ? (await BuildCourseModelsByProductIdsAsync([productId]))[productId]
@@ -95,14 +95,14 @@ public class ProductService(AppDbContext dbContext, ICourseProgressComputation c
             .AsNoTracking()
             .Select(p => new { p.Id, p.Type })
             .FirstOrDefaultAsync(p => p.Id == productId)
-            ?? throw new NotFoundException(ErrorCodes.ProductNotFound);
+            ?? throw new NotFoundException(ErrorCodes.Courses.ProductNotFound);
 
         var userId = currentUserContext.UserId;
         if (await dbContext.UserProducts.AnyAsync(up => up.UserId == userId && up.ProductId == productId))
             return;
 
         if (product.Type is not (ProductType.Course or ProductType.StudyPath))
-            throw new HandledException(ErrorCodes.ValidationFailed);
+            throw new HandledException(ErrorCodes.Common.ValidationFailed);
 
         dbContext.UserProducts.Add(new UserProduct
         {
@@ -117,7 +117,7 @@ public class ProductService(AppDbContext dbContext, ICourseProgressComputation c
     public async Task UnenrollMeFromProductAsync(int productId)
     {
         if (await dbContext.Products.AnyAsync(x => x.Id == productId))
-            throw new NotFoundException(ErrorCodes.ProductNotFound);
+            throw new NotFoundException(ErrorCodes.Courses.ProductNotFound);
 
         var row = await dbContext.UserProducts.FirstOrDefaultAsync(up => up.UserId == currentUserContext.UserId
             && up.ProductId == productId);
@@ -135,21 +135,21 @@ public class ProductService(AppDbContext dbContext, ICourseProgressComputation c
             .AsNoTracking()
             .Select(p => new { p.Id, p.Type })
             .FirstOrDefaultAsync(p => p.Id == productId)
-            ?? throw new NotFoundException(ErrorCodes.ProductNotFound);
+            ?? throw new NotFoundException(ErrorCodes.Courses.ProductNotFound);
 
         var userId = currentUserContext.UserId;
         var enrollment = await dbContext.UserProducts
             .FirstOrDefaultAsync(up => up.UserId == userId && up.ProductId == productId)
-            ?? throw new NotFoundException(ErrorCodes.EnrollmentNotFound);
+            ?? throw new NotFoundException(ErrorCodes.Courses.EnrollmentNotFound);
 
         if (!patch.StudyMode.HasValue)
             return;
 
         if (product.Type is not (ProductType.Course or ProductType.StudyPath))
-            throw new HandledException(ErrorCodes.ValidationFailed);
+            throw new HandledException(ErrorCodes.Common.ValidationFailed);
 
         var mode = patch.StudyMode.Value
-            ?? throw new HandledException(ErrorCodes.ValidationFailed);
+            ?? throw new HandledException(ErrorCodes.Common.ValidationFailed);
 
         enrollment.StudyMode = mode;
 
@@ -210,7 +210,7 @@ public class ProductService(AppDbContext dbContext, ICourseProgressComputation c
         var byProductId = courses.ToDictionary(c => c.Id);
 
         if (productIds.Any(id => !byProductId.ContainsKey(id)))
-            throw new NotFoundException(ErrorCodes.CourseNotFound);
+            throw new NotFoundException(ErrorCodes.Courses.CourseNotFound);
 
         CourseUserData? userData = null;
         Dictionary<int, DateTime?> completedAtByPrerequisiteProductId = [];
@@ -372,7 +372,7 @@ public class ProductService(AppDbContext dbContext, ICourseProgressComputation c
         var byProductId = paths.ToDictionary(p => p.Id);
 
         if (productIds.Any(id => !byProductId.ContainsKey(id)))
-            throw new NotFoundException(ErrorCodes.StudyPathNotFound);
+            throw new NotFoundException(ErrorCodes.Courses.StudyPathNotFound);
 
         var hasUser = currentUserContext.TryGetUserId(out var userId);
         var memberProductIds = paths
