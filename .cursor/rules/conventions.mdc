@@ -177,6 +177,13 @@ Prefer passing `ICurrentUserContext` into services rather than reading claims di
 - **Do not** express one logical row filter as **multiple chained `.Where()` calls** (e.g. `.Where(a).Where(b).Where(c)`). Prefer a **single** `.Where(x => a && b && c)` (or `||` as appropriate). Same for `CountAsync(predicate)` / `AnyAsync(predicate)`: use **one** combined predicate instead of several `.Where()` steps before the terminal call.
 - If the predicate is long, wrap **inside** that single `Where` / lambda (multi-line `&&` / `||`), not by adding more `.Where()` layers.
 
+## Comments and documentation
+
+- Do **not** add `/// <summary>` (or other XML docs whose main job is to restate the member name or obvious behavior).
+- Do **not** add block or line comments that only *summarize* what the code does; rely on clear names and small, readable methods instead.
+- Only add non-summary comments when they capture **non-obvious** rationale, invariants, or pitfalls that names cannot carry.
+- Exception: the user explicitly asks for API/docs text, or an external requirement mandates documentation.
+
 ## Mapping conventions
 
 - Prefer **Mapperly** mappers under `src/Eduriam.Application/Mappers/` when mapping entities or internal shapes to **response models / DTOs** exposed from services.

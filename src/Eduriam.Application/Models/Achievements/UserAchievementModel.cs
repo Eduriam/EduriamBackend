@@ -1,11 +1,15 @@
+using Eduriam.Data.Enums;
+
 namespace Eduriam.Application.Models.Achievements;
 
 public class UserAchievementModel
 {
+    public int? UserAchievementId { get; set; }
     public int AchievementId { get; set; }
-    public string Key { get; set; } = default!;
-    public string Name { get; set; } = default!;
-    public string Description { get; set; } = default!;
-    public string? ThumbnailUrl { get; set; }
-    public DateTime? UnlockedAt { get; set; }
+    public AchievementType Type { get; set; }
+    public int AchievementMaxLevel { get; set; }
+    public int CurrentLevel { get; set; }
+    public DateTime? AchievedAt { get; set; }
+    public int? Goal { get; set; }
+    public int? NextLevelGoal { get; set; }
 }
