@@ -123,7 +123,7 @@ public class NoticeService(AppDbContext dbContext, ICurrentUserContext userConte
             return;
 
         var user = await dbContext.Users.FirstOrDefaultAsync(u => u.Id == userId)
-            ?? throw new NotFoundException(ErrorCodes.UserNotFound);
+            ?? throw new NotFoundException(ErrorCodes.Auth.UserNotFound);
 
         var now = DateTime.UtcNow;
         var interval = TimeSpan.FromDays(_noticeOptions.FreeTrialIntervalDays);

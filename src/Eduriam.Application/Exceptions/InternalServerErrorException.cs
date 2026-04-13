@@ -5,7 +5,7 @@ namespace Eduriam.Application.Exceptions;
 public class InternalServerErrorException : Exception, IHasErrorCode
 {
     public InternalServerErrorException()
-        : this(ErrorCodes.InternalServerError)
+        : this(ErrorCodes.Common.InternalServerError)
     {
     }
 

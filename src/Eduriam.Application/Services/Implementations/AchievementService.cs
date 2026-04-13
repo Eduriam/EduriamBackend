@@ -38,7 +38,7 @@ public class AchievementService(AppDbContext dbContext, ICurrentUserContext user
     {
         var userId = userContext.UserId;
         var achievement = await dbContext.Achievements.FirstOrDefaultAsync(a => a.Key == achievementKey)
-            ?? throw new NotFoundException(ErrorCodes.AchievementNotFound);
+            ?? throw new NotFoundException(ErrorCodes.Shop.AchievementNotFound);
 
         if (await dbContext.UserAchievements
                 .AnyAsync(ua => ua.UserId == userId && ua.AchievementId == achievement.Id))

@@ -9,10 +9,10 @@ namespace Eduriam.Api.Areas.Cms.Controllers;
 public class ChaptersController(IChapterService chapterService) : BaseCmsApiController
 {
     [HttpPost]
-    public async Task<ActionResult<CreatedEntityIdModel>> CreateChapter([FromBody] ChapterCreateModel model)
+    public async Task<ActionResult<EntityBaseModel>> CreateChapter([FromBody] ChapterCreateModel model)
     {
         var id = await chapterService.CreateChapterAsync(model);
-        return CreatedSingleAtAction(nameof(GetChapterById), new { chapterId = id }, new CreatedEntityIdModel(id));
+        return CreatedSingleAtAction(nameof(GetChapterById), new { chapterId = id }, new EntityBaseModel(id));
     }
 
     [HttpGet]

@@ -163,8 +163,7 @@ public class UsersController(IUserService userService, IStudySessionService stud
         => Collection(await productService.GetMyProductsAsync());
 
     [HttpGet("me/products/recommended")]
-    public async Task<ActionResult<PagedResult<ProductModel>>> GetRecommendedCourses(
-        [FromQuery] PaginationFilter filter)
+    public async Task<ActionResult<PagedResult<ProductModelBase>>> GetRecommendedCourses([FromQuery] PaginationFilter filter)
     {
         var result = await courseService.GetRecommendedProductsAsync(filter);
         return Collection(result);

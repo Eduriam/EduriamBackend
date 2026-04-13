@@ -9,10 +9,10 @@ namespace Eduriam.Api.Areas.Cms.Controllers;
 public class SectionsController(ISectionService sectionService) : BaseCmsApiController
 {
     [HttpPost]
-    public async Task<ActionResult<CreatedEntityIdModel>> CreateSection(SectionCreateModel model)
+    public async Task<ActionResult<EntityBaseModel>> CreateSection(SectionCreateModel model)
     {
         var id = await sectionService.CreateSectionAsync(model);
-        return CreatedSingleAtAction(nameof(GetSectionById), new { sectionId = id }, new CreatedEntityIdModel(id));
+        return CreatedSingleAtAction(nameof(GetSectionById), new { sectionId = id }, new EntityBaseModel(id));
     }
 
     [HttpGet]
