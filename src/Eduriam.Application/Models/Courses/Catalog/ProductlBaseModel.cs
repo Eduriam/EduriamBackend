@@ -5,7 +5,7 @@ namespace Eduriam.Application.Models.Courses.Catalog;
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
 [JsonDerivedType(typeof(ProductCourseModel), ProductCatalogJsonTypes.Course)]
 [JsonDerivedType(typeof(ProductLearningPathModel), ProductCatalogJsonTypes.StudyPath)]
-public abstract class ProductModelBase
+public abstract class ProductlBaseModel
 {
     public int Id { get; set; }
     public string Name { get; set; } = default!;
