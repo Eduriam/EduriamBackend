@@ -17,7 +17,7 @@ public class ChapterService(AppDbContext dbContext, ChapterMapper chapterMapper)
     public async Task<int> CreateChapterAsync(ChapterCreateModel model)
     {
         var course = await dbContext.Products.FirstOrDefaultAsync(c => c.Id == model.CourseId && c.Type == ProductType.Course)
-            ?? throw new NotFoundException(ErrorCodes.CourseNotFound);
+            ?? throw new NotFoundException(ErrorCodes.Courses.CourseNotFound);
 
         var chapter = new Chapter
         {
@@ -53,7 +53,7 @@ public class ChapterService(AppDbContext dbContext, ChapterMapper chapterMapper)
     public async Task UpdateChapterAsync(int chapterId, ChapterUpdateModel model)
     {
         var chapter = await dbContext.Chapters.FirstOrDefaultAsync(ch => ch.Id == chapterId)
-            ?? throw new NotFoundException(ErrorCodes.ChapterNotFound);
+            ?? throw new NotFoundException(ErrorCodes.Courses.ChapterNotFound);
 
         chapter.Name = model.Name;
         chapter.Order = model.Order!.Value;
@@ -72,7 +72,7 @@ public class ChapterService(AppDbContext dbContext, ChapterMapper chapterMapper)
 
         if (await dbContext.Sections.AnyAsync(s => s.ChapterId == chapterId))
         {
-            throw new HandledException(ErrorCodes.ChapterDeleteHasDependencies);
+            throw new HandledException(ErrorCodes.Courses.ChapterDeleteHasDependencies);
         }
 
         dbContext.Chapters.Remove(chapter);

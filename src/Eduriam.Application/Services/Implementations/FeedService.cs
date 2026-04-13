@@ -191,15 +191,15 @@ public class FeedService(AppDbContext dbContext, ICurrentUserContext userContext
     {
         var item = await dbContext.FeedItems.AsNoTracking().FirstOrDefaultAsync(i => i.Id == feedItemId);
         if (item is null)
-            throw new NotFoundException(ErrorCodes.FeedItemNotFound);
+            throw new NotFoundException(ErrorCodes.Feed.FeedItemNotFound);
 
         if (item.PublishedAt < DateTime.UtcNow.AddDays(-FeedVisibleDays))
-            throw new ForbiddenException(ErrorCodes.FeedItemForbidden);
+            throw new ForbiddenException(ErrorCodes.Feed.FeedItemForbidden);
 
         var follows = await dbContext.Following.AnyAsync(f =>
             f.FollowerId == viewerId && f.FolloweeId == item.ActorUserId);
         if (!follows)
-            throw new ForbiddenException(ErrorCodes.FeedItemForbidden);
+            throw new ForbiddenException(ErrorCodes.Feed.FeedItemForbidden);
     }
 
     private FeedItemResponseModel MapToResponse(FeedItem item, bool seen)

@@ -12,7 +12,7 @@ public class StreakService(AppDbContext dbContext) : IStreakService
     public async Task<IReadOnlyList<int>> ApplyAfterStudySessionCompletedAsync(int userId)
     {
         var user = await dbContext.Users.FirstOrDefaultAsync(u => u.Id == userId)
-            ?? throw new NotFoundException(ErrorCodes.UserNotFound);
+            ?? throw new NotFoundException(ErrorCodes.Auth.UserNotFound);
         var today = DateTime.UtcNow.Date;
         var last = user.LastSessionDate?.Date;
 

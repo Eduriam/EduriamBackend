@@ -106,7 +106,7 @@ public class StudyPathService(AppDbContext dbContext) : IStudyPathService
             .Where(p => p.Type == ProductType.StudyPath)
             .Include(p => p.PathItems)
             .FirstOrDefaultAsync(p => p.Id == studyPathId)
-            ?? throw new NotFoundException(ErrorCodes.StudyPathNotFound);
+            ?? throw new NotFoundException(ErrorCodes.Courses.StudyPathNotFound);
 
         await EnsureAllCoursesExistAsync(model.CourseIds);
 
@@ -154,7 +154,7 @@ public class StudyPathService(AppDbContext dbContext) : IStudyPathService
         var existingCount = await dbContext.Products.CountAsync(p => courseIds.Contains(p.Id) && p.Type == ProductType.Course);
         if (existingCount != courseIds.Count)
         {
-            throw new HandledException(ErrorCodes.ValidationFailed);
+            throw new HandledException(ErrorCodes.Common.ValidationFailed);
         }
     }
 }

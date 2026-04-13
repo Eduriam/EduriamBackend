@@ -15,7 +15,7 @@ public class SectionService(AppDbContext dbContext, SectionMapper sectionMapper)
     public async Task<int> CreateSectionAsync(SectionCreateModel model)
     {
         var chapter = await dbContext.Chapters.FirstOrDefaultAsync(ch => ch.Id == model.ChapterId)
-            ?? throw new NotFoundException(ErrorCodes.ChapterNotFound);
+            ?? throw new NotFoundException(ErrorCodes.Courses.ChapterNotFound);
 
         var section = new Section
         {
@@ -51,7 +51,7 @@ public class SectionService(AppDbContext dbContext, SectionMapper sectionMapper)
     public async Task UpdateSectionAsync(int sectionId, SectionUpdateModel model)
     {
         var section = await dbContext.Sections.FirstOrDefaultAsync(s => s.Id == sectionId)
-            ?? throw new NotFoundException(ErrorCodes.SectionNotFound);
+            ?? throw new NotFoundException(ErrorCodes.Courses.SectionNotFound);
 
         section.Name = model.Name;
         section.Order = model.Order!.Value;
@@ -70,7 +70,7 @@ public class SectionService(AppDbContext dbContext, SectionMapper sectionMapper)
 
         if (await dbContext.Lessons.AnyAsync(l => l.SectionId == sectionId))
         {
-            throw new HandledException(ErrorCodes.SectionDeleteHasDependencies);
+            throw new HandledException(ErrorCodes.Courses.SectionDeleteHasDependencies);
         }
 
         dbContext.Sections.Remove(section);

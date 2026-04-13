@@ -61,7 +61,7 @@ public class StudySessionService(
         {
             StudyBlockMode.Learn => await GetLearnBlocksAsync(learnContext.LessonId!.Value),
             StudyBlockMode.Review => await GetReviewBlocksAsync(userContext.UserId, model.LessonId, model.CourseId),
-            _ => throw new HandledException(ErrorCodes.InvalidStudySessionMode)
+            _ => throw new HandledException(ErrorCodes.StudySessions.InvalidStudySessionMode)
         };
 
     private async Task CacheSessionAsync(Guid sessionId, StudyBlockMode mode, (int? CourseId, int? LessonId) learnContext,
@@ -115,13 +115,13 @@ public class StudySessionService(
     {
         var sessionJson = await cache.GetStringAsync(SessionCachePrefix + sessionId);
         if (sessionJson is null)
-            throw new NotFoundException(ErrorCodes.StudySessionNotFoundOrExpired);
+            throw new NotFoundException(ErrorCodes.StudySessions.StudySessionNotFoundOrExpired);
 
         var cachedSession = JsonSerializer.Deserialize<CachedStudySession>(sessionJson)
-            ?? throw new NotFoundException(ErrorCodes.StudySessionNotFoundOrExpired);
+            ?? throw new NotFoundException(ErrorCodes.StudySessions.StudySessionNotFoundOrExpired);
 
         if (cachedSession.UserId != userContext.UserId)
-            throw new ForbiddenException(ErrorCodes.StudySessionForbidden);
+            throw new ForbiddenException(ErrorCodes.StudySessions.StudySessionForbidden);
 
         return cachedSession;
     }
@@ -207,7 +207,7 @@ public class StudySessionService(
         var chest = await dbContext.Chests
             .AsNoTracking()
             .FirstOrDefaultAsync()
-            ?? throw new InternalServerErrorException(ErrorCodes.NoChestsConfigured);
+            ?? throw new InternalServerErrorException(ErrorCodes.StudySessions.NoChestsConfigured);
 
         var value = Random.Shared.Next(chest.MinValue, chest.MaxValue + 1);
 
@@ -230,7 +230,7 @@ public class StudySessionService(
 
         var courseId = cachedSession.CourseId.Value;
         if (!await dbContext.Products.AnyAsync(c => c.Id == courseId && c.Type == ProductType.Course))
-            throw new NotFoundException(ErrorCodes.CourseNotFound);
+            throw new NotFoundException(ErrorCodes.Courses.CourseNotFound);
 
         var userProduct = await dbContext.UserProducts
             .FirstOrDefaultAsync(up => up.UserId == userContext.UserId && up.ProductId == courseId);
@@ -292,7 +292,7 @@ public class StudySessionService(
         if (courseId.HasValue)
         {
             if (!await dbContext.Products.AnyAsync(c => c.Id == courseId.Value && c.Type == ProductType.Course))
-                throw new NotFoundException(ErrorCodes.CourseNotFound);
+                throw new NotFoundException(ErrorCodes.Courses.CourseNotFound);
 
             courseIdToCheck = courseId.Value;
         }
@@ -302,13 +302,13 @@ public class StudySessionService(
                 .Include(l => l.Section)
                     .ThenInclude(s => s.Chapter)
                 .FirstOrDefaultAsync(l => l.Id == lessonId.Value)
-                ?? throw new NotFoundException(ErrorCodes.LessonNotFound);
+                ?? throw new NotFoundException(ErrorCodes.Courses.LessonNotFound);
 
             courseIdToCheck = lesson.Section.Chapter.CourseId;
         }
         else
         {
-            throw new HandledException(ErrorCodes.LessonIdOrCourseIdRequired);
+            throw new HandledException(ErrorCodes.Courses.LessonIdOrCourseIdRequired);
         }
 
         var pathIdsForCourse = dbContext.StudyPathProducts
@@ -323,7 +323,7 @@ public class StudySessionService(
                 || (up.Product.Type == ProductType.StudyPath && pathIdsForCourse.Contains(up.ProductId))));
 
         if (!isEnrolled)
-            throw new HandledException(ErrorCodes.UserNotEnrolledInCourse);
+            throw new HandledException(ErrorCodes.Courses.UserNotEnrolledInCourse);
     }
 
     private async Task<List<StudyBlock>> GetLearnBlocksAsync(int targetLessonId)
@@ -335,7 +335,7 @@ public class StudySessionService(
             .ToListAsync();
 
         if (atomIds.Count == 0)
-            throw new NotFoundException(ErrorCodes.NoAtomsInLesson);
+            throw new NotFoundException(ErrorCodes.Courses.NoAtomsInLesson);
 
         var blocks = await dbContext.StudyBlocks
             .Where(sb => atomIds.Contains(sb.AtomId) && sb.Mode == StudyBlockMode.Learn)
@@ -363,14 +363,14 @@ public class StudySessionService(
         }
 
         if (!lessonId.HasValue)
-            throw new HandledException(ErrorCodes.LessonIdOrCourseIdRequired);
+            throw new HandledException(ErrorCodes.Courses.LessonIdOrCourseIdRequired);
 
         var lesson = await dbContext.Lessons
             .AsNoTracking()
             .Include(l => l.Section)
             .ThenInclude(s => s.Chapter)
             .FirstOrDefaultAsync(l => l.Id == lessonId.Value)
-            ?? throw new NotFoundException(ErrorCodes.LessonNotFound);
+            ?? throw new NotFoundException(ErrorCodes.Courses.LessonNotFound);
 
         return (lesson.Section.Chapter.CourseId, lesson.Id);
     }
@@ -449,7 +449,7 @@ public class StudySessionService(
             .Where(l => l.Section.Chapter.CourseId == courseId && !completedLessonIds.Contains(l.Id))
             .OrderByCourseStructure()
             .FirstOrDefaultAsync()
-            ?? throw new HandledException(ErrorCodes.AllLessonsCompleted);
+            ?? throw new HandledException(ErrorCodes.Courses.AllLessonsCompleted);
 
         return activeLesson.Id;
     }

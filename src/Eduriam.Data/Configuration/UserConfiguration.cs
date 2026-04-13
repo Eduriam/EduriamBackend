@@ -14,6 +14,9 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(u => u.Email)
             .HasMaxLength(User.EmailMaxLength);
 
+        builder.Property(u => u.Name)
+            .HasMaxLength(User.NameMaxLength);
+
         builder.HasMany(u => u.Followers)
             .WithMany(u => u.Following)
             .UsingEntity<UserFollow>(

@@ -25,7 +25,7 @@ internal sealed class FluentValidationActionFilter(IServiceProvider serviceProvi
             if (!result.IsValid)
             {
                 var message = string.Join("; ", result.Errors.Select(e => e.ErrorMessage));
-                throw new HandledException(ErrorCodes.ValidationFailed);
+                throw new HandledException(ErrorCodes.Common.ValidationFailed);
             }
         }
 

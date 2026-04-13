@@ -2,6 +2,7 @@ using Eduriam.Application.Exceptions;
 using Eduriam.Application.Errors;
 using Eduriam.Application.Mappers;
 using Eduriam.Application.Models.Courses;
+using Eduriam.Application.Models.Courses.Catalog;
 using Eduriam.Application.Models.Users;
 using Eduriam.Application.Models.Users.Patch;
 using Eduriam.Data;
@@ -26,16 +27,16 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
     public async Task FollowUserAsync(int userId)
     {
         if (userId == userContext.UserId)
-            throw new HandledException(ErrorCodes.CannotFollowYourself);
+            throw new HandledException(ErrorCodes.Users.CannotFollowYourself);
 
         var currentUser = await dbContext.Users
             .FirstOrDefaultAsync(u => u.Id == userContext.UserId)
-                ?? throw new NotFoundException(ErrorCodes.UserNotFound);
+                ?? throw new NotFoundException(ErrorCodes.Auth.UserNotFound);
 
         var userToFollow = await dbContext.Users
             .Include(u => u.Followers)
             .FirstOrDefaultAsync(e => e.Id == userId)
-                ?? throw new NotFoundException(ErrorCodes.UserNotFound);
+                ?? throw new NotFoundException(ErrorCodes.Auth.UserNotFound);
 
         if (userToFollow.Followers.Any(f => f.Id == currentUser.Id))
             return;
@@ -48,12 +49,12 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
     {
         var currentUser = await dbContext.Users
             .FirstOrDefaultAsync(u => u.Id == userContext.UserId)
-                ?? throw new NotFoundException(ErrorCodes.UserNotFound);
+                ?? throw new NotFoundException(ErrorCodes.Auth.UserNotFound);
 
         var userToUnfollow = await dbContext.Users
             .Include(u => u.Followers)
             .FirstOrDefaultAsync(e => e.Id == userId)
-                ?? throw new NotFoundException(ErrorCodes.UserNotFound);
+                ?? throw new NotFoundException(ErrorCodes.Auth.UserNotFound);
 
         if (!userToUnfollow.Followers.Any(f => f.Id == currentUser.Id))
             return;
@@ -69,7 +70,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
             .Include(u => u.Avatar)
             .Include(u => u.Subscriptions)
             .FirstOrDefaultAsync(e => e.Id == userId)
-                ?? throw new NotFoundException(ErrorCodes.UserNotFound);
+                ?? throw new NotFoundException(ErrorCodes.Auth.UserNotFound);
 
         await ResetStreakAsync(user);
 
@@ -105,7 +106,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
             .Include(u => u.UserProducts)
             .ThenInclude(up => up.Product)
             .FirstOrDefaultAsync(u => u.Id == userId)
-            ?? throw new NotFoundException(ErrorCodes.UserNotFound);
+            ?? throw new NotFoundException(ErrorCodes.Auth.UserNotFound);
 
         var followersCount = await dbContext.Following.CountAsync(f => f.FolloweeId == userId);
         var followingCount = await dbContext.Following.CountAsync(f => f.FollowerId == userId);
@@ -120,7 +121,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
             .Where(up => up.Product.Type == ProductType.Course)
             .OrderBy(up => up.ProductId)
             .ToList();
-        var courseModels = userMapper.ToGetUserCourseModels(enrollments).ToList();
+        var courseModels = userMapper.ToProductCourseModels(enrollments).ToList();
         await PopulateUserCourseModelsAsync(userId, enrollments, courseModels);
         model.Courses = courseModels;
 
@@ -143,7 +144,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         var user = await dbContext.Users
             .Include(u => u.Following)
             .FirstOrDefaultAsync(e => e.Id == userId)
-                ?? throw new NotFoundException(ErrorCodes.UserNotFound);
+                ?? throw new NotFoundException(ErrorCodes.Auth.UserNotFound);
 
         var userModels = userMapper.ToGetFollowerModels(user.Following)
             .ToList();
@@ -166,7 +167,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         var user = await dbContext.Users
             .Include(u => u.Followers)
             .FirstOrDefaultAsync(e => e.Id == userId)
-                ?? throw new NotFoundException(ErrorCodes.UserNotFound);
+                ?? throw new NotFoundException(ErrorCodes.Auth.UserNotFound);
 
         var userModels = userMapper.ToGetFollowerModels(user.Followers).ToList();
 
@@ -186,7 +187,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
     private async Task PopulateUserCourseModelsAsync(
         int userId,
         IReadOnlyList<UserProduct> enrollments,
-        List<GetUserCourseModel> models)
+        List<ProductCourseModel> models)
     {
         if (models.Count != enrollments.Count)
             throw new ArgumentException("Models and enrollments must align.", nameof(models));
@@ -259,7 +260,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         var user = await dbContext.Users
             .Include(u => u.Avatar)
             .FirstOrDefaultAsync(u => u.Id == userContext.UserId)
-                ?? throw new HandledException(ErrorCodes.UserNotFound);
+                ?? throw new HandledException(ErrorCodes.Auth.UserNotFound);
 
         return userMapper.ToGetUserSettingsModel(user);
     }
@@ -273,7 +274,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
             .Include(u => u.Preferences)
             .ThenInclude(u => u!.Notifications)
             .FirstOrDefaultAsync(u => u.Id == userContext.UserId)
-                ?? throw new NotFoundException(ErrorCodes.UserNotFound);
+                ?? throw new NotFoundException(ErrorCodes.Auth.UserNotFound);
 
         var model = userMapper.ToChangeUserSettingsModel(user);
 
@@ -283,13 +284,13 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         }
         catch (InvalidOperationException)
         {
-            throw new HandledException(ErrorCodes.ValidationFailed);
+            throw new HandledException(ErrorCodes.Common.ValidationFailed);
         }
 
         var validationResult = await settingsValidator.ValidateAsync(model);
         if (!validationResult.IsValid)
         {
-            throw new HandledException(ErrorCodes.ValidationFailed);
+            throw new HandledException(ErrorCodes.Common.ValidationFailed);
         }
 
         user.Name = model.Name!;
@@ -512,7 +513,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
     public async Task SetUpAccountAsync(int userId, AccountSetupModel model)
     {
         var user = await dbContext.Users.FirstOrDefaultAsync(u => u.Id == userId)
-            ?? throw new NotFoundException(ErrorCodes.UserNotFound);
+            ?? throw new NotFoundException(ErrorCodes.Auth.UserNotFound);
 
         user.AccountInitialized = true;
         user.DailyGoal = model.DailyGoal!.Value;

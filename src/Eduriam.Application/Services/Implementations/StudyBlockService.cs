@@ -15,7 +15,7 @@ public class StudyBlockService(AppDbContext dbContext, StudyMapper studyMapper) 
     public async Task<int> CreateStudyBlockAsync(StudyBlockCreateModel model)
     {
         var atom = await dbContext.Atoms.FirstOrDefaultAsync(a => a.Id == model.AtomId)
-            ?? throw new NotFoundException(ErrorCodes.AtomNotFound);
+            ?? throw new NotFoundException(ErrorCodes.Atoms.AtomNotFound);
 
         var studyBlock = new StudyBlock
         {
@@ -54,10 +54,10 @@ public class StudyBlockService(AppDbContext dbContext, StudyMapper studyMapper) 
     public async Task UpdateStudyBlockAsync(int studyBlockId, StudyBlockUpdateModel model)
     {
         var studyBlock = await dbContext.StudyBlocks.FirstOrDefaultAsync(sb => sb.Id == studyBlockId)
-            ?? throw new NotFoundException(ErrorCodes.StudyBlockNotFound);
+            ?? throw new NotFoundException(ErrorCodes.StudySessions.StudyBlockNotFound);
 
         var atom = await dbContext.Atoms.FirstOrDefaultAsync(a => a.Id == model.AtomId)
-            ?? throw new NotFoundException(ErrorCodes.AtomNotFound);
+            ?? throw new NotFoundException(ErrorCodes.Atoms.AtomNotFound);
 
         studyBlock.Type = model.Type!.Value;
         studyBlock.Mode = model.Mode!.Value;

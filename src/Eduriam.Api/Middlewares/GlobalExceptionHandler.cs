@@ -68,6 +68,6 @@ internal sealed class GlobalExceptionHandler(
         => exception switch
         {
             IHasErrorCode withCode => withCode.Code,
-            _ => ErrorCodes.InternalServerError
+            _ => ErrorCodes.Common.InternalServerError
         };
 }
