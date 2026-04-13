@@ -14,6 +14,11 @@ public static class ErrorCodes
     public const string InvalidRefreshToken = "INVALID_REFRESH_TOKEN";
     public const string InvalidClientCredentials = "INVALID_CLIENT_CREDENTIALS";
     public const string ClientCredentialsExpired = "CLIENT_CREDENTIALS_EXPIRED";
+    public const string UserNameTaken = "USERNAME_TAKEN";
+    public const string EmailAddressTaken = "EMAIL_ADDRESS_TAKEN";
+    public const string PasswordTooShort = "PASSWORD_TOO_SHORT";
+    public const string InvalidEmailAddress = "INVALID_EMAIL_ADDRESS";
+    public const string InvalidUserName = "INVALID_USERNAME";
 
     public const string Forbidden = "FORBIDDEN";
 

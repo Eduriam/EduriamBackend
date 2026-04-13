@@ -175,11 +175,11 @@ public class AuthService(AppDbContext dbContext, ICurrentUserContext userContext
     private static string MapIdentityErrorCode(string code)
         => code switch
         {
-            "DuplicateUserName" => "USERNAME_TAKEN",
-            "DuplicateEmail" => "EMAIL_ADDRESS_TAKEN",
-            "PasswordTooShort" => "PASSWORD_TOO_SHORT",
-            "InvalidEmail" => "INVALID_EMAIL_ADDRESS",
-            "InvalidUserName" => "INVALID_USERNAME",
+            "DuplicateUserName" => ErrorCodes.UserNameTaken,
+            "DuplicateEmail" => ErrorCodes.EmailAddressTaken,
+            "PasswordTooShort" => ErrorCodes.PasswordTooShort,
+            "InvalidEmail" => ErrorCodes.InvalidEmailAddress,
+            "InvalidUserName" => ErrorCodes.InvalidUserName,
             _ => code,
         };
 
