@@ -148,7 +148,7 @@ public class CourseService(
             .Include(c => c.Sections)
             .ThenInclude(s => s.Lessons)
             .FirstOrDefaultAsync(c => c.Id == chapterId && c.CourseId == courseId)
-            ?? throw new NotFoundException(ErrorCodes.ChapterNotFound);
+            ?? throw new NotFoundException(ErrorCodes.Courses.ChapterNotFound);
 
         var userId = currentUserContext.UserId;
         var pathIdsForCourse = dbContext.StudyPathProducts
@@ -187,7 +187,7 @@ public class CourseService(
             .Include(c => c.ProductTags)
             .Include(c => c.Prerequisites)
             .FirstOrDefaultAsync(c => c.Id == courseId && c.Type == ProductType.Course)
-            ?? throw new NotFoundException(ErrorCodes.CourseNotFound);
+            ?? throw new NotFoundException(ErrorCodes.Courses.CourseNotFound);
 
         course.Type = ProductType.Course;
         course.Name = model.Name;
@@ -228,7 +228,7 @@ public class CourseService(
             || await dbContext.UserProducts.AnyAsync(up => up.ProductId == courseId)
             || await dbContext.StudyPathProducts.AnyAsync(spc => spc.ProductId == courseId))
         {
-            throw new HandledException(ErrorCodes.CourseDeleteHasDependencies);
+            throw new HandledException(ErrorCodes.Courses.CourseDeleteHasDependencies);
         }
 
         dbContext.Products.Remove(course);

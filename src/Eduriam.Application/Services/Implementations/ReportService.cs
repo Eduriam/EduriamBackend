@@ -17,7 +17,7 @@ public class ReportService(AppDbContext dbContext, ICurrentUserContext currentUs
             var exists = await dbContext.StudyBlocks.AnyAsync(sb => sb.Id == model.Context.StudyBlockId);
 
             if (!exists)
-                throw new NotFoundException(ErrorCodes.StudyBlockNotFound);
+                throw new NotFoundException(ErrorCodes.StudySessions.StudyBlockNotFound);
         }
 
         var report = new Report

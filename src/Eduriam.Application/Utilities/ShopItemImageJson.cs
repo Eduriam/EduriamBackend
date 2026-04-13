@@ -13,7 +13,7 @@ public static class ShopItemImageJson
     {
         var model = JsonSerializer.Deserialize<ShopItemImageModel>(json, Options);
         if (model is null || string.IsNullOrWhiteSpace(model.Id))
-            throw new HandledException(ErrorCodes.ShopItemInvalidImage);
+            throw new HandledException(ErrorCodes.Shop.ShopItemInvalidImage);
         return model;
     }
 }

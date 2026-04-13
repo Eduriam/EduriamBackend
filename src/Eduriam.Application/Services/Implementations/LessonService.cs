@@ -21,7 +21,7 @@ public class LessonService(
     public async Task<int> CreateLessonAsync(LessonCreateModel model)
     {
         var section = await dbContext.Sections.FirstOrDefaultAsync(s => s.Id == model.SectionId)
-            ?? throw new NotFoundException(ErrorCodes.SectionNotFound);
+            ?? throw new NotFoundException(ErrorCodes.Courses.SectionNotFound);
 
         var lesson = new Lesson
         {
@@ -56,7 +56,7 @@ public class LessonService(
             .Include(l => l.Section)
             .ThenInclude(s => s.Chapter)
             .FirstOrDefaultAsync(l => l.Id == lessonId)
-            ?? throw new NotFoundException(ErrorCodes.LessonNotFound);
+            ?? throw new NotFoundException(ErrorCodes.Courses.LessonNotFound);
 
         var courseId = lesson.Section.Chapter.CourseId;
 
@@ -72,7 +72,7 @@ public class LessonService(
                 || (up.Product.Type == ProductType.StudyPath && pathIdsForCourse.Contains(up.ProductId))));
 
         if (!isEnrolled)
-            throw new HandledException(ErrorCodes.CourseNotRegisteredForUser);
+            throw new HandledException(ErrorCodes.Courses.CourseNotRegisteredForUser);
 
         return lessonMapper.ToGetLessonModel(lesson);
     }
@@ -86,7 +86,7 @@ public class LessonService(
     public async Task UpdateLessonAsync(int lessonId, LessonUpdateModel model)
     {
         var lesson = await dbContext.Lessons.FirstOrDefaultAsync(l => l.Id == lessonId)
-            ?? throw new NotFoundException(ErrorCodes.LessonNotFound);
+            ?? throw new NotFoundException(ErrorCodes.Courses.LessonNotFound);
 
         lesson.Name = model.Name;
         lesson.Description = model.Description;
@@ -108,7 +108,7 @@ public class LessonService(
         if (await dbContext.LessonAtoms.AnyAsync(la => la.LessonId == lessonId)
             || await dbContext.UserLessons.AnyAsync(ul => ul.LessonId == lessonId))
         {
-            throw new HandledException(ErrorCodes.LessonDeleteHasDependencies);
+            throw new HandledException(ErrorCodes.Courses.LessonDeleteHasDependencies);
         }
 
         dbContext.Lessons.Remove(lesson);
@@ -118,10 +118,10 @@ public class LessonService(
     public async Task AddAtomAsync(AtomAddToLessonModel model, int lessonId, int atomId)
     {
         var atom = await dbContext.Atoms.FirstOrDefaultAsync(a => a.Id == atomId)
-            ?? throw new NotFoundException(ErrorCodes.AtomNotFound);
+            ?? throw new NotFoundException(ErrorCodes.Atoms.AtomNotFound);
 
         var lesson = await dbContext.Lessons.FirstOrDefaultAsync(l => l.Id == lessonId)
-            ?? throw new NotFoundException(ErrorCodes.LessonNotFound);
+            ?? throw new NotFoundException(ErrorCodes.Courses.LessonNotFound);
 
         var lessonAtom = new LessonAtom
         {
