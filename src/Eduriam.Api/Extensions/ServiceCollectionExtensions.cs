@@ -236,17 +236,43 @@ public static class ServiceCollectionExtensions
 
     public static void SetupConfiguration(IConfiguration configuration)
     {
-        var googleAuthJson = Environment.GetEnvironmentVariable("GoogleAuthJson");
-        if (!string.IsNullOrEmpty(googleAuthJson))
+        var appSecretsJson = Environment.GetEnvironmentVariable("AppSecretsJson");
+        if (!string.IsNullOrEmpty(appSecretsJson))
         {
-            var settings = JsonSerializer.Deserialize<GoogleAuthSettings>(googleAuthJson);
+            var settings = JsonSerializer.Deserialize<AppSecretsSettings>(appSecretsJson);
             if (settings is not null)
             {
-                configuration["GoogleAuth:ClientId"] = settings.ClientId;
-                configuration["GoogleAuth:ClientSecret"] = settings.ClientSecret;
-                configuration["GoogleAuth:RedirectUri"] = settings.RedirectUri;
+                configuration["GoogleAuth:ClientId"] = settings.GoogleAuth.ClientId;
+                configuration["GoogleAuth:ClientSecret"] = settings.GoogleAuth.ClientSecret;
+                configuration["GoogleAuth:RedirectUri"] = settings.GoogleAuth.RedirectUri;
+                configuration["CmsApiJwt:Key"] = settings.Auth.CmsApiJwtKey;
+                configuration["Jwt:Key"] = settings.Auth.JwtKey;
+                configuration["EmailSettings:ApiKey"] = settings.Auth.MailingApiKeys;
             }
         }
+
+        ApplyLegacyGoogleAuthOverride(configuration);
+    }
+
+    private static void ApplyLegacyGoogleAuthOverride(IConfiguration configuration)
+    {
+        var googleAuthJson = Environment.GetEnvironmentVariable("GoogleAuthJson");
+        if (string.IsNullOrEmpty(googleAuthJson))
+            return;
+
+        var settings = JsonSerializer.Deserialize<GoogleAuthSettings>(googleAuthJson);
+        if (settings is null)
+            return;
+
+        configuration["GoogleAuth:ClientId"] = settings.ClientId;
+        configuration["GoogleAuth:ClientSecret"] = settings.ClientSecret;
+        configuration["GoogleAuth:RedirectUri"] = settings.RedirectUri;
+    }
+
+    private sealed class AppSecretsSettings
+    {
+        public GoogleAuthSettings GoogleAuth { get; set; } = new();
+        public AppAuthSecretsSettings Auth { get; set; } = new();
     }
 
     private sealed class GoogleAuthSettings
@@ -254,6 +280,13 @@ public static class ServiceCollectionExtensions
         public string ClientId { get; set; } = default!;
         public string ClientSecret { get; set; } = default!;
         public string RedirectUri { get; set; } = default!;
+    }
+
+    private sealed class AppAuthSecretsSettings
+    {
+        public string CmsApiJwtKey { get; set; } = default!;
+        public string JwtKey { get; set; } = default!;
+        public string MailingApiKeys { get; set; } = default!;
     }
 
     private static IServiceCollection AddCustomDistributedCaching(this IServiceCollection serviceCollection,
