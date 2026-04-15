@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Dapper;
 using Eduriam.BackgroundJobs.Common;
+using Eduriam.Data.Enums;
 using Npgsql;
 
 namespace Eduriam.BackgroundJobs.Features.Leagues;
@@ -18,8 +19,8 @@ internal sealed class LeagueTournamentJobHandler
     {
         var startsAtUtc = WeekClock.GetUpcomingMondayUtc(utcNow);
         var sql = """
-                  INSERT INTO "LeagueTournaments" ("StartsAtUtc", "EndsAtUtc")
-                  SELECT @StartsAtUtc, NULL
+                  INSERT INTO "LeagueTournaments" ("StartsAtUtc")
+                  SELECT @StartsAtUtc
                   WHERE NOT EXISTS (
                       SELECT 1
                       FROM "LeagueTournaments"
@@ -106,9 +107,9 @@ internal sealed class LeagueTournamentJobHandler
             var targetLeague = participant.CurrentLeague.Value;
             var shouldPromote = i < _leagueSlotSettings.PromotionSlots;
             var shouldDemote = i >= participants.Count - _leagueSlotSettings.DemotionSlots && !shouldPromote;
-            if (shouldPromote && targetLeague < LeagueRules.MaxLeague)
+            if (shouldPromote && targetLeague < LeagueType.Mythic)
                 targetLeague += 1;
-            else if (shouldDemote && targetLeague > LeagueRules.MinLeague)
+            else if (shouldDemote && targetLeague > LeagueType.Iron)
                 targetLeague -= 1;
             else
                 continue;
@@ -130,5 +131,5 @@ internal sealed class LeagueTournamentJobHandler
         }
     }
 
-    private sealed record TournamentGroupUserRow(int Id, int UserId, int Score, DateTime JoinedAtUtc, int? CurrentLeague);
+    private sealed record TournamentGroupUserRow(int Id, int UserId, int Score, DateTime JoinedAtUtc, LeagueType? CurrentLeague);
 }
