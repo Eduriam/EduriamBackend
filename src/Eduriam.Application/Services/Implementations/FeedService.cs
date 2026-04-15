@@ -191,7 +191,7 @@ public class FeedService(AppDbContext dbContext, ICurrentUserContext userContext
                 break;
             case FeedMessageType.LeaguePromoted:
                 if (JsonSerializer.Deserialize<LeaguePromotedFeedPayload>(payloadJson, DeserializeFeedPayloadOptions) is { } lp
-                    && Enum.IsDefined(typeof(LeaderboardLeague), lp.League))
+                    && Enum.IsDefined(typeof(LeagueType), lp.League))
                     model.League = lp.League;
                 break;
             case FeedMessageType.CourseCompleted:

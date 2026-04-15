@@ -35,4 +35,5 @@ public class User : IdentityUser<int>
     public virtual ICollection<UserAchievement> UserAchievements { get; set; } = [];
     public virtual ICollection<UserShopItem> UserShopItems { get; set; } = [];
     public virtual ICollection<UserNotice> Notices { get; set; } = [];
+    public virtual ICollection<TournamentGroupUser> TournamentGroupUsers { get; set; } = [];
 }

@@ -99,13 +99,13 @@ public class NoticeService(AppDbContext dbContext, ICurrentUserContext userConte
         return TryAddNoticeAsync(userId, NoticeType.STREAK_SAVED, payload);
     }
 
-    public Task TryAddLeaguePromotedNoticeAsync(int userId, LeaderboardLeague league)
+    public Task TryAddLeaguePromotedNoticeAsync(int userId, LeagueType league)
     {
         var payload = new LeaguePromotedNoticeModel { League = league };
         return TryAddNoticeAsync(userId, NoticeType.LEAGUE_PROMOTED, payload);
     }
 
-    public Task TryAddLeagueDemotedNoticeAsync(int userId, LeaderboardLeague league)
+    public Task TryAddLeagueDemotedNoticeAsync(int userId, LeagueType league)
     {
         var payload = new LeagueDemotedNoticeModel { League = league };
         return TryAddNoticeAsync(userId, NoticeType.LEAGUE_DEMOTED, payload);
