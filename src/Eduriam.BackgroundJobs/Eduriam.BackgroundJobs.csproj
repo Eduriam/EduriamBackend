@@ -12,7 +12,4 @@
     <None Include="appsettings*.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\Eduriam.Data\Eduriam.Data.csproj" />
-  </ItemGroup>
 </Project>

@@ -1,6 +1,5 @@
 using Dapper;
 using Eduriam.BackgroundJobs.Common;
-using Eduriam.Data.Enums;
 using Npgsql;
 
 namespace Eduriam.BackgroundJobs.Features.Leagues;
