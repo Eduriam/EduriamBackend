@@ -2,6 +2,7 @@ using System.Text.Json;
 using Eduriam.Application.Exceptions;
 using Eduriam.Application.Errors;
 using Eduriam.Application.Models.StudySessions;
+using Eduriam.Application.Services;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Enums;
@@ -13,14 +14,10 @@ using Eduriam.Application.Mappers;
 
 namespace Eduriam.Application.Services.Implementations;
 
-public class StudySessionService(
-    AppDbContext dbContext,
-    ICurrentUserContext userContext,
-    IDistributedCache cache,
-    StudyMapper studyMapper,
-    ICertificateService certificateService,
-    IStreakService streakService,
-    INoticeService noticeService) : IStudySessionService
+public class StudySessionService(AppDbContext dbContext, ICurrentUserContext userContext, IDistributedCache cache,
+    StudyMapper studyMapper, ICertificateService certificateService, IStreakService streakService,
+    INoticeService noticeService, IAchievementProgressService achievementProgressService, ILeagueProgressService leagueProgressService)
+    : IStudySessionService
 {
     private const string SessionCachePrefix = "study-session:";
     private const int MaxFallbackReviewAtoms = 10;
@@ -91,6 +88,21 @@ public class StudySessionService(
 
         var streakMilestones = await streakService.ApplyAfterStudySessionCompletedAsync(userContext.UserId);
 
+        var achievementNotices = new List<AchievementLevelUpNotification>();
+        var userId = userContext.UserId;
+        if (lessonJustCompleted)
+        {
+            achievementNotices.AddRange(await achievementProgressService.AddLessonCompletionsAsync(userId, 1));
+            if (IsPerfectLessonCompletion(model.AtomProgress))
+                achievementNotices.AddRange(await achievementProgressService.AddPerfectLessonCompletionsAsync(userId, 1));
+        }
+
+        if (cachedSession.Mode == StudyBlockMode.Review)
+            achievementNotices.AddRange(await achievementProgressService.AddReviewCompletionsAsync(userId, 1));
+
+        achievementNotices.AddRange(await achievementProgressService.SyncStreakDaysAsync(userId));
+        await leagueProgressService.TrackSessionCompletedAsync(userId, 1);
+
         await cache.RemoveAsync(SessionCachePrefix + sessionId);
         await dbContext.SaveChangesAsync();
 
@@ -108,7 +120,17 @@ public class StudySessionService(
         foreach (var m in streakMilestones)
             await noticeService.TryAddStreakMilestoneNoticeAsync(userContext.UserId, m);
 
+        foreach (var n in achievementNotices)
+            await noticeService.TryAddAchievementEarnedNoticeAsync(userId, n.AchievementId, n.Name, n.Description, string.Empty);
+
         await CompleteCourseAndGenerateCertificateIfNeededAsync(cachedSession);
+    }
+
+    private static bool IsPerfectLessonCompletion(IReadOnlyList<AtomProgressCreateModel> atomProgress)
+    {
+        if (atomProgress.Count == 0)
+            return false;
+        return atomProgress.Average(x => x.Rating!.Value) == 100;
     }
 
     private async Task<CachedStudySession> GetCachedSessionOrThrowAsync(Guid sessionId)
@@ -247,30 +269,34 @@ public class StudySessionService(
             await dbContext.SaveChangesAsync();
         }
 
-        await EnsureUserCourseCompletedAtAsync(userProduct, courseId);
+        var courseAchievementNotices = await EnsureUserCourseCompletedAtAsync(userProduct, courseId);
+        foreach (var n in courseAchievementNotices)
+            await noticeService.TryAddAchievementEarnedNoticeAsync(userContext.UserId, n.AchievementId, n.Name, n.Description, string.Empty);
+
         await certificateService.GenerateCertificateAsync(userProduct.Id);
     }
 
-    private async Task EnsureUserCourseCompletedAtAsync(UserProduct userProduct, int courseId)
+    private async Task<IReadOnlyList<AchievementLevelUpNotification>> EnsureUserCourseCompletedAtAsync(UserProduct userProduct,
+        int courseId)
     {
+        var empty = Array.Empty<AchievementLevelUpNotification>();
         if (userProduct.CompletedAt.HasValue)
-            return;
+            return empty;
 
         var totalLessons = await dbContext.Lessons
             .AsNoTracking()
             .CountAsync(l => l.Section.Chapter.CourseId == courseId);
 
         if (totalLessons <= 0)
-            return;
+            return empty;
 
         var completedLessons = await dbContext.UserLessons
-            .AsNoTracking()
             .CountAsync(ul => ul.UserId == userContext.UserId
                               && ul.IsCompleted
                               && ul.Lesson.Section.Chapter.CourseId == courseId);
 
         if (completedLessons < totalLessons)
-            return;
+            return empty;
 
         var productName = await dbContext.Products
             .AsNoTracking()
@@ -279,10 +305,13 @@ public class StudySessionService(
             .FirstOrDefaultAsync();
 
         userProduct.CompletedAt = DateTime.UtcNow;
+        var notices = await achievementProgressService.AddCourseCompletionsAsync(userContext.UserId, 1);
         await dbContext.SaveChangesAsync();
 
         if (!string.IsNullOrWhiteSpace(productName))
             await noticeService.TryAddCourseCompletedNoticeAsync(userContext.UserId, productName);
+
+        return notices;
     }
 
     private async Task ValidateEnrollmentAsync(int userId, int? lessonId, int? courseId)

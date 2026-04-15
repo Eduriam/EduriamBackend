@@ -14,6 +14,6 @@ public class FeedItemResponseModel
     public DateTime PublishedAt { get; set; }
     public int? Streak { get; set; }
     public int? AchievementId { get; set; }
-    public LeaderboardLeague? League { get; set; }
+    public LeagueType? League { get; set; }
     public string? ProductName { get; set; }
 }

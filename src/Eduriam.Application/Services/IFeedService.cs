@@ -7,7 +7,6 @@ namespace Eduriam.Application.Services;
 
 public interface IFeedService
 {
-    Task TryPublishFeedItemFromNoticeAsync<T>(int actorUserId, NoticeType noticeType, T payload, DateTime publishedAt) where T : class;
     Task<PagedResult<FeedItemResponseModel>> GetMyFeedAsync(PaginationFilter filter);
     Task SetReactionAsync(int feedItemId, FeedReactionType reactionType);
     Task ClearReactionAsync(int feedItemId, FeedReactionType reactionType);

@@ -19,7 +19,7 @@ using Stripe;
 namespace Eduriam.Application.Services.Implementations;
 
 public class NoticeService(AppDbContext dbContext, ICurrentUserContext userContext, NoticeMapper noticeMapper,
-    IFeedService feedService, IOptions<NoticeOptions> noticeOptions, IOptions<SubscriptionOptions> subscriptionOptions)
+    IFeedNoticePublisher feedNoticePublisher, IOptions<NoticeOptions> noticeOptions, IOptions<SubscriptionOptions> subscriptionOptions)
     : INoticeService
 {
     private readonly NoticeOptions _noticeOptions = noticeOptions.Value;
@@ -99,13 +99,13 @@ public class NoticeService(AppDbContext dbContext, ICurrentUserContext userConte
         return TryAddNoticeAsync(userId, NoticeType.STREAK_SAVED, payload);
     }
 
-    public Task TryAddLeaguePromotedNoticeAsync(int userId, LeaderboardLeague league)
+    public Task TryAddLeaguePromotedNoticeAsync(int userId, LeagueType league)
     {
         var payload = new LeaguePromotedNoticeModel { League = league };
         return TryAddNoticeAsync(userId, NoticeType.LEAGUE_PROMOTED, payload);
     }
 
-    public Task TryAddLeagueDemotedNoticeAsync(int userId, LeaderboardLeague league)
+    public Task TryAddLeagueDemotedNoticeAsync(int userId, LeagueType league)
     {
         var payload = new LeagueDemotedNoticeModel { League = league };
         return TryAddNoticeAsync(userId, NoticeType.LEAGUE_DEMOTED, payload);
@@ -208,7 +208,7 @@ public class NoticeService(AppDbContext dbContext, ICurrentUserContext userConte
             CreatedAt = createdAt,
         });
 
-        await feedService.TryPublishFeedItemFromNoticeAsync(userId, type, payload, createdAt);
+        await feedNoticePublisher.TryPublishFeedItemFromNoticeAsync(userId, type, payload, createdAt);
         await dbContext.SaveChangesAsync();
     }
 }

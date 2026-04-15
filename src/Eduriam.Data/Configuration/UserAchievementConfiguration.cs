@@ -18,10 +18,17 @@ public class UserAchievementConfiguration : IEntityTypeConfiguration<UserAchieve
             .HasForeignKey(x => x.AchievementId)
             .OnDelete(DeleteBehavior.Cascade);
 
+        builder.HasOne(x => x.HighestAchievementLevel)
+            .WithMany()
+            .HasForeignKey(x => x.HighestAchievementLevelId)
+            .OnDelete(DeleteBehavior.SetNull);
+
         builder.HasIndex(x => new { x.UserId, x.AchievementId })
             .IsUnique();
 
-        builder.Property(x => x.UnlockedAt)
+        builder.Property(x => x.CurrentValue)
             .IsRequired();
+
+        builder.Property(x => x.AchievedAt);
     }
 }

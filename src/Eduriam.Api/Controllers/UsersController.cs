@@ -159,11 +159,11 @@ public class UsersController(IUserService userService, IStudySessionService stud
         => Collection(await userService.GetFollowersAsync(currentUserContext.UserId));
 
     [HttpGet("me/products")]
-    public async Task<ActionResult<IReadOnlyList<ProductlBaseModel>>> GetUserProducts()
+    public async Task<ActionResult<IReadOnlyList<ProductBaseModel>>> GetUserProducts()
         => Collection(await productService.GetMyProductsAsync());
 
     [HttpGet("me/products/recommended")]
-    public async Task<ActionResult<PagedResult<ProductModelBase>>> GetRecommendedCourses([FromQuery] PaginationFilter filter)
+    public async Task<ActionResult<PagedResult<ProductBaseModel>>> GetRecommendedCourses([FromQuery] PaginationFilter filter)
     {
         var result = await courseService.GetRecommendedProductsAsync(filter);
         return Collection(result);

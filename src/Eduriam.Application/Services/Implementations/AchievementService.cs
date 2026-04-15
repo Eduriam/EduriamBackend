@@ -4,6 +4,7 @@ using Eduriam.Application.Mappers;
 using Eduriam.Application.Models.Achievements;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
+using Eduriam.Data.Enums;
 using Eduriam.Data.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -18,41 +19,64 @@ public class AchievementService(AppDbContext dbContext, ICurrentUserContext user
         var userId = userContext.UserId;
         var achievements = await dbContext.Achievements
             .AsNoTracking()
+            .Include(a => a.Levels)
             .OrderBy(a => a.Id)
             .ToListAsync();
-        var unlockedByAchievementId = await dbContext.UserAchievements
+        var userRows = await dbContext.UserAchievements
+            .AsNoTracking()
+            .Include(ua => ua.HighestAchievementLevel)
             .Where(ua => ua.UserId == userId)
-            .ToDictionaryAsync(ua => ua.AchievementId, ua => ua.UnlockedAt);
+            .ToDictionaryAsync(ua => ua.AchievementId);
 
         var result = new List<UserAchievementModel>(achievements.Count);
         foreach (var a in achievements)
         {
-            unlockedByAchievementId.TryGetValue(a.Id, out var unlockedAt);
-            result.Add(achievementMapper.ToUserAchievementModel(a, unlockedAt));
+            userRows.TryGetValue(a.Id, out var ua);
+            var levels = a.Levels.OrderBy(l => l.LevelOrder).ToList();
+            result.Add(achievementMapper.ToUserAchievementModel(a, levels, ua));
         }
 
         return result;
     }
 
-    public async Task UnlockAchievementAsync(string achievementKey)
+    public async Task UnlockAchievementAsync(AchievementType achievementType)
     {
         var userId = userContext.UserId;
-        var achievement = await dbContext.Achievements.FirstOrDefaultAsync(a => a.Key == achievementKey)
+        var achievement = await dbContext.Achievements
+                .Include(a => a.Levels)
+                .FirstOrDefaultAsync(a => a.Type == achievementType)
             ?? throw new NotFoundException(ErrorCodes.Shop.AchievementNotFound);
 
-        if (await dbContext.UserAchievements
-                .AnyAsync(ua => ua.UserId == userId && ua.AchievementId == achievement.Id))
+        var maxLevel = achievement.Levels.MaxBy(l => l.LevelOrder)
+            ?? throw new NotFoundException(ErrorCodes.Shop.AchievementNotFound);
+
+        var existing = await dbContext.UserAchievements
+            .FirstOrDefaultAsync(ua => ua.UserId == userId && ua.AchievementId == achievement.Id);
+        if (existing is not null && existing.HighestAchievementLevelId == maxLevel.Id)
             return;
 
-        dbContext.UserAchievements.Add(new UserAchievement
+        if (existing is null)
         {
-            UserId = userId,
-            AchievementId = achievement.Id,
-            UnlockedAt = DateTime.UtcNow
-        });
+            existing = new UserAchievement
+            {
+                UserId = userId,
+                AchievementId = achievement.Id,
+                CurrentValue = maxLevel.Goal,
+                HighestAchievementLevelId = maxLevel.Id,
+                AchievedAt = DateTime.UtcNow,
+            };
+            dbContext.UserAchievements.Add(existing);
+        }
+        else
+        {
+            existing.CurrentValue = maxLevel.Goal;
+            existing.HighestAchievementLevelId = maxLevel.Id;
+            existing.AchievedAt = DateTime.UtcNow;
+        }
+
         await dbContext.SaveChangesAsync();
 
         await noticeService.TryAddAchievementEarnedNoticeAsync(userId, achievement.Id, achievement.Name, achievement.Description,
-            achievement.Key);
+            string.Empty);
     }
 }

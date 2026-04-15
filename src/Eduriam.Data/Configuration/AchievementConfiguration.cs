@@ -8,12 +8,8 @@ public class AchievementConfiguration : IEntityTypeConfiguration<Achievement>
 {
     public void Configure(EntityTypeBuilder<Achievement> builder)
     {
-        builder.HasIndex(x => x.Key)
+        builder.HasIndex(x => x.Type)
             .IsUnique();
-
-        builder.Property(x => x.Key)
-            .IsRequired()
-            .HasMaxLength(Achievement.KeyMaxLength);
 
         builder.Property(x => x.Name)
             .IsRequired()
@@ -23,7 +19,7 @@ public class AchievementConfiguration : IEntityTypeConfiguration<Achievement>
             .IsRequired()
             .HasMaxLength(Achievement.DescriptionMaxLength);
 
-        builder.Property(x => x.ThumbnailUrl)
-            .HasMaxLength(Achievement.ThumbnailUrlMaxLength);
+        builder.Property(x => x.Type)
+            .IsRequired();
     }
 }

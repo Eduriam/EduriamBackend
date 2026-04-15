@@ -89,7 +89,7 @@ public class CourseService(
         return course.Id;
     }
 
-    public async Task<PagedResult<ProductModelBase>> GetProductsAsync(PaginationFilter filter)
+    public async Task<PagedResult<ProductBaseModel>> GetProductsAsync(PaginationFilter filter)
     {
         var query = dbContext.Products
             .Where(p => p.Type == ProductType.Course)
@@ -99,10 +99,10 @@ public class CourseService(
 
         var courseModels = courseMapper.ToProductModels(pagedCourses.Items).ToList();
 
-        return new PagedResult<ProductModelBase>(courseModels, pagedCourses.TotalItems, pagedCourses.Page, pagedCourses.PageSize);
+        return new PagedResult<ProductBaseModel>(courseModels, pagedCourses.TotalItems, pagedCourses.Page, pagedCourses.PageSize);
     }
 
-    public async Task<PagedResult<ProductModelBase>> GetRecommendedProductsAsync(PaginationFilter filter)
+    public async Task<PagedResult<ProductBaseModel>> GetRecommendedProductsAsync(PaginationFilter filter)
     {
         var user = await dbContext.Users
             .AsNoTracking()
@@ -131,7 +131,7 @@ public class CourseService(
         foreach (var model in courseModels)
             model.Prerequisites = prereqByCourseId.GetValueOrDefault(model.Id) ?? [];
 
-        return new PagedResult<ProductModelBase>(courseModels, pagedCourses.TotalItems, pagedCourses.Page, pagedCourses.PageSize);
+        return new PagedResult<ProductBaseModel>(courseModels, pagedCourses.TotalItems, pagedCourses.Page, pagedCourses.PageSize);
     }
 
     public async Task<Product?> GetCourseByIdAsync(int courseId)
