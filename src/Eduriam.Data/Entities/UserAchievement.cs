@@ -11,5 +11,5 @@ public class UserAchievement : EntityBase
     public int CurrentValue { get; set; }
     public int? HighestAchievementLevelId { get; set; }
     public virtual AchievementLevel? HighestAchievementLevel { get; set; }
-    public DateTime AchievedAt { get; set; }
+    public DateTime? AchievedAt { get; set; }
 }
