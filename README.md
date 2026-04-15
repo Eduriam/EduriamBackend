@@ -61,16 +61,19 @@ Secrets should be kept locally using **User Secrets** for the API project (`src/
 - `Frontend:*` — used for building redirect URLs (registration, forgotten password, external login callback)
 - `GoogleAuth:*` — external Google OAuth flow
 
-### Google OAuth override via environment variable
+### Secrets override via environment variable
 
-The API supports overriding Google auth settings via an environment variable:
+The API supports loading Google OAuth + JWT/CMS/email secrets from one environment variable:
 
-- `GoogleAuthJson` — JSON with:
-  - `clientId`
-  - `clientSecret`
-  - `redirectUri`
+- `AppSecretsJson` — JSON with:
+  - `GoogleAuth.ClientId` (maps to `GoogleAuth:ClientId`)
+  - `GoogleAuth.ClientSecret` (maps to `GoogleAuth:ClientSecret`)
+  - `GoogleAuth.RedirectUri` (maps to `GoogleAuth:RedirectUri`)
+  - `Auth.CmsApiJwtKey` (maps to `CmsApiJwt:Key`)
+  - `Auth.JwtKey` (maps to `Jwt:Key`)
+  - `Auth.MailingApiKeys` (maps to `EmailSettings:ApiKey`)
 
-This is parsed in `src/Eduriam.Api/Extensions/ServiceCollectionExtensions.cs` (`SetupConfiguration`).
+`GoogleAuthJson` is still supported as a legacy fallback for Google-only overrides.
 
 ### Optional integrations
 
