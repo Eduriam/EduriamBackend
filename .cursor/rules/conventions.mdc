@@ -112,6 +112,9 @@ Always prefer using fail fast principle with minimal level of nesting.
   - Seeds baseline data (`builder.Seed()`)
 - Migrations live in `src/Eduriam.Data/Migrations/`.
 - API runs `await dbContext.Database.MigrateAsync()` on startup (so local dev expects a reachable DB).
+- Minimize migration count: ideally **one task produces at most one migration**.
+  - Batch all entity/configuration/DbContext changes for the task first, then scaffold a single migration.
+  - Do not create multiple incremental migrations for the same task unless explicitly requested.
 
 When adding new entities:
 - Add entity in `src/Eduriam.Data/Entities/`
@@ -160,10 +163,11 @@ Prefer passing `ICurrentUserContext` into services rather than reading claims di
 - Do not wrap every parameter onto its own line by default.
   - Prefer single-line method signatures, constructor signatures, and **method calls** if they fit within 150 chars.
   - Wrap only when it improves readability or exceeds 150 chars (then group parameters sensibly).
+- For **method/constructor signatures only**: if the signature exceeds the line limit, keep the first line as-is and place all overflowing parameters on the **next line immediately after it** (single continuation line / hanging indent style). Keep this style even if that second line also exceeds the line limit.
 
 - **Method call arguments** must follow the **same** wrapping style as constructors and method declarations: do **not** put each argument on its own line when the whole call would fit on one line (or on two sensibly grouped lines). Avoid “one argument per line” stacking that formatters sometimes produce for invocations; match the project’s compact style unless length or clarity requires wrapping.
 
-- **Ternary (`?:`)**: when you use a conditional expression, format it on **multiple lines**—put the condition on one line, `?` + consequence on the next, `:` + alternative on the next (or align `?` / `:` vertically). Avoid long single-line `a ? b : c` except for trivial cases (e.g. very short names).
+- **Ternary (`?:`)**: always format conditional expressions on **multiple lines**—put the condition on one line, `?` + consequence on the next, `:` + alternative on the next (or align `?` / `:` vertically). Do not use single-line ternary expressions.
 
 ## JSON and enum serialization
 

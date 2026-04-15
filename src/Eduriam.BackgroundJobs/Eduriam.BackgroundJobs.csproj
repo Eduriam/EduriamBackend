@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Eduriam.BackgroundJobs</AssemblyName>
+    <RootNamespace>Eduriam.BackgroundJobs</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Google.Cloud.Functions.Hosting" />
+    <PackageReference Include="Dapper" />
+    <PackageReference Include="Npgsql" />
+    <None Include="appsettings*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Eduriam.Data\Eduriam.Data.csproj" />
+  </ItemGroup>
+</Project>

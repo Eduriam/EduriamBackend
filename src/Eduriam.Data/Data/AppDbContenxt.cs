@@ -40,6 +40,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<FeedItemReaction> FeedItemReactions { get; set; }
     public DbSet<FeedItemSeen> FeedItemSeens { get; set; }
     public DbSet<Subscription> Subscriptions { get; set; }
+    public DbSet<LeagueTournament> LeagueTournaments { get; set; }
+    public DbSet<TournamentGroup> TournamentGroups { get; set; }
+    public DbSet<TournamentGroupUser> TournamentGroupUsers { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

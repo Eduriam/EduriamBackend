@@ -808,6 +808,33 @@ namespace Eduriam.Data.Migrations
                     b.ToTable("FeedItemSeens");
                 });
 
+            modelBuilder.Entity("Eduriam.Data.Entities.LeagueTournament", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<DateTime?>("EndsAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("StartsAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StartsAtUtc")
+                        .IsUnique();
+
+                    b.ToTable("LeagueTournaments");
+                });
+
             modelBuilder.Entity("Eduriam.Data.Entities.LearningStatistics", b =>
                 {
                     b.Property<int>("Id")
@@ -1341,6 +1368,71 @@ namespace Eduriam.Data.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("Subscriptions");
+                });
+
+            modelBuilder.Entity("Eduriam.Data.Entities.TournamentGroup", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("GroupIndex")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("LeagueTournamentId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Tier")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LeagueTournamentId", "Tier", "GroupIndex")
+                        .IsUnique();
+
+                    b.ToTable("TournamentGroups");
+                });
+
+            modelBuilder.Entity("Eduriam.Data.Entities.TournamentGroupUser", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("JoinedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Score")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
+                    b.Property<int>("LeagueTournamentId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("ResultRank")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TournamentGroupId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("LeagueTournamentId", "UserId")
+                        .IsUnique();
+
+                    b.HasIndex("TournamentGroupId", "ResultRank");
+
+                    b.ToTable("TournamentGroupUsers");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.User", b =>
@@ -2139,6 +2231,44 @@ namespace Eduriam.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Eduriam.Data.Entities.TournamentGroup", b =>
+                {
+                    b.HasOne("Eduriam.Data.Entities.LeagueTournament", "LeagueTournament")
+                        .WithMany("Groups")
+                        .HasForeignKey("LeagueTournamentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("LeagueTournament");
+                });
+
+            modelBuilder.Entity("Eduriam.Data.Entities.TournamentGroupUser", b =>
+                {
+                    b.HasOne("Eduriam.Data.Entities.LeagueTournament", "LeagueTournament")
+                        .WithMany()
+                        .HasForeignKey("LeagueTournamentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Eduriam.Data.Entities.TournamentGroup", "TournamentGroup")
+                        .WithMany("Users")
+                        .HasForeignKey("TournamentGroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Eduriam.Data.Entities.User", "User")
+                        .WithMany("TournamentGroupUsers")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("LeagueTournament");
+
+                    b.Navigation("TournamentGroup");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Eduriam.Data.Entities.UserAchievement", b =>
                 {
                     b.HasOne("Eduriam.Data.Entities.Achievement", "Achievement")
@@ -2393,6 +2523,11 @@ namespace Eduriam.Data.Migrations
                     b.Navigation("Seens");
                 });
 
+            modelBuilder.Entity("Eduriam.Data.Entities.LeagueTournament", b =>
+                {
+                    b.Navigation("Groups");
+                });
+
             modelBuilder.Entity("Eduriam.Data.Entities.Lesson", b =>
                 {
                     b.Navigation("LessonAtoms");
@@ -2439,6 +2574,11 @@ namespace Eduriam.Data.Migrations
                     b.Navigation("UserShopItems");
                 });
 
+            modelBuilder.Entity("Eduriam.Data.Entities.TournamentGroup", b =>
+                {
+                    b.Navigation("Users");
+                });
+
             modelBuilder.Entity("Eduriam.Data.Entities.User", b =>
                 {
                     b.Navigation("Avatar");
@@ -2450,6 +2590,8 @@ namespace Eduriam.Data.Migrations
                     b.Navigation("Preferences");
 
                     b.Navigation("Subscriptions");
+
+                    b.Navigation("TournamentGroupUsers");
 
                     b.Navigation("UserAchievements");
 
