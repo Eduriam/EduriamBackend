@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Dapper;
 using Eduriam.BackgroundJobs.Common;
 using Eduriam.Data.Enums;
@@ -93,13 +92,19 @@ internal sealed class LeagueTournamentJobHandler
                 transaction))
             .ToList();
 
+        var participantIds = new int[participants.Count];
+        var resultRanks = new int[participants.Count];
+        var leagueUserIds = new List<int>();
+        var targetLeagues = new List<LeagueType>();
+        var noticeUserIds = new List<int>();
+        var noticeTypes = new List<string>();
+        var noticeLeagues = new List<LeagueType>();
+
         for (var i = 0; i < participants.Count; i++)
         {
             var participant = participants[i];
-            await connection.ExecuteAsync(
-                """UPDATE "TournamentGroupUsers" SET "ResultRank" = @ResultRank WHERE "Id" = @ParticipantId;""",
-                new { ResultRank = i + 1, ParticipantId = participant.Id },
-                transaction);
+            participantIds[i] = participant.Id;
+            resultRanks[i] = i + 1;
 
             if (!participant.CurrentLeague.HasValue)
                 continue;
@@ -114,21 +119,51 @@ internal sealed class LeagueTournamentJobHandler
             else
                 continue;
 
-            await connection.ExecuteAsync(
-                """UPDATE "AspNetUsers" SET "CurrentLeague" = @TargetLeague WHERE "Id" = @UserId;""",
-                new { TargetLeague = targetLeague, participant.UserId },
-                transaction);
+            leagueUserIds.Add(participant.UserId);
+            targetLeagues.Add(targetLeague);
+            noticeUserIds.Add(participant.UserId);
+            noticeTypes.Add(shouldPromote ? "LEAGUE_PROMOTED" : "LEAGUE_DEMOTED");
+            noticeLeagues.Add(targetLeague);
+        }
 
-            var noticeType = shouldPromote ? "LEAGUE_PROMOTED" : "LEAGUE_DEMOTED";
-            var payloadJson = JsonSerializer.Serialize(new { league = targetLeague });
+        if (participantIds.Length > 0)
             await connection.ExecuteAsync(
                 """
-                INSERT INTO "UserNotices" ("UserId", "Type", "PayloadJson", "CreatedAt")
-                VALUES (@UserId, @Type, CAST(@PayloadJson AS jsonb), @CreatedAt);
+                UPDATE "TournamentGroupUsers" p
+                SET "ResultRank" = data."ResultRank"
+                FROM UNNEST(@ParticipantIds::integer[], @ResultRanks::integer[]) AS data("ParticipantId", "ResultRank")
+                WHERE p."Id" = data."ParticipantId";
                 """,
-                new { participant.UserId, Type = noticeType, PayloadJson = payloadJson, CreatedAt = utcNow },
+                new { ParticipantIds = participantIds, ResultRanks = resultRanks },
                 transaction);
-        }
+
+        if (leagueUserIds.Count == 0)
+            return;
+
+        await connection.ExecuteAsync(
+            """
+            UPDATE "AspNetUsers" u
+            SET "CurrentLeague" = data."TargetLeague"
+            FROM UNNEST(@UserIds::integer[], @TargetLeagues::integer[]) AS data("UserId", "TargetLeague")
+            WHERE u."Id" = data."UserId";
+            """,
+            new { UserIds = leagueUserIds.ToArray(), TargetLeagues = targetLeagues.Select(x => (int)x).ToArray() },
+            transaction);
+
+        await connection.ExecuteAsync(
+            """
+            INSERT INTO "UserNotices" ("UserId", "Type", "PayloadJson", "CreatedAt")
+            SELECT data."UserId", data."Type", jsonb_build_object('league', data."TargetLeague"), @CreatedAt
+            FROM UNNEST(@UserIds::integer[], @Types::text[], @TargetLeagues::integer[]) AS data("UserId", "Type", "TargetLeague");
+            """,
+            new
+            {
+                UserIds = noticeUserIds.ToArray(),
+                Types = noticeTypes.ToArray(),
+                TargetLeagues = noticeLeagues.Select(x => (int)x).ToArray(),
+                CreatedAt = utcNow
+            },
+            transaction);
     }
 
     private sealed record TournamentGroupUserRow(int Id, int UserId, int Score, DateTime JoinedAtUtc, LeagueType? CurrentLeague);
