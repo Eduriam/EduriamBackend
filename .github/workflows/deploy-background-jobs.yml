@@ -1,0 +1,52 @@
+name: Deploy Background Job
+
+on:
+  push:
+    branches: [stage]
+    paths:
+      - 'src/Eduriam.BackgroundJobs/**'
+  
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target deployment environment"
+        required: true
+        type: choice
+        options:
+          - staging
+          - production
+        default: staging
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy-function:
+    runs-on: ubuntu-latest
+    
+    environment: ${{ inputs.environment || 'staging' }}
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - name: Set up Google Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Deploy Cloud Function
+        run: |
+          gcloud functions deploy eduriam-background-jobs \
+            --gen2 \
+            --runtime=dotnet10 \
+            --region=${{ vars.GCP_REGION }} \
+            --source=./src/Eduriam.BackgroundJobs \
+            --entry-point=Eduriam.BackgroundJobs.Function \
+            --trigger-http \
+            --no-allow-unauthenticated

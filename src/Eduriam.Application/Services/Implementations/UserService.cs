@@ -125,15 +125,23 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         await PopulateUserCourseModelsAsync(userId, enrollments, courseModels);
         model.Courses = courseModels;
 
-        var userAchievements = await dbContext.UserAchievements
+        var achievements = await dbContext.Achievements
             .AsNoTracking()
-            .Where(ua => ua.UserId == userId)
-            .Include(ua => ua.Achievement)
-            .OrderByDescending(ua => ua.UnlockedAt)
-            .ThenByDescending(ua => ua.AchievementId)
+            .Include(a => a.Levels)
+            .OrderBy(a => a.Id)
             .ToListAsync();
-        model.Achievements = userAchievements
-            .Select(ua => achievementMapper.ToUserAchievementModel(ua.Achievement, ua.UnlockedAt))
+        var userRows = await dbContext.UserAchievements
+            .AsNoTracking()
+            .Include(ua => ua.HighestAchievementLevel)
+            .Where(ua => ua.UserId == userId)
+            .ToDictionaryAsync(ua => ua.AchievementId);
+        model.Achievements = achievements
+            .Select(a =>
+            {
+                userRows.TryGetValue(a.Id, out var ua);
+                var levels = a.Levels.OrderBy(l => l.LevelOrder).ToList();
+                return achievementMapper.ToUserAchievementModel(a, levels, ua);
+            })
             .ToList();
 
         return model;

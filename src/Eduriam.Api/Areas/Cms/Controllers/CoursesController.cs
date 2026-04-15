@@ -19,7 +19,7 @@ public class CoursesController(ICourseService courseService) : BaseCmsApiControl
     }
 
     [HttpGet]
-    public async Task<ActionResult<PagedResult<ProductModelBase>>> GetCourses([FromQuery] PaginationFilter filter)
+    public async Task<ActionResult<PagedResult<ProductBaseModel>>> GetCourses([FromQuery] PaginationFilter filter)
     {
         var result = await courseService.GetProductsAsync(filter);
         return Collection(result);

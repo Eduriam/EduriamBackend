@@ -36,26 +36,483 @@ namespace Eduriam.Data.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)");
 
-                    b.Property<string>("Key")
-                        .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
-
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
-                    b.Property<string>("ThumbnailUrl")
-                        .HasMaxLength(2048)
-                        .HasColumnType("character varying(2048)");
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Key")
+                    b.HasIndex("Type")
                         .IsUnique();
 
                     b.ToTable("Achievements");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Description = "Complete lessons to reach each tier.",
+                            Name = "Lesson Master",
+                            Type = 0
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Description = "Complete reviews to reach each tier.",
+                            Name = "Mastery Builder",
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Description = "Finish courses to reach each tier.",
+                            Name = "Course Explorer",
+                            Type = 2
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Description = "Maintain your daily streak to reach each tier.",
+                            Name = "Streak Keeper",
+                            Type = 3
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Description = "Complete lessons with a perfect score to reach each tier.",
+                            Name = "Perfect Performer",
+                            Type = 4
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Description = "Send reactions in the feed to reach each tier.",
+                            Name = "Supportive Friend",
+                            Type = 5
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Description = "Reach higher leagues from Iron to Mythic.",
+                            Name = "League Climber",
+                            Type = 6
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Description = "Finish 1st in any league.",
+                            Name = "Rising Competitor",
+                            Type = 7
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Description = "Finish 1st in the highest league.",
+                            Name = "League Legend",
+                            Type = 8
+                        });
+                });
+
+            modelBuilder.Entity("Eduriam.Data.Entities.AchievementLevel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AchievementId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Goal")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("LevelOrder")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AchievementId", "LevelOrder")
+                        .IsUnique();
+
+                    b.ToTable("AchievementLevels");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            AchievementId = 1,
+                            Goal = 10,
+                            LevelOrder = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            AchievementId = 1,
+                            Goal = 25,
+                            LevelOrder = 2
+                        },
+                        new
+                        {
+                            Id = 3,
+                            AchievementId = 1,
+                            Goal = 50,
+                            LevelOrder = 3
+                        },
+                        new
+                        {
+                            Id = 4,
+                            AchievementId = 1,
+                            Goal = 100,
+                            LevelOrder = 4
+                        },
+                        new
+                        {
+                            Id = 5,
+                            AchievementId = 1,
+                            Goal = 250,
+                            LevelOrder = 5
+                        },
+                        new
+                        {
+                            Id = 6,
+                            AchievementId = 1,
+                            Goal = 500,
+                            LevelOrder = 6
+                        },
+                        new
+                        {
+                            Id = 7,
+                            AchievementId = 1,
+                            Goal = 1000,
+                            LevelOrder = 7
+                        },
+                        new
+                        {
+                            Id = 8,
+                            AchievementId = 2,
+                            Goal = 1,
+                            LevelOrder = 1
+                        },
+                        new
+                        {
+                            Id = 9,
+                            AchievementId = 2,
+                            Goal = 10,
+                            LevelOrder = 2
+                        },
+                        new
+                        {
+                            Id = 10,
+                            AchievementId = 2,
+                            Goal = 25,
+                            LevelOrder = 3
+                        },
+                        new
+                        {
+                            Id = 11,
+                            AchievementId = 2,
+                            Goal = 50,
+                            LevelOrder = 4
+                        },
+                        new
+                        {
+                            Id = 12,
+                            AchievementId = 2,
+                            Goal = 100,
+                            LevelOrder = 5
+                        },
+                        new
+                        {
+                            Id = 13,
+                            AchievementId = 2,
+                            Goal = 250,
+                            LevelOrder = 6
+                        },
+                        new
+                        {
+                            Id = 14,
+                            AchievementId = 2,
+                            Goal = 500,
+                            LevelOrder = 7
+                        },
+                        new
+                        {
+                            Id = 15,
+                            AchievementId = 2,
+                            Goal = 1000,
+                            LevelOrder = 8
+                        },
+                        new
+                        {
+                            Id = 16,
+                            AchievementId = 3,
+                            Goal = 1,
+                            LevelOrder = 1
+                        },
+                        new
+                        {
+                            Id = 17,
+                            AchievementId = 3,
+                            Goal = 3,
+                            LevelOrder = 2
+                        },
+                        new
+                        {
+                            Id = 18,
+                            AchievementId = 3,
+                            Goal = 5,
+                            LevelOrder = 3
+                        },
+                        new
+                        {
+                            Id = 19,
+                            AchievementId = 3,
+                            Goal = 10,
+                            LevelOrder = 4
+                        },
+                        new
+                        {
+                            Id = 20,
+                            AchievementId = 4,
+                            Goal = 3,
+                            LevelOrder = 1
+                        },
+                        new
+                        {
+                            Id = 21,
+                            AchievementId = 4,
+                            Goal = 7,
+                            LevelOrder = 2
+                        },
+                        new
+                        {
+                            Id = 22,
+                            AchievementId = 4,
+                            Goal = 14,
+                            LevelOrder = 3
+                        },
+                        new
+                        {
+                            Id = 23,
+                            AchievementId = 4,
+                            Goal = 30,
+                            LevelOrder = 4
+                        },
+                        new
+                        {
+                            Id = 24,
+                            AchievementId = 4,
+                            Goal = 50,
+                            LevelOrder = 5
+                        },
+                        new
+                        {
+                            Id = 25,
+                            AchievementId = 4,
+                            Goal = 100,
+                            LevelOrder = 6
+                        },
+                        new
+                        {
+                            Id = 26,
+                            AchievementId = 4,
+                            Goal = 180,
+                            LevelOrder = 7
+                        },
+                        new
+                        {
+                            Id = 27,
+                            AchievementId = 4,
+                            Goal = 365,
+                            LevelOrder = 8
+                        },
+                        new
+                        {
+                            Id = 28,
+                            AchievementId = 4,
+                            Goal = 730,
+                            LevelOrder = 9
+                        },
+                        new
+                        {
+                            Id = 29,
+                            AchievementId = 4,
+                            Goal = 1000,
+                            LevelOrder = 10
+                        },
+                        new
+                        {
+                            Id = 30,
+                            AchievementId = 5,
+                            Goal = 1,
+                            LevelOrder = 1
+                        },
+                        new
+                        {
+                            Id = 31,
+                            AchievementId = 5,
+                            Goal = 3,
+                            LevelOrder = 2
+                        },
+                        new
+                        {
+                            Id = 32,
+                            AchievementId = 5,
+                            Goal = 10,
+                            LevelOrder = 3
+                        },
+                        new
+                        {
+                            Id = 33,
+                            AchievementId = 5,
+                            Goal = 25,
+                            LevelOrder = 4
+                        },
+                        new
+                        {
+                            Id = 34,
+                            AchievementId = 5,
+                            Goal = 50,
+                            LevelOrder = 5
+                        },
+                        new
+                        {
+                            Id = 35,
+                            AchievementId = 5,
+                            Goal = 100,
+                            LevelOrder = 6
+                        },
+                        new
+                        {
+                            Id = 36,
+                            AchievementId = 5,
+                            Goal = 250,
+                            LevelOrder = 7
+                        },
+                        new
+                        {
+                            Id = 37,
+                            AchievementId = 6,
+                            Goal = 1,
+                            LevelOrder = 1
+                        },
+                        new
+                        {
+                            Id = 38,
+                            AchievementId = 6,
+                            Goal = 5,
+                            LevelOrder = 2
+                        },
+                        new
+                        {
+                            Id = 39,
+                            AchievementId = 6,
+                            Goal = 20,
+                            LevelOrder = 3
+                        },
+                        new
+                        {
+                            Id = 40,
+                            AchievementId = 6,
+                            Goal = 50,
+                            LevelOrder = 4
+                        },
+                        new
+                        {
+                            Id = 41,
+                            AchievementId = 6,
+                            Goal = 100,
+                            LevelOrder = 5
+                        },
+                        new
+                        {
+                            Id = 42,
+                            AchievementId = 7,
+                            Goal = 0,
+                            LevelOrder = 1
+                        },
+                        new
+                        {
+                            Id = 43,
+                            AchievementId = 7,
+                            Goal = 1,
+                            LevelOrder = 2
+                        },
+                        new
+                        {
+                            Id = 44,
+                            AchievementId = 7,
+                            Goal = 2,
+                            LevelOrder = 3
+                        },
+                        new
+                        {
+                            Id = 45,
+                            AchievementId = 7,
+                            Goal = 3,
+                            LevelOrder = 4
+                        },
+                        new
+                        {
+                            Id = 46,
+                            AchievementId = 7,
+                            Goal = 4,
+                            LevelOrder = 5
+                        },
+                        new
+                        {
+                            Id = 47,
+                            AchievementId = 7,
+                            Goal = 5,
+                            LevelOrder = 6
+                        },
+                        new
+                        {
+                            Id = 48,
+                            AchievementId = 7,
+                            Goal = 6,
+                            LevelOrder = 7
+                        },
+                        new
+                        {
+                            Id = 49,
+                            AchievementId = 7,
+                            Goal = 7,
+                            LevelOrder = 8
+                        },
+                        new
+                        {
+                            Id = 50,
+                            AchievementId = 7,
+                            Goal = 8,
+                            LevelOrder = 9
+                        },
+                        new
+                        {
+                            Id = 51,
+                            AchievementId = 7,
+                            Goal = 9,
+                            LevelOrder = 10
+                        },
+                        new
+                        {
+                            Id = 52,
+                            AchievementId = 8,
+                            Goal = 1,
+                            LevelOrder = 1
+                        },
+                        new
+                        {
+                            Id = 53,
+                            AchievementId = 9,
+                            Goal = 1,
+                            LevelOrder = 1
+                        });
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.Atom", b =>
@@ -349,6 +806,33 @@ namespace Eduriam.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("FeedItemSeens");
+                });
+
+            modelBuilder.Entity("Eduriam.Data.Entities.LeagueTournament", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("NOW()");
+
+                    b.Property<DateTime?>("EndsAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("StartsAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StartsAtUtc")
+                        .IsUnique();
+
+                    b.ToTable("LeagueTournaments");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.LearningStatistics", b =>
@@ -886,6 +1370,71 @@ namespace Eduriam.Data.Migrations
                     b.ToTable("Subscriptions");
                 });
 
+            modelBuilder.Entity("Eduriam.Data.Entities.TournamentGroup", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("GroupIndex")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("LeagueTournamentId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Tier")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LeagueTournamentId", "Tier", "GroupIndex")
+                        .IsUnique();
+
+                    b.ToTable("TournamentGroups");
+                });
+
+            modelBuilder.Entity("Eduriam.Data.Entities.TournamentGroupUser", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("JoinedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Score")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
+                    b.Property<int>("LeagueTournamentId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("ResultRank")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TournamentGroupId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("LeagueTournamentId", "UserId")
+                        .IsUnique();
+
+                    b.HasIndex("TournamentGroupId", "ResultRank");
+
+                    b.ToTable("TournamentGroupUsers");
+                });
+
             modelBuilder.Entity("Eduriam.Data.Entities.User", b =>
                 {
                     b.Property<int>("Id")
@@ -906,6 +1455,9 @@ namespace Eduriam.Data.Migrations
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
                         .HasColumnType("text");
+
+                    b.Property<int?>("CurrentLeague")
+                        .HasColumnType("integer");
 
                     b.Property<int>("DailyGoal")
                         .HasColumnType("integer");
@@ -993,11 +1545,17 @@ namespace Eduriam.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<DateTime>("AchievedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<int>("AchievementId")
                         .HasColumnType("integer");
 
-                    b.Property<DateTime>("UnlockedAt")
-                        .HasColumnType("timestamp with time zone");
+                    b.Property<int>("CurrentValue")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("HighestAchievementLevelId")
+                        .HasColumnType("integer");
 
                     b.Property<int>("UserId")
                         .HasColumnType("integer");
@@ -1005,6 +1563,8 @@ namespace Eduriam.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("AchievementId");
+
+                    b.HasIndex("HighestAchievementLevelId");
 
                     b.HasIndex("UserId", "AchievementId")
                         .IsUnique();
@@ -1366,6 +1926,17 @@ namespace Eduriam.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("Eduriam.Data.Entities.AchievementLevel", b =>
+                {
+                    b.HasOne("Eduriam.Data.Entities.Achievement", "Achievement")
+                        .WithMany("Levels")
+                        .HasForeignKey("AchievementId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Achievement");
+                });
+
             modelBuilder.Entity("Eduriam.Data.Entities.Avatar", b =>
                 {
                     b.HasOne("Eduriam.Data.Entities.User", "User")
@@ -1660,6 +2231,44 @@ namespace Eduriam.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Eduriam.Data.Entities.TournamentGroup", b =>
+                {
+                    b.HasOne("Eduriam.Data.Entities.LeagueTournament", "LeagueTournament")
+                        .WithMany("Groups")
+                        .HasForeignKey("LeagueTournamentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("LeagueTournament");
+                });
+
+            modelBuilder.Entity("Eduriam.Data.Entities.TournamentGroupUser", b =>
+                {
+                    b.HasOne("Eduriam.Data.Entities.LeagueTournament", "LeagueTournament")
+                        .WithMany()
+                        .HasForeignKey("LeagueTournamentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Eduriam.Data.Entities.TournamentGroup", "TournamentGroup")
+                        .WithMany("Users")
+                        .HasForeignKey("TournamentGroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Eduriam.Data.Entities.User", "User")
+                        .WithMany("TournamentGroupUsers")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("LeagueTournament");
+
+                    b.Navigation("TournamentGroup");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Eduriam.Data.Entities.UserAchievement", b =>
                 {
                     b.HasOne("Eduriam.Data.Entities.Achievement", "Achievement")
@@ -1668,6 +2277,11 @@ namespace Eduriam.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Eduriam.Data.Entities.AchievementLevel", "HighestAchievementLevel")
+                        .WithMany()
+                        .HasForeignKey("HighestAchievementLevelId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("Eduriam.Data.Entities.User", "User")
                         .WithMany("UserAchievements")
                         .HasForeignKey("UserId")
@@ -1675,6 +2289,8 @@ namespace Eduriam.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Achievement");
+
+                    b.Navigation("HighestAchievementLevel");
 
                     b.Navigation("User");
                 });
@@ -1876,6 +2492,8 @@ namespace Eduriam.Data.Migrations
 
             modelBuilder.Entity("Eduriam.Data.Entities.Achievement", b =>
                 {
+                    b.Navigation("Levels");
+
                     b.Navigation("ShopItemsRequiringThis");
 
                     b.Navigation("UserAchievements");
@@ -1903,6 +2521,11 @@ namespace Eduriam.Data.Migrations
                     b.Navigation("Reactions");
 
                     b.Navigation("Seens");
+                });
+
+            modelBuilder.Entity("Eduriam.Data.Entities.LeagueTournament", b =>
+                {
+                    b.Navigation("Groups");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.Lesson", b =>
@@ -1951,6 +2574,11 @@ namespace Eduriam.Data.Migrations
                     b.Navigation("UserShopItems");
                 });
 
+            modelBuilder.Entity("Eduriam.Data.Entities.TournamentGroup", b =>
+                {
+                    b.Navigation("Users");
+                });
+
             modelBuilder.Entity("Eduriam.Data.Entities.User", b =>
                 {
                     b.Navigation("Avatar");
@@ -1962,6 +2590,8 @@ namespace Eduriam.Data.Migrations
                     b.Navigation("Preferences");
 
                     b.Navigation("Subscriptions");
+
+                    b.Navigation("TournamentGroupUsers");
 
                     b.Navigation("UserAchievements");
 

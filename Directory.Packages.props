@@ -23,7 +23,10 @@
     <PackageVersion Include="coverlet.collector" Version="8.0.0" />
     <!-- Third-party packages -->
     <PackageVersion Include="brevo_csharp" Version="1.1.1" />
+    <PackageVersion Include="Dapper" Version="2.1.72" />
+    <PackageVersion Include="Google.Cloud.Functions.Hosting" Version="3.0.1" />
     <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.0" />
+    <PackageVersion Include="Npgsql" Version="10.0.2" />
     <PackageVersion Include="Npgsql.OpenTelemetry" Version="10.0.1" />
     <PackageVersion Include="Riok.Mapperly" Version="4.3.1" />
     <PackageVersion Include="Stripe.net" Version="50.3.0" />

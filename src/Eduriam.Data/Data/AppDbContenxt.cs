@@ -31,6 +31,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<Chest> Chests { get; set; }
     public DbSet<UserChest> UserChests { get; set; }
     public DbSet<Achievement> Achievements { get; set; }
+    public DbSet<AchievementLevel> AchievementLevels { get; set; }
     public DbSet<UserAchievement> UserAchievements { get; set; }
     public DbSet<ShopItem> ShopItems { get; set; }
     public DbSet<UserShopItem> UserShopItems { get; set; }
@@ -39,6 +40,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<FeedItemReaction> FeedItemReactions { get; set; }
     public DbSet<FeedItemSeen> FeedItemSeens { get; set; }
     public DbSet<Subscription> Subscriptions { get; set; }
+    public DbSet<LeagueTournament> LeagueTournaments { get; set; }
+    public DbSet<TournamentGroup> TournamentGroups { get; set; }
+    public DbSet<TournamentGroupUser> TournamentGroupUsers { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

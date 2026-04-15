@@ -7,9 +7,9 @@ namespace Eduriam.Application.Services;
 
 public interface IProductService
 {
-    Task<PagedResult<ProductlBaseModel>> GetCatalogAsync(PaginationFilter filter);
-    Task<ProductlBaseModel> GetByIdAsync(int productId);
-    Task<IReadOnlyList<ProductlBaseModel>> GetMyProductsAsync();
+    Task<PagedResult<ProductBaseModel>> GetCatalogAsync(PaginationFilter filter);
+    Task<ProductBaseModel> GetByIdAsync(int productId);
+    Task<IReadOnlyList<ProductBaseModel>> GetMyProductsAsync();
     Task EnrollMeInProductAsync(int productId);
     Task UnenrollMeFromProductAsync(int productId);
     Task ChangeMyProductAsync(int productId, ChangeUserCoursePatchModel patch);

@@ -14,7 +14,7 @@ public sealed class AchievementEarnedFeedPayload
 
 public sealed class LeaguePromotedFeedPayload
 {
-    public LeaderboardLeague League { get; set; }
+    public LeagueType League { get; set; }
 }
 
 public sealed class CourseCompletedFeedPayload
