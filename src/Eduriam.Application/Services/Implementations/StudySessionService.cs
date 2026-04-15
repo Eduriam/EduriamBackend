@@ -16,7 +16,8 @@ namespace Eduriam.Application.Services.Implementations;
 
 public class StudySessionService(AppDbContext dbContext, ICurrentUserContext userContext, IDistributedCache cache,
     StudyMapper studyMapper, ICertificateService certificateService, IStreakService streakService,
-    INoticeService noticeService, IAchievementProgressService achievementProgressService) : IStudySessionService
+    INoticeService noticeService, IAchievementProgressService achievementProgressService, ILeagueProgressService leagueProgressService)
+    : IStudySessionService
 {
     private const string SessionCachePrefix = "study-session:";
     private const int MaxFallbackReviewAtoms = 10;
@@ -100,6 +101,7 @@ public class StudySessionService(AppDbContext dbContext, ICurrentUserContext use
             achievementNotices.AddRange(await achievementProgressService.AddReviewCompletionsAsync(userId, 1));
 
         achievementNotices.AddRange(await achievementProgressService.SyncStreakDaysAsync(userId));
+        await leagueProgressService.TrackSessionCompletedAsync(userId, 1);
 
         await cache.RemoveAsync(SessionCachePrefix + sessionId);
         await dbContext.SaveChangesAsync();

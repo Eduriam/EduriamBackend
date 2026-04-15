@@ -43,13 +43,13 @@ public sealed class StreakSavedNoticeModel : NoticeModel
 public sealed class LeaguePromotedNoticeModel : NoticeModel
 {
     public override NoticeType Type => NoticeType.LEAGUE_PROMOTED;
-    public LeaderboardLeague League { get; set; }
+    public LeagueType League { get; set; }
 }
 
 public sealed class LeagueDemotedNoticeModel : NoticeModel
 {
     public override NoticeType Type => NoticeType.LEAGUE_DEMOTED;
-    public LeaderboardLeague League { get; set; }
+    public LeagueType League { get; set; }
 }
 
 public sealed class AchievementEarnedNoticeModel : NoticeModel

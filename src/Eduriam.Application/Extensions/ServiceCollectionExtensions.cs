@@ -28,6 +28,7 @@ public static class ServiceCollectionExtensions
             .AddScoped<IShopService, ShopService>()
             .AddScoped<IAchievementService, AchievementService>()
             .AddScoped<IAchievementProgressService, AchievementProgressService>()
+            .AddScoped<ILeagueProgressService, LeagueProgressService>()
             .AddScoped<IFeedNoticePublisher, FeedNoticePublisherService>()
             .AddScoped<IFeedService, FeedService>()
             .AddScoped<INoticeService, NoticeService>()
