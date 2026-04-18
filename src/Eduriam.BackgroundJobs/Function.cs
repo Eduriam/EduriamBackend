@@ -30,7 +30,7 @@ public class Function : IHttpFunction
 
         if (!SchedulerAuthorization.IsAuthorized(
                 context,
-                Constants.SchedulerAuthSecretEnv,
+                Settings.ApiSecret,
                 Constants.SchedulerAuthHeader))
         {
             context.Response.StatusCode = StatusCodes.Status401Unauthorized;

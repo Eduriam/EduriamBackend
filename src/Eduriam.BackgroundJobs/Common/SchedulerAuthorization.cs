@@ -4,9 +4,8 @@ namespace Eduriam.BackgroundJobs.Common;
 
 internal static class SchedulerAuthorization
 {
-    public static bool IsAuthorized(HttpContext context, string authSecretEnv, string authHeader)
+    public static bool IsAuthorized(HttpContext context, string expectedToken, string authHeader)
     {
-        var expectedToken = Environment.GetEnvironmentVariable(authSecretEnv);
         if (string.IsNullOrWhiteSpace(expectedToken))
             return false;
 
