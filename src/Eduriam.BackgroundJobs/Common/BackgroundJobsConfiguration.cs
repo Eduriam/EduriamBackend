@@ -6,7 +6,7 @@ namespace Eduriam.BackgroundJobs.Common;
 
 internal sealed class BackgroundJobsConfiguration
 {
-    public LeagueSchedulerJobs LeagueJobs { get; init; } = new();
+    public TournamentJobsSettings TournamentJobs { get; init; } = new();
     public LeagueSlotSettings LeagueSlots { get; init; } = new();
     public string ApiSecret { get; init; } = default!;
 
@@ -27,10 +27,10 @@ internal sealed class BackgroundJobsConfiguration
 
         return new BackgroundJobsConfiguration
         {
-            LeagueJobs = new LeagueSchedulerJobs
+            TournamentJobs = new TournamentJobsSettings
             {
-                ProvisionJob = GetRequiredString(configuration, "BackgroundJobs:LeagueJobs:ProvisionJob"),
-                CloseJob = GetRequiredString(configuration, "BackgroundJobs:LeagueJobs:CloseJob"),
+                ProvisionJob = GetRequiredString(configuration, "BackgroundJobs:TournamentJobs:ProvisionJob"),
+                CloseJob = GetRequiredString(configuration, "BackgroundJobs:TournamentJobs:CloseJob"),
             },
             LeagueSlots = new LeagueSlotSettings
             {

@@ -10,7 +10,7 @@ namespace Eduriam.BackgroundJobs;
 public class Function : IHttpFunction
 {
     private static readonly BackgroundJobsConfiguration Settings = BackgroundJobsConfiguration.Load();
-    private readonly LeagueJobDispatcher _jobDispatcher = new(new LeagueTournamentJobHandler(Settings.LeagueSlots), Settings.LeagueJobs);
+    private readonly LeagueJobDispatcher _jobDispatcher = new(new LeagueTournamentJobHandler(Settings.LeagueSlots), Settings.TournamentJobs);
 
     public async Task HandleAsync(HttpContext context)
     {
