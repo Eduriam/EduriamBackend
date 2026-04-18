@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using Eduriam.Api.Authorization;
 using Eduriam.Api.Filters;
 using Eduriam.Api.Identity;
 using Eduriam.Api.Middlewares;
@@ -9,6 +10,7 @@ using Eduriam.Application.Options;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Identity;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
@@ -42,7 +44,20 @@ public static class ServiceCollectionExtensions
             .AddCustomCors(configuration)
             .AddExternalServices()
             .AddExceptionHandlers()
-            .AddFluentValidationMvc();
+            .AddFluentValidationMvc()
+            .AddInternalAuthorization();
+
+    private static IServiceCollection AddInternalAuthorization(this IServiceCollection serviceCollection)
+    {
+        serviceCollection.AddHttpContextAccessor();
+        serviceCollection.AddSingleton<IAuthorizationHandler, InternalAuthorizationHandler>();
+        serviceCollection.AddAuthorization(options =>
+        {
+            options.AddPolicy(InternalAuthorizationPolicies.Internal, policy =>
+                policy.Requirements.Add(new InternalAuthorizationRequirement()));
+        });
+        return serviceCollection;
+    }
 
     private static IServiceCollection AddFluentValidationMvc(this IServiceCollection serviceCollection)
     {
@@ -144,7 +159,8 @@ public static class ServiceCollectionExtensions
             .Configure<SwaggerOptions>(configuration.GetSection(SwaggerOptions.SectionName))
             .Configure<FrontendOptions>(configuration.GetSection(FrontendOptions.SectionName))
             .Configure<CmsApiOptions>(configuration.GetSection(CmsApiOptions.SectionName))
-            .Configure<GoogleAuthOptions>(configuration.GetSection(GoogleAuthOptions.SectionName));
+            .Configure<GoogleAuthOptions>(configuration.GetSection(GoogleAuthOptions.SectionName))
+            .Configure<InternalOptions>(configuration.GetSection(InternalOptions.SectionName));
 
     private static IServiceCollection AddMapping(this IServiceCollection serviceCollection)
     {
@@ -167,6 +183,7 @@ public static class ServiceCollectionExtensions
            {
                options.SwaggerDoc("v1", new OpenApiInfo { Title = "Eduriam API", Version = "v1" });
                options.SwaggerDoc("cms", new OpenApiInfo { Title = "Eduriam CMS API", Version = "v1" });
+               options.SwaggerDoc("internal", new OpenApiInfo { Title = "Eduriam Internal API", Version = "v1" });
 
                options.SupportNonNullableReferenceTypes();
                options.NonNullableReferenceTypesAsRequired();

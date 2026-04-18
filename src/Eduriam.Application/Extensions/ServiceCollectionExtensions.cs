@@ -38,6 +38,7 @@ public static class ServiceCollectionExtensions
             .AddScoped<IEmailService, EmailService>()
             .AddScoped<ICmsAuthService, CmsAuthService>()
             .AddScoped<IGoogleAuthService, GoogleAuthService>()
+            .AddScoped<ITournamentSettlementService, TournamentSettlementService>()
             .AddValidatorsFromAssembly();
 
     private static IServiceCollection AddValidatorsFromAssembly(this IServiceCollection services)

@@ -7,6 +7,7 @@ internal sealed class BackgroundJobsConfiguration
 {
     public TournamentScheduleSettings TournamentSchedule { get; init; } = default!;
     public TournamentSlotSettings TournamentSlots { get; init; } = new();
+    public InternalApiSettings InternalApi { get; init; } = new();
 
     public static BackgroundJobsConfiguration Load()
     {
@@ -29,6 +30,11 @@ internal sealed class BackgroundJobsConfiguration
             {
                 PromotionSlots = GetRequiredInt(configuration, "BackgroundJobs:TournamentSlots:PromotionSlots"),
                 DemotionSlots = GetRequiredInt(configuration, "BackgroundJobs:TournamentSlots:DemotionSlots"),
+            },
+            InternalApi = new InternalApiSettings
+            {
+                BaseUrl = configuration["BackgroundJobs:InternalApi:BaseUrl"] ?? string.Empty,
+                SharedSecret = configuration["BackgroundJobs:InternalApi:SharedSecret"] ?? string.Empty,
             },
         };
     }
