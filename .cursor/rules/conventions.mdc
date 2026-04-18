@@ -18,6 +18,7 @@ alwaysApply: true
 - **Routing convention**: `src/Eduriam.Api/Conventions/KebabCaseControllerModelConvention.cs`
 - **Swagger**: configured in `src/Eduriam.Api/Extensions/ServiceCollectionExtensions.cs` and `src/Eduriam.Api/Program.cs`
 - **Aspire local dev orchestration**: `src/Aspire.AppHost/AppHost.cs`
+- **Background jobs (Cloud Function)**: `src/Eduriam.BackgroundJobs/`
 
 ## Project structure (what belongs where)
 
