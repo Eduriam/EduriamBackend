@@ -6,7 +6,7 @@ namespace Eduriam.BackgroundJobs.Common;
 
 internal sealed class BackgroundJobsConfiguration
 {
-    public TournamentJobsSettings TournamentJobs { get; init; } = new();
+    public TournamentScheduleSettings TournamentSchedule { get; init; } = default!;
     public LeagueSlotSettings LeagueSlots { get; init; } = new();
     public string ApiSecret { get; init; } = default!;
 
@@ -25,12 +25,14 @@ internal sealed class BackgroundJobsConfiguration
             .AddEnvironmentVariables()
             .Build();
 
+        var tournamentTimeZoneId = GetRequiredString(configuration, "BackgroundJobs:TournamentSchedule:TimeZoneId");
+
         return new BackgroundJobsConfiguration
         {
-            TournamentJobs = new TournamentJobsSettings
+            TournamentSchedule = new TournamentScheduleSettings
             {
-                ProvisionJob = GetRequiredString(configuration, "BackgroundJobs:TournamentJobs:ProvisionJob"),
-                CloseJob = GetRequiredString(configuration, "BackgroundJobs:TournamentJobs:CloseJob"),
+                TimeZoneId = tournamentTimeZoneId,
+                TimeZone = ResolveTimeZone(tournamentTimeZoneId),
             },
             LeagueSlots = new LeagueSlotSettings
             {
@@ -66,6 +68,20 @@ internal sealed class BackgroundJobsConfiguration
 
     private static string GetRequiredString(IConfiguration configuration, string key)
         => configuration[key] ?? throw new InvalidOperationException($"Missing required configuration key '{key}'.");
+
+    private static TimeZoneInfo ResolveTimeZone(string timeZoneId)
+    {
+        try
+        {
+            return TimeZoneInfo.FindSystemTimeZoneById(timeZoneId);
+        }
+        catch (Exception exception)
+        {
+            throw new InvalidOperationException(
+                $"Invalid BackgroundJobs:TournamentSchedule:TimeZoneId value '{timeZoneId}'. Use an IANA time zone id (e.g. Europe/Prague).",
+                exception);
+        }
+    }
 
     private static int GetRequiredInt(IConfiguration configuration, string key)
     {

@@ -1,0 +1,7 @@
+namespace Eduriam.BackgroundJobs.Features.Leagues;
+
+internal sealed class TournamentScheduleSettings
+{
+    public string TimeZoneId { get; init; } = default!;
+    public TimeZoneInfo TimeZone { get; init; } = default!;
+}

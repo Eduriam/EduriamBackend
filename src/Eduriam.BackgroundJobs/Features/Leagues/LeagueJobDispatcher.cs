@@ -1,19 +1,16 @@
-using Npgsql;
+using Eduriam.BackgroundJobs.Common;
 using Eduriam.BackgroundJobs.Common.Exceptions;
+using Npgsql;
 
 namespace Eduriam.BackgroundJobs.Features.Leagues;
 
-internal sealed class LeagueJobDispatcher(LeagueTournamentJobHandler leagueTournamentJobHandler, TournamentJobsSettings tournamentJobs)
+internal sealed class LeagueJobDispatcher(LeagueTournamentJobHandler leagueTournamentJobHandler)
 {
     public Task DispatchAsync(string job, NpgsqlConnection connection, DateTime utcNow)
     {
-        return job switch
-        {
-            var x when string.Equals(x, tournamentJobs.ProvisionJob, StringComparison.OrdinalIgnoreCase)
-                => leagueTournamentJobHandler.ProvisionTournamentAsync(connection, utcNow),
-            var x when string.Equals(x, tournamentJobs.CloseJob, StringComparison.OrdinalIgnoreCase)
-                => leagueTournamentJobHandler.CloseTournamentAsync(connection, utcNow),
-            _ => throw new UnknownJobException(job),
-        };
+        if (string.Equals(job, Constants.TournamentJobsPathSegment, StringComparison.OrdinalIgnoreCase))
+            return leagueTournamentJobHandler.RunTournamentsAsync(connection, utcNow);
+
+        throw new UnknownJobException(job);
     }
 }

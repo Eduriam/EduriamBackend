@@ -7,15 +7,23 @@ namespace Eduriam.BackgroundJobs.Features.Leagues;
 internal sealed class LeagueTournamentJobHandler
 {
     private readonly LeagueSlotSettings _leagueSlotSettings;
+    private readonly TimeZoneInfo _tournamentTimeZone;
 
-    public LeagueTournamentJobHandler(LeagueSlotSettings leagueSlotSettings)
+    public LeagueTournamentJobHandler(LeagueSlotSettings leagueSlotSettings, TimeZoneInfo tournamentTimeZone)
     {
         _leagueSlotSettings = leagueSlotSettings;
+        _tournamentTimeZone = tournamentTimeZone;
+    }
+
+    public async Task RunTournamentsAsync(NpgsqlConnection connection, DateTime utcNow)
+    {
+        await CloseTournamentAsync(connection, utcNow);
+        await ProvisionTournamentAsync(connection, utcNow);
     }
 
     public async Task ProvisionTournamentAsync(NpgsqlConnection connection, DateTime utcNow)
     {
-        var startsAtUtc = WeekClock.GetUpcomingMondayUtc(utcNow);
+        var startsAtUtc = WeekClock.GetUpcomingMondayUtc(utcNow, _tournamentTimeZone);
         var sql = """
                   INSERT INTO "LeagueTournaments" ("StartsAtUtc")
                   SELECT @StartsAtUtc
