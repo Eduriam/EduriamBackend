@@ -37,6 +37,12 @@ jobs:
       - name: Set up Google Cloud SDK
         uses: google-github-actions/setup-gcloud@v3
 
+      - name: Prepare Build Context
+        run: |
+          # Copy the props files into the project directory so gcloud includes them
+          cp Directory.Build.props ./src/Eduriam.BackgroundJobs/
+          cp Directory.Packages.props ./src/Eduriam.BackgroundJobs/
+
       - name: Deploy Cloud Function
         run: |
           gcloud functions deploy eduriam-background-jobs \
