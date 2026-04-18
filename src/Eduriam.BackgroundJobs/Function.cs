@@ -29,16 +29,6 @@ public class Function : IHttpFunction
             return;
         }
 
-        if (!SchedulerAuthorization.IsAuthorized(
-                context,
-                Settings.ApiSecret,
-                Constants.SchedulerAuthHeader))
-        {
-            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-            await context.Response.WriteAsync("Unauthorized", context.RequestAborted);
-            return;
-        }
-
         try
         {
             var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__eduriamdb");

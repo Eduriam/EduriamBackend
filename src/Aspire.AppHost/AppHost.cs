@@ -11,7 +11,6 @@ builder.AddProject<Projects.Eduriam_Api>("eduriam-api")
 
 builder.AddProject<Projects.Eduriam_BackgroundJobs>("eduriam-background-jobs")
     .WithReference(database)
-    .WithEnvironment("BackgroundJobs__ApiSecret", "local-dev-token")
     .WaitFor(database);
 
 
