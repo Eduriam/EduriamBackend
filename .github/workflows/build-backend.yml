@@ -3,6 +3,9 @@ name: Build Backend
 on:
   push:
     branches: [stage]
+    paths:
+      - 'src/**'
+      - '!src/Eduriam.BackgroundJobs/**'
   workflow_dispatch:
 
 permissions:
