@@ -7,7 +7,7 @@ namespace Eduriam.BackgroundJobs.Common;
 internal sealed class BackgroundJobsConfiguration
 {
     public TournamentScheduleSettings TournamentSchedule { get; init; } = default!;
-    public LeagueSlotSettings LeagueSlots { get; init; } = new();
+    public TournamentSlotSettings TournamentSlots { get; init; } = new();
     public string ApiSecret { get; init; } = default!;
 
     public static BackgroundJobsConfiguration Load()
@@ -34,10 +34,10 @@ internal sealed class BackgroundJobsConfiguration
                 TimeZoneId = tournamentTimeZoneId,
                 TimeZone = ResolveTimeZone(tournamentTimeZoneId),
             },
-            LeagueSlots = new LeagueSlotSettings
+            TournamentSlots = new TournamentSlotSettings
             {
-                PromotionSlots = GetRequiredInt(configuration, "BackgroundJobs:LeagueSlots:PromotionSlots"),
-                DemotionSlots = GetRequiredInt(configuration, "BackgroundJobs:LeagueSlots:DemotionSlots"),
+                PromotionSlots = GetRequiredInt(configuration, "BackgroundJobs:TournamentSlots:PromotionSlots"),
+                DemotionSlots = GetRequiredInt(configuration, "BackgroundJobs:TournamentSlots:DemotionSlots"),
             },
             ApiSecret = GetApiSecret(configuration),
         };

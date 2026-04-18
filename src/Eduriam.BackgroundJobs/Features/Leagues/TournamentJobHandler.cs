@@ -4,14 +4,14 @@ using Npgsql;
 
 namespace Eduriam.BackgroundJobs.Features.Leagues;
 
-internal sealed class LeagueTournamentJobHandler
+internal sealed class TournamentJobHandler
 {
-    private readonly LeagueSlotSettings _leagueSlotSettings;
+    private readonly TournamentSlotSettings _tournamentSlotSettings;
     private readonly TimeZoneInfo _tournamentTimeZone;
 
-    public LeagueTournamentJobHandler(LeagueSlotSettings leagueSlotSettings, TimeZoneInfo tournamentTimeZone)
+    public TournamentJobHandler(TournamentSlotSettings tournamentSlotSettings, TimeZoneInfo tournamentTimeZone)
     {
-        _leagueSlotSettings = leagueSlotSettings;
+        _tournamentSlotSettings = tournamentSlotSettings;
         _tournamentTimeZone = tournamentTimeZone;
     }
 
@@ -117,8 +117,8 @@ internal sealed class LeagueTournamentJobHandler
                 continue;
 
             var targetLeague = participant.CurrentLeague.Value;
-            var shouldPromote = i < _leagueSlotSettings.PromotionSlots;
-            var shouldDemote = i >= participants.Count - _leagueSlotSettings.DemotionSlots && !shouldPromote;
+            var shouldPromote = i < _tournamentSlotSettings.PromotionSlots;
+            var shouldDemote = i >= participants.Count - _tournamentSlotSettings.DemotionSlots && !shouldPromote;
             if (shouldPromote && targetLeague < LeagueType.Mythic)
                 targetLeague += 1;
             else if (shouldDemote && targetLeague > LeagueType.Iron)
