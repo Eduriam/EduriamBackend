@@ -6,8 +6,8 @@ namespace Eduriam.BackgroundJobs.Common;
 
 internal sealed class BackgroundJobsConfiguration
 {
-    public LeagueSchedulerJobs LeagueJobs { get; init; } = new();
-    public LeagueSlotSettings LeagueSlots { get; init; } = new();
+    public TournamentScheduleSettings TournamentSchedule { get; init; } = default!;
+    public TournamentSlotSettings TournamentSlots { get; init; } = new();
     public string ApiSecret { get; init; } = default!;
 
     public static BackgroundJobsConfiguration Load()
@@ -25,17 +25,19 @@ internal sealed class BackgroundJobsConfiguration
             .AddEnvironmentVariables()
             .Build();
 
+        var tournamentTimeZoneId = GetRequiredString(configuration, "BackgroundJobs:TournamentSchedule:TimeZoneId");
+
         return new BackgroundJobsConfiguration
         {
-            LeagueJobs = new LeagueSchedulerJobs
+            TournamentSchedule = new TournamentScheduleSettings
             {
-                ProvisionJob = GetRequiredString(configuration, "BackgroundJobs:LeagueJobs:ProvisionJob"),
-                CloseJob = GetRequiredString(configuration, "BackgroundJobs:LeagueJobs:CloseJob"),
+                TimeZoneId = tournamentTimeZoneId,
+                TimeZone = ResolveTimeZone(tournamentTimeZoneId),
             },
-            LeagueSlots = new LeagueSlotSettings
+            TournamentSlots = new TournamentSlotSettings
             {
-                PromotionSlots = GetRequiredInt(configuration, "BackgroundJobs:LeagueSlots:PromotionSlots"),
-                DemotionSlots = GetRequiredInt(configuration, "BackgroundJobs:LeagueSlots:DemotionSlots"),
+                PromotionSlots = GetRequiredInt(configuration, "BackgroundJobs:TournamentSlots:PromotionSlots"),
+                DemotionSlots = GetRequiredInt(configuration, "BackgroundJobs:TournamentSlots:DemotionSlots"),
             },
             ApiSecret = GetApiSecret(configuration),
         };
@@ -66,6 +68,20 @@ internal sealed class BackgroundJobsConfiguration
 
     private static string GetRequiredString(IConfiguration configuration, string key)
         => configuration[key] ?? throw new InvalidOperationException($"Missing required configuration key '{key}'.");
+
+    private static TimeZoneInfo ResolveTimeZone(string timeZoneId)
+    {
+        try
+        {
+            return TimeZoneInfo.FindSystemTimeZoneById(timeZoneId);
+        }
+        catch (Exception exception)
+        {
+            throw new InvalidOperationException(
+                $"Invalid BackgroundJobs:TournamentSchedule:TimeZoneId value '{timeZoneId}'. Use an IANA time zone id (e.g. Europe/Prague).",
+                exception);
+        }
+    }
 
     private static int GetRequiredInt(IConfiguration configuration, string key)
     {
