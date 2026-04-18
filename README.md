@@ -98,6 +98,15 @@ To apply migrations (usually done automatically on API startup), you can also ru
 dotnet ef database update --project src/Eduriam.Data --startup-project src/Eduriam.Api
 ```
 
+## Background jobs (Cloud Function)
+
+The `src/Eduriam.BackgroundJobs` project exposes `POST /api/jobs/{job}/run` (see `Function.cs`).
+
+- **`tournaments`** — requires `ConnectionStrings__eduriamdb` and uses Dapper against Postgres. When a tournament closes with settlement data, the job calls the API internal endpoint `POST /api/internal/tournaments/settlement` using `BackgroundJobs:InternalApi:BaseUrl` and `BackgroundJobs:InternalApi:SharedSecret` (sent as the `ApiKey` header).
+- **`streaks`** — requires **`ConnectionStrings__eduriamdb`** only. It runs [`StreaksJobHandler`](src/Eduriam.BackgroundJobs/Features/Streak/StreaksJobHandler.cs) in the Cloud Function using **Dapper + Postgres only** (no reference to `Eduriam.Application`, no HTTP to the user API).
+
+In production, schedule **`POST …/api/jobs/streaks/run` every minute** (e.g. Google Cloud Scheduler) so streak freezes and streak loss are evaluated in each user’s configured time zone.
+
 ## Development notes (important conventions)
 
 - Routes are derived from controller names, and the project applies **kebab-case** to controller routes

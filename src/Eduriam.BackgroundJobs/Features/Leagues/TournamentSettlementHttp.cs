@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Http.Json;
-using System.Text.Json;
 using Eduriam.BackgroundJobs.Common;
 
 namespace Eduriam.BackgroundJobs.Features.Leagues;
@@ -33,9 +32,9 @@ internal static class TournamentSettlementHttp
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         request.Headers.TryAddWithoutValidation(SharedSecretHeaderName, settings.SharedSecret);
 
+        request.Content = JsonContent.Create(payload);
 
-        request.Content = JsonContent.Create(value);
-        using var response =  client.SendAsync(request, cancellationToken);
+        using var response = await HttpClient.SendAsync(request, cancellationToken);
 
         if (response.StatusCode != HttpStatusCode.NoContent)
         {

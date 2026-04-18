@@ -1406,16 +1406,16 @@ namespace Eduriam.Data.Migrations
                     b.Property<DateTime>("JoinedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int>("Score")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasDefaultValue(0);
-
                     b.Property<int>("LeagueTournamentId")
                         .HasColumnType("integer");
 
                     b.Property<int?>("ResultRank")
                         .HasColumnType("integer");
+
+                    b.Property<int>("Score")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
 
                     b.Property<int>("TournamentGroupId")
                         .HasColumnType("integer");
@@ -1478,8 +1478,8 @@ namespace Eduriam.Data.Migrations
                     b.Property<DateTime?>("LastFreeTrialOfferAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTime?>("LastSessionDate")
-                        .HasColumnType("timestamp with time zone");
+                    b.Property<DateOnly?>("LastStreakLocalActivityDate")
+                        .HasColumnType("date");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("boolean");
@@ -1517,6 +1517,10 @@ namespace Eduriam.Data.Migrations
 
                     b.Property<int>("Streak")
                         .HasColumnType("integer");
+
+                    b.Property<string>("StreakTimeZoneId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.Property<bool>("TwoFactorEnabled")
                         .HasColumnType("boolean");

@@ -9,6 +9,7 @@ public class User : IdentityUser<int>
     public const int NameMaxLength = 100;
     public const int EmailMaxLength = 256;
     public const int PasswordMaxLength = 128;
+    public const int StreakTimeZoneIdMaxLength = 100;
 
     public string Name { get; set; } = default!;
     public string? GoogleId { get; set; }
@@ -16,7 +17,8 @@ public class User : IdentityUser<int>
     public int Streak { get; set; }
     public decimal Balance { get; set; }
     public int Energy { get; set; }
-    public DateTime? LastSessionDate { get; set; }
+    public string? StreakTimeZoneId { get; set; }
+    public DateOnly? LastStreakLocalActivityDate { get; set; }
     public LeagueType? CurrentLeague { get; set; }
     public bool AccountInitialized { get; set; }
     public int DailyGoal { get; set; }
