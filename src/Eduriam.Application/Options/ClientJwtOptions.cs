@@ -1,8 +1,9 @@
 namespace Eduriam.Application.Options;
 
-public class CmsApiOptions
+public sealed class ClientJwtOptions
 {
-    public const string SectionName = "CmsApiJwt";
+    public const string CmsApiJwtSection = "CmsApiJwt";
+    public const string InternalApiJwtSection = "InternalApiJwt";
 
     public string Key { get; set; } = default!;
     public string Issuer { get; set; } = default!;

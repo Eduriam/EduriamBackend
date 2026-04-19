@@ -1,6 +1,5 @@
 using System.Text;
 using System.Text.Json;
-using Eduriam.Api.Authorization;
 using Eduriam.Api.Filters;
 using Eduriam.Api.Identity;
 using Eduriam.Api.Middlewares;
@@ -10,7 +9,6 @@ using Eduriam.Application.Options;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Identity;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
@@ -26,6 +24,7 @@ public static class ServiceCollectionExtensions
     public const string CorsPolicyName = "_allowEduriamFrontendOrigins";
     public const string ApiAuthScheme = "ApiBearer";
     public const string CmsApiAuthScheme = "CmsBearer";
+    public const string InternalApiAuthScheme = "InternalBearer";
     private const string DatabaseName = "eduriamdb";
 
     public static IServiceCollection AddServices(this IServiceCollection serviceCollection, IConfiguration configuration)
@@ -40,24 +39,12 @@ public static class ServiceCollectionExtensions
             .AddConfiguration(configuration)
             .AddMapping()
             .AddSwagger()
+            .AddHttpContextAccessor()
             .AddCurrentUserContext()
             .AddCustomCors(configuration)
             .AddExternalServices()
             .AddExceptionHandlers()
-            .AddFluentValidationMvc()
-            .AddInternalAuthorization();
-
-    private static IServiceCollection AddInternalAuthorization(this IServiceCollection serviceCollection)
-    {
-        serviceCollection.AddHttpContextAccessor();
-        serviceCollection.AddSingleton<IAuthorizationHandler, InternalAuthorizationHandler>();
-        serviceCollection.AddAuthorization(options =>
-        {
-            options.AddPolicy(InternalAuthorizationPolicies.Internal, policy =>
-                policy.Requirements.Add(new InternalAuthorizationRequirement()));
-        });
-        return serviceCollection;
-    }
+            .AddFluentValidationMvc();
 
     private static IServiceCollection AddFluentValidationMvc(this IServiceCollection serviceCollection)
     {
@@ -109,7 +96,8 @@ public static class ServiceCollectionExtensions
     private static IServiceCollection AddAuthenticationServices(this IServiceCollection serviceCollection, IConfiguration configuration)
     {
         var jwtOptions = configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>()!;
-        var cmsApiOptions = configuration.GetSection(CmsApiOptions.SectionName).Get<CmsApiOptions>()!;
+        var cmsApiOptions = configuration.GetSection(ClientJwtOptions.CmsApiJwtSection).Get<ClientJwtOptions>()!;
+        var internalApiJwtOptions = configuration.GetSection(ClientJwtOptions.InternalApiJwtSection).Get<ClientJwtOptions>()!;
 
         serviceCollection.AddAuthentication(cfg =>
         {
@@ -145,6 +133,21 @@ public static class ServiceCollectionExtensions
                     Encoding.UTF8.GetBytes(cmsApiOptions.Key)
                 )
             };
+        })
+        .AddJwtBearer(InternalApiAuthScheme, options =>
+        {
+            options.TokenValidationParameters = new TokenValidationParameters()
+            {
+                ValidateIssuer = true,
+                ValidateAudience = true,
+                ValidateLifetime = true,
+                ValidateIssuerSigningKey = true,
+                ValidAudience = internalApiJwtOptions.Audience,
+                ValidIssuer = internalApiJwtOptions.Issuer,
+                IssuerSigningKey = new SymmetricSecurityKey(
+                    Encoding.UTF8.GetBytes(internalApiJwtOptions.Key)
+                )
+            };
         });
 
         return serviceCollection;
@@ -158,9 +161,9 @@ public static class ServiceCollectionExtensions
             .Configure<NoticeOptions>(configuration.GetSection(NoticeOptions.SectionName))
             .Configure<SwaggerOptions>(configuration.GetSection(SwaggerOptions.SectionName))
             .Configure<FrontendOptions>(configuration.GetSection(FrontendOptions.SectionName))
-            .Configure<CmsApiOptions>(configuration.GetSection(CmsApiOptions.SectionName))
-            .Configure<GoogleAuthOptions>(configuration.GetSection(GoogleAuthOptions.SectionName))
-            .Configure<InternalOptions>(configuration.GetSection(InternalOptions.SectionName));
+            .Configure<ClientJwtOptions>(ClientJwtOptions.CmsApiJwtSection, configuration.GetSection(ClientJwtOptions.CmsApiJwtSection))
+            .Configure<ClientJwtOptions>(ClientJwtOptions.InternalApiJwtSection, configuration.GetSection(ClientJwtOptions.InternalApiJwtSection))
+            .Configure<GoogleAuthOptions>(configuration.GetSection(GoogleAuthOptions.SectionName));
 
     private static IServiceCollection AddMapping(this IServiceCollection serviceCollection)
     {
@@ -263,6 +266,8 @@ public static class ServiceCollectionExtensions
                 configuration["GoogleAuth:ClientSecret"] = settings.GoogleAuth.ClientSecret;
                 configuration["GoogleAuth:RedirectUri"] = settings.GoogleAuth.RedirectUri;
                 configuration["CmsApiJwt:Key"] = settings.Auth.CmsApiJwtKey;
+                if (!string.IsNullOrEmpty(settings.Auth.InternalApiJwtKey))
+                    configuration["InternalApiJwt:Key"] = settings.Auth.InternalApiJwtKey;
                 configuration["Jwt:Key"] = settings.Auth.JwtKey;
                 configuration["EmailSettings:ApiKey"] = settings.Auth.MailingApiKeys;
             }
@@ -302,6 +307,7 @@ public static class ServiceCollectionExtensions
     private sealed class AppAuthSecretsSettings
     {
         public string CmsApiJwtKey { get; set; } = default!;
+        public string? InternalApiJwtKey { get; set; }
         public string JwtKey { get; set; } = default!;
         public string MailingApiKeys { get; set; } = default!;
     }

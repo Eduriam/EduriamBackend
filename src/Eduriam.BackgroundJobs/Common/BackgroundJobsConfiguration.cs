@@ -33,8 +33,9 @@ internal sealed class BackgroundJobsConfiguration
             },
             InternalApi = new InternalApiSettings
             {
-                BaseUrl = configuration["BackgroundJobs:InternalApi:BaseUrl"] ?? string.Empty,
-                SharedSecret = configuration["BackgroundJobs:InternalApi:SharedSecret"] ?? string.Empty,
+                BaseUrl = configuration["BackgroundJobs:InternalApi:BaseUrl"]!,
+                ClientId = configuration["BackgroundJobs:InternalApi:ClientId"]!,
+                ClientSecret = configuration["BackgroundJobs:InternalApi:ClientSecret"]!,
             },
         };
     }

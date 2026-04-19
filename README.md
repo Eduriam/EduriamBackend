@@ -4,6 +4,7 @@
 
 - **User API** under `api/*`
 - **CMS API** under `cms-api/*`
+- **Internal API** under `api/internal/*` (JWT `InternalBearer`, clients in table `ExternalApiClient` with `Type = Internal`)
 
 The code is split into `src/Eduriam.Api` (HTTP layer), `src/Eduriam.Application` (business logic), and `src/Eduriam.Data` (EF Core + Identity + migrations).
 
@@ -20,15 +21,17 @@ Run the distributed app from `src/Aspire.AppHost` (this provisions Postgres + pg
 dotnet run --project src/Aspire.AppHost
 ```
 
-Then open Swagger UI (two docs are configured):
+Then open Swagger UI (three docs are configured):
 
 - `Eduriam API`: `v1`
 - `Eduriam CMS API`: `cms`
+- `Eduriam Internal API`: `internal`
 
 The API registers these endpoints:
 
 - `/swagger/v1/swagger.json`
 - `/swagger/cms/swagger.json`
+- `/swagger/internal/swagger.json`
 
 ## Run API only (without AppHost)
 
@@ -53,11 +56,14 @@ Secrets should be kept locally using **User Secrets** for the API project (`src/
 - `ConnectionStrings:eduriamdb` — PostgreSQL connection string
 - `Jwt:Key` — symmetric key for signing access/refresh tokens
 - `CmsApiJwt:Key` — symmetric key for CMS bearer tokens
+- `InternalApiJwt:Key` — symmetric key for Internal (`InternalBearer`) tokens  
+  (`CmsApiJwt` and `InternalApiJwt` use the same option shape: `Key`, `Issuer`, `Audience`, `TokenExpirationMinutes`; see [`ClientJwtOptions`](src/Eduriam.Application/Options/ClientJwtOptions.cs).)
 
 ### Commonly configured
 
 - `Jwt:Issuer`, `Jwt:Audience`, `Jwt:AccessTokenExpirationMinutes`, `Jwt:RefreshTokenExpirationMinutes`
 - `CmsApiJwt:Issuer`, `CmsApiJwt:Audience`, `CmsApiJwt:TokenExpirationMinutes`
+- `InternalApiJwt:Issuer`, `InternalApiJwt:Audience`, `InternalApiJwt:TokenExpirationMinutes`
 - `Frontend:*` — used for building redirect URLs (registration, forgotten password, external login callback)
 - `GoogleAuth:*` — external Google OAuth flow
 
@@ -70,6 +76,7 @@ The API supports loading Google OAuth + JWT/CMS/email secrets from one environme
   - `GoogleAuth.ClientSecret` (maps to `GoogleAuth:ClientSecret`)
   - `GoogleAuth.RedirectUri` (maps to `GoogleAuth:RedirectUri`)
   - `Auth.CmsApiJwtKey` (maps to `CmsApiJwt:Key`)
+  - `Auth.InternalApiJwtKey` (optional; maps to `InternalApiJwt:Key`)
   - `Auth.JwtKey` (maps to `Jwt:Key`)
   - `Auth.MailingApiKeys` (maps to `EmailSettings:ApiKey`)
 
@@ -102,7 +109,7 @@ dotnet ef database update --project src/Eduriam.Data --startup-project src/Eduri
 
 The `src/Eduriam.BackgroundJobs` project exposes `POST /api/jobs/{job}/run` (see `Function.cs`).
 
-- **`tournaments`** — requires `ConnectionStrings__eduriamdb` and uses Dapper against Postgres. When a tournament closes with settlement data, the job calls the API internal endpoint `POST /api/internal/tournaments/settlement` using `BackgroundJobs:InternalApi:BaseUrl` and `BackgroundJobs:InternalApi:SharedSecret` (sent as the `ApiKey` header).
+- **`tournaments`** — requires `ConnectionStrings__eduriamdb` and uses Dapper against Postgres. When a tournament closes with settlement data, the job calls `POST {BackgroundJobs:InternalApi:BaseUrl}/api/internal/auth/token` with `BackgroundJobs:InternalApi:ClientId` and `ClientSecret` (same shape as CMS client credentials), then calls `POST /api/internal/tournaments/settlement` with `Authorization: Bearer` using the returned access token. Clients are stored in the **`ExternalApiClient`** table; use **`Type = Internal`** (`ExternalClientType`) for background-job callers.
 - **`streaks`** — requires **`ConnectionStrings__eduriamdb`** only. It runs [`StreaksJobHandler`](src/Eduriam.BackgroundJobs/Features/Streak/StreaksJobHandler.cs) in the Cloud Function using **Dapper + Postgres only** (no reference to `Eduriam.Application`, no HTTP to the user API).
 
 In production, schedule **`POST …/api/jobs/streaks/run` every minute** (e.g. Google Cloud Scheduler) so streak freezes and streak loss are evaluated in each user’s configured time zone.

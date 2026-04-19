@@ -677,7 +677,28 @@ namespace Eduriam.Data.Migrations
                         });
                 });
 
-            modelBuilder.Entity("Eduriam.Data.Entities.CmsClient", b =>
+            modelBuilder.Entity("Eduriam.Data.Entities.Exercise", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AtomId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("EstimatedTimeMs")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AtomId");
+
+                    b.ToTable("Exercises");
+                });
+
+            modelBuilder.Entity("Eduriam.Data.Entities.ExternalApiClient", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -700,30 +721,14 @@ namespace Eduriam.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.HasKey("Id");
-
-                    b.ToTable("CmsClients");
-                });
-
-            modelBuilder.Entity("Eduriam.Data.Entities.Exercise", b =>
-                {
-                    b.Property<int>("Id")
+                    b.Property<int>("Type")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("AtomId")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("EstimatedTimeMs")
-                        .HasColumnType("integer");
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
 
                     b.HasKey("Id");
 
-                    b.HasIndex("AtomId");
-
-                    b.ToTable("Exercises");
+                    b.ToTable("ExternalApiClient");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.FeedItem", b =>
