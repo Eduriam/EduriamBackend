@@ -722,13 +722,11 @@ namespace Eduriam.Data.Migrations
                         .HasColumnType("text");
 
                     b.Property<int>("Type")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasDefaultValue(0);
+                        .HasColumnType("integer");
 
                     b.HasKey("Id");
 
-                    b.ToTable("ExternalApiClient");
+                    b.ToTable("ExternalApiClient", (string)null);
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.FeedItem", b =>
@@ -1792,6 +1790,9 @@ namespace Eduriam.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("ShopItemId");
+
+                    b.HasIndex("UserId", "Id")
+                        .HasFilter("\"ConsumedAt\" IS NULL");
 
                     b.HasIndex("UserId", "ShopItemId");
 

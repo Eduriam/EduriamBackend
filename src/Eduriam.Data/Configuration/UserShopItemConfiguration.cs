@@ -20,6 +20,9 @@ public class UserShopItemConfiguration : IEntityTypeConfiguration<UserShopItem>
 
         builder.HasIndex(x => new { x.UserId, x.ShopItemId });
 
+        builder.HasIndex(x => new { x.UserId, x.Id })
+            .HasFilter("\"ConsumedAt\" IS NULL");
+
         builder.Property(x => x.PurchasedAt)
             .IsRequired();
     }

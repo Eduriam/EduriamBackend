@@ -1,5 +1,3 @@
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using Dapper;
 using Npgsql;
 
@@ -10,165 +8,162 @@ internal static class StreaksJobHandler
     private const int ShopItemTypeStreakFreeze = 0;
     private const int AchievementTypeStreakDays = 3;
 
-    private static readonly JsonSerializerOptions PayloadJsonOptions = new()
-    {
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-    };
-
     public static async Task RunAsync(NpgsqlConnection connection, CancellationToken cancellationToken)
     {
-        const string listUsers = """
-            SELECT u."Id", u."Streak", u."StreakTimeZoneId", u."LastStreakLocalActivityDate"
-            FROM "AspNetUsers" u
-            WHERE u."Streak" > 0 AND u."LastStreakLocalActivityDate" IS NOT NULL
-            """;
-
-        var users = (await connection.QueryAsync<UserStreakRow>(new CommandDefinition(listUsers, cancellationToken: cancellationToken)))
-            .ToList();
-
-        foreach (var user in users)
-        {
-            var tz = ResolveTimeZone(user.StreakTimeZoneId);
-            var localToday = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, tz));
-            var localYesterday = localToday.AddDays(-1);
-            var last = user.LastStreakLocalActivityDate;
-
-            if (last >= localYesterday)
-                continue;
-
-            await ProcessUserAsync(connection, user, last, localYesterday, cancellationToken);
-        }
-    }
-
-    private static async Task ProcessUserAsync(NpgsqlConnection connection,UserStreakRow user, DateOnly last,
-        DateOnly localYesterday, CancellationToken cancellationToken)
-    {
         await using var tx = await connection.BeginTransactionAsync(cancellationToken);
-        var currentLast = last;
-        var streak = user.Streak;
+        var utcNow = DateTime.UtcNow;
 
-        while (currentLast < localYesterday)
+        await connection.ExecuteAsync(
+            new CommandDefinition(
+                """DROP TABLE IF EXISTS streak_job_targets""",
+                transaction: tx,
+                cancellationToken: cancellationToken));
+
+        await connection.ExecuteAsync(
+            new CommandDefinition(
+                $"""
+                CREATE TEMP TABLE streak_job_targets AS
+                SELECT
+                    u."Id" AS "UserId",
+                    u."Streak" AS "StreakSnapshot",
+                    u."LastStreakLocalActivityDate" AS "LastLocal",
+                    COALESCE(f."FreezeCount", 0) AS "FreezeCount",
+                    ((timezone(COALESCE(NULLIF(BTRIM(u."StreakTimeZoneId"), ''), 'UTC'), now()))::date - 1) AS "LocalYesterday",
+                    (((timezone(COALESCE(NULLIF(BTRIM(u."StreakTimeZoneId"), ''), 'UTC'), now()))::date - 1)
+                        - u."LastStreakLocalActivityDate")::int AS "NeededDays",
+                    LEAST(
+                        (((timezone(COALESCE(NULLIF(BTRIM(u."StreakTimeZoneId"), ''), 'UTC'), now()))::date - 1)
+                            - u."LastStreakLocalActivityDate")::int,
+                        COALESCE(f."FreezeCount", 0)
+                    ) AS "ConsumeDays"
+                FROM "AspNetUsers" u
+                LEFT JOIN (
+                    SELECT usi."UserId", COUNT(*)::int AS "FreezeCount"
+                    FROM "UserShopItems" usi
+                    INNER JOIN "ShopItems" si ON si."Id" = usi."ShopItemId"
+                    WHERE usi."ConsumedAt" IS NULL AND si."Type" = {ShopItemTypeStreakFreeze}
+                    GROUP BY usi."UserId"
+                ) f ON f."UserId" = u."Id"
+                WHERE u."Streak" > 0
+                  AND u."LastStreakLocalActivityDate" IS NOT NULL
+                  AND u."LastStreakLocalActivityDate" < (
+                      (timezone(COALESCE(NULLIF(BTRIM(u."StreakTimeZoneId"), ''), 'UTC'), now()))::date - 1
+                  )
+                """,
+                transaction: tx,
+                cancellationToken: cancellationToken));
+
+        var touched = await connection.ExecuteScalarAsync<int>(
+            new CommandDefinition(
+                """SELECT COUNT(*)::int FROM streak_job_targets""",
+                transaction: tx,
+                cancellationToken: cancellationToken));
+
+        if (touched == 0)
         {
-            var freezeId = await connection.QueryFirstOrDefaultAsync<int?>(
-                new CommandDefinition(
-                    """
-                    SELECT usi."Id"
-                    FROM "UserShopItems" usi
-                    INNER JOIN "ShopItems" si ON si."Id" = usi."ShopItemId"
-                    WHERE usi."UserId" = @UserId AND usi."ConsumedAt" IS NULL AND si."Type" = @StreakFreezeType
-                    ORDER BY usi."Id"
-                    LIMIT 1
-                    """,
-                    new { UserId = user.Id, StreakFreezeType = ShopItemTypeStreakFreeze },
-                    transaction: tx,
-                    cancellationToken: cancellationToken));
-
-            if (!freezeId.HasValue)
-            {
-                await connection.ExecuteAsync(
-                    new CommandDefinition(
-                        """
-                        UPDATE "AspNetUsers"
-                        SET "Streak" = 0, "LastStreakLocalActivityDate" = NULL
-                        WHERE "Id" = @UserId
-                        """,
-                        new { UserId = user.Id },
-                        transaction: tx,
-                        cancellationToken: cancellationToken));
-
-                var lostPayload = JsonSerializer.Serialize(new { previousStreakDays = streak }, PayloadJsonOptions);
-                await InsertNoticeAsync(connection, tx, user.Id, "STREAK_LOST", lostPayload, cancellationToken);
-                await UpsertStreakDaysAchievementAsync(connection, tx, user.Id, 0, cancellationToken);
-                await tx.CommitAsync(cancellationToken);
-                return;
-            }
-
-            var unconsumedBefore = await connection.ExecuteScalarAsync<int>(
-                new CommandDefinition(
-                    """
-                    SELECT COUNT(*)::int
-                    FROM "UserShopItems" usi
-                    INNER JOIN "ShopItems" si ON si."Id" = usi."ShopItemId"
-                    WHERE usi."UserId" = @UserId AND usi."ConsumedAt" IS NULL AND si."Type" = @StreakFreezeType
-                    """,
-                    new { UserId = user.Id, StreakFreezeType = ShopItemTypeStreakFreeze },
-                    transaction: tx,
-                    cancellationToken: cancellationToken));
-
-            var utcNow = DateTime.UtcNow;
-            await connection.ExecuteAsync(
-                new CommandDefinition(
-                    """UPDATE "UserShopItems" SET "ConsumedAt" = @Utc WHERE "Id" = @Id""",
-                    new { Utc = utcNow, Id = freezeId.Value },
-                    transaction: tx,
-                    cancellationToken: cancellationToken));
-
-            currentLast = currentLast.AddDays(1);
-            await connection.ExecuteAsync(
-                new CommandDefinition(
-                    """
-                    UPDATE "AspNetUsers"
-                    SET "LastStreakLocalActivityDate" = @Last::date
-                    WHERE "Id" = @UserId
-                    """,
-                    new { Last = currentLast, UserId = user.Id },
-                    transaction: tx,
-                    cancellationToken: cancellationToken));
-
-            var freezesLeft = unconsumedBefore - 1;
-            var savedPayload = JsonSerializer.Serialize(new { streakDays = streak, freezesLeft }, PayloadJsonOptions);
-            await InsertNoticeAsync(connection, tx, user.Id, "STREAK_SAVED", savedPayload, cancellationToken);
+            await tx.CommitAsync(cancellationToken);
+            return;
         }
 
-        await tx.CommitAsync(cancellationToken);
-    }
+        await connection.ExecuteAsync(
+            new CommandDefinition(
+                $"""
+                WITH ranked AS (
+                    SELECT
+                        usi."Id",
+                        usi."UserId",
+                        ROW_NUMBER() OVER (PARTITION BY usi."UserId" ORDER BY usi."Id") AS rn
+                    FROM "UserShopItems" usi
+                    INNER JOIN "ShopItems" si ON si."Id" = usi."ShopItemId"
+                    INNER JOIN streak_job_targets t ON t."UserId" = usi."UserId"
+                    WHERE usi."ConsumedAt" IS NULL
+                      AND si."Type" = {ShopItemTypeStreakFreeze}
+                      AND t."ConsumeDays" > 0
+                )
+                UPDATE "UserShopItems" usi
+                SET "ConsumedAt" = @UtcNow
+                FROM ranked r
+                INNER JOIN streak_job_targets t ON t."UserId" = r."UserId" AND r.rn <= t."ConsumeDays"
+                WHERE usi."Id" = r."Id"
+                """,
+                new { UtcNow = utcNow },
+                transaction: tx,
+                cancellationToken: cancellationToken));
 
-    private static Task InsertNoticeAsync(NpgsqlConnection connection, NpgsqlTransaction tx, int userId, string type,
-        string payloadJson, CancellationToken cancellationToken) =>
-        connection.ExecuteAsync(
+        await connection.ExecuteAsync(
+            new CommandDefinition(
+                """
+                UPDATE "AspNetUsers" u
+                SET "Streak" = 0,
+                    "LastStreakLocalActivityDate" = NULL
+                FROM streak_job_targets t
+                WHERE u."Id" = t."UserId"
+                  AND t."FreezeCount" < t."NeededDays"
+                """,
+                transaction: tx,
+                cancellationToken: cancellationToken));
+
+        await connection.ExecuteAsync(
+            new CommandDefinition(
+                """
+                UPDATE "AspNetUsers" u
+                SET "LastStreakLocalActivityDate" = u."LastStreakLocalActivityDate" + t."ConsumeDays"
+                FROM streak_job_targets t
+                WHERE u."Id" = t."UserId"
+                  AND t."FreezeCount" >= t."NeededDays"
+                """,
+                transaction: tx,
+                cancellationToken: cancellationToken));
+
+        await connection.ExecuteAsync(
             new CommandDefinition(
                 """
                 INSERT INTO "UserNotices" ("UserId", "Type", "PayloadJson", "CreatedAt")
-                VALUES (@UserId, @Type, CAST(@PayloadJson AS jsonb), @CreatedAt)
+                SELECT
+                    t."UserId",
+                    'STREAK_SAVED',
+                    jsonb_build_object(
+                        'streakDays', t."StreakSnapshot",
+                        'freezesLeft', t."FreezeCount" - gs.n
+                    ),
+                    @UtcNow
+                FROM streak_job_targets t
+                CROSS JOIN LATERAL generate_series(1, t."ConsumeDays") AS gs(n)
                 """,
-                new { UserId = userId, Type = type, PayloadJson = payloadJson, CreatedAt = DateTime.UtcNow },
+                new { UtcNow = utcNow },
                 transaction: tx,
                 cancellationToken: cancellationToken));
 
-    private static Task UpsertStreakDaysAchievementAsync(NpgsqlConnection connection, NpgsqlTransaction tx, int userId,
-        int streakValue, CancellationToken cancellationToken) =>
-        connection.ExecuteAsync(
+        await connection.ExecuteAsync(
             new CommandDefinition(
                 """
-                INSERT INTO "UserAchievements" ("UserId", "AchievementId", "CurrentValue")
-                SELECT @UserId, a."Id", @Streak
-                FROM "Achievements" a
-                WHERE a."Type" = @AchievementType
-                ON CONFLICT ("UserId", "AchievementId") DO UPDATE SET "CurrentValue" = EXCLUDED."CurrentValue"
+                INSERT INTO "UserNotices" ("UserId", "Type", "PayloadJson", "CreatedAt")
+                SELECT
+                    t."UserId",
+                    'STREAK_LOST',
+                    jsonb_build_object('previousStreakDays', t."StreakSnapshot"),
+                    @UtcNow
+                FROM streak_job_targets t
+                WHERE t."FreezeCount" < t."NeededDays"
                 """,
-                new { UserId = userId, Streak = streakValue, AchievementType = AchievementTypeStreakDays },
+                new { UtcNow = utcNow },
                 transaction: tx,
                 cancellationToken: cancellationToken));
 
-    private static TimeZoneInfo ResolveTimeZone(string? streakTimeZoneId)
-    {
-        if (string.IsNullOrWhiteSpace(streakTimeZoneId))
-            return TimeZoneInfo.Utc;
+        await connection.ExecuteAsync(
+            new CommandDefinition(
+                $"""
+                INSERT INTO "UserAchievements" ("UserId", "AchievementId", "CurrentValue")
+                SELECT t."UserId", a."Id", 0
+                FROM streak_job_targets t
+                CROSS JOIN "Achievements" a
+                WHERE t."FreezeCount" < t."NeededDays"
+                  AND a."Type" = {AchievementTypeStreakDays}
+                ON CONFLICT ("UserId", "AchievementId") DO UPDATE SET "CurrentValue" = EXCLUDED."CurrentValue"
+                """,
+                transaction: tx,
+                cancellationToken: cancellationToken));
 
-        try
-        {
-            return TimeZoneInfo.FindSystemTimeZoneById(streakTimeZoneId.Trim());
-        }
-        catch (TimeZoneNotFoundException)
-        {
-            return TimeZoneInfo.Utc;
-        }
-        catch (InvalidTimeZoneException)
-        {
-            return TimeZoneInfo.Utc;
-        }
+        await tx.CommitAsync(cancellationToken);
     }
-
-    private sealed record UserStreakRow(int Id, int Streak, string? StreakTimeZoneId, DateOnly LastStreakLocalActivityDate);
 }
