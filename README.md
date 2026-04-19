@@ -57,7 +57,7 @@ Secrets should be kept locally using **User Secrets** for the API project (`src/
 - `Jwt:Key` — symmetric key for signing access/refresh tokens
 - `CmsApiJwt:Key` — symmetric key for CMS bearer tokens
 - `InternalApiJwt:Key` — symmetric key for Internal (`InternalBearer`) tokens  
-  (`CmsApiJwt` and `InternalApiJwt` use the same option shape: `Key`, `Issuer`, `Audience`, `TokenExpirationMinutes`; see [`ClientJwtOptions`](src/Eduriam.Application/Options/ClientJwtOptions.cs).)
+  (`CmsApiJwt` and `InternalApiJwt` share the same property shape via [`ClientJwtOptionsBase`](src/Eduriam.Application/Options/ClientJwtOptionsBase.cs); bind as [`CmsJwtOptions`](src/Eduriam.Application/Options/CmsJwtOptions.cs) and [`InternalJwtOptions`](src/Eduriam.Application/Options/InternalJwtOptions.cs).)
 
 ### Commonly configured
 

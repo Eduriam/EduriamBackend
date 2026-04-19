@@ -13,8 +13,10 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace Eduriam.Application.Services.Implementations;
 
-public sealed class ExternalClientsAuthService(AppDbContext dbContext, IOptionsSnapshot<ClientJwtOptions> clientJwtOptions)
-    : IExternalClientsAuthService
+public sealed class ExternalClientsAuthService(
+    AppDbContext dbContext,
+    IOptionsSnapshot<CmsJwtOptions> cmsJwtOptions,
+    IOptionsSnapshot<InternalJwtOptions> internalJwtOptions) : IExternalClientsAuthService
 {
     public async Task<string> AuthenticateAsync(string clientId, string clientSecret, ExternalClientType clientType)
     {
@@ -28,20 +30,19 @@ public sealed class ExternalClientsAuthService(AppDbContext dbContext, IOptionsS
         if (client.ExpirationDate < DateTime.UtcNow)
             throw new UnauthorizedException(ErrorCodes.Auth.ClientCredentialsExpired);
 
-        var (jwtSection, role) = ResolveAuthProfile(clientType);
-        var jwt = clientJwtOptions.Get(jwtSection);
+        var (jwt, role) = ResolveSigningOptions(clientType);
         return CreateToken(client.ClientId, client.Name, role, jwt);
     }
 
-    private static (string JwtSection, string Role) ResolveAuthProfile(ExternalClientType clientType) =>
+    private (ClientJwtOptionsBase Jwt, string Role) ResolveSigningOptions(ExternalClientType clientType) =>
         clientType switch
         {
-            ExternalClientType.Cms => (ClientJwtOptions.CmsApiJwtSection, "CmsClient"),
-            ExternalClientType.Internal => (ClientJwtOptions.InternalApiJwtSection, "InternalClient"),
+            ExternalClientType.Cms => (cmsJwtOptions.Value, "CmsClient"),
+            ExternalClientType.Internal => (internalJwtOptions.Value, "InternalClient"),
             _ => throw new ArgumentOutOfRangeException(nameof(clientType), clientType, "Unsupported external client type.")
         };
 
-    private static string CreateToken(string clientId, string clientName, string role, ClientJwtOptions jwtOptions)
+    private static string CreateToken(string clientId, string clientName, string role, ClientJwtOptionsBase jwtOptions)
     {
         var claims = new List<Claim>
         {

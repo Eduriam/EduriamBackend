@@ -96,8 +96,8 @@ public static class ServiceCollectionExtensions
     private static IServiceCollection AddAuthenticationServices(this IServiceCollection serviceCollection, IConfiguration configuration)
     {
         var jwtOptions = configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>()!;
-        var cmsApiOptions = configuration.GetSection(ClientJwtOptions.CmsApiJwtSection).Get<ClientJwtOptions>()!;
-        var internalApiJwtOptions = configuration.GetSection(ClientJwtOptions.InternalApiJwtSection).Get<ClientJwtOptions>()!;
+        var cmsApiOptions = configuration.GetSection(CmsJwtOptions.SectionName).Get<CmsJwtOptions>()!;
+        var internalApiJwtOptions = configuration.GetSection(InternalJwtOptions.SectionName).Get<InternalJwtOptions>()!;
 
         serviceCollection.AddAuthentication(cfg =>
         {
@@ -161,8 +161,8 @@ public static class ServiceCollectionExtensions
             .Configure<NoticeOptions>(configuration.GetSection(NoticeOptions.SectionName))
             .Configure<SwaggerOptions>(configuration.GetSection(SwaggerOptions.SectionName))
             .Configure<FrontendOptions>(configuration.GetSection(FrontendOptions.SectionName))
-            .Configure<ClientJwtOptions>(ClientJwtOptions.CmsApiJwtSection, configuration.GetSection(ClientJwtOptions.CmsApiJwtSection))
-            .Configure<ClientJwtOptions>(ClientJwtOptions.InternalApiJwtSection, configuration.GetSection(ClientJwtOptions.InternalApiJwtSection))
+            .Configure<CmsJwtOptions>(configuration.GetSection(CmsJwtOptions.SectionName))
+            .Configure<InternalJwtOptions>(configuration.GetSection(InternalJwtOptions.SectionName))
             .Configure<GoogleAuthOptions>(configuration.GetSection(GoogleAuthOptions.SectionName));
 
     private static IServiceCollection AddMapping(this IServiceCollection serviceCollection)
