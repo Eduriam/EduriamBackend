@@ -266,9 +266,8 @@ public static class ServiceCollectionExtensions
                 configuration["GoogleAuth:ClientSecret"] = settings.GoogleAuth.ClientSecret;
                 configuration["GoogleAuth:RedirectUri"] = settings.GoogleAuth.RedirectUri;
                 configuration["CmsApiJwt:Key"] = settings.Auth.CmsApiJwtKey;
-                if (!string.IsNullOrEmpty(settings.Auth.InternalApiJwtKey))
-                    configuration["InternalApiJwt:Key"] = settings.Auth.InternalApiJwtKey;
-                configuration["Jwt:Key"] = settings.Auth.JwtKey;
+                configuration["InternalApiJwt:Key"] = settings.Auth.InternalApiJwtKey;
+                configuration["ApiJwtKey:Key"] = settings.Auth.ApiJwtKey;
                 configuration["EmailSettings:ApiKey"] = settings.Auth.MailingApiKeys;
             }
         }
@@ -307,8 +306,8 @@ public static class ServiceCollectionExtensions
     private sealed class AppAuthSecretsSettings
     {
         public string CmsApiJwtKey { get; set; } = default!;
-        public string? InternalApiJwtKey { get; set; }
-        public string JwtKey { get; set; } = default!;
+        public string InternalApiJwtKey { get; set; } = default!;
+        public string ApiJwtKey { get; set; } = default!;
         public string MailingApiKeys { get; set; } = default!;
     }
 
