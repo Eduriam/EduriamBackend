@@ -12,5 +12,6 @@ public class ChangeUserSettingsPatchModel
     public Optional<ProductPreferencesPatchModel?> ProductPreferences { get; set; }
     public Optional<ThemeMode?> Theme { get; set; }
     public Optional<NotificationPreferencesPatchModel?> NotificationPreferences { get; set; }
+    public Optional<string?> StreakTimeZoneId { get; set; }
 }
 

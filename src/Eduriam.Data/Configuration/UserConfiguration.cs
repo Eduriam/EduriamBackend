@@ -19,6 +19,9 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(u => u.Name)
             .HasMaxLength(User.NameMaxLength);
 
+        builder.Property(u => u.StreakTimeZoneId)
+            .HasMaxLength(User.StreakTimeZoneIdMaxLength);
+
         builder.HasMany(u => u.Followers)
             .WithMany(u => u.Following)
             .UsingEntity<UserFollow>(

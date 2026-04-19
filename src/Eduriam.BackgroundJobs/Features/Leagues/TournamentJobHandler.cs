@@ -8,17 +8,24 @@ internal sealed class TournamentJobHandler
 {
     private readonly TournamentSlotSettings _tournamentSlotSettings;
     private readonly TimeZoneInfo _tournamentTimeZone;
+    private readonly InternalApiSettings _internalApi;
 
-    public TournamentJobHandler(TournamentSlotSettings tournamentSlotSettings, TimeZoneInfo tournamentTimeZone)
+    public TournamentJobHandler(TournamentSlotSettings tournamentSlotSettings, TimeZoneInfo tournamentTimeZone,
+        InternalApiSettings internalApi)
     {
         _tournamentSlotSettings = tournamentSlotSettings;
         _tournamentTimeZone = tournamentTimeZone;
+        _internalApi = internalApi;
     }
 
-    public async Task RunTournamentsAsync(NpgsqlConnection connection, DateTime utcNow)
+    public async Task<TournamentSettlementPayload?> RunTournamentsAsync(NpgsqlConnection connection, DateTime utcNow,
+        CancellationToken cancellationToken = default)
     {
-        await CloseTournamentAsync(connection, utcNow);
+        var settlement = await CloseTournamentAsync(connection, utcNow);
         await ProvisionTournamentAsync(connection, utcNow);
+        if (settlement is not null && settlement.HasAny)
+            await TournamentSettlementHttp.PostAsync(settlement, _internalApi, cancellationToken);
+        return settlement;
     }
 
     public async Task ProvisionTournamentAsync(NpgsqlConnection connection, DateTime utcNow)
@@ -37,7 +44,7 @@ internal sealed class TournamentJobHandler
         await connection.ExecuteAsync(sql, new { StartsAtUtc = startsAtUtc });
     }
 
-    public async Task CloseTournamentAsync(NpgsqlConnection connection, DateTime utcNow)
+    public async Task<TournamentSettlementPayload?> CloseTournamentAsync(NpgsqlConnection connection, DateTime utcNow)
     {
         await using var transaction = await connection.BeginTransactionAsync();
         var tournamentId = await connection.QuerySingleOrDefaultAsync<int?>(
@@ -56,7 +63,7 @@ internal sealed class TournamentJobHandler
         if (!tournamentId.HasValue)
         {
             await transaction.CommitAsync();
-            return;
+            return null;
         }
 
         var groups = await connection.QueryAsync<int>(
@@ -68,8 +75,11 @@ internal sealed class TournamentJobHandler
             new { TournamentId = tournamentId.Value },
             transaction);
 
+        var leagueChanges = new List<LeagueChangeItemDto>();
+        var firstPlaces = new List<FirstPlaceItemDto>();
+
         foreach (var groupId in groups)
-            await EvaluateGroupAsync(connection, transaction, groupId, utcNow);
+            await EvaluateGroupAsync(connection, transaction, groupId, leagueChanges, firstPlaces);
 
         await connection.ExecuteAsync(
             """
@@ -82,10 +92,19 @@ internal sealed class TournamentJobHandler
             transaction);
 
         await transaction.CommitAsync();
+
+        if (leagueChanges.Count == 0 && firstPlaces.Count == 0)
+            return null;
+
+        return new TournamentSettlementPayload
+        {
+            LeagueChanges = leagueChanges,
+            FirstPlaces = firstPlaces,
+        };
     }
 
     private async Task EvaluateGroupAsync(NpgsqlConnection connection, NpgsqlTransaction transaction, int groupId,
-        DateTime utcNow)
+        List<LeagueChangeItemDto> leagueChanges, List<FirstPlaceItemDto> firstPlaces)
     {
         var participants = (await connection.QueryAsync<TournamentGroupUserRow>(
                 """
@@ -103,9 +122,6 @@ internal sealed class TournamentJobHandler
         var resultRanks = new int[participants.Count];
         var leagueUserIds = new List<int>();
         var targetLeagues = new List<LeagueType>();
-        var noticeUserIds = new List<int>();
-        var noticeTypes = new List<string>();
-        var noticeLeagues = new List<LeagueType>();
 
         for (var i = 0; i < participants.Count; i++)
         {
@@ -128,9 +144,12 @@ internal sealed class TournamentJobHandler
 
             leagueUserIds.Add(participant.UserId);
             targetLeagues.Add(targetLeague);
-            noticeUserIds.Add(participant.UserId);
-            noticeTypes.Add(shouldPromote ? "LEAGUE_PROMOTED" : "LEAGUE_DEMOTED");
-            noticeLeagues.Add(targetLeague);
+            leagueChanges.Add(new LeagueChangeItemDto
+            {
+                UserId = participant.UserId,
+                TargetLeague = (int)targetLeague,
+                Promoted = shouldPromote,
+            });
         }
 
         if (participantIds.Length > 0)
@@ -144,6 +163,19 @@ internal sealed class TournamentJobHandler
                 new { ParticipantIds = participantIds, ResultRanks = resultRanks },
                 transaction);
 
+        if (participants.Count > 0)
+        {
+            var top = participants[0];
+            if (top.CurrentLeague.HasValue)
+            {
+                firstPlaces.Add(new FirstPlaceItemDto
+                {
+                    UserId = top.UserId,
+                    LeagueDuringTournament = (int)top.CurrentLeague.Value,
+                });
+            }
+        }
+
         if (leagueUserIds.Count == 0)
             return;
 
@@ -155,21 +187,6 @@ internal sealed class TournamentJobHandler
             WHERE u."Id" = data."UserId";
             """,
             new { UserIds = leagueUserIds.ToArray(), TargetLeagues = targetLeagues.Select(x => (int)x).ToArray() },
-            transaction);
-
-        await connection.ExecuteAsync(
-            """
-            INSERT INTO "UserNotices" ("UserId", "Type", "PayloadJson", "CreatedAt")
-            SELECT data."UserId", data."Type", jsonb_build_object('league', data."TargetLeague"), @CreatedAt
-            FROM UNNEST(@UserIds::integer[], @Types::text[], @TargetLeagues::integer[]) AS data("UserId", "Type", "TargetLeague");
-            """,
-            new
-            {
-                UserIds = noticeUserIds.ToArray(),
-                Types = noticeTypes.ToArray(),
-                TargetLeagues = noticeLeagues.Select(x => (int)x).ToArray(),
-                CreatedAt = utcNow
-            },
             transaction);
     }
 

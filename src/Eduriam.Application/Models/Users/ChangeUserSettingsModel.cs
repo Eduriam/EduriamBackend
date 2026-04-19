@@ -8,6 +8,7 @@ public class ChangeUserSettingsModel
 {
     public string? Name { get; set; }
     public string? Username { get; set; }
+    public string? StreakTimeZoneId { get; set; }
     public int? DailyGoal { get; set; }
     public UpdateAvatarModel? Avatar { get; set; }
     public ProductPreferencesModel? ProductPreferences { get; set; }
@@ -27,5 +28,26 @@ internal sealed class ChangeUserSettingsModelValidator : AbstractValidator<Chang
 
         RuleFor(x => x.DailyGoal)
             .GreaterThanOrEqualTo(0);
+
+        RuleFor(x => x.StreakTimeZoneId)
+            .Must(tz => string.IsNullOrWhiteSpace(tz) || IsValidIanaTimeZone(tz))
+            .WithMessage("Invalid streak time zone id.");
+    }
+
+    private static bool IsValidIanaTimeZone(string tz)
+    {
+        try
+        {
+            _ = TimeZoneInfo.FindSystemTimeZoneById(tz.Trim());
+            return true;
+        }
+        catch (TimeZoneNotFoundException)
+        {
+            return false;
+        }
+        catch (InvalidTimeZoneException)
+        {
+            return false;
+        }
     }
 }
