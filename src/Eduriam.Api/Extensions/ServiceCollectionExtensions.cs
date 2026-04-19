@@ -24,6 +24,7 @@ public static class ServiceCollectionExtensions
     public const string CorsPolicyName = "_allowEduriamFrontendOrigins";
     public const string ApiAuthScheme = "ApiBearer";
     public const string CmsApiAuthScheme = "CmsBearer";
+    public const string InternalApiAuthScheme = "InternalBearer";
     private const string DatabaseName = "eduriamdb";
 
     public static IServiceCollection AddServices(this IServiceCollection serviceCollection, IConfiguration configuration)
@@ -38,6 +39,7 @@ public static class ServiceCollectionExtensions
             .AddConfiguration(configuration)
             .AddMapping()
             .AddSwagger()
+            .AddHttpContextAccessor()
             .AddCurrentUserContext()
             .AddCustomCors(configuration)
             .AddExternalServices()
@@ -94,7 +96,8 @@ public static class ServiceCollectionExtensions
     private static IServiceCollection AddAuthenticationServices(this IServiceCollection serviceCollection, IConfiguration configuration)
     {
         var jwtOptions = configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>()!;
-        var cmsApiOptions = configuration.GetSection(CmsApiOptions.SectionName).Get<CmsApiOptions>()!;
+        var cmsApiOptions = configuration.GetSection(CmsJwtOptions.SectionName).Get<CmsJwtOptions>()!;
+        var internalApiJwtOptions = configuration.GetSection(InternalJwtOptions.SectionName).Get<InternalJwtOptions>()!;
 
         serviceCollection.AddAuthentication(cfg =>
         {
@@ -130,6 +133,21 @@ public static class ServiceCollectionExtensions
                     Encoding.UTF8.GetBytes(cmsApiOptions.Key)
                 )
             };
+        })
+        .AddJwtBearer(InternalApiAuthScheme, options =>
+        {
+            options.TokenValidationParameters = new TokenValidationParameters()
+            {
+                ValidateIssuer = true,
+                ValidateAudience = true,
+                ValidateLifetime = true,
+                ValidateIssuerSigningKey = true,
+                ValidAudience = internalApiJwtOptions.Audience,
+                ValidIssuer = internalApiJwtOptions.Issuer,
+                IssuerSigningKey = new SymmetricSecurityKey(
+                    Encoding.UTF8.GetBytes(internalApiJwtOptions.Key)
+                )
+            };
         });
 
         return serviceCollection;
@@ -143,7 +161,8 @@ public static class ServiceCollectionExtensions
             .Configure<NoticeOptions>(configuration.GetSection(NoticeOptions.SectionName))
             .Configure<SwaggerOptions>(configuration.GetSection(SwaggerOptions.SectionName))
             .Configure<FrontendOptions>(configuration.GetSection(FrontendOptions.SectionName))
-            .Configure<CmsApiOptions>(configuration.GetSection(CmsApiOptions.SectionName))
+            .Configure<CmsJwtOptions>(configuration.GetSection(CmsJwtOptions.SectionName))
+            .Configure<InternalJwtOptions>(configuration.GetSection(InternalJwtOptions.SectionName))
             .Configure<GoogleAuthOptions>(configuration.GetSection(GoogleAuthOptions.SectionName));
 
     private static IServiceCollection AddMapping(this IServiceCollection serviceCollection)
@@ -167,6 +186,7 @@ public static class ServiceCollectionExtensions
            {
                options.SwaggerDoc("v1", new OpenApiInfo { Title = "Eduriam API", Version = "v1" });
                options.SwaggerDoc("cms", new OpenApiInfo { Title = "Eduriam CMS API", Version = "v1" });
+               options.SwaggerDoc("internal", new OpenApiInfo { Title = "Eduriam Internal API", Version = "v1" });
 
                options.SupportNonNullableReferenceTypes();
                options.NonNullableReferenceTypesAsRequired();
@@ -246,7 +266,8 @@ public static class ServiceCollectionExtensions
                 configuration["GoogleAuth:ClientSecret"] = settings.GoogleAuth.ClientSecret;
                 configuration["GoogleAuth:RedirectUri"] = settings.GoogleAuth.RedirectUri;
                 configuration["CmsApiJwt:Key"] = settings.Auth.CmsApiJwtKey;
-                configuration["Jwt:Key"] = settings.Auth.JwtKey;
+                configuration["InternalApiJwt:Key"] = settings.Auth.InternalApiJwtKey;
+                configuration["ApiJwtKey:Key"] = settings.Auth.ApiJwtKey;
                 configuration["EmailSettings:ApiKey"] = settings.Auth.MailingApiKeys;
             }
         }
@@ -285,7 +306,8 @@ public static class ServiceCollectionExtensions
     private sealed class AppAuthSecretsSettings
     {
         public string CmsApiJwtKey { get; set; } = default!;
-        public string JwtKey { get; set; } = default!;
+        public string InternalApiJwtKey { get; set; } = default!;
+        public string ApiJwtKey { get; set; } = default!;
         public string MailingApiKeys { get; set; } = default!;
     }
 

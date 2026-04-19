@@ -24,9 +24,10 @@ alwaysApply: true
 
 - `src/Eduriam.Api/`
   - Controllers, auth schemes, middleware, swagger, CORS, HTTP layer concerns.
-  - Contains **two APIs**:
+  - Contains **three HTTP surfaces**:
     - User-facing API under route prefix `api/…`
     - CMS API under route prefix `cms-api/…`
+    - Internal API under route prefix `api/internal/…` (machine clients; JWT scheme `InternalBearer`)
 
 - `src/Eduriam.Application/`
   - Business logic in `Services/` + `Services/Implementations/`
@@ -67,6 +68,11 @@ alwaysApply: true
   - Base controller: `BaseCmsApiController` (`[Route("cms-api/[controller]")]`)
   - Default auth: `[Authorize(AuthenticationSchemes = "CmsBearer")]`
   - Swagger group: `[ApiExplorerSettings(GroupName = "cms")]`
+- **Internal API** base:
+  - Base controller: `BaseInternalController` (`[Route("api/internal/[controller]")]`, area `Internal`)
+  - Default auth: `[Authorize(AuthenticationSchemes = "InternalBearer")]`
+  - Swagger group: `[ApiExplorerSettings(GroupName = "internal")]`
+  - Client credentials for CMS vs Internal are rows in **`ExternalApiClient`** distinguished by **`Type`** ([`ExternalClientType`](src/Eduriam.Data/Enums/ExternalClientType.cs): `Cms` vs `Internal`). Token endpoints: `cms-api/auth/token` vs `api/internal/auth/token`.
 
 When adding endpoints, inherit from the correct base controller and only add `[AllowAnonymous]` where required.
 

@@ -13,17 +13,18 @@ public class StreakService(AppDbContext dbContext) : IStreakService
     {
         var user = await dbContext.Users.FirstOrDefaultAsync(u => u.Id == userId)
             ?? throw new NotFoundException(ErrorCodes.Auth.UserNotFound);
-        var today = DateTime.UtcNow.Date;
-        var last = user.LastSessionDate?.Date;
+        var tz = StreakTimeZoneResolver.Resolve(user.StreakTimeZoneId);
+        var localToday = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, tz));
+        var last = user.LastStreakLocalActivityDate;
 
-        if (last == today)
+        if (last == localToday)
             return [];
 
         if (last is null)
         {
             user.Streak = 1;
         }
-        else if (last == today.AddDays(-1))
+        else if (last == localToday.AddDays(-1))
         {
             user.Streak++;
         }
@@ -32,7 +33,7 @@ public class StreakService(AppDbContext dbContext) : IStreakService
             user.Streak = 1;
         }
 
-        user.LastSessionDate = today;
+        user.LastStreakLocalActivityDate = localToday;
 
         var milestones = new List<int>();
         foreach (var m in MilestoneDays)

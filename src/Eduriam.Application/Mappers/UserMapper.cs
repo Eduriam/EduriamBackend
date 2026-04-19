@@ -8,6 +8,7 @@ namespace Eduriam.Application.Mappers;
 [Mapper]
 public partial class UserMapper
 {
+    [MapProperty(nameof(User.LastStreakLocalActivityDate), nameof(GetUserModel.LastSessionDate), Use = nameof(MapLastStreakToLastSessionApi))]
     [MapProperty(nameof(User.Name), nameof(GetUserModel.Name))]
     [MapProperty(nameof(User.UserName), nameof(GetUserModel.Username))]
     [MapperIgnoreTarget(nameof(GetUserModel.Role))]
@@ -25,6 +26,7 @@ public partial class UserMapper
     [MapProperty(nameof(User.Preferences) + "." + nameof(Preferences.ProductPreferences), nameof(GetUserSettingsModel.ProductPreferences))]
     [MapProperty(nameof(User.Preferences) + "." + nameof(Preferences.ThemeMode), nameof(GetUserSettingsModel.ThemeMode))]
     [MapProperty(nameof(User.Preferences) + "." + nameof(Preferences.Notifications), nameof(GetUserSettingsModel.NotificationPreferences))]
+    [MapProperty(nameof(User.StreakTimeZoneId), nameof(GetUserSettingsModel.StreakTimeZoneId))]
     public partial GetUserSettingsModel ToGetUserSettingsModel(User user);
 
     [MapProperty(nameof(User.Avatar), nameof(ChangeUserSettingsModel.Avatar))]
@@ -32,6 +34,7 @@ public partial class UserMapper
     [MapProperty(nameof(User.Preferences) + "." + nameof(Preferences.ThemeMode), nameof(ChangeUserSettingsModel.Theme))]
     [MapProperty(nameof(User.Preferences) + "." + nameof(Preferences.Notifications), nameof(ChangeUserSettingsModel.NotificationPreferences))]
     [MapProperty(nameof(User.UserName), nameof(ChangeUserSettingsModel.Username))]
+    [MapProperty(nameof(User.StreakTimeZoneId), nameof(ChangeUserSettingsModel.StreakTimeZoneId))]
     public partial ChangeUserSettingsModel ToChangeUserSettingsModel(User user);
 
     [MapProperty(nameof(User.Avatar), nameof(GetUserSimpleModel.Avatar))]
@@ -71,6 +74,9 @@ public partial class UserMapper
     public partial IEnumerable<ProductCourseModel> ToProductCourseModels(IEnumerable<UserProduct> userProducts);
 
     private static string NormalizeCourseThumbnailUrl(string? url) => url ?? string.Empty;
+
+    private static DateTime? MapLastStreakToLastSessionApi(DateOnly? localDate) =>
+        localDate is null ? null : DateTime.SpecifyKind(localDate.Value.ToDateTime(TimeOnly.MinValue), DateTimeKind.Utc);
 
     public partial SubscriptionModel ToSubscriptionModel(Subscription subscription);
 }

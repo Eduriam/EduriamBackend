@@ -21,7 +21,6 @@ namespace Eduriam.Application.Services.Implementations;
 
 public class UserService(AppDbContext dbContext, ICurrentUserContext userContext, UserManager<User> userManager,
     UserMapper userMapper, AchievementMapper achievementMapper, IValidator<ChangeUserSettingsModel> settingsValidator,
-    IValidator<ChangeUserCourseModel> changeUserCourseValidator, INoticeService noticeService,
     ICourseProgressComputation courseProgressComputation) : IUserService
 {
     public async Task FollowUserAsync(int userId)
@@ -71,8 +70,6 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
             .Include(u => u.Subscriptions)
             .FirstOrDefaultAsync(e => e.Id == userId)
                 ?? throw new NotFoundException(ErrorCodes.Auth.UserNotFound);
-
-        await ResetStreakAsync(user);
 
         var userModel = userMapper.ToGetUserModel(user);
         userModel.StreakFreezes = await dbContext.UserShopItems
@@ -246,23 +243,6 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         }
     }
 
-    private async Task ResetStreakAsync(User user)
-    {
-        var today = DateTime.UtcNow.Date;
-        var last = user.LastSessionDate?.Date;
-        if (last is null)
-            return;
-
-        if (today > last.Value.AddDays(1))
-        {
-            if (user.Streak > 0)
-                await noticeService.TryAddStreakLostNoticeAsync(user.Id, user.Streak);
-
-            user.Streak = 0;
-            await dbContext.SaveChangesAsync();
-        }
-    }
-
     public async Task<GetUserSettingsModel> GetSettingsAsync()
     {
         var user = await dbContext.Users
@@ -304,6 +284,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         user.Name = model.Name!;
         user.UserName = model.Username;
         user.DailyGoal = model.DailyGoal!.Value;
+        user.StreakTimeZoneId = model.StreakTimeZoneId;
         user.Preferences ??= new Preferences();
 
         user.Preferences.ThemeMode = model.Theme ?? ThemeMode.System;
@@ -425,6 +406,9 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
                 ApplyAvatarPatch(patch.Avatar.Value, model.Avatar);
             }
         }
+
+        if (patch.StreakTimeZoneId.HasValue)
+            model.StreakTimeZoneId = string.IsNullOrWhiteSpace(patch.StreakTimeZoneId.Value) ? null : patch.StreakTimeZoneId.Value.Trim();
     }
 
     private static void ApplyProductPreferencesPatch(ProductPreferencesPatchModel patch, ProductPreferencesModel model)

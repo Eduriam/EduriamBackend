@@ -23,7 +23,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<LessonAtom> LessonAtoms { get; set; }
     public DbSet<UserAtomProgress> UserAtomProgress { get; set; }
     public DbSet<Exercise> Exercises { get; set; }
-    public DbSet<CmsClient> CmsClients { get; set; }
+    public DbSet<ExternalApiClient> ExternalApiClients { get; set; }
     public DbSet<UserToken> UserRefreshTokens { get; set; }
     public DbSet<Avatar> Avatars { get; set; }
     public DbSet<Report> Reports { get; set; }

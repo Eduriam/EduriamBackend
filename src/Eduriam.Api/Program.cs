@@ -33,6 +33,7 @@ app.UseSwaggerUI(c =>
 {
     c.SwaggerEndpoint("/swagger/v1/swagger.json", "Eduriam API");
     c.SwaggerEndpoint("/swagger/cms/swagger.json", "Eduriam CMS API");
+    c.SwaggerEndpoint("/swagger/internal/swagger.json", "Eduriam Internal API");
 });
 
 app.UseCors(ServiceCollectionExtensions.CorsPolicyName);
