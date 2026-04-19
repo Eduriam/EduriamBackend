@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Http;
 using Eduriam.BackgroundJobs.Common;
 using Eduriam.BackgroundJobs.Common.Exceptions;
 using Eduriam.BackgroundJobs.Features.Leagues;
-using Eduriam.BackgroundJobs.Features.Streak;
 using Npgsql;
 
 namespace Eduriam.BackgroundJobs;
@@ -11,7 +10,7 @@ namespace Eduriam.BackgroundJobs;
 public class Function : IHttpFunction
 {
     private static readonly BackgroundJobsConfiguration Settings = BackgroundJobsConfiguration.Load();
-    private readonly TournamentJobDispatcher _jobDispatcher = new(
+    private readonly JobDispatcher _jobDispatcher = new(
         new TournamentJobHandler(Settings.TournamentSlots, Settings.TournamentSchedule.TimeZone, Settings.InternalApi));
 
     public async Task HandleAsync(HttpContext context)
@@ -43,15 +42,7 @@ public class Function : IHttpFunction
             await using var connection = new NpgsqlConnection(connectionString);
             await connection.OpenAsync(context.RequestAborted);
 
-            if (string.Equals(job, Constants.StreaksJobsPathSegment, StringComparison.OrdinalIgnoreCase))
-            {
-                await StreaksJobHandler.RunAsync(connection, context.RequestAborted);
-            }
-            else
-            {
-                var utcNow = DateTime.UtcNow;
-                await _jobDispatcher.DispatchAsync(job!, connection, utcNow, context.RequestAborted);
-            }
+            await _jobDispatcher.DispatchAsync(job!, connection, DateTime.UtcNow, context.RequestAborted);
 
             context.Response.StatusCode = StatusCodes.Status204NoContent;
         }
