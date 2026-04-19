@@ -726,7 +726,7 @@ namespace Eduriam.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("ExternalApiClient", (string)null);
+                    b.ToTable("ExternalApiClients");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.FeedItem", b =>
