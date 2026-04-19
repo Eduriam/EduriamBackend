@@ -1,4 +1,5 @@
 using Dapper;
+using Microsoft.Extensions.Logging;
 using Npgsql;
 
 namespace Eduriam.BackgroundJobs.Features.Streak;
@@ -8,8 +9,10 @@ internal static class StreaksJobHandler
     private const int ShopItemTypeStreakFreeze = 0;
     private const int AchievementTypeStreakDays = 3;
 
-    public static async Task RunAsync(NpgsqlConnection connection, CancellationToken cancellationToken)
+    public static async Task RunAsync(NpgsqlConnection connection, ILogger logger,
+        CancellationToken cancellationToken)
     {
+        logger.LogInformation("Streak job started");
         await using var tx = await connection.BeginTransactionAsync(cancellationToken);
         var utcNow = DateTime.UtcNow;
 
@@ -61,9 +64,12 @@ internal static class StreaksJobHandler
 
         if (touched == 0)
         {
+            logger.LogInformation("Streak job finished: no users to process");
             await tx.CommitAsync(cancellationToken);
             return;
         }
+
+        logger.LogInformation("Streak job processing {UserCount} users with missed local days", touched);
 
         await connection.ExecuteAsync(
             new CommandDefinition(
@@ -165,5 +171,6 @@ internal static class StreaksJobHandler
                 cancellationToken: cancellationToken));
 
         await tx.CommitAsync(cancellationToken);
+        logger.LogInformation("Streak job committed for {UserCount} users", touched);
     }
 }
