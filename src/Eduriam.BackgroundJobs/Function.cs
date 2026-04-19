@@ -1,8 +1,9 @@
-using Google.Cloud.Functions.Framework;
-using Microsoft.AspNetCore.Http;
 using Eduriam.BackgroundJobs.Common;
 using Eduriam.BackgroundJobs.Common.Exceptions;
 using Eduriam.BackgroundJobs.Features.Leagues;
+using Google.Cloud.Functions.Framework;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging;
 using Npgsql;
 
 namespace Eduriam.BackgroundJobs;
@@ -10,8 +11,21 @@ namespace Eduriam.BackgroundJobs;
 public class Function : IHttpFunction
 {
     private static readonly BackgroundJobsConfiguration Settings = BackgroundJobsConfiguration.Load();
-    private readonly JobDispatcher _jobDispatcher = new(
-        new TournamentJobHandler(Settings.TournamentSlots, Settings.TournamentSchedule.TimeZone, Settings.InternalApi));
+    private readonly ILogger<Function> _logger;
+    private readonly JobDispatcher _jobDispatcher;
+
+    public Function(ILogger<Function> logger, ILoggerFactory loggerFactory)
+    {
+        _logger = logger;
+        _jobDispatcher = new(
+            new TournamentJobHandler(
+                Settings.TournamentSlots,
+                Settings.TournamentSchedule.TimeZone,
+                Settings.InternalApi,
+                loggerFactory.CreateLogger<TournamentJobHandler>()),
+            loggerFactory.CreateLogger<JobDispatcher>(),
+            loggerFactory);
+    }
 
     public async Task HandleAsync(HttpContext context)
     {
@@ -31,9 +45,12 @@ public class Function : IHttpFunction
 
         try
         {
+            _logger.LogInformation("Job {Job} invoked: {Method} {Path}", job, context.Request.Method, context.Request.Path);
+
             var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__eduriamdb");
             if (string.IsNullOrWhiteSpace(connectionString))
             {
+                _logger.LogError("Missing ConnectionStrings__eduriamdb for job {Job}", job);
                 context.Response.StatusCode = StatusCodes.Status500InternalServerError;
                 await context.Response.WriteAsync("Missing ConnectionStrings__eduriamdb.", context.RequestAborted);
                 return;
@@ -44,15 +61,18 @@ public class Function : IHttpFunction
 
             await _jobDispatcher.DispatchAsync(job!, connection, DateTime.UtcNow, context.RequestAborted);
 
+            _logger.LogInformation("Job {Job} completed", job);
             context.Response.StatusCode = StatusCodes.Status204NoContent;
         }
         catch (UnknownJobException exception)
         {
+            _logger.LogWarning(exception, "Unknown job {Job}", job);
             context.Response.StatusCode = StatusCodes.Status400BadRequest;
             await context.Response.WriteAsync(exception.Message, context.RequestAborted);
         }
         catch (Exception exception)
         {
+            _logger.LogError(exception, "Job {Job} failed", job);
             context.Response.StatusCode = StatusCodes.Status500InternalServerError;
             await context.Response.WriteAsync(exception.Message, context.RequestAborted);
         }

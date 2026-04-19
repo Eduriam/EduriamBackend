@@ -1,5 +1,6 @@
 using Dapper;
 using Eduriam.BackgroundJobs.Common;
+using Microsoft.Extensions.Logging;
 using Npgsql;
 
 namespace Eduriam.BackgroundJobs.Features.Leagues;
@@ -9,22 +10,36 @@ internal sealed class TournamentJobHandler
     private readonly TournamentSlotSettings _tournamentSlotSettings;
     private readonly TimeZoneInfo _tournamentTimeZone;
     private readonly InternalApiSettings _internalApi;
+    private readonly ILogger<TournamentJobHandler> _logger;
 
     public TournamentJobHandler(TournamentSlotSettings tournamentSlotSettings, TimeZoneInfo tournamentTimeZone,
-        InternalApiSettings internalApi)
+        InternalApiSettings internalApi, ILogger<TournamentJobHandler> logger)
     {
         _tournamentSlotSettings = tournamentSlotSettings;
         _tournamentTimeZone = tournamentTimeZone;
         _internalApi = internalApi;
+        _logger = logger;
     }
 
     public async Task<TournamentSettlementPayload?> RunTournamentsAsync(NpgsqlConnection connection, DateTime utcNow,
         CancellationToken cancellationToken = default)
     {
+        _logger.LogInformation("Tournament job started at {UtcNow:O}", utcNow);
         var settlement = await CloseTournamentAsync(connection, utcNow);
         await ProvisionTournamentAsync(connection, utcNow);
         if (settlement is not null && settlement.HasAny)
+        {
+            _logger.LogInformation(
+                "Posting tournament settlement: {LeagueChanges} league changes, {FirstPlaces} first places",
+                settlement.LeagueChanges.Count,
+                settlement.FirstPlaces.Count);
             await TournamentSettlementHttp.PostAsync(settlement, _internalApi, cancellationToken);
+        }
+        else
+        {
+            _logger.LogInformation("Tournament job finished with no settlement payload to post");
+        }
+
         return settlement;
     }
 
@@ -63,8 +78,11 @@ internal sealed class TournamentJobHandler
         if (!tournamentId.HasValue)
         {
             await transaction.CommitAsync();
+            _logger.LogInformation("No league tournament due for close at {UtcNow:O}", utcNow);
             return null;
         }
+
+        _logger.LogInformation("Closing league tournament {TournamentId}", tournamentId.Value);
 
         var groups = await connection.QueryAsync<int>(
             """
