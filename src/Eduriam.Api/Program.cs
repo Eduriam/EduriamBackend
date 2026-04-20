@@ -16,9 +16,9 @@ builder.Services.AddControllers(options =>
     o.SerializerSettings.Converters.Add(new Eduriam.Application.Models.Common.OptionalJsonConverterFactory());
 });
 
-builder.Services.AddServices(builder.Configuration);
-
 ServiceCollectionExtensions.SetupConfiguration(builder.Configuration);
+
+builder.Services.AddServices(builder.Configuration);
 
 builder.Services.AddEndpointsApiExplorer();
 
