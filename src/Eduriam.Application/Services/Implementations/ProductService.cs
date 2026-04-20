@@ -463,6 +463,7 @@ public class ProductService(AppDbContext dbContext, ICourseProgressComputation c
             {
                 Id = memberProduct.Id,
                 Name = memberProduct.Name,
+                Premium = memberProduct.Premium,
                 UserProgress = memberProgress,
             });
         }
