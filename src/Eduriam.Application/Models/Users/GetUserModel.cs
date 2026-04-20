@@ -14,6 +14,7 @@ public class GetUserModel
     public UserRole Role { get; set; }
     public int Energy { get; set; }
     public int StreakFreezes { get; set; }
+    public LeagueType? League { get; set; }
     public bool AccountInitialized { get; set; }
     public SubscriptionModel? ActiveSubscription { get; set; }
     public AvatarModel? Avatar { get; set; }

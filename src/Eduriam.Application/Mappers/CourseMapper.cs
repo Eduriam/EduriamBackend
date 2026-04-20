@@ -18,6 +18,7 @@ public partial class CourseMapper
     [MapperIgnoreTarget(nameof(ProductCourseModel.UserProgress))]
     [MapperIgnoreTarget(nameof(ProductCourseModel.Enrolled))]
     [MapperIgnoreTarget(nameof(ProductCourseModel.UserCertificate))]
+    [MapperIgnoreTarget(nameof(ProductCourseModel.StudyMode))]
     [MapperIgnoreTarget(nameof(ProductCourseModel.Prerequisites))]
     [MapperIgnoreTarget(nameof(ProductCourseModel.UpcomingLessonId))]
     [MapperIgnoreTarget(nameof(ProductCourseModel.Chapters))]
