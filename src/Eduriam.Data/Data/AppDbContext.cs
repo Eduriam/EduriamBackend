@@ -7,6 +7,8 @@ namespace Eduriam.Data.Data;
 
 public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbContext<User, Role, int>(options)
 {
+    private const string AppSchema = "eduriam";
+
     public DbSet<UserFollow> Following { get; set; }
     public DbSet<Product> Products { get; set; }
     public DbSet<ProductPrerequisite> ProductPrerequisites { get; set; }
@@ -51,6 +53,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     {
         base.OnModelCreating(builder);
 
+        builder.HasDefaultSchema(AppSchema);
         builder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
         builder.Seed();
     }
