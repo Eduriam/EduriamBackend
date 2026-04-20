@@ -42,6 +42,7 @@ internal sealed class BackgroundJobsConfiguration
             StudyReminders = new StudyRemindersSettings
             {
                 RecentSessionsCount = GetRequiredInt(configuration, "BackgroundJobs:StudyReminders:RecentSessionsCount"),
+                ReminderLeadMinutes = GetRequiredInt(configuration, "BackgroundJobs:StudyReminders:ReminderLeadMinutes"),
                 FirebaseServiceAccountJson = appSecrets.FirebaseServiceAccountJson,
             },
         };

@@ -17,7 +17,8 @@ internal sealed class StudyRemindersJobHandler(StudyRemindersSettings settings, 
                 new CommandDefinition(DueRecipientsQuery, new
                 {
                     RunUtc = utcNow,
-                    settings.RecentSessionsCount
+                    settings.RecentSessionsCount,
+                    settings.ReminderLeadMinutes
                 }, cancellationToken: cancellationToken)))
             .Distinct()
             .ToArray();
@@ -98,12 +99,11 @@ internal sealed class StudyRemindersJobHandler(StudyRemindersSettings settings, 
         WITH eligible_users AS (
             SELECT
                 u."Id" AS "UserId",
-                COALESCE(NULLIF(BTRIM(u."StreakTimeZoneId"), ''), 'UTC') AS "TimeZoneId",
-                np."StudyReminderMinutesBefore" AS "ReminderMinutesBefore"
+                COALESCE(NULLIF(BTRIM(u."StreakTimeZoneId"), ''), 'UTC') AS "TimeZoneId"
             FROM "AspNetUsers" u
             INNER JOIN "Preferences" p ON p."UserId" = u."Id"
             INNER JOIN "NotificationPreferences" np ON np."PreferenceId" = p."Id"
-            WHERE np."StudyReminderMinutesBefore" IS NOT NULL
+            WHERE np."SmartStudyReminderEnabled" = TRUE
         ),
         recent_sessions AS (
             SELECT
@@ -122,7 +122,6 @@ internal sealed class StudyRemindersJobHandler(StudyRemindersSettings settings, 
             SELECT
                 eu."UserId",
                 eu."TimeZoneId",
-                eu."ReminderMinutesBefore",
                 (
                     (
                         EXTRACT(HOUR FROM timezone(eu."TimeZoneId", ls."StartedAt"))::int * 60
@@ -136,14 +135,13 @@ internal sealed class StudyRemindersJobHandler(StudyRemindersSettings settings, 
             SELECT
                 sb."UserId",
                 sb."TimeZoneId",
-                sb."ReminderMinutesBefore",
                 sb."BucketMinute",
                 ROW_NUMBER() OVER (
                     PARTITION BY sb."UserId"
                     ORDER BY COUNT(*) DESC, sb."BucketMinute" ASC
                 ) AS "BucketRank"
             FROM session_buckets sb
-            GROUP BY sb."UserId", sb."TimeZoneId", sb."ReminderMinutesBefore", sb."BucketMinute"
+            GROUP BY sb."UserId", sb."TimeZoneId", sb."BucketMinute"
         ),
         targets AS (
             SELECT
@@ -152,7 +150,7 @@ internal sealed class StudyRemindersJobHandler(StudyRemindersSettings settings, 
                 timezone(eb."TimeZoneId", @RunUtc)::date AS "LocalDate",
                 (
                     date_trunc('day', timezone(eb."TimeZoneId", @RunUtc))
-                    + make_interval(mins => ((eb."BucketMinute" - eb."ReminderMinutesBefore" + 1440) % 1440))
+                    + make_interval(mins => ((eb."BucketMinute" - @ReminderLeadMinutes + 1440) % 1440))
                 ) AS "ReminderLocalTimestamp"
             FROM expected_buckets eb
             WHERE eb."BucketRank" = 1

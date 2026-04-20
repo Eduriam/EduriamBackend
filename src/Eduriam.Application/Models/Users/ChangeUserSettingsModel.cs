@@ -32,14 +32,6 @@ internal sealed class ChangeUserSettingsModelValidator : AbstractValidator<Chang
         RuleFor(x => x.StreakTimeZoneId)
             .Must(tz => string.IsNullOrWhiteSpace(tz) || IsValidIanaTimeZone(tz))
             .WithMessage("Invalid streak time zone id.");
-
-        RuleFor(x => x.NotificationPreferences!.StudyReminderMinutesBefore)
-            .GreaterThanOrEqualTo(0)
-            .When(x => x.NotificationPreferences?.StudyReminderMinutesBefore.HasValue == true);
-
-        RuleFor(x => x.NotificationPreferences!.StudyReminderMinutesBefore)
-            .LessThanOrEqualTo(NotificationPreferences.MaxStudyReminderMinutesBefore)
-            .When(x => x.NotificationPreferences?.StudyReminderMinutesBefore.HasValue == true);
     }
 
     private static bool IsValidIanaTimeZone(string tz)

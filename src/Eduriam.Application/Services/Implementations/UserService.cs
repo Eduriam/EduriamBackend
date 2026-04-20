@@ -316,7 +316,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
             user.Preferences.Notifications.LeaderboardStatus = model.NotificationPreferences.LeaderboardStatus;
             user.Preferences.Notifications.NewFollower = model.NotificationPreferences.NewFollower;
             user.Preferences.Notifications.StreakFreezeUsed = model.NotificationPreferences.StreakFreezeUsed;
-            user.Preferences.Notifications.StudyReminderMinutesBefore = model.NotificationPreferences.StudyReminderMinutesBefore;
+            user.Preferences.Notifications.SmartStudyReminderEnabled = model.NotificationPreferences.SmartStudyReminderEnabled;
         }   
 
         void UpdateAvatar()
@@ -434,8 +434,8 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
             model.NewFollower = patch.NewFollower.Value ?? false;
         if (patch.FriendActivity.HasValue)
             model.FriendActivity = patch.FriendActivity.Value ?? false;
-        if (patch.StudyReminderMinutesBefore.HasValue)
-            model.StudyReminderMinutesBefore = patch.StudyReminderMinutesBefore.Value;
+        if (patch.SmartStudyReminderEnabled.HasValue)
+            model.SmartStudyReminderEnabled = patch.SmartStudyReminderEnabled.Value ?? false;
     }
 
     private static void ApplyAvatarPatch(UpdateAvatarPatchModel patch, UpdateAvatarModel model)

@@ -945,11 +945,11 @@ namespace Eduriam.Data.Migrations
                     b.Property<int>("PreferenceId")
                         .HasColumnType("integer");
 
-                    b.Property<bool>("StreakFreezeUsed")
+                    b.Property<bool>("SmartStudyReminderEnabled")
                         .HasColumnType("boolean");
 
-                    b.Property<int?>("StudyReminderMinutesBefore")
-                        .HasColumnType("integer");
+                    b.Property<bool>("StreakFreezeUsed")
+                        .HasColumnType("boolean");
 
                     b.HasKey("Id");
 
