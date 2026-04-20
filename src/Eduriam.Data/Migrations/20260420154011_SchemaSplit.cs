@@ -16,6 +16,16 @@ namespace Eduriam.Data.Migrations
             migrationBuilder.EnsureSchema(
                 name: "caching");
 
+            migrationBuilder.Sql("""
+                DO $$
+                BEGIN
+                    IF to_regclass('public."__EFMigrationsHistory"') IS NOT NULL THEN
+                        ALTER TABLE public."__EFMigrationsHistory" SET SCHEMA eduriam;
+                    END IF;
+                END
+                $$;
+                """);
+
             migrationBuilder.RenameTable(
                 name: "UserShopItems",
                 newName: "UserShopItems",
@@ -535,6 +545,16 @@ namespace Eduriam.Data.Migrations
                 BEGIN
                     IF to_regclass('caching.cache') IS NOT NULL THEN
                         ALTER TABLE caching.cache SET SCHEMA public;
+                    END IF;
+                END
+                $$;
+                """);
+
+            migrationBuilder.Sql("""
+                DO $$
+                BEGIN
+                    IF to_regclass('eduriam."__EFMigrationsHistory"') IS NOT NULL THEN
+                        ALTER TABLE eduriam."__EFMigrationsHistory" SET SCHEMA public;
                     END IF;
                 END
                 $$;
