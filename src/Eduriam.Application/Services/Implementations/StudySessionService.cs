@@ -2,7 +2,7 @@ using System.Text.Json;
 using Eduriam.Application.Exceptions;
 using Eduriam.Application.Errors;
 using Eduriam.Application.Models.StudySessions;
-using Eduriam.Application.Services;
+using Eduriam.Data;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Enums;
@@ -420,7 +420,7 @@ public class StudySessionService(AppDbContext dbContext, ICurrentUserContext use
 
     private async Task<List<StudyBlock>> GetReviewBlocksAsync(int userId, int? lessonId, int? courseId)
     {
-        var today = DateTime.Today;
+        var today = DateTimeUtc.Today;
 
         var query = dbContext.UserAtomProgress
             .Where(p => p.UserId == userId && p.ItemState == LessonItemState.Review);
@@ -527,7 +527,7 @@ public class StudySessionService(AppDbContext dbContext, ICurrentUserContext use
         if (progress.ItemState == LessonItemState.New)
             progress.ItemState = LessonItemState.Review;
 
-        progress.DateToReview = DateTime.Today.AddDays(progress.Interval);
+        progress.DateToReview = DateTimeUtc.Today.AddDays(progress.Interval);
     }
 }
 
