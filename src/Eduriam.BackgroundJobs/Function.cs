@@ -1,6 +1,8 @@
 using Eduriam.BackgroundJobs.Common;
 using Eduriam.BackgroundJobs.Common.Exceptions;
 using Eduriam.BackgroundJobs.Features.Leagues;
+using Eduriam.BackgroundJobs.Features.Streak;
+using Eduriam.BackgroundJobs.Features.StudyReminders;
 using Google.Cloud.Functions.Framework;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
@@ -10,7 +12,8 @@ namespace Eduriam.BackgroundJobs;
 
 public class Function : IHttpFunction
 {
-    private static readonly BackgroundJobsConfiguration Settings = BackgroundJobsConfiguration.Load();
+    private static readonly AppSecrets AppSecrets = AppSecrets.Load();
+    private static readonly BackgroundJobsConfiguration Settings = BackgroundJobsConfiguration.Load(AppSecrets);
     private readonly ILogger<Function> _logger;
     private readonly JobDispatcher _jobDispatcher;
 
@@ -23,8 +26,12 @@ public class Function : IHttpFunction
                 Settings.TournamentSchedule.TimeZone,
                 Settings.InternalApi,
                 loggerFactory.CreateLogger<TournamentJobHandler>()),
-            loggerFactory.CreateLogger<JobDispatcher>(),
-            loggerFactory);
+            new StreaksJobHandler(
+                loggerFactory.CreateLogger<StreaksJobHandler>()),
+            new StudyRemindersJobHandler(
+                Settings.StudyReminders,
+                loggerFactory.CreateLogger<StudyRemindersJobHandler>()),
+            loggerFactory.CreateLogger<JobDispatcher>());
     }
 
     public async Task HandleAsync(HttpContext context)

@@ -1,5 +1,4 @@
 using Eduriam.Application.Models.Achievements;
-using Eduriam.Application.Models.Courses;
 using Eduriam.Application.Models.Courses.Catalog;
 using Eduriam.Application.Models.Feed;
 using Eduriam.Application.Models.Notices;
@@ -21,7 +20,8 @@ namespace Eduriam.Api.Controllers;
 public class UsersController(IUserService userService, IStudySessionService studySessionService,
     IStudyPlanService studyPlanService, ICourseService courseService, IUserChestService userChestService,
     IAchievementService achievementService, IShopService shopService, INoticeService noticeService,
-    IFeedService feedService, ISubscriptionService subscriptionService, IProductService productService, ICurrentUserContext currentUserContext)
+    IFeedService feedService, ISubscriptionService subscriptionService, IProductService productService,
+    IDeviceTokenService deviceTokenService, ICurrentUserContext currentUserContext)
     : BaseApiController
 {
     [HttpGet]
@@ -48,6 +48,13 @@ public class UsersController(IUserService userService, IStudySessionService stud
     public async Task<IActionResult> PostStudySessionResults(Guid sessionId, StudySessionResultCreateModel model)
     {
         await studySessionService.SubmitStudySessionResultsAsync(sessionId, model);
+        return NoContent();
+    }
+
+    [HttpPost("me/devices")]
+    public async Task<IActionResult> RegisterDevice(RegisterDeviceTokenModel model)
+    {
+        await deviceTokenService.RegisterAsync(model);
         return NoContent();
     }
 
