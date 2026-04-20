@@ -26,6 +26,8 @@ public static class ServiceCollectionExtensions
     public const string CmsApiAuthScheme = "CmsBearer";
     public const string InternalApiAuthScheme = "InternalBearer";
     private const string DatabaseName = "eduriamdb";
+    private const string AppSchema = "eduriam";
+    private const string MigrationsHistoryTableName = "__EFMigrationsHistory";
 
     public static IServiceCollection AddServices(this IServiceCollection serviceCollection, IConfiguration configuration)
         => serviceCollection.AddApiServices(configuration)
@@ -55,7 +57,9 @@ public static class ServiceCollectionExtensions
     }
 
     private static IServiceCollection AddDatabase(this IServiceCollection serviceCollection, IConfiguration configuration)
-        => serviceCollection.AddDbContext<AppDbContext>(o => o.UseNpgsql(configuration.GetConnectionString(name: DatabaseName)));
+        => serviceCollection.AddDbContext<AppDbContext>(o =>
+            o.UseNpgsql(configuration.GetConnectionString(name: DatabaseName),
+                npgsql => npgsql.MigrationsHistoryTable(MigrationsHistoryTableName, AppSchema)));
 
     private static IServiceCollection AddIdentityServices(this IServiceCollection serviceCollection)
     {
