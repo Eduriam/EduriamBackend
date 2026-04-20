@@ -14,6 +14,7 @@ public class NotificationPreferencesConfiguration : IEntityTypeConfiguration<Not
         builder.Property(x => x.LeaderboardStatus);
         builder.Property(x => x.NewFollower);
         builder.Property(x => x.FriendActivity);
+        builder.Property(x => x.StudyReminderMinutesBefore);
 
         builder.HasOne(x => x.Preferences)
             .WithOne(x => x.Notifications)

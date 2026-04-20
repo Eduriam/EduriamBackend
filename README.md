@@ -108,7 +108,7 @@ dotnet ef database update --project src/Eduriam.Data --startup-project src/Eduri
 
 ## Background jobs (Cloud Function)
 
-The `src/Eduriam.BackgroundJobs` project exposes `POST /api/jobs/{job}/run` (see `Function.cs`). The project’s `appsettings.json` is empty; **configure the function with environment variables** (nested keys use `__`, e.g. `BackgroundJobs__TournamentSchedule__TimeZoneId`).
+The `src/Eduriam.BackgroundJobs` project exposes `POST /api/jobs/{job}/run` (see `Function.cs`). Configure the function with environment variables (nested keys use `__`, e.g. `BackgroundJobs__TournamentSchedule__TimeZoneId`).
 
 Required when running the **`tournaments`** job:
 
@@ -125,8 +125,41 @@ Internal API (token + settlement) — set either discrete env vars and/or **`App
 When a tournament closes with settlement effects, the job obtains an internal JWT then calls `POST /api/internal/tournaments/settlement` with `Authorization: Bearer`. Callers must exist in **`ExternalApiClient`** with **`Type = Internal`**.
 
 - **`streaks`** — requires **`ConnectionStrings__eduriamdb`** only. It runs [`StreaksJobHandler`](src/Eduriam.BackgroundJobs/Features/Streak/StreaksJobHandler.cs) in the Cloud Function using **Dapper + Postgres only** (no reference to `Eduriam.Application`, no HTTP to the user API).
+- **`study-reminders`** — requires:
+  - `ConnectionStrings__eduriamdb`
+  - `BackgroundJobs__StudyReminders__FirebaseServiceAccountJson` (Firebase service-account JSON string)
+  - optional tuning:
+    - `BackgroundJobs__StudyReminders__RecentSessionsCount` (default `14`)
+    - `BackgroundJobs__StudyReminders__TriggerWindowMinutes` (default `15`)
+    - `BackgroundJobs__StudyReminders__LateRunGraceMinutes` (default `0`)
 
 In production, schedule **`POST …/api/jobs/streaks/run` every minute** (e.g. Google Cloud Scheduler) so streak freezes and streak loss are evaluated in each user’s configured time zone.
+For reminders, schedule **`POST …/api/jobs/study-reminders/run` every 15 minutes**.
+
+## Study reminders API notes
+
+- Users can configure one study reminder offset in `PATCH /api/users/me/settings` under `notificationPreferences.studyReminderMinutesBefore`.
+  - `null` disables reminders.
+  - Value is validated to range `0..1440`.
+- Clients should register device tokens via `POST /api/users/me/devices` with payload:
+
+```json
+{
+  "token": "fcm-device-token",
+  "platform": "android"
+}
+```
+
+## Study reminders verification
+
+- Apply migrations (`dotnet ef database update --project src/Eduriam.Data --startup-project src/Eduriam.Api`).
+- Register at least one device token using `POST /api/users/me/devices`.
+- Complete several study sessions for the same user so `StudySessionStatistics` is populated.
+- Set `notificationPreferences.studyReminderMinutesBefore` in `PATCH /api/users/me/settings`.
+- Trigger the background job endpoint `POST /api/jobs/study-reminders/run` and verify:
+  - one delivery row per user/day in `StudyReminderDeliveries`
+  - no delivery when the user already started a session that local day
+  - FCM push is emitted to registered tokens
 
 ## Development notes (important conventions)
 

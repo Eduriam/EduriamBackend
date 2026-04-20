@@ -36,10 +36,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<ShopItem> ShopItems { get; set; }
     public DbSet<UserShopItem> UserShopItems { get; set; }
     public DbSet<UserNotice> UserNotices { get; set; }
+    public DbSet<UserDeviceToken> UserDeviceTokens { get; set; }
     public DbSet<FeedItem> FeedItems { get; set; }
     public DbSet<FeedItemReaction> FeedItemReactions { get; set; }
     public DbSet<FeedItemSeen> FeedItemSeens { get; set; }
     public DbSet<Subscription> Subscriptions { get; set; }
+    public DbSet<StudySessionStatistics> StudySessionStatistics { get; set; }
+    public DbSet<StudyReminderDelivery> StudyReminderDeliveries { get; set; }
     public DbSet<LeagueTournament> LeagueTournaments { get; set; }
     public DbSet<TournamentGroup> TournamentGroups { get; set; }
     public DbSet<TournamentGroupUser> TournamentGroupUsers { get; set; }

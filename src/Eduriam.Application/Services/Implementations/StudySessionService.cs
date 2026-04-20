@@ -68,7 +68,7 @@ public class StudySessionService(AppDbContext dbContext, ICurrentUserContext use
             .Distinct()
             .ToHashSet();
 
-        var cachedSession = new CachedStudySession(userContext.UserId, atomIds, mode, learnContext.CourseId, learnContext.LessonId);
+        var cachedSession = new CachedStudySession(userContext.UserId, atomIds, mode, learnContext.CourseId, learnContext.LessonId, DateTime.UtcNow);
 
         await cache.SetStringAsync(SessionCachePrefix + sessionId, JsonSerializer.Serialize(cachedSession),
             new DistributedCacheEntryOptions
@@ -80,6 +80,7 @@ public class StudySessionService(AppDbContext dbContext, ICurrentUserContext use
     public async Task SubmitStudySessionResultsAsync(Guid sessionId, StudySessionResultCreateModel model)
     {
         var cachedSession = await GetCachedSessionOrThrowAsync(sessionId);
+        PersistStudySessionStatistics(cachedSession, model);
         await PersistAtomProgressAsync(model);
         var lessonJustCompleted = await MarkLessonCompletedIfNeededAsync(cachedSession);
         LessonChestAward? chestAward = null;
@@ -131,6 +132,19 @@ public class StudySessionService(AppDbContext dbContext, ICurrentUserContext use
         if (atomProgress.Count == 0)
             return false;
         return atomProgress.Average(x => x.Rating!.Value) == 100;
+    }
+
+    private void PersistStudySessionStatistics(CachedStudySession cachedSession, StudySessionResultCreateModel model)
+    {
+        dbContext.StudySessionStatistics.Add(new StudySessionStatistics
+        {
+            UserId = userContext.UserId,
+            StartedAt = cachedSession.StartedAt,
+            FinishedAt = DateTime.UtcNow,
+            SuccessRate = model.AtomProgress.Count == 0
+                ? 0
+                : (decimal)model.AtomProgress.Average(x => x.Rating!.Value)
+        });
     }
 
     private async Task<CachedStudySession> GetCachedSessionOrThrowAsync(Guid sessionId)
@@ -517,4 +531,4 @@ public class StudySessionService(AppDbContext dbContext, ICurrentUserContext use
     }
 }
 
-internal record CachedStudySession(int UserId, HashSet<int> AtomIds, StudyBlockMode Mode, int? CourseId, int? LessonId);
+internal record CachedStudySession(int UserId, HashSet<int> AtomIds, StudyBlockMode Mode, int? CourseId, int? LessonId, DateTime StartedAt);

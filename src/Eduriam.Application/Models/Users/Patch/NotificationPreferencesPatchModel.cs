@@ -9,5 +9,6 @@ public class NotificationPreferencesPatchModel
     public Optional<bool?> LeaderboardStatus { get; set; }
     public Optional<bool?> NewFollower { get; set; }
     public Optional<bool?> FriendActivity { get; set; }
+    public Optional<int?> StudyReminderMinutesBefore { get; set; }
 }
 
