@@ -29,7 +29,7 @@ public class ProductService(AppDbContext dbContext, ICourseProgressComputation c
                 p.Name));
 
         var pagedResult = await baseQuery
-            .OrderBy(r => r.Name, StringComparer.OrdinalIgnoreCase)
+            .OrderBy(r => r.Name.ToLower())
             .ThenBy(r => r.Type)
             .ThenBy(r => r.Id)
             .ToPagedResultAsync(filter);

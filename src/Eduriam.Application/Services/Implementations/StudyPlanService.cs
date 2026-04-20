@@ -1,5 +1,6 @@
 using Eduriam.Application.Mappers;
 using Eduriam.Application.Models.StudyPlan;
+using Eduriam.Data;
 using Eduriam.Data.Data;
 using Eduriam.Data.Enums;
 using Eduriam.Data.Extensions;
@@ -65,7 +66,7 @@ public class StudyPlanService(AppDbContext dbContext, ICurrentUserContext userCo
 
     private async Task<StudyPlanUpcomingCourseModel?> GetUpcomingReviewCourseAsync(int userId)
     {
-        var today = DateTime.Today;
+        var today = DateTimeUtc.Today;
         var uc = await dbContext.UserProducts
             .AsNoTracking()
             .Include(x => x.Product)
