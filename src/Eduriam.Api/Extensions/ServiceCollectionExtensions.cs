@@ -267,7 +267,7 @@ public static class ServiceCollectionExtensions
                 configuration["GoogleAuth:RedirectUri"] = settings.GoogleAuth.RedirectUri;
                 configuration["CmsApiJwt:Key"] = settings.Auth.CmsApiJwtKey;
                 configuration["InternalApiJwt:Key"] = settings.Auth.InternalApiJwtKey;
-                configuration["ApiJwtKey:Key"] = settings.Auth.ApiJwtKey;
+                configuration["ApiJwt:Key"] = settings.Auth.ApiJwtKey;
                 configuration["EmailSettings:ApiKey"] = settings.Auth.MailingApiKeys;
             }
         }
