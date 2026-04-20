@@ -4,13 +4,12 @@ using Npgsql;
 
 namespace Eduriam.BackgroundJobs.Features.Streak;
 
-internal static class StreaksJobHandler
+internal sealed class StreaksJobHandler(ILogger<StreaksJobHandler> logger)
 {
     private const int ShopItemTypeStreakFreeze = 0;
     private const int AchievementTypeStreakDays = 3;
 
-    public static async Task RunAsync(NpgsqlConnection connection, ILogger logger,
-        CancellationToken cancellationToken)
+    public async Task RunAsync(NpgsqlConnection connection, CancellationToken cancellationToken)
     {
         logger.LogInformation("Streak job started");
         await using var tx = await connection.BeginTransactionAsync(cancellationToken);

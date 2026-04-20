@@ -948,6 +948,9 @@ namespace Eduriam.Data.Migrations
                     b.Property<bool>("StreakFreezeUsed")
                         .HasColumnType("boolean");
 
+                    b.Property<int?>("StudyReminderMinutesBefore")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.HasIndex("PreferenceId")
@@ -1335,6 +1338,62 @@ namespace Eduriam.Data.Migrations
                     b.ToTable("StudyPathProducts");
                 });
 
+            modelBuilder.Entity("Eduriam.Data.Entities.StudyReminderDelivery", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("DeliveredAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("LocalDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("ReminderType")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "LocalDate", "ReminderType")
+                        .IsUnique();
+
+                    b.ToTable("StudyReminderDeliveries");
+                });
+
+            modelBuilder.Entity("Eduriam.Data.Entities.StudySessionStatistics", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("FinishedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("SuccessRate")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "FinishedAt");
+
+                    b.ToTable("StudySessionStatistics");
+                });
+
             modelBuilder.Entity("Eduriam.Data.Entities.Subscription", b =>
                 {
                     b.Property<int>("Id")
@@ -1656,6 +1715,39 @@ namespace Eduriam.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("UserChests");
+                });
+
+            modelBuilder.Entity("Eduriam.Data.Entities.UserDeviceToken", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("LastSeenAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Token")
+                        .IsUnique();
+
+                    b.HasIndex("UserId", "Token")
+                        .IsUnique();
+
+                    b.ToTable("UserDeviceTokens");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.UserFollow", b =>
@@ -2230,6 +2322,28 @@ namespace Eduriam.Data.Migrations
                     b.Navigation("ParentProduct");
                 });
 
+            modelBuilder.Entity("Eduriam.Data.Entities.StudyReminderDelivery", b =>
+                {
+                    b.HasOne("Eduriam.Data.Entities.User", "User")
+                        .WithMany("StudyReminderDeliveries")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Eduriam.Data.Entities.StudySessionStatistics", b =>
+                {
+                    b.HasOne("Eduriam.Data.Entities.User", "User")
+                        .WithMany("StudySessionStatistics")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Eduriam.Data.Entities.Subscription", b =>
                 {
                     b.HasOne("Eduriam.Data.Entities.User", "User")
@@ -2347,6 +2461,17 @@ namespace Eduriam.Data.Migrations
                     b.Navigation("Chest");
 
                     b.Navigation("Lesson");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Eduriam.Data.Entities.UserDeviceToken", b =>
+                {
+                    b.HasOne("Eduriam.Data.Entities.User", "User")
+                        .WithMany("DeviceTokens")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("User");
                 });
@@ -2593,11 +2718,17 @@ namespace Eduriam.Data.Migrations
                 {
                     b.Navigation("Avatar");
 
+                    b.Navigation("DeviceTokens");
+
                     b.Navigation("LearningStats");
 
                     b.Navigation("Notices");
 
                     b.Navigation("Preferences");
+
+                    b.Navigation("StudyReminderDeliveries");
+
+                    b.Navigation("StudySessionStatistics");
 
                     b.Navigation("Subscriptions");
 
