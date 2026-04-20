@@ -7,6 +7,8 @@ using Eduriam.Data.Extensions;
 using Eduriam.Data.Results;
 using Microsoft.EntityFrameworkCore;
 using Eduriam.Application.Mappers;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System.Text.Json;
 
 namespace Eduriam.Application.Services.Implementations;
@@ -82,6 +84,6 @@ public class StudyBlockService(AppDbContext dbContext, StudyMapper studyMapper) 
         await dbContext.SaveChangesAsync();
     }
 
-    private static JsonDocument ParseContent(JsonElement content)
-        => JsonDocument.Parse(content.GetRawText());
+    private static JsonDocument ParseContent(JToken content)
+        => JsonDocument.Parse(content.ToString(Formatting.None));
 }
