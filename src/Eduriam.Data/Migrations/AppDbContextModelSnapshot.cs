@@ -18,6 +18,7 @@ namespace Eduriam.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
+                .HasDefaultSchema("eduriam")
                 .HasAnnotation("ProductVersion", "10.0.3")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
@@ -49,7 +50,7 @@ namespace Eduriam.Data.Migrations
                     b.HasIndex("Type")
                         .IsUnique();
 
-                    b.ToTable("Achievements");
+                    b.ToTable("Achievements", "eduriam");
 
                     b.HasData(
                         new
@@ -139,7 +140,7 @@ namespace Eduriam.Data.Migrations
                     b.HasIndex("AchievementId", "LevelOrder")
                         .IsUnique();
 
-                    b.ToTable("AchievementLevels");
+                    b.ToTable("AchievementLevels", "eduriam");
 
                     b.HasData(
                         new
@@ -530,7 +531,7 @@ namespace Eduriam.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Atoms");
+                    b.ToTable("Atoms", "eduriam");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.Avatar", b =>
@@ -588,7 +589,7 @@ namespace Eduriam.Data.Migrations
                     b.HasIndex("UserId")
                         .IsUnique();
 
-                    b.ToTable("Avatars");
+                    b.ToTable("Avatars", "eduriam");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.Certificate", b =>
@@ -615,7 +616,7 @@ namespace Eduriam.Data.Migrations
                     b.HasIndex("UserProductId")
                         .IsUnique();
 
-                    b.ToTable("Certificates");
+                    b.ToTable("Certificates", "eduriam");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.Chapter", b =>
@@ -641,7 +642,7 @@ namespace Eduriam.Data.Migrations
 
                     b.HasIndex("CourseId");
 
-                    b.ToTable("Chapters");
+                    b.ToTable("Chapters", "eduriam");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.Chest", b =>
@@ -665,7 +666,7 @@ namespace Eduriam.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Chests");
+                    b.ToTable("Chests", "eduriam");
 
                     b.HasData(
                         new
@@ -695,7 +696,7 @@ namespace Eduriam.Data.Migrations
 
                     b.HasIndex("AtomId");
 
-                    b.ToTable("Exercises");
+                    b.ToTable("Exercises", "eduriam");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.ExternalApiClient", b =>
@@ -726,7 +727,7 @@ namespace Eduriam.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("ExternalApiClients");
+                    b.ToTable("ExternalApiClients", "eduriam");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.FeedItem", b =>
@@ -754,7 +755,7 @@ namespace Eduriam.Data.Migrations
 
                     b.HasIndex("ActorUserId", "PublishedAt");
 
-                    b.ToTable("FeedItems");
+                    b.ToTable("FeedItems", "eduriam");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.FeedItemReaction", b =>
@@ -784,7 +785,7 @@ namespace Eduriam.Data.Migrations
                     b.HasIndex("FeedItemId", "UserId")
                         .IsUnique();
 
-                    b.ToTable("FeedItemReactions");
+                    b.ToTable("FeedItemReactions", "eduriam");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.FeedItemSeen", b =>
@@ -808,7 +809,7 @@ namespace Eduriam.Data.Migrations
                     b.HasIndex("FeedItemId", "ViewerUserId")
                         .IsUnique();
 
-                    b.ToTable("FeedItemSeens");
+                    b.ToTable("FeedItemSeens", "eduriam");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.LeagueTournament", b =>
@@ -835,7 +836,7 @@ namespace Eduriam.Data.Migrations
                     b.HasIndex("StartsAtUtc")
                         .IsUnique();
 
-                    b.ToTable("LeagueTournaments");
+                    b.ToTable("LeagueTournaments", "eduriam");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.LearningStatistics", b =>
@@ -859,7 +860,7 @@ namespace Eduriam.Data.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("LearningStatistics");
+                    b.ToTable("LearningStatistics", "eduriam");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.Lesson", b =>
@@ -893,7 +894,7 @@ namespace Eduriam.Data.Migrations
 
                     b.HasIndex("SectionId");
 
-                    b.ToTable("Lessons");
+                    b.ToTable("Lessons", "eduriam");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.LessonAtom", b =>
@@ -919,7 +920,7 @@ namespace Eduriam.Data.Migrations
 
                     b.HasIndex("LessonId");
 
-                    b.ToTable("LessonAtoms");
+                    b.ToTable("LessonAtoms", "eduriam");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.NotificationPreferences", b =>
@@ -956,7 +957,7 @@ namespace Eduriam.Data.Migrations
                     b.HasIndex("PreferenceId")
                         .IsUnique();
 
-                    b.ToTable("NotificationPreferences");
+                    b.ToTable("NotificationPreferences", "eduriam");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.Preferences", b =>
@@ -978,7 +979,7 @@ namespace Eduriam.Data.Migrations
                     b.HasIndex("UserId")
                         .IsUnique();
 
-                    b.ToTable("Preferences");
+                    b.ToTable("Preferences", "eduriam");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.Product", b =>
@@ -1023,7 +1024,7 @@ namespace Eduriam.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Products");
+                    b.ToTable("Products", "eduriam");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.ProductPreferences", b =>
@@ -1051,7 +1052,7 @@ namespace Eduriam.Data.Migrations
                     b.HasIndex("PreferenceId")
                         .IsUnique();
 
-                    b.ToTable("ProductPreferences");
+                    b.ToTable("ProductPreferences", "eduriam");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.ProductPrerequisite", b =>
@@ -1075,7 +1076,7 @@ namespace Eduriam.Data.Migrations
                     b.HasIndex("ProductId", "PrerequisiteProductId")
                         .IsUnique();
 
-                    b.ToTable("ProductPrerequisites");
+                    b.ToTable("ProductPrerequisites", "eduriam");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.ProductTag", b =>
@@ -1100,7 +1101,7 @@ namespace Eduriam.Data.Migrations
                     b.HasIndex("ProductId", "Dimension", "Value")
                         .IsUnique();
 
-                    b.ToTable("ProductTags");
+                    b.ToTable("ProductTags", "eduriam");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.Report", b =>
@@ -1130,7 +1131,7 @@ namespace Eduriam.Data.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Reports");
+                    b.ToTable("Reports", "eduriam");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.ReportContext", b =>
@@ -1159,7 +1160,7 @@ namespace Eduriam.Data.Migrations
 
                     b.HasIndex("StudyBlockId");
 
-                    b.ToTable("ReportContexts");
+                    b.ToTable("ReportContexts", "eduriam");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.Role", b =>
@@ -1188,7 +1189,7 @@ namespace Eduriam.Data.Migrations
                         .IsUnique()
                         .HasDatabaseName("RoleNameIndex");
 
-                    b.ToTable("AspNetRoles", (string)null);
+                    b.ToTable("AspNetRoles", "eduriam");
 
                     b.HasData(
                         new
@@ -1237,7 +1238,7 @@ namespace Eduriam.Data.Migrations
 
                     b.HasIndex("ChapterId");
 
-                    b.ToTable("Sections");
+                    b.ToTable("Sections", "eduriam");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.ShopItem", b =>
@@ -1274,7 +1275,7 @@ namespace Eduriam.Data.Migrations
 
                     b.HasIndex("RequiredAchievementId");
 
-                    b.ToTable("ShopItems");
+                    b.ToTable("ShopItems", "eduriam");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.StudyBlock", b =>
@@ -1305,7 +1306,7 @@ namespace Eduriam.Data.Migrations
 
                     b.HasIndex("AtomId");
 
-                    b.ToTable("StudyBlocks");
+                    b.ToTable("StudyBlocks", "eduriam");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.StudyPathProduct", b =>
@@ -1335,7 +1336,7 @@ namespace Eduriam.Data.Migrations
                     b.HasIndex("ParentProductId", "ProductId")
                         .IsUnique();
 
-                    b.ToTable("StudyPathProducts");
+                    b.ToTable("StudyPathProducts", "eduriam");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.StudyReminderDelivery", b =>
@@ -1363,7 +1364,7 @@ namespace Eduriam.Data.Migrations
                     b.HasIndex("UserId", "LocalDate", "ReminderType")
                         .IsUnique();
 
-                    b.ToTable("StudyReminderDeliveries");
+                    b.ToTable("StudyReminderDeliveries", "eduriam");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.StudySessionStatistics", b =>
@@ -1391,7 +1392,7 @@ namespace Eduriam.Data.Migrations
 
                     b.HasIndex("UserId", "FinishedAt");
 
-                    b.ToTable("StudySessionStatistics");
+                    b.ToTable("StudySessionStatistics", "eduriam");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.Subscription", b =>
@@ -1429,7 +1430,7 @@ namespace Eduriam.Data.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Subscriptions");
+                    b.ToTable("Subscriptions", "eduriam");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.TournamentGroup", b =>
@@ -1454,7 +1455,7 @@ namespace Eduriam.Data.Migrations
                     b.HasIndex("LeagueTournamentId", "Tier", "GroupIndex")
                         .IsUnique();
 
-                    b.ToTable("TournamentGroups");
+                    b.ToTable("TournamentGroups", "eduriam");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.TournamentGroupUser", b =>
@@ -1494,7 +1495,7 @@ namespace Eduriam.Data.Migrations
 
                     b.HasIndex("TournamentGroupId", "ResultRank");
 
-                    b.ToTable("TournamentGroupUsers");
+                    b.ToTable("TournamentGroupUsers", "eduriam");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.User", b =>
@@ -1600,7 +1601,7 @@ namespace Eduriam.Data.Migrations
                         .IsUnique()
                         .HasDatabaseName("UserNameIndex");
 
-                    b.ToTable("AspNetUsers", (string)null);
+                    b.ToTable("AspNetUsers", "eduriam");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.UserAchievement", b =>
@@ -1635,7 +1636,7 @@ namespace Eduriam.Data.Migrations
                     b.HasIndex("UserId", "AchievementId")
                         .IsUnique();
 
-                    b.ToTable("UserAchievements");
+                    b.ToTable("UserAchievements", "eduriam");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.UserAtomProgress", b =>
@@ -1673,7 +1674,7 @@ namespace Eduriam.Data.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("UserAtomProgress");
+                    b.ToTable("UserAtomProgress", "eduriam");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.UserChest", b =>
@@ -1714,7 +1715,7 @@ namespace Eduriam.Data.Migrations
                     b.HasIndex("UserId", "LessonId")
                         .IsUnique();
 
-                    b.ToTable("UserChests");
+                    b.ToTable("UserChests", "eduriam");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.UserDeviceToken", b =>
@@ -1747,7 +1748,7 @@ namespace Eduriam.Data.Migrations
                     b.HasIndex("UserId", "Token")
                         .IsUnique();
 
-                    b.ToTable("UserDeviceTokens");
+                    b.ToTable("UserDeviceTokens", "eduriam");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.UserFollow", b =>
@@ -1770,7 +1771,7 @@ namespace Eduriam.Data.Migrations
 
                     b.HasIndex("FollowerId");
 
-                    b.ToTable("Following");
+                    b.ToTable("Following", "eduriam");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.UserLesson", b =>
@@ -1796,7 +1797,7 @@ namespace Eduriam.Data.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("UserLessons");
+                    b.ToTable("UserLessons", "eduriam");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.UserNotice", b =>
@@ -1826,7 +1827,7 @@ namespace Eduriam.Data.Migrations
 
                     b.HasIndex("UserId", "CreatedAt");
 
-                    b.ToTable("UserNotices");
+                    b.ToTable("UserNotices", "eduriam");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.UserProduct", b =>
@@ -1856,7 +1857,7 @@ namespace Eduriam.Data.Migrations
                     b.HasIndex("UserId", "ProductId")
                         .IsUnique();
 
-                    b.ToTable("UserProducts");
+                    b.ToTable("UserProducts", "eduriam");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.UserShopItem", b =>
@@ -1888,7 +1889,7 @@ namespace Eduriam.Data.Migrations
 
                     b.HasIndex("UserId", "ShopItemId");
 
-                    b.ToTable("UserShopItems");
+                    b.ToTable("UserShopItems", "eduriam");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.UserToken", b =>
@@ -1922,7 +1923,7 @@ namespace Eduriam.Data.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("UserRefreshTokens");
+                    b.ToTable("UserRefreshTokens", "eduriam");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
@@ -1946,7 +1947,7 @@ namespace Eduriam.Data.Migrations
 
                     b.HasIndex("RoleId");
 
-                    b.ToTable("AspNetRoleClaims", (string)null);
+                    b.ToTable("AspNetRoleClaims", "eduriam");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<int>", b =>
@@ -1970,7 +1971,7 @@ namespace Eduriam.Data.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("AspNetUserClaims", (string)null);
+                    b.ToTable("AspNetUserClaims", "eduriam");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<int>", b =>
@@ -1991,7 +1992,7 @@ namespace Eduriam.Data.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("AspNetUserLogins", (string)null);
+                    b.ToTable("AspNetUserLogins", "eduriam");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<int>", b =>
@@ -2006,7 +2007,7 @@ namespace Eduriam.Data.Migrations
 
                     b.HasIndex("RoleId");
 
-                    b.ToTable("AspNetUserRoles", (string)null);
+                    b.ToTable("AspNetUserRoles", "eduriam");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<int>", b =>
@@ -2025,7 +2026,7 @@ namespace Eduriam.Data.Migrations
 
                     b.HasKey("UserId", "LoginProvider", "Name");
 
-                    b.ToTable("AspNetUserTokens", (string)null);
+                    b.ToTable("AspNetUserTokens", "eduriam");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.AchievementLevel", b =>
