@@ -47,11 +47,11 @@ internal sealed class TournamentJobHandler
     {
         var startsAtUtc = WeekClock.GetUpcomingMondayUtc(utcNow, _tournamentTimeZone);
         var sql = """
-                  INSERT INTO "LeagueTournaments" ("StartsAtUtc")
+                  INSERT INTO "eduriam"."LeagueTournaments" ("StartsAtUtc")
                   SELECT @StartsAtUtc
                   WHERE NOT EXISTS (
                       SELECT 1
-                      FROM "LeagueTournaments"
+                      FROM "eduriam"."LeagueTournaments"
                       WHERE "StartsAtUtc" = @StartsAtUtc
                   );
                   """;
@@ -65,7 +65,7 @@ internal sealed class TournamentJobHandler
         var tournamentId = await connection.QuerySingleOrDefaultAsync<int?>(
             """
             SELECT "Id"
-            FROM "LeagueTournaments"
+            FROM "eduriam"."LeagueTournaments"
             WHERE "EndsAtUtc" IS NULL
               AND "StartsAtUtc" + INTERVAL '6 days 20 hours' <= @UtcNow
             ORDER BY "StartsAtUtc"
@@ -87,7 +87,7 @@ internal sealed class TournamentJobHandler
         var groups = await connection.QueryAsync<int>(
             """
             SELECT "Id"
-            FROM "TournamentGroups"
+            FROM "eduriam"."TournamentGroups"
             WHERE "LeagueTournamentId" = @TournamentId;
             """,
             new { TournamentId = tournamentId.Value },
@@ -101,7 +101,7 @@ internal sealed class TournamentJobHandler
 
         await connection.ExecuteAsync(
             """
-            UPDATE "LeagueTournaments"
+            UPDATE "eduriam"."LeagueTournaments"
             SET "EndsAtUtc" = @UtcNow
             WHERE "Id" = @TournamentId
               AND "EndsAtUtc" IS NULL;
@@ -127,8 +127,8 @@ internal sealed class TournamentJobHandler
         var participants = (await connection.QueryAsync<TournamentGroupUserRow>(
                 """
                 SELECT p."Id", p."UserId", p."Score", p."JoinedAtUtc", u."CurrentLeague"
-                FROM "TournamentGroupUsers" p
-                INNER JOIN "AspNetUsers" u ON u."Id" = p."UserId"
+                FROM "eduriam"."TournamentGroupUsers" p
+                INNER JOIN "eduriam"."AspNetUsers" u ON u."Id" = p."UserId"
                 WHERE p."TournamentGroupId" = @GroupId
                 ORDER BY p."Score" DESC, p."JoinedAtUtc" ASC, p."UserId" ASC;
                 """,
@@ -173,7 +173,7 @@ internal sealed class TournamentJobHandler
         if (participantIds.Length > 0)
             await connection.ExecuteAsync(
                 """
-                UPDATE "TournamentGroupUsers" p
+                UPDATE "eduriam"."TournamentGroupUsers" p
                 SET "ResultRank" = data."ResultRank"
                 FROM UNNEST(@ParticipantIds::integer[], @ResultRanks::integer[]) AS data("ParticipantId", "ResultRank")
                 WHERE p."Id" = data."ParticipantId";
@@ -199,7 +199,7 @@ internal sealed class TournamentJobHandler
 
         await connection.ExecuteAsync(
             """
-            UPDATE "AspNetUsers" u
+            UPDATE "eduriam"."AspNetUsers" u
             SET "CurrentLeague" = data."TargetLeague"
             FROM UNNEST(@UserIds::integer[], @TargetLeagues::integer[]) AS data("UserId", "TargetLeague")
             WHERE u."Id" = data."UserId";

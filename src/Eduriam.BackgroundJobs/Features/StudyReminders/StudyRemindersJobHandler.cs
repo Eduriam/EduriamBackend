@@ -81,7 +81,7 @@ internal sealed class StudyRemindersJobHandler(StudyRemindersSettings settings, 
             await connection.ExecuteAsync(
                 new CommandDefinition(
                     """
-                    DELETE FROM "UserDeviceTokens"
+                    DELETE FROM "eduriam"."UserDeviceTokens"
                     WHERE "Token" = ANY(@Tokens);
                     """,
                     new { Tokens = invalidTokens.ToArray() },
@@ -100,9 +100,9 @@ internal sealed class StudyRemindersJobHandler(StudyRemindersSettings settings, 
             SELECT
                 u."Id" AS "UserId",
                 COALESCE(NULLIF(BTRIM(u."StreakTimeZoneId"), ''), 'UTC') AS "TimeZoneId"
-            FROM "AspNetUsers" u
-            INNER JOIN "Preferences" p ON p."UserId" = u."Id"
-            INNER JOIN "NotificationPreferences" np ON np."PreferenceId" = p."Id"
+            FROM "eduriam"."AspNetUsers" u
+            INNER JOIN "eduriam"."Preferences" p ON p."UserId" = u."Id"
+            INNER JOIN "eduriam"."NotificationPreferences" np ON np."PreferenceId" = p."Id"
             WHERE np."SmartStudyReminderEnabled" = TRUE
         ),
         recent_sessions AS (
@@ -110,7 +110,7 @@ internal sealed class StudyRemindersJobHandler(StudyRemindersSettings settings, 
                 s."UserId",
                 s."StartedAt",
                 ROW_NUMBER() OVER (PARTITION BY s."UserId" ORDER BY s."StartedAt" DESC) AS "Rn"
-            FROM "StudySessionStatistics" s
+            FROM "eduriam"."StudySessionStatistics" s
             INNER JOIN eligible_users eu ON eu."UserId" = s."UserId"
         ),
         limited_sessions AS (
@@ -168,7 +168,7 @@ internal sealed class StudyRemindersJobHandler(StudyRemindersSettings settings, 
             FROM due_targets dt
             WHERE NOT EXISTS (
                 SELECT 1
-                FROM "StudySessionStatistics" s
+                FROM "eduriam"."StudySessionStatistics" s
                 WHERE s."UserId" = dt."UserId"
                   AND timezone(dt."TimeZoneId", s."StartedAt")::date = dt."LocalDate"
             )
@@ -178,7 +178,7 @@ internal sealed class StudyRemindersJobHandler(StudyRemindersSettings settings, 
             FROM not_studied_today nst
             WHERE NOT EXISTS (
                 SELECT 1
-                FROM "StudyReminderDeliveries" d
+                FROM "eduriam"."StudyReminderDeliveries" d
                 WHERE d."UserId" = nst."UserId"
                   AND d."LocalDate" = nst."LocalDate"
                   AND d."ReminderType" = {ReminderType}
@@ -190,7 +190,7 @@ internal sealed class StudyRemindersJobHandler(StudyRemindersSettings settings, 
 
     private const string InsertDeliveriesQuery =
         """
-        INSERT INTO "StudyReminderDeliveries" ("UserId", "LocalDate", "ReminderType", "DeliveredAt")
+        INSERT INTO "eduriam"."StudyReminderDeliveries" ("UserId", "LocalDate", "ReminderType", "DeliveredAt")
         SELECT src."UserId", src."LocalDate", @ReminderType, @DeliveredAt
         FROM UNNEST(@UserIds::integer[], @LocalDates::date[]) AS src("UserId", "LocalDate")
         ON CONFLICT ("UserId", "LocalDate", "ReminderType") DO NOTHING
@@ -201,10 +201,10 @@ internal sealed class StudyRemindersJobHandler(StudyRemindersSettings settings, 
         """
         SELECT DISTINCT dt."Token"
         FROM UNNEST(@UserIds::integer[], @LocalDates::date[]) AS src("UserId", "LocalDate")
-        INNER JOIN "StudyReminderDeliveries" d ON d."UserId" = src."UserId"
+        INNER JOIN "eduriam"."StudyReminderDeliveries" d ON d."UserId" = src."UserId"
             AND d."LocalDate" = src."LocalDate"
             AND d."ReminderType" = @ReminderType
-        INNER JOIN "UserDeviceTokens" dt ON dt."UserId" = src."UserId";
+        INNER JOIN "eduriam"."UserDeviceTokens" dt ON dt."UserId" = src."UserId";
         """;
 
     private readonly record struct ReminderRecipient(int UserId, DateOnly LocalDate);

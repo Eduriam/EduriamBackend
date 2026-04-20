@@ -38,11 +38,11 @@ internal sealed class StreaksJobHandler(ILogger<StreaksJobHandler> logger)
                             - u."LastStreakLocalActivityDate")::int,
                         COALESCE(f."FreezeCount", 0)
                     ) AS "ConsumeDays"
-                FROM "AspNetUsers" u
+                FROM "eduriam"."AspNetUsers" u
                 LEFT JOIN (
                     SELECT usi."UserId", COUNT(*)::int AS "FreezeCount"
-                    FROM "UserShopItems" usi
-                    INNER JOIN "ShopItems" si ON si."Id" = usi."ShopItemId"
+                    FROM "eduriam"."UserShopItems" usi
+                    INNER JOIN "eduriam"."ShopItems" si ON si."Id" = usi."ShopItemId"
                     WHERE usi."ConsumedAt" IS NULL AND si."Type" = {ShopItemTypeStreakFreeze}
                     GROUP BY usi."UserId"
                 ) f ON f."UserId" = u."Id"
@@ -78,14 +78,14 @@ internal sealed class StreaksJobHandler(ILogger<StreaksJobHandler> logger)
                         usi."Id",
                         usi."UserId",
                         ROW_NUMBER() OVER (PARTITION BY usi."UserId" ORDER BY usi."Id") AS rn
-                    FROM "UserShopItems" usi
-                    INNER JOIN "ShopItems" si ON si."Id" = usi."ShopItemId"
+                    FROM "eduriam"."UserShopItems" usi
+                    INNER JOIN "eduriam"."ShopItems" si ON si."Id" = usi."ShopItemId"
                     INNER JOIN streak_job_targets t ON t."UserId" = usi."UserId"
                     WHERE usi."ConsumedAt" IS NULL
                       AND si."Type" = {ShopItemTypeStreakFreeze}
                       AND t."ConsumeDays" > 0
                 )
-                UPDATE "UserShopItems" usi
+                UPDATE "eduriam"."UserShopItems" usi
                 SET "ConsumedAt" = @UtcNow
                 FROM ranked r
                 INNER JOIN streak_job_targets t ON t."UserId" = r."UserId" AND r.rn <= t."ConsumeDays"
@@ -98,7 +98,7 @@ internal sealed class StreaksJobHandler(ILogger<StreaksJobHandler> logger)
         await connection.ExecuteAsync(
             new CommandDefinition(
                 """
-                UPDATE "AspNetUsers" u
+                UPDATE "eduriam"."AspNetUsers" u
                 SET "Streak" = 0,
                     "LastStreakLocalActivityDate" = NULL
                 FROM streak_job_targets t
@@ -111,7 +111,7 @@ internal sealed class StreaksJobHandler(ILogger<StreaksJobHandler> logger)
         await connection.ExecuteAsync(
             new CommandDefinition(
                 """
-                UPDATE "AspNetUsers" u
+                UPDATE "eduriam"."AspNetUsers" u
                 SET "LastStreakLocalActivityDate" = u."LastStreakLocalActivityDate" + t."ConsumeDays"
                 FROM streak_job_targets t
                 WHERE u."Id" = t."UserId"
@@ -123,7 +123,7 @@ internal sealed class StreaksJobHandler(ILogger<StreaksJobHandler> logger)
         await connection.ExecuteAsync(
             new CommandDefinition(
                 """
-                INSERT INTO "UserNotices" ("UserId", "Type", "PayloadJson", "CreatedAt")
+                INSERT INTO "eduriam"."UserNotices" ("UserId", "Type", "PayloadJson", "CreatedAt")
                 SELECT
                     t."UserId",
                     'STREAK_SAVED',
@@ -142,7 +142,7 @@ internal sealed class StreaksJobHandler(ILogger<StreaksJobHandler> logger)
         await connection.ExecuteAsync(
             new CommandDefinition(
                 """
-                INSERT INTO "UserNotices" ("UserId", "Type", "PayloadJson", "CreatedAt")
+                INSERT INTO "eduriam"."UserNotices" ("UserId", "Type", "PayloadJson", "CreatedAt")
                 SELECT
                     t."UserId",
                     'STREAK_LOST',
@@ -158,10 +158,10 @@ internal sealed class StreaksJobHandler(ILogger<StreaksJobHandler> logger)
         await connection.ExecuteAsync(
             new CommandDefinition(
                 $"""
-                INSERT INTO "UserAchievements" ("UserId", "AchievementId", "CurrentValue")
+                INSERT INTO "eduriam"."UserAchievements" ("UserId", "AchievementId", "CurrentValue")
                 SELECT t."UserId", a."Id", 0
                 FROM streak_job_targets t
-                CROSS JOIN "Achievements" a
+                CROSS JOIN "eduriam"."Achievements" a
                 WHERE t."FreezeCount" < t."NeededDays"
                   AND a."Type" = {AchievementTypeStreakDays}
                 ON CONFLICT ("UserId", "AchievementId") DO UPDATE SET "CurrentValue" = EXCLUDED."CurrentValue"
