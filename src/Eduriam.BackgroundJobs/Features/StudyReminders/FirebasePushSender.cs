@@ -7,7 +7,6 @@ namespace Eduriam.BackgroundJobs.Features.StudyReminders;
 internal sealed class FirebasePushSender(string serviceAccountJson)
 {
     private const string FirebaseAppName = "eduriam-background-jobs";
-    private const PushNotificationType ReminderType = PushNotificationType.StudyReminder;
     private readonly FirebaseMessaging _messaging = GetMessaging(serviceAccountJson);
 
     public async Task<IReadOnlySet<string>> SendStudyReminderAsync(IReadOnlyList<string> tokens, CancellationToken cancellationToken)
@@ -25,7 +24,7 @@ internal sealed class FirebasePushSender(string serviceAccountJson)
             },
             Data = new Dictionary<string, string>
             {
-                ["type"] = ReminderType.ToString()
+                ["type"] = PushNotificationType.StudyReminder.ToString()
             }
         };
 

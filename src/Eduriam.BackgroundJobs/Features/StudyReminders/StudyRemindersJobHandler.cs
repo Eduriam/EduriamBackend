@@ -211,7 +211,7 @@ internal sealed class StudyRemindersJobHandler(StudyRemindersSettings settings, 
 
     private readonly record struct ReminderRecipient(int UserId, DateOnly LocalDate);
 
-    private static IEnumerable<IReadOnlyList<string>> Batch(IReadOnlyList<string> source, int size)
+    private static IEnumerable<IReadOnlyList<string>> Batch(List<string> source, int size)
     {
         for (var i = 0; i < source.Count; i += size)
         {
