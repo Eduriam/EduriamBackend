@@ -1,6 +1,6 @@
-using FluentValidation;
 using System.Text.Json;
 using Eduriam.Data.Enums;
+using FluentValidation;
 
 namespace Eduriam.Application.Models.StudyBlocks;
 
@@ -9,7 +9,7 @@ public class StudyBlockUpdateModel
     public StudyBlockType? Type { get; set; }
     public StudyBlockMode? Mode { get; set; }
     public int? Order { get; set; }
-    public JsonDocument Content { get; set; } = default!;
+    public JsonElement Content { get; set; }
     public int AtomId { get; set; }
 }
 
@@ -25,7 +25,8 @@ internal sealed class StudyBlockUpdateModelValidator : AbstractValidator<StudyBl
             .NotNull()
             .IsInEnum();
 
-        RuleFor(x => x.Content).NotNull();
+        RuleFor(x => x.Content)
+            .Must(content => content.ValueKind is not JsonValueKind.Undefined and not JsonValueKind.Null);
 
         RuleFor(x => x.AtomId).NotNull();
     }

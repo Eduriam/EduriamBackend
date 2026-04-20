@@ -7,6 +7,7 @@ using Eduriam.Data.Extensions;
 using Eduriam.Data.Results;
 using Microsoft.EntityFrameworkCore;
 using Eduriam.Application.Mappers;
+using System.Text.Json;
 
 namespace Eduriam.Application.Services.Implementations;
 
@@ -22,7 +23,7 @@ public class StudyBlockService(AppDbContext dbContext, StudyMapper studyMapper) 
             Type = model.Type!.Value,
             Mode = model.Mode!.Value,
             Order = model.Order,
-            Content = model.Content,
+            Content = ParseContent(model.Content),
             AtomId = atom.Id
         };
 
@@ -62,7 +63,7 @@ public class StudyBlockService(AppDbContext dbContext, StudyMapper studyMapper) 
         studyBlock.Type = model.Type!.Value;
         studyBlock.Mode = model.Mode!.Value;
         studyBlock.Order = model.Order;
-        studyBlock.Content = model.Content;
+        studyBlock.Content = ParseContent(model.Content);
         studyBlock.AtomId = atom.Id;
 
         await dbContext.SaveChangesAsync();
@@ -80,4 +81,7 @@ public class StudyBlockService(AppDbContext dbContext, StudyMapper studyMapper) 
         dbContext.StudyBlocks.Remove(studyBlock);
         await dbContext.SaveChangesAsync();
     }
+
+    private static JsonDocument ParseContent(JsonElement content)
+        => JsonDocument.Parse(content.GetRawText());
 }
