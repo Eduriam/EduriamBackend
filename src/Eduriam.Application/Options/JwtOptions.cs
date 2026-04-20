@@ -2,7 +2,7 @@
 
 public class JwtOptions
 {
-    public const string SectionName = "Jwt";
+    public const string SectionName = "ApiJwt";
 
     public string Key { get; set; } = default!;
     public string Issuer { get; set; } = default!;
