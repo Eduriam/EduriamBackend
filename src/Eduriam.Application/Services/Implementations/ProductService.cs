@@ -182,6 +182,7 @@ public class ProductService(AppDbContext dbContext, ICourseProgressComputation c
         Dictionary<int, int> LessonTotalsByChapter,
         Dictionary<int, int> CompletedByChapter,
         HashSet<int> EnrolledCourseIds,
+        Dictionary<int, CourseStudyMode> StudyModeByCourseId,
         Dictionary<int, int> CertificateByCourseId,
         HashSet<int> CompletedLessonIds,
         Dictionary<int, List<int>> LessonsOrderedByCourse);
@@ -244,6 +245,7 @@ public class ProductService(AppDbContext dbContext, ICourseProgressComputation c
             var product = byProductId[productId];
             var model = new ProductCourseModel
             {
+                Type = ProductType.Course,
                 Id = productId,
                 Name = product.Name,
                 ThumbnailUrl = product.ThumbnailUrl,
@@ -277,6 +279,10 @@ public class ProductService(AppDbContext dbContext, ICourseProgressComputation c
             .Where(up => up.UserId == userId && up.Product.Type == ProductType.Course && courseIds.Contains(up.ProductId))
             .Select(up => up.ProductId)
             .ToListAsync();
+        var studyModeByCourseId = await dbContext.UserProducts
+            .AsNoTracking()
+            .Where(up => up.UserId == userId && up.Product.Type == ProductType.Course && courseIds.Contains(up.ProductId))
+            .ToDictionaryAsync(up => up.ProductId, up => up.StudyMode);
 
         var certRows = await (
             from cert in dbContext.Certificates.AsNoTracking()
@@ -306,7 +312,7 @@ public class ProductService(AppDbContext dbContext, ICourseProgressComputation c
             .ToDictionary(g => g.Key, g => g.Select(r => r.Id).ToList());
 
         return new CourseUserData(lessonTotalsByCourse, completedByCourse, lessonTotalsByChapter, completedByChapter,
-            enrolledCourseIds.ToHashSet(), certificateByCourseId, completedLessonList.ToHashSet(), lessonsOrderedByCourse);
+            enrolledCourseIds.ToHashSet(), studyModeByCourseId, certificateByCourseId, completedLessonList.ToHashSet(), lessonsOrderedByCourse);
     }
 
     private static List<CourseChapterSummaryModel> MapCourseChapterSummaries(Product course, CourseUserData? userData)
@@ -338,6 +344,9 @@ public class ProductService(AppDbContext dbContext, ICourseProgressComputation c
     private static void ApplyUserStateToCourseModel(ProductCourseModel model, int courseId, CourseUserData data)
     {
         model.Enrolled = data.EnrolledCourseIds.Contains(courseId);
+        model.StudyMode = data.StudyModeByCourseId.TryGetValue(courseId, out var studyMode)
+            ? studyMode
+            : null;
         var total = data.LessonTotalsByCourse.GetValueOrDefault(courseId);
         var done = data.CompletedByCourse.GetValueOrDefault(courseId);
         model.UserProgress = CourseProgressMath.ToProgressPercent(done, total);
@@ -354,6 +363,7 @@ public class ProductService(AppDbContext dbContext, ICourseProgressComputation c
     private sealed record StudyPathUserData(
         Dictionary<int, int> LessonTotalsByCourse,
         Dictionary<int, int> CompletedByCourse,
+        Dictionary<int, CourseStudyMode> StudyModeByPathId,
         HashSet<int> CompletedLessonIds,
         Dictionary<int, List<int>> LessonsOrderedByCourse);
 
@@ -382,7 +392,7 @@ public class ProductService(AppDbContext dbContext, ICourseProgressComputation c
 
         StudyPathUserData? userData = null;
         if (hasUser && memberProductIds.Count > 0)
-            userData = await LoadLearningPathCatalogUserDataAsync(userId, memberProductIds);
+            userData = await LoadLearningPathCatalogUserDataAsync(userId, memberProductIds, productIds);
 
         var result = new Dictionary<int, ProductLearningPathModel>(productIds.Count);
         foreach (var productId in productIds)
@@ -394,10 +404,14 @@ public class ProductService(AppDbContext dbContext, ICourseProgressComputation c
         return result;
     }
 
-    private async Task<StudyPathUserData> LoadLearningPathCatalogUserDataAsync(int userId, List<int> memberCourseIds)
+    private async Task<StudyPathUserData> LoadLearningPathCatalogUserDataAsync(int userId, List<int> memberCourseIds, List<int> pathProductIds)
     {
         var lessonTotalsByCourse = await courseProgressComputation.GetLessonCountsByCourseAsync(memberCourseIds);
         var completedByCourse = await courseProgressComputation.GetCompletedLessonCountsByUserAndCoursesAsync(userId, memberCourseIds);
+        var studyModeByPathId = await dbContext.UserProducts
+            .AsNoTracking()
+            .Where(up => up.UserId == userId && up.Product.Type == ProductType.StudyPath && pathProductIds.Contains(up.ProductId))
+            .ToDictionaryAsync(up => up.ProductId, up => up.StudyMode);
 
         var completedPathLessons = await dbContext.UserLessons
             .AsNoTracking()
@@ -420,7 +434,7 @@ public class ProductService(AppDbContext dbContext, ICourseProgressComputation c
             .GroupBy(r => r.CourseId)
             .ToDictionary(g => g.Key, g => g.Select(r => r.Id).ToList());
 
-        return new StudyPathUserData(lessonTotalsByCourse, completedByCourse, completedPathLessons.ToHashSet(), lessonsOrderedByCourse);
+        return new StudyPathUserData(lessonTotalsByCourse, completedByCourse, studyModeByPathId, completedPathLessons.ToHashSet(), lessonsOrderedByCourse);
     }
 
     private static ProductLearningPathModel MapStudyPathToCatalogModel(Product path, int productId, bool hasUser,
@@ -429,6 +443,7 @@ public class ProductService(AppDbContext dbContext, ICourseProgressComputation c
         var orderedLinks = path.PathItems.OrderBy(spc => spc.Order).ToList();
         var model = new ProductLearningPathModel
         {
+            Type = ProductType.StudyPath,
             Id = productId,
             Name = path.Name,
             ThumbnailUrl = path.ThumbnailUrl,
@@ -474,7 +489,12 @@ public class ProductService(AppDbContext dbContext, ICourseProgressComputation c
             model.UserProgress = CourseProgressMath.ToProgressPercent(sumDone, sumTotal);
 
         if (userData is not null)
+        {
+            model.StudyMode = userData.StudyModeByPathId.TryGetValue(productId, out var studyMode)
+                ? studyMode
+                : null;
             model.UpcomingLessonId = FindUpcomingLessonForPath(orderedLinks, userData);
+        }
 
         return model;
     }
