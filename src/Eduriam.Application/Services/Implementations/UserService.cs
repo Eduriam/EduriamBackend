@@ -321,22 +321,25 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
 
         void UpdateAvatar()
         {
-            model.Avatar ??= new UpdateAvatarModel();
+            model.Avatar ??= UpdateAvatarModel.FromShopDefaults();
 
-            user.Avatar ??= new Avatar();
+            user.Avatar ??= new Avatar { UserId = user.Id };
             user.Avatar.UserId = user.Id;
-            user.Avatar.Accessories = model.Avatar!.Accessories;
-            user.Avatar.BackgroundColor = model.Avatar.BackgroundColor;
-            user.Avatar.Beard = model.Avatar.Beard;
-            user.Avatar.BeardColor = model.Avatar.BeardColor;
-            user.Avatar.EyeColor = model.Avatar.EyeColor;
-            user.Avatar.Eyes = model.Avatar.Eyes;
-            user.Avatar.Expression = model.Avatar.Expression;
-            user.Avatar.GlassesColor = model.Avatar.GlassesColor;
-            user.Avatar.Hair = model.Avatar.Hair;
-            user.Avatar.HairColor = model.Avatar.HairColor;
-            user.Avatar.Headwear = model.Avatar.Headwear;
-            user.Avatar.SkinColor = model.Avatar.SkinColor;
+            var m = model.Avatar!;
+            var a = user.Avatar;
+            a.Accessories = m.Accessories ?? a.Accessories;
+            a.BackgroundColor = m.BackgroundColor ?? a.BackgroundColor;
+            a.Beard = m.Beard ?? a.Beard;
+            a.BeardColor = m.BeardColor ?? a.BeardColor;
+            a.EyeColor = m.EyeColor ?? a.EyeColor;
+            a.Eyes = m.Eyes ?? a.Eyes;
+            a.Expression = m.Expression ?? a.Expression;
+            a.GlassesColor = m.GlassesColor ?? a.GlassesColor;
+            a.Hair = m.Hair ?? a.Hair;
+            a.HairColor = m.HairColor ?? a.HairColor;
+            a.Headwear = m.Headwear ?? a.Headwear;
+            a.Clothing = m.Clothing ?? a.Clothing;
+            a.SkinColor = m.SkinColor ?? a.SkinColor;
         }
     }
 

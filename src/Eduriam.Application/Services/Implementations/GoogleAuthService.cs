@@ -218,6 +218,8 @@ public class GoogleAuthService(
 
         await userManager.AddToRoleAsync(user, nameof(UserRole.User));
 
+        dbContext.Avatars.Add(new Avatar { UserId = user.Id });
+
         await emailService.SendExternalRegistrationEmailAsync(user.Email, claims.FirstName);
 
         return user;

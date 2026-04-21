@@ -32,6 +32,8 @@ public class AuthService(AppDbContext dbContext, ICurrentUserContext userContext
 
         await userManager.AddToRoleAsync(user, nameof(UserRole.User));
 
+        dbContext.Avatars.Add(new Avatar { UserId = user.Id });
+
         var confirmationToken = await userManager.GenerateEmailConfirmationTokenAsync(user);
         await emailService.SendRegistrationEmailAsync(user.Id, user.Email!, confirmationToken);
 

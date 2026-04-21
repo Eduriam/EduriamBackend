@@ -9,6 +9,7 @@ namespace Eduriam.Application.Mappers;
 public partial class UserMapper
 {
     [MapProperty(nameof(User.LastStreakLocalActivityDate), nameof(GetUserModel.LastSessionDate), Use = nameof(MapLastStreakToLastSessionApi))]
+    [MapProperty(nameof(User.Avatar), nameof(GetUserModel.Avatar), Use = nameof(MapAvatarModel))]
     [MapProperty(nameof(User.Name), nameof(GetUserModel.Name))]
     [MapProperty(nameof(User.UserName), nameof(GetUserModel.Username))]
     [MapProperty(nameof(User.CurrentLeague), nameof(GetUserModel.League))]
@@ -17,12 +18,13 @@ public partial class UserMapper
     [MapperIgnoreTarget(nameof(GetUserModel.StreakFreezes))]
     public partial GetUserModel ToGetUserModel(User user);
 
-    [MapProperty(nameof(User.UserName), nameof(GetUserModel.Username))]
+    [MapProperty(nameof(User.Avatar), nameof(GetFollowerModel.Avatar), Use = nameof(MapAvatarModel))]
+    [MapProperty(nameof(User.UserName), nameof(GetFollowerModel.Username))]
     [MapperIgnoreTarget(nameof(GetFollowerModel.IsFollowed))]
     public partial GetFollowerModel ToGetFollowerModel(User user);
     public partial IEnumerable<GetFollowerModel> ToGetFollowerModels(IEnumerable<User> users);
 
-    [MapProperty(nameof(User.Avatar), nameof(GetUserSettingsModel.Avatar))]
+    [MapProperty(nameof(User.Avatar), nameof(GetUserSettingsModel.Avatar), Use = nameof(MapAvatarModel))]
     [MapProperty(nameof(User.UserName), nameof(GetUserSettingsModel.Username))]
     [MapProperty(nameof(User.Preferences) + "." + nameof(Preferences.ProductPreferences), nameof(GetUserSettingsModel.ProductPreferences))]
     [MapProperty(nameof(User.Preferences) + "." + nameof(Preferences.ThemeMode), nameof(GetUserSettingsModel.ThemeMode))]
@@ -30,7 +32,7 @@ public partial class UserMapper
     [MapProperty(nameof(User.StreakTimeZoneId), nameof(GetUserSettingsModel.StreakTimeZoneId))]
     public partial GetUserSettingsModel ToGetUserSettingsModel(User user);
 
-    [MapProperty(nameof(User.Avatar), nameof(ChangeUserSettingsModel.Avatar))]
+    [MapProperty(nameof(User.Avatar), nameof(ChangeUserSettingsModel.Avatar), Use = nameof(MapUpdateAvatarFromAvatar))]
     [MapProperty(nameof(User.Preferences) + "." + nameof(Preferences.ProductPreferences), nameof(ChangeUserSettingsModel.ProductPreferences))]
     [MapProperty(nameof(User.Preferences) + "." + nameof(Preferences.ThemeMode), nameof(ChangeUserSettingsModel.Theme))]
     [MapProperty(nameof(User.Preferences) + "." + nameof(Preferences.Notifications), nameof(ChangeUserSettingsModel.NotificationPreferences))]
@@ -38,13 +40,13 @@ public partial class UserMapper
     [MapProperty(nameof(User.StreakTimeZoneId), nameof(ChangeUserSettingsModel.StreakTimeZoneId))]
     public partial ChangeUserSettingsModel ToChangeUserSettingsModel(User user);
 
-    [MapProperty(nameof(User.Avatar), nameof(GetUserSimpleModel.Avatar))]
+    [MapProperty(nameof(User.Avatar), nameof(GetUserSimpleModel.Avatar), Use = nameof(MapAvatarModel))]
     [MapProperty(nameof(User.UserName), nameof(GetUserSimpleModel.Username))]
     [MapperIgnoreTarget(nameof(GetUserSimpleModel.IsFollowed))]
     public partial GetUserSimpleModel ToGetUserSimpleModel(User user);
     public partial IEnumerable<GetUserSimpleModel> ToGetUserSimpleModels(IEnumerable<User> users);
 
-    [MapProperty(nameof(User.Avatar), nameof(GetUserPublicProfileModel.Avatar))]
+    [MapProperty(nameof(User.Avatar), nameof(GetUserPublicProfileModel.Avatar), Use = nameof(MapAvatarModel))]
     [MapProperty(nameof(User.UserName), nameof(GetUserPublicProfileModel.Username))]
     [MapperIgnoreTarget(nameof(GetUserPublicProfileModel.Followers))]
     [MapperIgnoreTarget(nameof(GetUserPublicProfileModel.Following))]
@@ -54,6 +56,10 @@ public partial class UserMapper
     public partial GetUserPublicProfileModel ToGetUserPublicProfileModel(User user);
 
     public partial AvatarModel ToAvatarModel(Avatar avatar);
+
+    public partial UpdateAvatarModel ToUpdateAvatarModel(Avatar avatar);
+
+    public AvatarModel ToAvatarModelOrDefault(Avatar? avatar) => MapAvatarModel(avatar);
 
     public partial ChangeUserCourseModel ToChangeUserCourseModel(UserProduct userProduct);
 
@@ -78,6 +84,12 @@ public partial class UserMapper
 
     private static DateTime? MapLastStreakToLastSessionApi(DateOnly? localDate) =>
         localDate is null ? null : DateTime.SpecifyKind(localDate.Value.ToDateTime(TimeOnly.MinValue), DateTimeKind.Utc);
+
+    private AvatarModel MapAvatarModel(Avatar? source) =>
+        source is null ? new AvatarModel() : ToAvatarModel(source);
+
+    private UpdateAvatarModel MapUpdateAvatarFromAvatar(Avatar? source) =>
+        source is null ? UpdateAvatarModel.FromShopDefaults() : ToUpdateAvatarModel(source);
 
     public partial SubscriptionModel ToSubscriptionModel(Subscription subscription);
 }
