@@ -48,6 +48,7 @@ public partial class UserMapper
 
     [MapProperty(nameof(User.Avatar), nameof(GetUserPublicProfileModel.Avatar), Use = nameof(MapAvatarModel))]
     [MapProperty(nameof(User.UserName), nameof(GetUserPublicProfileModel.Username))]
+    [MapProperty(nameof(User.CurrentLeague), nameof(GetUserPublicProfileModel.League))]
     [MapperIgnoreTarget(nameof(GetUserPublicProfileModel.Followers))]
     [MapperIgnoreTarget(nameof(GetUserPublicProfileModel.Following))]
     [MapperIgnoreTarget(nameof(GetUserPublicProfileModel.IsFollowed))]
