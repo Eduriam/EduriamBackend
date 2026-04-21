@@ -3,12 +3,11 @@ using Eduriam.Data.Enums;
 
 namespace Eduriam.Application.Models.Courses.Catalog;
 
-[JsonPolymorphic(TypeDiscriminatorPropertyName = "$kind")]
-[JsonDerivedType(typeof(ProductCourseModel), ProductCatalogJsonTypes.Course)]
-[JsonDerivedType(typeof(ProductLearningPathModel), ProductCatalogJsonTypes.StudyPath)]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
+[JsonDerivedType(typeof(ProductCourseModel), (int)ProductType.Course)]
+[JsonDerivedType(typeof(ProductLearningPathModel), (int)ProductType.StudyPath)]
 public abstract class ProductBaseModel
 {
-    public ProductType Type { get; set; }
     public int Id { get; set; }
     public string Name { get; set; } = default!;
     public string? ThumbnailUrl { get; set; }
