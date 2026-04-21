@@ -156,8 +156,8 @@ public class AuthService(AppDbContext dbContext, ICurrentUserContext userContext
 
     public async Task ResendEmailConfirmationAsync(ResendEmailConfirmationModel model)
     {
-        var user = await userManager.FindByEmailAsync(model.Email)
-            ?? throw new HandledException(ErrorCodes.Auth.WrongEmail);
+        var user = await userManager.FindByIdAsync(model.UserId.ToString())
+            ?? throw new HandledException(ErrorCodes.Auth.UserNotFound);
 
         if (user.EmailConfirmed)
             return;
