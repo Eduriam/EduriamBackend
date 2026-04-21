@@ -4,12 +4,14 @@ using Eduriam.BackgroundJobs.Features.Leagues;
 using Eduriam.BackgroundJobs.Features.Streak;
 using Eduriam.BackgroundJobs.Features.StudyReminders;
 using Google.Cloud.Functions.Framework;
+using Google.Cloud.Functions.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using Npgsql;
 
 namespace Eduriam.BackgroundJobs;
 
+[FunctionsStartup(typeof(BackgroundJobsSerilogStartup))]
 public class Function : IHttpFunction
 {
     private static readonly AppSecrets AppSecrets = AppSecrets.Load();
@@ -17,7 +19,7 @@ public class Function : IHttpFunction
     private readonly ILogger<Function> _logger;
     private readonly JobDispatcher _jobDispatcher;
 
-    public Function(ILogger<Function> logger, ILoggerFactory loggerFactory)
+    public Function(ILogger<Function> logger, ILoggerFactory loggerFactory, IHttpClientFactory httpClientFactory)
     {
         _logger = logger;
         _jobDispatcher = new(
@@ -25,6 +27,7 @@ public class Function : IHttpFunction
                 Settings.TournamentSlots,
                 Settings.TournamentSchedule.TimeZone,
                 Settings.InternalApi,
+                httpClientFactory,
                 loggerFactory.CreateLogger<TournamentJobHandler>()),
             new StreaksJobHandler(
                 loggerFactory.CreateLogger<StreaksJobHandler>()),
@@ -50,38 +53,64 @@ public class Function : IHttpFunction
             return;
         }
 
-        try
-        {
-            _logger.LogInformation("Job {Job} invoked: {Method} {Path}", job, context.Request.Method, context.Request.Path);
+        var correlationId = context.Request.Headers["X-Correlation-Id"].FirstOrDefault()
+            ?? Guid.NewGuid().ToString("N");
+        var traceParent = context.Request.Headers["traceparent"].FirstOrDefault();
+        var traceState = context.Request.Headers["tracestate"].FirstOrDefault();
+        var cloudTrace = context.Request.Headers["X-Cloud-Trace-Context"].FirstOrDefault();
 
-            var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__eduriamdb");
-            if (string.IsNullOrWhiteSpace(connectionString))
+        using (BackgroundJobRun.Bind(new BackgroundJobRunState
+        {
+            JobName = job!,
+            CorrelationId = correlationId,
+            TraceParent = traceParent,
+            TraceState = traceState,
+            GoogleCloudTraceContext = cloudTrace
+        }))
+        {
+            try
             {
-                _logger.LogError("Missing ConnectionStrings__eduriamdb for job {Job}", job);
-                context.Response.StatusCode = StatusCodes.Status500InternalServerError;
-                await context.Response.WriteAsync("Missing ConnectionStrings__eduriamdb.", context.RequestAborted);
-                return;
+                using (_logger.BeginScope(new Dictionary<string, object?>
+                {
+                    ["Job"] = job!,
+                    ["CorrelationId"] = correlationId,
+                    ["TraceParent"] = traceParent ?? string.Empty,
+                    ["Path"] = context.Request.Path.Value ?? string.Empty
+                }))
+                {
+                    _logger.LogInformation("Job {Job} invoked: {Method} {Path}", job, context.Request.Method,
+                        context.Request.Path);
+                }
+
+                var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__eduriamdb");
+                if (string.IsNullOrWhiteSpace(connectionString))
+                {
+                    _logger.LogError("Missing ConnectionStrings__eduriamdb for job {Job}", job);
+                    context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+                    await context.Response.WriteAsync("Missing ConnectionStrings__eduriamdb.", context.RequestAborted);
+                    return;
+                }
+
+                await using var connection = new NpgsqlConnection(connectionString);
+                await connection.OpenAsync(context.RequestAborted);
+
+                await _jobDispatcher.DispatchAsync(job!, connection, DateTime.UtcNow, context.RequestAborted);
+
+                _logger.LogInformation("Job {Job} completed", job);
+                context.Response.StatusCode = StatusCodes.Status204NoContent;
             }
-
-            await using var connection = new NpgsqlConnection(connectionString);
-            await connection.OpenAsync(context.RequestAborted);
-
-            await _jobDispatcher.DispatchAsync(job!, connection, DateTime.UtcNow, context.RequestAborted);
-
-            _logger.LogInformation("Job {Job} completed", job);
-            context.Response.StatusCode = StatusCodes.Status204NoContent;
-        }
-        catch (UnknownJobException exception)
-        {
-            _logger.LogWarning(exception, "Unknown job {Job}", job);
-            context.Response.StatusCode = StatusCodes.Status400BadRequest;
-            await context.Response.WriteAsync(exception.Message, context.RequestAborted);
-        }
-        catch (Exception exception)
-        {
-            _logger.LogError(exception, "Job {Job} failed", job);
-            context.Response.StatusCode = StatusCodes.Status500InternalServerError;
-            await context.Response.WriteAsync(exception.Message, context.RequestAborted);
+            catch (UnknownJobException exception)
+            {
+                _logger.LogWarning(exception, "Unknown job {Job}", job);
+                context.Response.StatusCode = StatusCodes.Status400BadRequest;
+                await context.Response.WriteAsync(exception.Message, context.RequestAborted);
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(exception, "Job {Job} failed", job);
+                context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+                await context.Response.WriteAsync(exception.Message, context.RequestAborted);
+            }
         }
     }
 

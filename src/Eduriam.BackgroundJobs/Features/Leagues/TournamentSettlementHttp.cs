@@ -8,10 +8,8 @@ namespace Eduriam.BackgroundJobs.Features.Leagues;
 
 internal static class TournamentSettlementHttp
 {
-    private static readonly HttpClient HttpClient = new();
-
-    public static async Task PostAsync(TournamentSettlementPayload payload, InternalApiSettings settings,
-        CancellationToken cancellationToken)
+    public static async Task PostAsync(IHttpClientFactory httpClientFactory, TournamentSettlementPayload payload,
+        InternalApiSettings settings, CancellationToken cancellationToken)
     {
         if (!payload.HasAny)
             return;
@@ -34,14 +32,17 @@ internal static class TournamentSettlementHttp
                 "BackgroundJobs:InternalApi:ClientSecret is required when a tournament closes with settlement effects.");
         }
 
-        var accessToken = await RequestAccessTokenAsync(settings, cancellationToken);
+        var client = httpClientFactory.CreateClient();
+
+        var accessToken = await RequestAccessTokenAsync(client, settings, cancellationToken);
 
         var url = $"{settings.BaseUrl.TrimEnd('/')}/api/internal/tournaments/settlement";
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
         request.Content = JsonContent.Create(payload);
+        BackgroundJobRun.ApplyOutboundHeadersTo(request);
 
-        using var response = await HttpClient.SendAsync(request, cancellationToken);
+        using var response = await client.SendAsync(request, cancellationToken);
 
         if (response.StatusCode != HttpStatusCode.NoContent)
         {
@@ -51,14 +52,15 @@ internal static class TournamentSettlementHttp
         }
     }
 
-    private static async Task<string> RequestAccessTokenAsync(InternalApiSettings settings,
+    private static async Task<string> RequestAccessTokenAsync(HttpClient client, InternalApiSettings settings,
         CancellationToken cancellationToken)
     {
         var tokenUrl = $"{settings.BaseUrl.TrimEnd('/')}/api/internal/auth/token";
         using var request = new HttpRequestMessage(HttpMethod.Post, tokenUrl);
         request.Content = JsonContent.Create(new ClientCredentialsRequest(settings.ClientId, settings.ClientSecret));
+        BackgroundJobRun.ApplyOutboundHeadersTo(request);
 
-        using var response = await HttpClient.SendAsync(request, cancellationToken);
+        using var response = await client.SendAsync(request, cancellationToken);
         if (!response.IsSuccessStatusCode)
         {
             var body = await response.Content.ReadAsStringAsync(cancellationToken);
@@ -79,9 +81,6 @@ internal static class TournamentSettlementHttp
         [property: JsonPropertyName("clientId")] string ClientId,
         [property: JsonPropertyName("clientSecret")] string ClientSecret);
 
-    private sealed class AccessTokenResponse
-    {
-        [JsonPropertyName("accessToken")]
-        public string AccessToken { get; set; } = default!;
-    }
+    private sealed record AccessTokenResponse(
+        [property: JsonPropertyName("accessToken")] string? AccessToken);
 }

@@ -1,9 +1,25 @@
 using Eduriam.Api.Conventions;
 using Eduriam.Api.Extensions;
+using Eduriam.Api.Hosting;
+using Eduriam.Api.Logging;
+using Eduriam.Api.Middlewares;
 using Eduriam.Data.Data;
 using Microsoft.EntityFrameworkCore;
+using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Host.UseSerilog((HostBuilderContext hostContext, IServiceProvider _, LoggerConfiguration loggerConfiguration) =>
+{
+    loggerConfiguration
+        .ReadFrom.Configuration(hostContext.Configuration)
+        .Enrich.WithProperty("Application", hostContext.HostingEnvironment.ApplicationName)
+        .Enrich.With(new GoogleCloudTraceLogEventEnricher(() =>
+            hostContext.Configuration["GoogleCloud:ProjectId"]
+            ?? Environment.GetEnvironmentVariable("GOOGLE_CLOUD_PROJECT")));
+}, preserveStaticLogger: false, writeToProviders: false);
+
+builder.AddEduriamGoogleDiagnostics();
 
 builder.AddServiceDefaults();
 
@@ -17,7 +33,7 @@ builder.Services.AddControllers(options =>
     o.SerializerSettings.Converters.Add(new Eduriam.Application.Models.Common.JsonDocumentNewtonsoftJsonConverter());
 });
 
-ServiceCollectionExtensions.SetupConfiguration(builder.Configuration);
+Eduriam.Api.Extensions.ServiceCollectionExtensions.SetupConfiguration(builder.Configuration);
 
 builder.Services.AddServices(builder.Configuration);
 
@@ -29,6 +45,34 @@ app.MapDefaultEndpoints();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
+app.UseMiddleware<InternalInvocationLogContextMiddleware>();
+
+app.UseSerilogRequestLogging(options =>
+{
+    options.EnrichDiagnosticContext = (diagnosticContext, httpContext) =>
+    {
+        diagnosticContext.Set("RequestHost", httpContext.Request.Host.Value ?? string.Empty);
+        diagnosticContext.Set("UserAgent", httpContext.Request.Headers.UserAgent.ToString());
+
+        if (httpContext.Request.Path.StartsWithSegments("/api/internal"))
+        {
+            var correlationId = httpContext.Request.Headers["X-Correlation-Id"].FirstOrDefault();
+            if (!string.IsNullOrEmpty(correlationId))
+                diagnosticContext.Set("CorrelationId", correlationId);
+
+            var traceParent = httpContext.Request.Headers["traceparent"].FirstOrDefault();
+            if (!string.IsNullOrEmpty(traceParent))
+                diagnosticContext.Set("TraceParent", traceParent);
+
+            foreach (var header in httpContext.Request.Headers)
+            {
+                if (header.Key.StartsWith("X-CloudScheduler", StringComparison.OrdinalIgnoreCase))
+                    diagnosticContext.Set(header.Key.Replace('-', '_'), header.Value.ToString());
+            }
+        }
+    };
+});
+
 app.UseSwagger();
 app.UseSwaggerUI(c =>
 {
@@ -37,7 +81,7 @@ app.UseSwaggerUI(c =>
     c.SwaggerEndpoint("/swagger/internal/swagger.json", "Eduriam Internal API");
 });
 
-app.UseCors(ServiceCollectionExtensions.CorsPolicyName);
+app.UseCors(Eduriam.Api.Extensions.ServiceCollectionExtensions.CorsPolicyName);
 
 using var scope = app.Services.CreateScope();
 var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();

@@ -136,6 +136,8 @@ When a tournament closes with settlement effects, the job obtains an internal JW
 In production, schedule **`POST …/api/jobs/streaks/run` every minute** (e.g. Google Cloud Scheduler) so streak freezes and streak loss are evaluated in each user’s configured time zone.
 For reminders, schedule **`POST …/api/jobs/study-reminders/run` every 15 minutes**.
 
+For **log correlation** between Cloud Scheduler, the jobs function, and **`POST /api/internal/...`** on the API host, configure the Scheduler HTTP target with optional headers such as **`X-Correlation-Id`** (a unique value per execution) and, when supported, **`traceparent`** or **`X-Cloud-Trace-Context`**. The function forwards these on outbound internal HTTP calls; the API records them for `/api/internal/**` requests. Set **`GOOGLE_CLOUD_PROJECT`** on both services (or `GoogleCloud:ProjectId` in configuration) so structured stdout logs can include **`logging.googleapis.com/trace`** for Cloud Logging.
+
 ## Study reminders API notes
 
 - Users can configure one study reminder offset in `PATCH /api/users/me/settings` under `notificationPreferences.studyReminderMinutesBefore`.
