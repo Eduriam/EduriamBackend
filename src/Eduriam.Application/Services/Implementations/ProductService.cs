@@ -245,7 +245,6 @@ public class ProductService(AppDbContext dbContext, ICourseProgressComputation c
             var product = byProductId[productId];
             var model = new ProductCourseModel
             {
-                Type = ProductType.Course,
                 Id = productId,
                 Name = product.Name,
                 ThumbnailUrl = product.ThumbnailUrl,
@@ -443,7 +442,6 @@ public class ProductService(AppDbContext dbContext, ICourseProgressComputation c
         var orderedLinks = path.PathItems.OrderBy(spc => spc.Order).ToList();
         var model = new ProductLearningPathModel
         {
-            Type = ProductType.StudyPath,
             Id = productId,
             Name = path.Name,
             ThumbnailUrl = path.ThumbnailUrl,

@@ -64,7 +64,6 @@ public partial class UserMapper
     [MapProperty(nameof(UserProduct.Product) + "." + nameof(Product.LogoId), nameof(ProductCourseModel.LogoId))]
     [MapProperty(nameof(UserProduct.Product) + "." + nameof(Product.ShortDescription), nameof(ProductCourseModel.ShortDescription))]
     [MapProperty(nameof(UserProduct.Product) + "." + nameof(Product.Premium), nameof(ProductCourseModel.Premium))]
-    [MapProperty(nameof(UserProduct.Product) + "." + nameof(Product.Type), nameof(ProductCourseModel.Type))]
     [MapperIgnoreTarget(nameof(ProductCourseModel.Enrolled))]
     [MapperIgnoreTarget(nameof(ProductCourseModel.UserCertificate))]
     [MapperIgnoreTarget(nameof(ProductCourseModel.Description))]
