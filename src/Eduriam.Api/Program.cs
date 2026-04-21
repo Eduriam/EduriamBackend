@@ -14,6 +14,7 @@ builder.Services.AddControllers(options =>
 .AddNewtonsoftJson(o =>
 {
     o.SerializerSettings.Converters.Add(new Eduriam.Application.Models.Common.OptionalJsonConverterFactory());
+    o.SerializerSettings.Converters.Add(new Eduriam.Application.Models.Common.JsonDocumentNewtonsoftJsonConverter());
 });
 
 ServiceCollectionExtensions.SetupConfiguration(builder.Configuration);
