@@ -1,5 +1,7 @@
 using Eduriam.Application.Energy;
+using Eduriam.Application.Identity;
 using Eduriam.Application.Models.Auth;
+using Eduriam.Application.Services;
 using Eduriam.Application.Models.Users;
 using Eduriam.Application.Exceptions;
 using Eduriam.Application.Errors;
@@ -13,22 +15,25 @@ using Microsoft.EntityFrameworkCore;
 namespace Eduriam.Application.Services.Implementations;
 
 public class AuthService(AppDbContext dbContext, ICurrentUserContext userContext,
-    UserManager<User> userManager, ITokenService tokenService, IEmailService emailService) : IAuthService
+    UserManager<User> userManager, ITokenService tokenService, IEmailService emailService,
+    IUsernameGeneratorService usernameGenerator) : IAuthService
 {
 
     public async Task<AuthResponseModel> SignUpUserAsync(RegisterUserModel model)
     {
+        var generatedUsername = await usernameGenerator.GenerateUniqueUsernameAsync(model.Name);
+
         var result = await userManager.CreateAsync(new User()
         {
-            UserName = model.UserName,
+            UserName = generatedUsername,
             Email = model.Email,
-            Name = model.UserName,
+            Name = model.Name,
             Energy = UserEnergyPolicy.NormalMaxEnergy,
             EnergyResetAt = DateTime.UtcNow,
         }, model.Password);
 
         if (!result.Succeeded)
-            throw new HandledException(MapIdentityErrorCode(result.Errors.First().Code));
+            throw new HandledException(IdentityErrorMapper.ToAppErrorCode(result.Errors.First().Code));
 
         var user = await userManager.FindByEmailAsync(model.Email)
             ?? throw new HandledException(ErrorCodes.Auth.UserNotFound);
@@ -143,7 +148,7 @@ public class AuthService(AppDbContext dbContext, ICurrentUserContext userContext
         var result = await userManager.ResetPasswordAsync(user, model.ResetToken, model.Password);
 
         if (!result.Succeeded)
-            throw new HandledException(MapIdentityErrorCode(result.Errors.First().Code));
+            throw new HandledException(IdentityErrorMapper.ToAppErrorCode(result.Errors.First().Code));
     }
 
     public async Task ChangeEmailAsync(ChangeEmailModel model)
@@ -174,18 +179,6 @@ public class AuthService(AppDbContext dbContext, ICurrentUserContext userContext
         var result = await userManager.ChangeEmailAsync(user, model.NewEmail, model.Token);
 
         if (!result.Succeeded)
-            throw new HandledException(MapIdentityErrorCode(result.Errors.First().Code));
+            throw new HandledException(IdentityErrorMapper.ToAppErrorCode(result.Errors.First().Code));
     }
-
-    private static string MapIdentityErrorCode(string code)
-        => code switch
-        {
-            "DuplicateUserName" => ErrorCodes.Auth.UserNameTaken,
-            "DuplicateEmail" => ErrorCodes.Auth.EmailAddressTaken,
-            "PasswordTooShort" => ErrorCodes.Auth.PasswordTooShort,
-            "InvalidEmail" => ErrorCodes.Auth.InvalidEmailAddress,
-            "InvalidUserName" => ErrorCodes.Auth.InvalidUserName,
-            _ => code,
-        };
-
-    }
+}

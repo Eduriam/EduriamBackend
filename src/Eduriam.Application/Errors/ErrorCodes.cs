@@ -78,6 +78,7 @@ public static class ErrorCodes
     public static class Users
     {
         public const string CannotFollowYourself = "CANNOT_FOLLOW_YOURSELF";
+        public const string UsernameTaken = "USERNAME_TAKEN";
     }
 
     public static class Subscriptions

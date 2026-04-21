@@ -1,4 +1,5 @@
 using Eduriam.Application.Models.Users;
+using Eduriam.Application.Models.Leaderboards;
 using Eduriam.Application.Models.Courses.Catalog;
 using Eduriam.Data.Entities;
 using Riok.Mapperly.Abstractions;
@@ -61,6 +62,19 @@ public partial class UserMapper
     public partial UpdateAvatarModel ToUpdateAvatarModel(Avatar avatar);
 
     public AvatarModel ToAvatarModelOrDefault(Avatar? avatar) => MapAvatarModel(avatar);
+
+    public LeaderboardEntryModel ToLeaderboardEntryModel(TournamentGroupUser participant, int rank)
+    {
+        var user = participant.User;
+        return new LeaderboardEntryModel
+        {
+            Id = user.Id.ToString(),
+            Rank = rank,
+            Name = user.Name,
+            AvatarDefinition = ToAvatarModelOrDefault(user.Avatar),
+            Xp = participant.Score,
+        };
+    }
 
     public partial ChangeUserCourseModel ToChangeUserCourseModel(UserProduct userProduct);
 

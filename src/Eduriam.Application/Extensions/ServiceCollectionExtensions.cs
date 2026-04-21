@@ -8,6 +8,7 @@ public static class ServiceCollectionExtensions
 {
     public static IServiceCollection AddApplicationServices(this IServiceCollection services)
         => services.AddScoped<IAuthService, AuthService>()
+            .AddScoped<IUsernameGeneratorService, UsernameGeneratorService>()
             .AddScoped<IUserService, UserService>()
             .AddScoped<IDeviceTokenService, DeviceTokenService>()
             .AddScoped<IUserChestService, UserChestService>()
@@ -30,6 +31,7 @@ public static class ServiceCollectionExtensions
             .AddScoped<IAchievementService, AchievementService>()
             .AddScoped<IAchievementProgressService, AchievementProgressService>()
             .AddScoped<ILeagueProgressService, LeagueProgressService>()
+            .AddScoped<ILeagueLeaderboardService, LeagueLeaderboardService>()
             .AddScoped<IFeedNoticePublisher, FeedNoticePublisherService>()
             .AddScoped<IFeedService, FeedService>()
             .AddScoped<INoticeService, NoticeService>()

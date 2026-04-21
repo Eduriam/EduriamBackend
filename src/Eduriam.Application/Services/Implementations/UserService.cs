@@ -1,6 +1,7 @@
 using Eduriam.Application.Energy;
 using Eduriam.Application.Exceptions;
 using Eduriam.Application.Errors;
+using Eduriam.Application.Identity;
 using Eduriam.Application.Mappers;
 using Eduriam.Application.Models.Courses;
 using Eduriam.Application.Models.Courses.Catalog;
@@ -290,7 +291,20 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         }
 
         user.Name = model.Name!;
-        user.UserName = model.Username;
+
+        if (!string.Equals(user.UserName, model.Username, StringComparison.Ordinal))
+        {
+            var setUserNameResult = await userManager.SetUserNameAsync(user, model.Username!);
+            if (!setUserNameResult.Succeeded)
+            {
+                var identityCode = setUserNameResult.Errors.First().Code;
+                if (identityCode == "DuplicateUserName")
+                    throw new HandledException(ErrorCodes.Users.UsernameTaken);
+
+                throw new HandledException(IdentityErrorMapper.ToAppErrorCode(identityCode));
+            }
+        }
+
         user.DailyGoal = model.DailyGoal!.Value;
         user.StreakTimeZoneId = model.StreakTimeZoneId;
         user.Preferences ??= new Preferences();

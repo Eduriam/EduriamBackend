@@ -1,3 +1,4 @@
+using Eduriam.Application.Models.Leaderboards;
 using Eduriam.Application.Models.Achievements;
 using Eduriam.Application.Models.Courses.Catalog;
 using Eduriam.Application.Models.Feed;
@@ -21,7 +22,8 @@ public class UsersController(IUserService userService, IStudySessionService stud
     IStudyPlanService studyPlanService, ICourseService courseService, IUserChestService userChestService,
     IAchievementService achievementService, IShopService shopService, INoticeService noticeService,
     IFeedService feedService, ISubscriptionService subscriptionService, IProductService productService,
-    IDeviceTokenService deviceTokenService, ICurrentUserContext currentUserContext)
+    IDeviceTokenService deviceTokenService, ILeagueLeaderboardService leagueLeaderboardService,
+    ICurrentUserContext currentUserContext)
     : BaseApiController
 {
     [HttpGet]
@@ -136,6 +138,10 @@ public class UsersController(IUserService userService, IStudySessionService stud
         var userId = currentUserContext.UserId;
         return Single(await userService.GetUserAsync(userId));
     }
+
+    [HttpGet("me/leaderboard")]
+    public async Task<ActionResult<UserLeaderboardModel?>> GetMyLeaderboard()
+        => Single(await leagueLeaderboardService.GetMyLeaderboardAsync());
 
     [HttpPost("me/account-setup")]
     public async Task<IActionResult> AccountSetup(AccountSetupModel model)
