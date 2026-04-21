@@ -1,3 +1,4 @@
+using Eduriam.Application.Energy;
 using Eduriam.Application.Models.Auth;
 using Eduriam.Application.Models.Users;
 using Eduriam.Application.Exceptions;
@@ -21,7 +22,9 @@ public class AuthService(AppDbContext dbContext, ICurrentUserContext userContext
         {
             UserName = model.UserName,
             Email = model.Email,
-            Name = model.UserName
+            Name = model.UserName,
+            Energy = UserEnergyPolicy.NormalMaxEnergy,
+            EnergyResetAt = DateTime.UtcNow,
         }, model.Password);
 
         if (!result.Succeeded)

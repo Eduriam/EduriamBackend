@@ -67,6 +67,7 @@ public static class ErrorCodes
         public const string ChestAlreadyOpened = "CHEST_ALREADY_OPENED";
         public const string ChestMustBeOpenedBeforeDoubling = "CHEST_MUST_BE_OPENED_BEFORE_DOUBLING";
         public const string ChestRewardAlreadyDoubled = "CHEST_REWARD_ALREADY_DOUBLED";
+        public const string InsufficientEnergy = "INSUFFICIENT_ENERGY";
     }
 
     public static class Atoms

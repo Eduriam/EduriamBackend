@@ -5,6 +5,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Eduriam.Application.Energy;
 using Eduriam.Application.Errors;
 using Eduriam.Application.Exceptions;
 using Eduriam.Application.Models.Auth;
@@ -210,6 +211,8 @@ public class GoogleAuthService(
             EmailConfirmed = true,
             GoogleId = claims.GoogleId,
             Name = username,
+            Energy = UserEnergyPolicy.NormalMaxEnergy,
+            EnergyResetAt = DateTime.UtcNow,
         };
 
         var result = await userManager.CreateAsync(user);

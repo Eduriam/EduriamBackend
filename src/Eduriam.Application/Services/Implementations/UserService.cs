@@ -1,3 +1,4 @@
+using Eduriam.Application.Energy;
 using Eduriam.Application.Exceptions;
 using Eduriam.Application.Errors;
 using Eduriam.Application.Mappers;
@@ -71,6 +72,14 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
             .FirstOrDefaultAsync(e => e.Id == userId)
                 ?? throw new NotFoundException(ErrorCodes.Auth.UserNotFound);
 
+        var now = DateTime.UtcNow;
+        var energyChanged = UserEnergyPolicy.RefreshIfDue(user, now);
+        if (UserEnergyPolicy.ClampEnergyForActivePremium(user, now))
+            energyChanged = true;
+
+        if (energyChanged)
+            await dbContext.SaveChangesAsync();
+
         var userModel = userMapper.ToGetUserModel(user);
         userModel.StreakFreezes = await dbContext.UserShopItems
             .CountAsync(i => i.UserId == user.Id && i.ConsumedAt == null && i.ShopItem.Type == ShopItemType.StreakFreeze);
@@ -83,7 +92,6 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
             throw new InternalServerErrorException();
         }
         
-        var now = DateTime.UtcNow;
         var activeSub = user.Subscriptions
             .Where(s => s.PeriodStart <= now && s.PeriodEnd >= now)
             .OrderByDescending(s => s.PeriodEnd)

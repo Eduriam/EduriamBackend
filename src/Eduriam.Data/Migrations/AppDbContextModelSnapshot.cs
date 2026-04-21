@@ -1535,6 +1535,9 @@ namespace Eduriam.Data.Migrations
                     b.Property<int>("Energy")
                         .HasColumnType("integer");
 
+                    b.Property<DateTime?>("EnergyResetAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("GoogleId")
                         .HasColumnType("text");
 
