@@ -116,7 +116,7 @@ public class ProductService(AppDbContext dbContext, ICourseProgressComputation c
 
     public async Task UnenrollMeFromProductAsync(int productId)
     {
-        if (await dbContext.Products.AnyAsync(x => x.Id == productId))
+        if (!await dbContext.Products.AnyAsync(x => x.Id == productId))
             throw new NotFoundException(ErrorCodes.Courses.ProductNotFound);
 
         var row = await dbContext.UserProducts.FirstOrDefaultAsync(up => up.UserId == currentUserContext.UserId
