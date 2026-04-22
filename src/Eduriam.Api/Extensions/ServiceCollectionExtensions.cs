@@ -5,9 +5,12 @@ using Eduriam.Api.Identity;
 using Eduriam.Api.Middlewares;
 using Eduriam.Application.Extensions;
 using Eduriam.Application.Mappers;
+using Eduriam.Application.Models.Courses.Catalog;
+using Eduriam.Application.Models.Notices;
 using Eduriam.Application.Options;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
+using Eduriam.Data.Enums;
 using Eduriam.Data.Identity;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Http.Features;
@@ -196,6 +199,62 @@ public static class ServiceCollectionExtensions
                options.NonNullableReferenceTypesAsRequired();
                options.UseAllOfToExtendReferenceSchemas();
                options.UseOneOfForPolymorphism();
+               options.SelectSubTypesUsing(type =>
+               {
+                   if (type == typeof(ProductBaseModel))
+                       return [typeof(ProductCourseModel), typeof(ProductLearningPathModel)];
+                   if (type == typeof(NoticeModel))
+                   {
+                       return
+                       [
+                           typeof(StreakMilestoneNoticeModel),
+                           typeof(StreakLostNoticeModel),
+                           typeof(StreakSavedNoticeModel),
+                           typeof(LeaguePromotedNoticeModel),
+                           typeof(LeagueDemotedNoticeModel),
+                           typeof(AchievementEarnedNoticeModel),
+                           typeof(ChestRewardNoticeModel),
+                           typeof(FreeTrialNoticeModel),
+                           typeof(FreeTrialEndNoticeModel),
+                           typeof(CourseCompletedNoticeModel)
+                       ];
+                   }
+
+                   return [];
+               });
+               options.SelectDiscriminatorNameUsing(type =>
+                   type == typeof(ProductBaseModel) || type == typeof(NoticeModel)
+                       ? "type"
+                       : null);
+               options.SelectDiscriminatorValueUsing(type =>
+               {
+                   if (type == typeof(ProductCourseModel))
+                       return ((int)ProductType.Course).ToString();
+                   if (type == typeof(ProductLearningPathModel))
+                       return ((int)ProductType.StudyPath).ToString();
+                   if (type == typeof(StreakMilestoneNoticeModel))
+                       return ((int)NoticeType.STREAK_MILESTONE).ToString();
+                   if (type == typeof(StreakLostNoticeModel))
+                       return ((int)NoticeType.STREAK_LOST).ToString();
+                   if (type == typeof(StreakSavedNoticeModel))
+                       return ((int)NoticeType.STREAK_SAVED).ToString();
+                   if (type == typeof(LeaguePromotedNoticeModel))
+                       return ((int)NoticeType.LEAGUE_PROMOTED).ToString();
+                   if (type == typeof(LeagueDemotedNoticeModel))
+                       return ((int)NoticeType.LEAGUE_DEMOTED).ToString();
+                   if (type == typeof(AchievementEarnedNoticeModel))
+                       return ((int)NoticeType.ACHIEVEMENT_EARNED).ToString();
+                   if (type == typeof(ChestRewardNoticeModel))
+                       return ((int)NoticeType.CHEST_REWARD).ToString();
+                   if (type == typeof(FreeTrialNoticeModel))
+                       return ((int)NoticeType.FREE_TRIAL).ToString();
+                   if (type == typeof(FreeTrialEndNoticeModel))
+                       return ((int)NoticeType.FREE_TRIAL_END).ToString();
+                   if (type == typeof(CourseCompletedNoticeModel))
+                       return ((int)NoticeType.COURSE_COMPLETED).ToString();
+
+                   return null;
+               });
 
                options.SchemaFilter<ProblemDetailsSchemaFilter>();
                options.SchemaFilter<EnumVarNamesSchemaFilter>();
