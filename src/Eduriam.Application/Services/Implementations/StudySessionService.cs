@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Eduriam.Application.Energy;
 using Eduriam.Application.Exceptions;
 using Eduriam.Application.Errors;
 using Eduriam.Application.Models.StudySessions;
@@ -26,6 +27,28 @@ public class StudySessionService(AppDbContext dbContext, ICurrentUserContext use
     public async Task<StudySessionModel> CreateStudySessionAsync(StudySessionCreateModel model)
     {
         await ValidateEnrollmentAsync(userContext.UserId, model.LessonId, model.CourseId);
+
+        var user = await dbContext.Users
+            .Include(u => u.Subscriptions)
+            .FirstOrDefaultAsync(u => u.Id == userContext.UserId)
+            ?? throw new NotFoundException(ErrorCodes.Auth.UserNotFound);
+
+        var utcNow = DateTime.UtcNow;
+        var needsSave = UserEnergyPolicy.RefreshIfDue(user, utcNow);
+        if (UserEnergyPolicy.ClampEnergyForActivePremium(user, utcNow))
+            needsSave = true;
+
+        if (!UserEnergyPolicy.HasActivePremiumPeriod(user, utcNow))
+        {
+            if (user.Energy <= 0)
+                throw new HandledException(ErrorCodes.StudySessions.InsufficientEnergy);
+
+            user.Energy--;
+            needsSave = true;
+        }
+
+        if (needsSave)
+            await dbContext.SaveChangesAsync();
 
         var mode = model.Mode!.Value;
         var sessionId = Guid.NewGuid();

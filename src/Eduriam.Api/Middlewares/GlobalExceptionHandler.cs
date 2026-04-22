@@ -1,21 +1,50 @@
 using Eduriam.Application.Exceptions;
 using Eduriam.Application.Errors;
 using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.Extensions.Hosting;
 
 namespace Eduriam.Api.Middlewares;
 
 internal sealed class GlobalExceptionHandler(
     IProblemDetailsService problemDetailsService,
-    ILogger<GlobalExceptionHandler> logger) : IExceptionHandler
+    ILogger<GlobalExceptionHandler> logger,
+    IHostEnvironment hostEnvironment) : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(
-        HttpContext httpContext, 
-        Exception exception, 
+        HttpContext httpContext,
+        Exception exception,
         CancellationToken cancellationToken)
     {
-        logger.LogError(exception, "Exception occurred: {Message}", exception.Message);
-
         var (statusCode, title, type) = GetExceptionDetails(exception);
+        var errorCode = GetErrorCode(exception);
+
+        using (logger.BeginScope(new Dictionary<string, object?>
+        {
+            ["ErrorCode"] = errorCode,
+            ["HttpStatus"] = statusCode,
+            ["ExceptionType"] = exception.GetType().FullName ?? exception.GetType().Name,
+            ["RequestPath"] = httpContext.Request.Path.Value ?? string.Empty,
+            ["RequestMethod"] = httpContext.Request.Method
+        }))
+        {
+            if (hostEnvironment.IsProduction())
+            {
+                logger.LogError(exception,
+                    "Unhandled exception: {ExceptionType} Code={ErrorCode} Path={Path}",
+                    exception.GetType().Name,
+                    errorCode,
+                    httpContext.Request.Path);
+            }
+            else
+            {
+                logger.LogError(exception,
+                    "Unhandled exception: {ExceptionType} Code={ErrorCode} Path={Path} Message={Message}",
+                    exception.GetType().Name,
+                    errorCode,
+                    httpContext.Request.Path,
+                    exception.Message);
+            }
+        }
 
         var problemDetails = new ApplicationProblemDetails
         {
@@ -23,7 +52,7 @@ internal sealed class GlobalExceptionHandler(
             Title = title,
             Type = type,
             Detail = GetSafeExceptionMessage(exception),
-            Code = GetErrorCode(exception),
+            Code = errorCode,
             Instance = $"{httpContext.Request.Method} {httpContext.Request.Path}"
         };
 
@@ -47,7 +76,7 @@ internal sealed class GlobalExceptionHandler(
             UnauthorizedException => (401, "Unauthorized", "https://httpstatuses.com/401"),
             ForbiddenException => (403, "Forbidden", "https://httpstatuses.com/403"),
             InternalServerErrorException => (500, "Internal Server Error", "https://httpstatuses.com/500"),
-            
+
             // Default
             _ => (500, "Internal Server Error", "https://httpstatuses.com/500")
         };

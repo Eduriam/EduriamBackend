@@ -1,3 +1,4 @@
+using Eduriam.Data;
 using Eduriam.Data.Enums;
 
 namespace Eduriam.Application.Models.Users;
@@ -17,4 +18,21 @@ public class UpdateAvatarModel
     public AvatarHeadwear? Headwear { get; set; }
     public AvatarClothing? Clothing { get; set; }
     public AvatarBackgroundColor? BackgroundColor { get; set; }
+
+    public static UpdateAvatarModel FromShopDefaults() => new()
+    {
+        SkinColor = ShopAvatarDefaults.SkinColor,
+        Eyes = ShopAvatarDefaults.Eyes,
+        EyeColor = ShopAvatarDefaults.EyeColor,
+        Expression = ShopAvatarDefaults.Expression,
+        Hair = ShopAvatarDefaults.Hair,
+        HairColor = ShopAvatarDefaults.HairColor,
+        Accessories = ShopAvatarDefaults.Accessories,
+        GlassesColor = ShopAvatarDefaults.GlassesColor,
+        Beard = ShopAvatarDefaults.Beard,
+        BeardColor = ShopAvatarDefaults.BeardColor,
+        Headwear = ShopAvatarDefaults.Headwear,
+        Clothing = ShopAvatarDefaults.Clothing,
+        BackgroundColor = ShopAvatarDefaults.BackgroundColor,
+    };
 }

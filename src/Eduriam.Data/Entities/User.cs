@@ -17,6 +17,7 @@ public class User : IdentityUser<int>
     public int Streak { get; set; }
     public decimal Balance { get; set; }
     public int Energy { get; set; }
+    public DateTime? EnergyResetAt { get; set; }
     public string? StreakTimeZoneId { get; set; }
     public DateOnly? LastStreakLocalActivityDate { get; set; }
     public LeagueType? CurrentLeague { get; set; }

@@ -10,14 +10,16 @@ internal sealed class TournamentJobHandler
     private readonly TournamentSlotSettings _tournamentSlotSettings;
     private readonly TimeZoneInfo _tournamentTimeZone;
     private readonly InternalApiSettings _internalApi;
+    private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<TournamentJobHandler> _logger;
 
     public TournamentJobHandler(TournamentSlotSettings tournamentSlotSettings, TimeZoneInfo tournamentTimeZone,
-        InternalApiSettings internalApi, ILogger<TournamentJobHandler> logger)
+        InternalApiSettings internalApi, IHttpClientFactory httpClientFactory, ILogger<TournamentJobHandler> logger)
     {
         _tournamentSlotSettings = tournamentSlotSettings;
         _tournamentTimeZone = tournamentTimeZone;
         _internalApi = internalApi;
+        _httpClientFactory = httpClientFactory;
         _logger = logger;
     }
 
@@ -33,7 +35,7 @@ internal sealed class TournamentJobHandler
                 "Posting tournament settlement: {LeagueChanges} league changes, {FirstPlaces} first places",
                 settlement.LeagueChanges.Count,
                 settlement.FirstPlaces.Count);
-            await TournamentSettlementHttp.PostAsync(settlement, _internalApi, cancellationToken);
+            await TournamentSettlementHttp.PostAsync(_httpClientFactory, settlement, _internalApi, cancellationToken);
         }
         else
         {

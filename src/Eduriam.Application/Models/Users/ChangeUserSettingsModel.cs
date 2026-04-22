@@ -21,7 +21,9 @@ internal sealed class ChangeUserSettingsModelValidator : AbstractValidator<Chang
     public ChangeUserSettingsModelValidator()
     {
         RuleFor(x => x.Username)
-            .MaximumLength(User.UserNameMaxLength);
+            .MaximumLength(User.UserNameMaxLength)
+            .Must(u => string.IsNullOrEmpty(u) || u.All(c => char.IsAsciiLetterOrDigit(c)))
+            .WithMessage("Username may only contain letters and digits.");
 
         RuleFor(x => x.Name)
             .MaximumLength(User.NameMaxLength);

@@ -123,7 +123,7 @@ internal sealed class StreaksJobHandler(ILogger<StreaksJobHandler> logger)
         await connection.ExecuteAsync(
             new CommandDefinition(
                 """
-                INSERT INTO "eduriam"."UserNotices" ("UserId", "Type", "PayloadJson", "CreatedAt")
+                INSERT INTO "eduriam"."UserNotices" ("UserId", "Type", "PayloadJson", "CreatedAt", "ActiveFrom")
                 SELECT
                     t."UserId",
                     'STREAK_SAVED',
@@ -131,6 +131,7 @@ internal sealed class StreaksJobHandler(ILogger<StreaksJobHandler> logger)
                         'streakDays', t."StreakSnapshot",
                         'freezesLeft', t."FreezeCount" - gs.n
                     ),
+                    @UtcNow,
                     @UtcNow
                 FROM streak_job_targets t
                 CROSS JOIN LATERAL generate_series(1, t."ConsumeDays") AS gs(n)
@@ -142,11 +143,12 @@ internal sealed class StreaksJobHandler(ILogger<StreaksJobHandler> logger)
         await connection.ExecuteAsync(
             new CommandDefinition(
                 """
-                INSERT INTO "eduriam"."UserNotices" ("UserId", "Type", "PayloadJson", "CreatedAt")
+                INSERT INTO "eduriam"."UserNotices" ("UserId", "Type", "PayloadJson", "CreatedAt", "ActiveFrom")
                 SELECT
                     t."UserId",
                     'STREAK_LOST',
                     jsonb_build_object('previousStreakDays', t."StreakSnapshot"),
+                    @UtcNow,
                     @UtcNow
                 FROM streak_job_targets t
                 WHERE t."FreezeCount" < t."NeededDays"
