@@ -14,6 +14,7 @@ namespace Eduriam.BackgroundJobs;
 [FunctionsStartup(typeof(BackgroundJobsSerilogStartup))]
 public class Function : IHttpFunction
 {
+    private const string ConnectionStringEnvironmentVariable = "ConnectionStrings__eduriamdb";
     private static readonly AppSecrets AppSecrets = AppSecrets.Load();
     private static readonly BackgroundJobsConfiguration Settings = BackgroundJobsConfiguration.Load(AppSecrets);
     private readonly ILogger<Function> _logger;
@@ -39,62 +40,28 @@ public class Function : IHttpFunction
 
     public async Task HandleAsync(HttpContext context)
     {
-        if (!TryParseJobFromPath(context.Request.Path, out var job))
-        {
-            context.Response.StatusCode = StatusCodes.Status404NotFound;
-            await context.Response.WriteAsync("Not found.", context.RequestAborted);
+        var (isValidRequest, job) = await TryGetValidJobAsync(context);
+        if (!isValidRequest)
             return;
-        }
 
-        if (!HttpMethods.IsPost(context.Request.Method))
-        {
-            context.Response.StatusCode = StatusCodes.Status405MethodNotAllowed;
-            await context.Response.WriteAsync("Only POST is supported.", context.RequestAborted);
-            return;
-        }
-
-        var correlationId = context.Request.Headers["X-Correlation-Id"].FirstOrDefault()
-            ?? Guid.NewGuid().ToString("N");
-        var traceParent = context.Request.Headers["traceparent"].FirstOrDefault();
-        var traceState = context.Request.Headers["tracestate"].FirstOrDefault();
-        var cloudTrace = context.Request.Headers["X-Cloud-Trace-Context"].FirstOrDefault();
-
-        using (BackgroundJobRun.Bind(new BackgroundJobRunState
-        {
-            JobName = job!,
-            CorrelationId = correlationId,
-            TraceParent = traceParent,
-            TraceState = traceState,
-            GoogleCloudTraceContext = cloudTrace
-        }))
+        var runState = CreateRunState(context, job);
+        using (BackgroundJobRun.Bind(runState))
+        using (_logger.BeginScope(CreateLoggingScope(context, runState)))
         {
             try
             {
-                using (_logger.BeginScope(new Dictionary<string, object?>
-                {
-                    ["Job"] = job!,
-                    ["CorrelationId"] = correlationId,
-                    ["TraceParent"] = traceParent ?? string.Empty,
-                    ["Path"] = context.Request.Path.Value ?? string.Empty
-                }))
-                {
-                    _logger.LogInformation("Job {Job} invoked: {Method} {Path}", job, context.Request.Method,
-                        context.Request.Path);
-                }
+                _logger.LogInformation("Job {Job} invoked: {Method} {Path}", job, context.Request.Method, context.Request.Path);
 
-                var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__eduriamdb");
-                if (string.IsNullOrWhiteSpace(connectionString))
+                if (!TryGetConnectionString(out var connectionString))
                 {
-                    _logger.LogError("Missing ConnectionStrings__eduriamdb for job {Job}", job);
-                    context.Response.StatusCode = StatusCodes.Status500InternalServerError;
-                    await context.Response.WriteAsync("Missing ConnectionStrings__eduriamdb.", context.RequestAborted);
+                    _logger.LogError("Missing {ConnectionStringKey} for job {Job}", ConnectionStringEnvironmentVariable, job);
+                    await WriteResponseAsync(context, StatusCodes.Status500InternalServerError, "Missing ConnectionStrings__eduriamdb.");
                     return;
                 }
 
                 await using var connection = new NpgsqlConnection(connectionString);
                 await connection.OpenAsync(context.RequestAborted);
-
-                await _jobDispatcher.DispatchAsync(job!, connection, DateTime.UtcNow, context.RequestAborted);
+                await _jobDispatcher.DispatchAsync(job, connection, DateTime.UtcNow, context.RequestAborted);
 
                 _logger.LogInformation("Job {Job} completed", job);
                 context.Response.StatusCode = StatusCodes.Status204NoContent;
@@ -102,16 +69,62 @@ public class Function : IHttpFunction
             catch (UnknownJobException exception)
             {
                 _logger.LogWarning(exception, "Unknown job {Job}", job);
-                context.Response.StatusCode = StatusCodes.Status400BadRequest;
-                await context.Response.WriteAsync(exception.Message, context.RequestAborted);
+                await WriteResponseAsync(context, StatusCodes.Status400BadRequest, exception.Message);
             }
             catch (Exception exception)
             {
                 _logger.LogError(exception, "Job {Job} failed", job);
-                context.Response.StatusCode = StatusCodes.Status500InternalServerError;
-                await context.Response.WriteAsync(exception.Message, context.RequestAborted);
+                await WriteResponseAsync(context, StatusCodes.Status500InternalServerError, exception.Message);
             }
         }
+    }
+
+    private static async Task<(bool IsValidRequest, string Job)> TryGetValidJobAsync(HttpContext context)
+    {
+        if (!TryParseJobFromPath(context.Request.Path, out var parsedJob))
+        {
+            await WriteResponseAsync(context, StatusCodes.Status404NotFound, "Not found.");
+            return (false, string.Empty);
+        }
+
+        if (!HttpMethods.IsPost(context.Request.Method))
+        {
+            await WriteResponseAsync(context, StatusCodes.Status405MethodNotAllowed, "Only POST is supported.");
+            return (false, string.Empty);
+        }
+
+        return (true, parsedJob!);
+    }
+
+    private static BackgroundJobRunState CreateRunState(HttpContext context, string job)
+        => new()
+        {
+            JobName = job,
+            CorrelationId = context.Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString("N"),
+            TraceParent = context.Request.Headers["traceparent"].FirstOrDefault(),
+            TraceState = context.Request.Headers["tracestate"].FirstOrDefault(),
+            GoogleCloudTraceContext = context.Request.Headers["X-Cloud-Trace-Context"].FirstOrDefault()
+        };
+
+    private static Dictionary<string, object?> CreateLoggingScope(HttpContext context, BackgroundJobRunState runState)
+        => new()
+        {
+            ["Job"] = runState.JobName,
+            ["CorrelationId"] = runState.CorrelationId,
+            ["TraceParent"] = runState.TraceParent ?? string.Empty,
+            ["Path"] = context.Request.Path.Value ?? string.Empty
+        };
+
+    private static bool TryGetConnectionString(out string connectionString)
+    {
+        connectionString = Environment.GetEnvironmentVariable(ConnectionStringEnvironmentVariable) ?? string.Empty;
+        return !string.IsNullOrWhiteSpace(connectionString);
+    }
+
+    private static async Task WriteResponseAsync(HttpContext context, int statusCode, string message)
+    {
+        context.Response.StatusCode = statusCode;
+        await context.Response.WriteAsync(message, context.RequestAborted);
     }
 
     private static bool TryParseJobFromPath(PathString requestPath, out string? job)
