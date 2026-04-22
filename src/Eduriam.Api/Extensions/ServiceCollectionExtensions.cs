@@ -196,21 +196,11 @@ public static class ServiceCollectionExtensions
                options.NonNullableReferenceTypesAsRequired();
                options.UseAllOfToExtendReferenceSchemas();
                options.UseOneOfForPolymorphism();
-               options.SelectSubTypesUsing(PolymorphicDiscriminatorRegistry.GetSubTypes);
-               options.SelectDiscriminatorNameUsing(type =>
-                   PolymorphicDiscriminatorRegistry.HasDiscriminator(type)
-                       ? PolymorphicDiscriminatorRegistry.DiscriminatorPropertyName
-                       : null);
-               options.SelectDiscriminatorValueUsing(type =>
-                   PolymorphicDiscriminatorRegistry.TryGetDiscriminatorValue(type, out var discriminatorValue)
-                       ? discriminatorValue.ToString()
-                       : null);
 
                options.SchemaFilter<ProblemDetailsSchemaFilter>();
                options.SchemaFilter<EnumVarNamesSchemaFilter>();
                options.SchemaFilter<OptionalSchemaFilter>();
                options.SchemaFilter<OptionalPatchPropertiesSchemaFilter>();
-               options.SchemaFilter<PolymorphicDiscriminatorSchemaFilter>();
 
                options.DocInclusionPredicate((docName, apiDesc) =>
                {

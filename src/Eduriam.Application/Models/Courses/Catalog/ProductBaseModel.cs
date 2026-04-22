@@ -9,7 +9,6 @@ namespace Eduriam.Application.Models.Courses.Catalog;
 public abstract class ProductBaseModel
 {
     public int Id { get; set; }
-    public abstract ProductType Type { get; }
     public string Name { get; set; } = default!;
     public string? ThumbnailUrl { get; set; }
     public int? UserProgress { get; set; }
