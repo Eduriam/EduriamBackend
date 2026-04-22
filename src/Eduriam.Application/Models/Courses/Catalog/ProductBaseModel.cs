@@ -1,11 +1,7 @@
-using System.Text.Json.Serialization;
 using Eduriam.Data.Enums;
 
 namespace Eduriam.Application.Models.Courses.Catalog;
 
-[JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
-[JsonDerivedType(typeof(ProductCourseModel), (int)ProductType.Course)]
-[JsonDerivedType(typeof(ProductLearningPathModel), (int)ProductType.StudyPath)]
 public abstract class ProductBaseModel
 {
     public int Id { get; set; }
@@ -22,5 +18,6 @@ public abstract class ProductBaseModel
     public IReadOnlyList<PreRequisiteModel> Prerequisites { get; set; } = [];
     public int? UpcomingLessonId { get; set; }
     public CourseStudyMode? StudyMode { get; set; }
+    public abstract ProductType Type { get; }
 }
 
