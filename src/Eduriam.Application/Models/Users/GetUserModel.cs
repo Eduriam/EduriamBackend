@@ -17,5 +17,5 @@ public class GetUserModel
     public LeagueType? League { get; set; }
     public bool AccountInitialized { get; set; }
     public SubscriptionModel? ActiveSubscription { get; set; }
-    public AvatarModel? Avatar { get; set; }
+    public AvatarModel Avatar { get; set; } = new();
 }

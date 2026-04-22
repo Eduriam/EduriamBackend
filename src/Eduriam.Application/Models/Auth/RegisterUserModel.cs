@@ -5,7 +5,7 @@ namespace Eduriam.Application.Models.Auth;
 public class RegisterUserModel
 {
     public string Email { get; set; } = default!;
-    public string UserName { get; set; } = default!;
+    public string Name { get; set; } = default!;
     public string Password { get; set; } = default!;
 }
 
@@ -18,9 +18,9 @@ internal sealed class RegisterUserModelValidator : AbstractValidator<RegisterUse
             .EmailAddress()
             .MaximumLength(User.EmailMaxLength);
 
-        RuleFor(x => x.UserName)
+        RuleFor(x => x.Name)
             .NotEmpty()
-            .MaximumLength(User.UserNameMaxLength);
+            .MaximumLength(User.NameMaxLength);
 
         RuleFor(x => x.Password)
             .NotEmpty()

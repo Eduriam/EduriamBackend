@@ -167,9 +167,7 @@ public class FeedService(AppDbContext dbContext, ICurrentUserContext userContext
             Message = item.MessageType,
             SeenByUser = seen,
             Author = item.Actor.Name,
-            Avatar = item.Actor.Avatar is { } actorAvatar
-                ? userMapper.ToAvatarModel(actorAvatar)
-                : null,
+            Avatar = userMapper.ToAvatarModelOrDefault(item.Actor.Avatar),
             Reactions = BuildReactionGroups(item.Reactions),
             PublishedAt = item.PublishedAt,
         };

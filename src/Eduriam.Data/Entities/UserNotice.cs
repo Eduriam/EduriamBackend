@@ -12,4 +12,5 @@ public class UserNotice : EntityBase
     public NoticeType Type { get; set; }
     public string PayloadJson { get; set; } = "{}";
     public DateTime CreatedAt { get; set; }
+    public DateTime ActiveFrom { get; set; }
 }

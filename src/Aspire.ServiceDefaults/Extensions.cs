@@ -46,11 +46,21 @@ public static class Extensions
 
     public static TBuilder ConfigureOpenTelemetry<TBuilder>(this TBuilder builder) where TBuilder : IHostApplicationBuilder
     {
-        builder.Logging.AddOpenTelemetry(logging =>
+        var exportOtlpLogs = !string.IsNullOrWhiteSpace(builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]);
+        if (exportOtlpLogs)
         {
-            logging.IncludeFormattedMessage = true;
-            logging.IncludeScopes = true;
-        });
+            builder.Logging.AddOpenTelemetry(logging =>
+            {
+                logging.IncludeFormattedMessage = true;
+                logging.IncludeScopes = true;
+            });
+        }
+
+        var useGoogleCloudTrace =
+            !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("K_SERVICE"))
+            || !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("GOOGLE_CLOUD_RUN_SERVICE"))
+            || !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("FUNCTION_TARGET"))
+            || !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("GAE_SERVICE"));
 
         builder.Services.AddOpenTelemetry()
             .WithMetrics(metrics =>
@@ -66,13 +76,19 @@ public static class Extensions
                     .SetSampler(new AlwaysOnSampler())
                     .AddSource(builder.Environment.ApplicationName)
                     .AddSource("Microsoft.EntityFrameworkCore")
-                    .AddSource("Npgsql")
-                    .AddAspNetCoreInstrumentation(tracing =>
-                        // Exclude health check requests from tracing
-                        tracing.Filter = context =>
-                            !context.Request.Path.StartsWithSegments(HealthEndpointPath)
-                            && !context.Request.Path.StartsWithSegments(AlivenessEndpointPath)
-                    )
+                    .AddSource("Npgsql");
+
+                if (!useGoogleCloudTrace)
+                {
+                    tracing.AddAspNetCoreInstrumentation(tracing =>
+                            // Exclude health check requests from tracing
+                            tracing.Filter = context =>
+                                !context.Request.Path.StartsWithSegments(HealthEndpointPath)
+                                && !context.Request.Path.StartsWithSegments(AlivenessEndpointPath)
+                        );
+                }
+
+                tracing
                     // Uncomment the following line to enable gRPC instrumentation (requires the OpenTelemetry.Instrumentation.GrpcNetClient package)
                     //.AddGrpcClientInstrumentation()
                     .AddHttpClientInstrumentation()

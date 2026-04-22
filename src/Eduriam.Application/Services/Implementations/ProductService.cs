@@ -23,16 +23,15 @@ public class ProductService(AppDbContext dbContext, ICourseProgressComputation c
     {
         var baseQuery = dbContext.Products
             .AsNoTracking()
+            .OrderBy(p => p.Name.ToLower())
+            .ThenBy(p => p.Type)
+            .ThenBy(p => p.Id)
             .Select(p => new CatalogSortRow(
                 p.Type,
                 p.Id,
                 p.Name));
 
-        var pagedResult = await baseQuery
-            .OrderBy(r => r.Name.ToLower())
-            .ThenBy(r => r.Type)
-            .ThenBy(r => r.Id)
-            .ToPagedResultAsync(filter);
+        var pagedResult = await baseQuery.ToPagedResultAsync(filter);
 
         var courseStudyProductIds = pagedResult.Items.Where(r => r.Type == ProductType.Course)
             .Select(r => r.Id)
@@ -116,7 +115,7 @@ public class ProductService(AppDbContext dbContext, ICourseProgressComputation c
 
     public async Task UnenrollMeFromProductAsync(int productId)
     {
-        if (await dbContext.Products.AnyAsync(x => x.Id == productId))
+        if (!await dbContext.Products.AnyAsync(x => x.Id == productId))
             throw new NotFoundException(ErrorCodes.Courses.ProductNotFound);
 
         var row = await dbContext.UserProducts.FirstOrDefaultAsync(up => up.UserId == currentUserContext.UserId

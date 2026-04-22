@@ -1,5 +1,7 @@
+using Eduriam.Application.Energy;
 using Eduriam.Application.Exceptions;
 using Eduriam.Application.Errors;
+using Eduriam.Application.Identity;
 using Eduriam.Application.Mappers;
 using Eduriam.Application.Models.Courses;
 using Eduriam.Application.Models.Courses.Catalog;
@@ -71,6 +73,14 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
             .FirstOrDefaultAsync(e => e.Id == userId)
                 ?? throw new NotFoundException(ErrorCodes.Auth.UserNotFound);
 
+        var now = DateTime.UtcNow;
+        var energyChanged = UserEnergyPolicy.RefreshIfDue(user, now);
+        if (UserEnergyPolicy.ClampEnergyForActivePremium(user, now))
+            energyChanged = true;
+
+        if (energyChanged)
+            await dbContext.SaveChangesAsync();
+
         var userModel = userMapper.ToGetUserModel(user);
         userModel.StreakFreezes = await dbContext.UserShopItems
             .CountAsync(i => i.UserId == user.Id && i.ConsumedAt == null && i.ShopItem.Type == ShopItemType.StreakFreeze);
@@ -83,7 +93,6 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
             throw new InternalServerErrorException();
         }
         
-        var now = DateTime.UtcNow;
         var activeSub = user.Subscriptions
             .Where(s => s.PeriodStart <= now && s.PeriodEnd >= now)
             .OrderByDescending(s => s.PeriodEnd)
@@ -247,6 +256,10 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
     {
         var user = await dbContext.Users
             .Include(u => u.Avatar)
+            .Include(u => u.Preferences)
+            .ThenInclude(p => p!.ProductPreferences)
+            .Include(u => u.Preferences)
+            .ThenInclude(p => p!.Notifications)
             .FirstOrDefaultAsync(u => u.Id == userContext.UserId)
                 ?? throw new HandledException(ErrorCodes.Auth.UserNotFound);
 
@@ -282,7 +295,20 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         }
 
         user.Name = model.Name!;
-        user.UserName = model.Username;
+
+        if (!string.Equals(user.UserName, model.Username, StringComparison.Ordinal))
+        {
+            var setUserNameResult = await userManager.SetUserNameAsync(user, model.Username!);
+            if (!setUserNameResult.Succeeded)
+            {
+                var identityCode = setUserNameResult.Errors.First().Code;
+                if (identityCode == "DuplicateUserName")
+                    throw new HandledException(ErrorCodes.Users.UsernameTaken);
+
+                throw new HandledException(IdentityErrorMapper.ToAppErrorCode(identityCode));
+            }
+        }
+
         user.DailyGoal = model.DailyGoal!.Value;
         user.StreakTimeZoneId = model.StreakTimeZoneId;
         user.Preferences ??= new Preferences();
@@ -321,22 +347,25 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
 
         void UpdateAvatar()
         {
-            model.Avatar ??= new UpdateAvatarModel();
+            model.Avatar ??= UpdateAvatarModel.FromShopDefaults();
 
-            user.Avatar ??= new Avatar();
+            user.Avatar ??= new Avatar { UserId = user.Id };
             user.Avatar.UserId = user.Id;
-            user.Avatar.Accessories = model.Avatar!.Accessories;
-            user.Avatar.BackgroundColor = model.Avatar.BackgroundColor;
-            user.Avatar.Beard = model.Avatar.Beard;
-            user.Avatar.BeardColor = model.Avatar.BeardColor;
-            user.Avatar.EyeColor = model.Avatar.EyeColor;
-            user.Avatar.Eyes = model.Avatar.Eyes;
-            user.Avatar.Expression = model.Avatar.Expression;
-            user.Avatar.GlassesColor = model.Avatar.GlassesColor;
-            user.Avatar.Hair = model.Avatar.Hair;
-            user.Avatar.HairColor = model.Avatar.HairColor;
-            user.Avatar.Headwear = model.Avatar.Headwear;
-            user.Avatar.SkinColor = model.Avatar.SkinColor;
+            var m = model.Avatar!;
+            var a = user.Avatar;
+            a.Accessories = m.Accessories ?? a.Accessories;
+            a.BackgroundColor = m.BackgroundColor ?? a.BackgroundColor;
+            a.Beard = m.Beard ?? a.Beard;
+            a.BeardColor = m.BeardColor ?? a.BeardColor;
+            a.EyeColor = m.EyeColor ?? a.EyeColor;
+            a.Eyes = m.Eyes ?? a.Eyes;
+            a.Expression = m.Expression ?? a.Expression;
+            a.GlassesColor = m.GlassesColor ?? a.GlassesColor;
+            a.Hair = m.Hair ?? a.Hair;
+            a.HairColor = m.HairColor ?? a.HairColor;
+            a.Headwear = m.Headwear ?? a.Headwear;
+            a.Clothing = m.Clothing ?? a.Clothing;
+            a.SkinColor = m.SkinColor ?? a.SkinColor;
         }
     }
 

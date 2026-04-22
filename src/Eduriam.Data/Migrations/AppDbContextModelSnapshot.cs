@@ -542,43 +542,43 @@ namespace Eduriam.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int?>("Accessories")
+                    b.Property<int>("Accessories")
                         .HasColumnType("integer");
 
-                    b.Property<int?>("BackgroundColor")
+                    b.Property<int>("BackgroundColor")
                         .HasColumnType("integer");
 
-                    b.Property<int?>("Beard")
+                    b.Property<int>("Beard")
                         .HasColumnType("integer");
 
-                    b.Property<int?>("BeardColor")
+                    b.Property<int>("BeardColor")
                         .HasColumnType("integer");
 
-                    b.Property<int?>("Clothing")
+                    b.Property<int>("Clothing")
                         .HasColumnType("integer");
 
-                    b.Property<int?>("Expression")
+                    b.Property<int>("Expression")
                         .HasColumnType("integer");
 
-                    b.Property<int?>("EyeColor")
+                    b.Property<int>("EyeColor")
                         .HasColumnType("integer");
 
-                    b.Property<int?>("Eyes")
+                    b.Property<int>("Eyes")
                         .HasColumnType("integer");
 
-                    b.Property<int?>("GlassesColor")
+                    b.Property<int>("GlassesColor")
                         .HasColumnType("integer");
 
-                    b.Property<int?>("Hair")
+                    b.Property<int>("Hair")
                         .HasColumnType("integer");
 
-                    b.Property<int?>("HairColor")
+                    b.Property<int>("HairColor")
                         .HasColumnType("integer");
 
-                    b.Property<int?>("Headwear")
+                    b.Property<int>("Headwear")
                         .HasColumnType("integer");
 
-                    b.Property<int?>("SkinColor")
+                    b.Property<int>("SkinColor")
                         .HasColumnType("integer");
 
                     b.Property<int>("UserId")
@@ -1535,6 +1535,9 @@ namespace Eduriam.Data.Migrations
                     b.Property<int>("Energy")
                         .HasColumnType("integer");
 
+                    b.Property<DateTime?>("EnergyResetAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("GoogleId")
                         .HasColumnType("text");
 
@@ -1807,6 +1810,9 @@ namespace Eduriam.Data.Migrations
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("ActiveFrom")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
