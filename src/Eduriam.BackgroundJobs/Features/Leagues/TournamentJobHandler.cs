@@ -23,7 +23,7 @@ internal sealed class TournamentJobHandler
         _logger = logger;
     }
 
-    public async Task<TournamentSettlementPayload?> RunTournamentsAsync(NpgsqlConnection connection, DateTime utcNow,
+    public async Task<TournamentSettlementPayload?> RunAsync(NpgsqlConnection connection, DateTime utcNow,
         CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Tournament job started at {UtcNow:O}", utcNow);

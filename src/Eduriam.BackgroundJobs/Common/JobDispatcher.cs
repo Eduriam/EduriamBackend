@@ -18,14 +18,15 @@ internal sealed class JobDispatcher(
     {
         logger.LogInformation("Dispatching job {Job}", job);
 
-        if (string.Equals(job, Constants.StreaksJobsPathSegment, StringComparison.OrdinalIgnoreCase))
-            return streaksJobHandler.RunAsync(connection, cancellationToken);
-
-        if (string.Equals(job, Constants.TournamentJobsPathSegment, StringComparison.OrdinalIgnoreCase))
-            return tournamentJobHandler.RunTournamentsAsync(connection, utcNow, cancellationToken);
-
-        if (string.Equals(job, Constants.StudyRemindersJobsPathSegment, StringComparison.OrdinalIgnoreCase))
-            return studyRemindersJobHandler.RunAsync(connection, utcNow, cancellationToken);
+        switch (job)
+        {
+            case Constants.StreaksJobsPathSegment:
+                return streaksJobHandler.RunAsync(connection, cancellationToken);
+            case Constants.TournamentJobsPathSegment:
+                return tournamentJobHandler.RunAsync(connection, utcNow, cancellationToken);
+            case Constants.StudyRemindersJobsPathSegment:
+                return studyRemindersJobHandler.RunAsync(connection, utcNow, cancellationToken);
+        }
 
         throw new UnknownJobException(job);
     }
