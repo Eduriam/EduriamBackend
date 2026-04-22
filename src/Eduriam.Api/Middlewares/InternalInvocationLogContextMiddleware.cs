@@ -1,23 +1,25 @@
+using System.Diagnostics;
 using Serilog.Context;
 
 namespace Eduriam.Api.Middlewares;
 
-/// <summary>
-/// Pushes background-job / scheduler correlation headers into Serilog <see cref="LogContext"/> for internal API routes.
-/// </summary>
 internal sealed class InternalInvocationLogContextMiddleware(RequestDelegate next)
 {
-    private static readonly PathString Prefix = "/api/internal";
-
     public async Task InvokeAsync(HttpContext context)
     {
-        if (!context.Request.Path.StartsWithSegments(Prefix))
-        {
-            await next(context);
-            return;
-        }
+        var disposables = new List<IDisposable>(capacity: 8);
 
-        var disposables = new List<IDisposable>(capacity: 4);
+        disposables.Add(LogContext.PushProperty("RequestId", context.TraceIdentifier));
+
+        var activity = Activity.Current;
+        if (activity is not null)
+        {
+            if (activity.TraceId != default)
+                disposables.Add(LogContext.PushProperty("TraceId", activity.TraceId.ToHexString()));
+
+            if (activity.SpanId != default)
+                disposables.Add(LogContext.PushProperty("SpanId", activity.SpanId.ToHexString()));
+        }
 
         var correlationId = context.Request.Headers["X-Correlation-Id"].FirstOrDefault();
         if (!string.IsNullOrEmpty(correlationId))
