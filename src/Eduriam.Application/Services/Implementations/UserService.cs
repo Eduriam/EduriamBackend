@@ -256,6 +256,10 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
     {
         var user = await dbContext.Users
             .Include(u => u.Avatar)
+            .Include(u => u.Preferences)
+            .ThenInclude(p => p!.ProductPreferences)
+            .Include(u => u.Preferences)
+            .ThenInclude(p => p!.Notifications)
             .FirstOrDefaultAsync(u => u.Id == userContext.UserId)
                 ?? throw new HandledException(ErrorCodes.Auth.UserNotFound);
 
