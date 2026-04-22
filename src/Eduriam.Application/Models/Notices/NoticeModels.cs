@@ -1,19 +1,7 @@
-using System.Text.Json.Serialization;
 using Eduriam.Data.Enums;
 
 namespace Eduriam.Application.Models.Notices;
 
-[JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
-[JsonDerivedType(typeof(StreakMilestoneNoticeModel), (int)NoticeType.STREAK_MILESTONE)]
-[JsonDerivedType(typeof(StreakLostNoticeModel), (int)NoticeType.STREAK_LOST)]
-[JsonDerivedType(typeof(StreakSavedNoticeModel), (int)NoticeType.STREAK_SAVED)]
-[JsonDerivedType(typeof(LeaguePromotedNoticeModel), (int)NoticeType.LEAGUE_PROMOTED)]
-[JsonDerivedType(typeof(LeagueDemotedNoticeModel), (int)NoticeType.LEAGUE_DEMOTED)]
-[JsonDerivedType(typeof(AchievementEarnedNoticeModel), (int)NoticeType.ACHIEVEMENT_EARNED)]
-[JsonDerivedType(typeof(ChestRewardNoticeModel), (int)NoticeType.CHEST_REWARD)]
-[JsonDerivedType(typeof(FreeTrialNoticeModel), (int)NoticeType.FREE_TRIAL)]
-[JsonDerivedType(typeof(FreeTrialEndNoticeModel), (int)NoticeType.FREE_TRIAL_END)]
-[JsonDerivedType(typeof(CourseCompletedNoticeModel), (int)NoticeType.COURSE_COMPLETED)]
 public abstract class NoticeModel
 {
     public int Id { get; set; }
