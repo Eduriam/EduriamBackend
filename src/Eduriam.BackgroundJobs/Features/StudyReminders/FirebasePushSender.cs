@@ -4,10 +4,9 @@ using Google.Apis.Auth.OAuth2;
 
 namespace Eduriam.BackgroundJobs.Features.StudyReminders;
 
-internal sealed class FirebasePushSender(string serviceAccountJson)
+internal sealed class FirebasePushSender(string serviceAccountJson, string appName)
 {
-    private const string FirebaseAppName = "eduriam-background-jobs";
-    private readonly FirebaseMessaging _messaging = GetMessaging(serviceAccountJson);
+    private readonly FirebaseMessaging _messaging = GetMessaging(serviceAccountJson, appName);
 
     public async Task<IReadOnlySet<string>> SendStudyReminderAsync(IReadOnlyList<string> tokens, CancellationToken cancellationToken)
     {
@@ -44,19 +43,24 @@ internal sealed class FirebasePushSender(string serviceAccountJson)
         return invalidTokens;
     }
 
-    private static FirebaseMessaging GetMessaging(string serviceAccountJson)
+    private static FirebaseMessaging GetMessaging(string serviceAccountJson, string appName)
     {
-        FirebaseApp app;
+        FirebaseApp? app = null;
         try
         {
-            app = FirebaseApp.GetInstance(FirebaseAppName);
+            app = FirebaseApp.GetInstance(appName);
         }
         catch (ArgumentException)
+        {
+            // App with this name does not exist yet. It will be created below.
+        }
+
+        if (app is null)
         {
             app = FirebaseApp.Create(new AppOptions
             {
                 Credential = CredentialFactory.FromJson<ServiceAccountCredential>(serviceAccountJson).ToGoogleCredential()
-            }, FirebaseAppName);
+            }, appName);
         }
 
         return FirebaseMessaging.GetMessaging(app);

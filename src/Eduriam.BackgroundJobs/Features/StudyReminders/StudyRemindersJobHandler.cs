@@ -8,7 +8,7 @@ internal sealed class StudyRemindersJobHandler(StudyRemindersSettings settings, 
 {
     private const int ReminderType = 0;
     private const int PushBatchSize = 500;
-    private readonly FirebasePushSender _pushSender = new(settings.FirebaseServiceAccountJson);
+    private readonly FirebasePushSender _pushSender = new(settings.FirebaseServiceAccountJson, settings.FirebaseAppName);
 
     public async Task RunAsync(NpgsqlConnection connection, DateTime utcNow, CancellationToken cancellationToken)
     {
