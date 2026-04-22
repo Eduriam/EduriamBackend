@@ -18,6 +18,7 @@ public abstract class NoticeModel
 {
     public int Id { get; set; }
     public DateTime? CreatedAt { get; set; }
+    public DateTime? ActiveFrom { get; set; }
     public abstract NoticeType Type { get; }
 }
 

@@ -21,6 +21,8 @@ public class UserNoticeConfiguration : IEntityTypeConfiguration<UserNotice>
 
         builder.Property(x => x.CreatedAt)
             .IsRequired();
+        builder.Property(x => x.ActiveFrom)
+            .IsRequired();
 
         builder.HasOne(x => x.User)
             .WithMany(u => u.Notices)

@@ -36,10 +36,11 @@ public class NoticeService(AppDbContext dbContext, ICurrentUserContext userConte
         var userId = userContext.UserId;
         await EnsureFreeTrialMarketingNoticesAsync(userId);
         await EnsureFreeTrialEndNoticesAsync(userId);
+        var now = DateTime.UtcNow;
 
         var query = dbContext.UserNotices
             .AsNoTracking()
-            .Where(n => n.UserId == userId)
+            .Where(n => n.UserId == userId && n.ActiveFrom <= now)
             .OrderByDescending(n => n.CreatedAt);
 
         var paged = await query.ToPagedResultAsync(filter);
@@ -138,6 +139,7 @@ public class NoticeService(AppDbContext dbContext, ICurrentUserContext userConte
             Type = NoticeType.FREE_TRIAL,
             PayloadJson = json,
             CreatedAt = now,
+            ActiveFrom = now.AddMinutes(30),
         });
 
         await dbContext.SaveChangesAsync();
@@ -206,6 +208,7 @@ public class NoticeService(AppDbContext dbContext, ICurrentUserContext userConte
             Type = type,
             PayloadJson = json,
             CreatedAt = createdAt,
+            ActiveFrom = createdAt,
         });
 
         await feedNoticePublisher.TryPublishFeedItemFromNoticeAsync(userId, type, payload, createdAt);
