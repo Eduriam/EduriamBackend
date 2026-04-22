@@ -1,21 +1,29 @@
 namespace Eduriam.BackgroundJobs.Common;
+using System.Text.Json;
 
 internal sealed class AppSecrets
 {
-    private const string InternalApiClientSecretEnvironmentVariable = "InternalApiClientSecret";
-    private const string FirebaseServiceAccountJsonEnvironmentVariable = "FirebaseServiceAccountJson";
+    private const string AppSecretsJsonEnvironmentVariable = "AppSecretsJson";
 
     public string InternalApiClientSecret { get; init; } = default!;
     public string FirebaseServiceAccountJson { get; init; } = default!;
 
     public static AppSecrets Load()
-        => new()
+    {
+        var appSecretsJson = Environment.GetEnvironmentVariable(AppSecretsJsonEnvironmentVariable)!;
+
+        var parsed = JsonSerializer.Deserialize<AppSecretsPayload>(appSecretsJson);
+        return new AppSecrets
         {
-            InternalApiClientSecret = GetRequiredEnvironmentVariable(InternalApiClientSecretEnvironmentVariable),
-            FirebaseServiceAccountJson = GetRequiredEnvironmentVariable(FirebaseServiceAccountJsonEnvironmentVariable),
+            InternalApiClientSecret = parsed!.InternalApiClientSecret,
+            FirebaseServiceAccountJson = parsed!.FirebaseServiceAccountJson,
         };
 
-    private static string GetRequiredEnvironmentVariable(string key)
-        => Environment.GetEnvironmentVariable(key)
-            ?? throw new InvalidOperationException($"Missing required environment variable '{key}'.");
+    }
+
+    private sealed record AppSecretsPayload
+    {
+        public string InternalApiClientSecret { get; init; } = default!;
+        public string FirebaseServiceAccountJson { get; init; } = default!;
+    }
 }
