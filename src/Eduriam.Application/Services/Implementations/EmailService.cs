@@ -1,7 +1,9 @@
 using brevo_csharp.Api;
 using brevo_csharp.Model;
+using System.Text;
 using Eduriam.Application.Options;
 using Eduriam.Resources.Resources;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Options;
 using Task = System.Threading.Tasks.Task;
 
@@ -22,9 +24,10 @@ public class EmailService : IEmailService
 
     public async Task SendEmailForgottenPasswordAsync(int userId, string email, string token)
     {
+        var encodedToken = EncodeIdentityTokenForUrl(token);
         var uri = new UriBuilder(_frontendOptions.BaseUrl + _frontendOptions.ForgottenPasswordPath)
         {
-            Query = $"resetToken={Uri.EscapeDataString(token)}&userId={userId}"
+            Query = $"resetToken={Uri.EscapeDataString(encodedToken)}&userId={userId}"
         }.Uri.ToString();
 
         var subject = EmailTemplates.ForgottenPasswordSubject;
@@ -36,9 +39,10 @@ public class EmailService : IEmailService
 
     public async Task SendEmailChangeEmailAsync(int userId, string newEmail, string token)
     {
+        var encodedToken = EncodeIdentityTokenForUrl(token);
         var uri = new UriBuilder(_frontendOptions.BaseUrl + _frontendOptions.ChangeEmailPath)
         {
-            Query = $"token={Uri.EscapeDataString(token)}&userId={userId}&newEmail={Uri.EscapeDataString(newEmail)}"
+            Query = $"token={Uri.EscapeDataString(encodedToken)}&userId={userId}&newEmail={Uri.EscapeDataString(newEmail)}"
         }.Uri.ToString();
 
         var subject = EmailTemplates.EmailChangeSubject;
@@ -50,9 +54,10 @@ public class EmailService : IEmailService
 
     public Task SendRegistrationEmailAsync(int userId, string email, string confirmationToken)
     {
+        var encodedToken = EncodeIdentityTokenForUrl(confirmationToken);
         var uri = new UriBuilder(_frontendOptions.BaseUrl + _frontendOptions.RegistrationConfirmationPath)
         {
-            Query = $"confirmationToken={Uri.EscapeDataString(confirmationToken)}&userId={userId}"
+            Query = $"confirmationToken={Uri.EscapeDataString(encodedToken)}&userId={userId}"
         }.Uri.ToString();
         var subject = EmailTemplates.RegistrationSubject;
         var body = string.Format(EmailTemplates.RegistrationBody, uri);
@@ -68,6 +73,9 @@ public class EmailService : IEmailService
         var htmlBody = string.Format(EmailTemplates.ExternalRegistrationHtmlBody, firstName, frontendUrl);
         return SendEmailAsync(email, subject, body, htmlBody);
     }
+
+    private static string EncodeIdentityTokenForUrl(string token)
+        => WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
 
     private async Task SendEmailAsync(string recipient, string subject, string body, string? htmlBody = null)
     {

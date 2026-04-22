@@ -1,7 +1,7 @@
 using Eduriam.Application.Energy;
 using Eduriam.Application.Identity;
 using Eduriam.Application.Models.Auth;
-using Eduriam.Application.Services;
+using System.Text;
 using Eduriam.Application.Models.Users;
 using Eduriam.Application.Exceptions;
 using Eduriam.Application.Errors;
@@ -9,6 +9,7 @@ using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Identity;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.WebUtilities;
 using Eduriam.Data.Enums;
 using Microsoft.EntityFrameworkCore;
 
@@ -55,7 +56,8 @@ public class AuthService(AppDbContext dbContext, ICurrentUserContext userContext
         var user = await userManager.FindByIdAsync(model.UserId.ToString())
             ?? throw new HandledException(ErrorCodes.Auth.UserNotFound);
 
-        var result = await userManager.ConfirmEmailAsync(user, model.ConfirmationToken);
+        var decodedToken = DecodeIdentityTokenFromUrl(model.ConfirmationToken);
+        var result = await userManager.ConfirmEmailAsync(user, decodedToken);
 
         if (!result.Succeeded)
             throw new HandledException(ErrorCodes.Auth.EmailConfirmationTokenExpired);
@@ -145,7 +147,8 @@ public class AuthService(AppDbContext dbContext, ICurrentUserContext userContext
         var user = await userManager.FindByIdAsync(model.UserId.ToString())
             ?? throw new HandledException(ErrorCodes.Auth.UserNotFound);
 
-        var result = await userManager.ResetPasswordAsync(user, model.ResetToken, model.Password);
+        var decodedToken = DecodeIdentityTokenFromUrl(model.ResetToken);
+        var result = await userManager.ResetPasswordAsync(user, decodedToken, model.Password);
 
         if (!result.Succeeded)
             throw new HandledException(IdentityErrorMapper.ToAppErrorCode(result.Errors.First().Code));
@@ -176,9 +179,16 @@ public class AuthService(AppDbContext dbContext, ICurrentUserContext userContext
         var user = await userManager.FindByIdAsync(model.UserId.ToString())
             ?? throw new HandledException(ErrorCodes.Auth.UserNotFound);
 
-        var result = await userManager.ChangeEmailAsync(user, model.NewEmail, model.Token);
+        var decodedToken = DecodeIdentityTokenFromUrl(model.Token);
+        var result = await userManager.ChangeEmailAsync(user, model.NewEmail, decodedToken);
 
         if (!result.Succeeded)
             throw new HandledException(IdentityErrorMapper.ToAppErrorCode(result.Errors.First().Code));
+    }
+
+    private static string DecodeIdentityTokenFromUrl(string token)
+    {
+        var bytes = WebEncoders.Base64UrlDecode(token);
+        return Encoding.UTF8.GetString(bytes);
     }
 }
