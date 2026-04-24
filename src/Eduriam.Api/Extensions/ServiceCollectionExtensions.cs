@@ -201,6 +201,7 @@ public static class ServiceCollectionExtensions
                options.SchemaFilter<EnumVarNamesSchemaFilter>();
                options.SchemaFilter<OptionalSchemaFilter>();
                options.SchemaFilter<OptionalPatchPropertiesSchemaFilter>();
+               options.OperationFilter<GlobalErrorResponsesOperationFilter>();
 
                options.DocInclusionPredicate((docName, apiDesc) =>
                {
