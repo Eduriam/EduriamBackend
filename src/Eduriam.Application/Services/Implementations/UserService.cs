@@ -499,16 +499,17 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
 
     public async Task<PagedResult<GetUserSimpleModel>> GetUsersAsync(UserFilter filter)
     {
-        IQueryable<User> query = dbContext.Users
+        var query = dbContext.Users
             .AsNoTracking()
-            .Include(u => u.Avatar);
+            .Include(u => u.Avatar)
+            .AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(filter.SearchName))
         {
             var term = filter.SearchName;
             query = query.Where(u =>
-                (u.Name != null && u.Name.Contains(term))
-                || (u.UserName != null && u.UserName.Contains(term)));
+                (u.Name != null && u.Name.ToLower().Contains(term.ToLower()))
+                || (u.UserName != null && u.UserName.ToLower().Contains(term.ToLower())));
         }
 
         var pagedUsers = await query.ToPagedResultAsync(filter);
