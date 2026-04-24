@@ -39,6 +39,7 @@ public static class ServiceCollectionExtensions
             .AddScoped<IJwtService, JwtService>()
             .AddScoped<ITokenService, TokenService>()
             .AddScoped<IEmailService, EmailService>()
+            .AddScoped<IUserDefaultShopItemsService, UserDefaultShopItemsService>()
             .AddScoped<IExternalClientsAuthService, ExternalClientsAuthService>()
             .AddScoped<ICmsAuthService, CmsAuthService>()
             .AddScoped<IInternalAuthService, InternalAuthService>()

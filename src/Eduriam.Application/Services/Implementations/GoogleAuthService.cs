@@ -32,7 +32,8 @@ public class GoogleAuthService(
     AppDbContext dbContext,
     ITokenService tokenService,
     IEmailService emailService,
-    IUsernameGeneratorService usernameGenerator) : IGoogleAuthService
+    IUsernameGeneratorService usernameGenerator,
+    IUserDefaultShopItemsService userDefaultShopItemsService) : IGoogleAuthService
 {
     private const int StateLength = 32;
     private const int CodeVerifierLength = 32;
@@ -222,6 +223,7 @@ public class GoogleAuthService(
         await userManager.AddToRoleAsync(user, nameof(UserRole.User));
 
         dbContext.Avatars.Add(new Avatar { UserId = user.Id });
+        await userDefaultShopItemsService.GrantDefaultsAsync(user.Id);
 
         await emailService.SendExternalRegistrationEmailAsync(user.Email, claims.FirstName);
 

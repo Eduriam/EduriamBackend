@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -5,10 +7,17 @@ using Microsoft.EntityFrameworkCore;
 namespace Eduriam.Data.Services;
 internal static class DataSeeder
 {
+    private static readonly JsonSerializerOptions ShopItemImageSeedJsonOptions = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
+    };
+
     public static ModelBuilder Seed(this ModelBuilder builder)
         => builder.SeedRoles()
             .SeedChests()
-            .SeedAchievements();
+            .SeedAchievements()
+            .SeedShopItems();
 
     private static ModelBuilder SeedRoles(this ModelBuilder builder)
     {
@@ -179,4 +188,55 @@ internal static class DataSeeder
 
         return builder;
     }
+
+    private static ModelBuilder SeedShopItems(this ModelBuilder builder)
+    {
+        builder.Entity<ShopItem>()
+            .HasData(
+                CreateAvatarShopItem(1001, "Oči 1", 0m, "avatar-eyes-1", new ShopAvatarSubsetSeed(Eyes: AvatarEyes.Eyes1)),
+                CreateAvatarShopItem(1002, "Oči 2", 300m, "avatar-eyes-2", new ShopAvatarSubsetSeed(Eyes: AvatarEyes.Eyes2)),
+                CreateAvatarShopItem(1003, "Výraz 1", 0m, "avatar-expression-1", new ShopAvatarSubsetSeed(Expression: AvatarExpression.Expression1)),
+                CreateAvatarShopItem(1004, "Výraz 2", 300m, "avatar-expression-2", new ShopAvatarSubsetSeed(Expression: AvatarExpression.Expression2)),
+                CreateAvatarShopItem(1005, "Účes 1", 0m, "avatar-hair-1", new ShopAvatarSubsetSeed(Hair: AvatarHair.Hair1)),
+                CreateAvatarShopItem(1006, "Účes 2", 300m, "avatar-hair-2", new ShopAvatarSubsetSeed(Hair: AvatarHair.Hair2)),
+                CreateAvatarShopItem(1007, "Žádné", 0m, "avatar-hair-none", new ShopAvatarSubsetSeed(Hair: AvatarHair.None)),
+                CreateAvatarShopItem(1008, "Brýle 1", 0m, "avatar-accessories-1", new ShopAvatarSubsetSeed(Accessories: AvatarAccessories.Glasses1)),
+                CreateAvatarShopItem(1009, "Žádné", 0m, "avatar-accessories-none", new ShopAvatarSubsetSeed(Accessories: AvatarAccessories.None)),
+                CreateAvatarShopItem(1010, "Vousy 1", 0m, "avatar-beard-1", new ShopAvatarSubsetSeed(Beard: AvatarBeard.Beard1)),
+                CreateAvatarShopItem(1011, "Vousy 2", 300m, "avatar-beard-2", new ShopAvatarSubsetSeed(Beard: AvatarBeard.Beard2)),
+                CreateAvatarShopItem(1012, "Žádné", 0m, "avatar-beard-none", new ShopAvatarSubsetSeed(Beard: AvatarBeard.None)),
+                CreateAvatarShopItem(1013, "Klobouk 1", 0m, "avatar-headwear-1", new ShopAvatarSubsetSeed(Headwear: AvatarHeadwear.Hat1)),
+                CreateAvatarShopItem(1014, "Klobouk 2", 600m, "avatar-headwear-2", new ShopAvatarSubsetSeed(Headwear: AvatarHeadwear.Hat2)),
+                CreateAvatarShopItem(1015, "Žádné", 0m, "avatar-headwear-none", new ShopAvatarSubsetSeed(Headwear: AvatarHeadwear.None)),
+                CreateAvatarShopItem(1016, "Tričko 1", 0m, "avatar-clothing-1", new ShopAvatarSubsetSeed(Clothing: AvatarClothing.Shirt1)),
+                CreateAvatarShopItem(1017, "Tričko 2", 300m, "avatar-clothing-2", new ShopAvatarSubsetSeed(Clothing: AvatarClothing.Shirt2)));
+
+        return builder;
+    }
+
+    private static ShopItem CreateAvatarShopItem(int id, string name, decimal price, string imageId, ShopAvatarSubsetSeed avatar)
+        => new()
+        {
+            Id = id,
+            Name = name,
+            Price = price,
+            Type = ShopItemType.AvatarCosmetic,
+            ImageJson = SerializeShopItemImage(new ShopItemImageSeed(imageId, ShopImageKind.Avatar, avatar)),
+            RequiredAchievementId = null,
+            MaxPurchasesPerUser = 1
+        };
+
+    private static string SerializeShopItemImage(ShopItemImageSeed model)
+        => JsonSerializer.Serialize(model, ShopItemImageSeedJsonOptions);
+
+    private sealed record ShopItemImageSeed(string Id, ShopImageKind Kind, ShopAvatarSubsetSeed Avatar);
+
+    private sealed record ShopAvatarSubsetSeed(
+        AvatarEyes? Eyes = null,
+        AvatarExpression? Expression = null,
+        AvatarHair? Hair = null,
+        AvatarAccessories? Accessories = null,
+        AvatarBeard? Beard = null,
+        AvatarHeadwear? Headwear = null,
+        AvatarClothing? Clothing = null);
 }
