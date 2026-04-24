@@ -25,7 +25,7 @@ public class ProblemDetailsSchemaFilter : ISchemaFilter
                 concreteSchema.Properties ??= new Dictionary<string, IOpenApiSchema>();
                 var codeSchema = new OpenApiSchema { Type = JsonSchemaType.String, Enum = [] };
                 foreach (var code in ApplicationErrorCodes)
-                    codeSchema.Enum.Add(JsonValue.Create(code)!);
+                    codeSchema.Enum.Add(JsonValue.Create(code));
                 concreteSchema.Properties["code"] = codeSchema;
                 concreteSchema.Required ??= new HashSet<string>();
                 concreteSchema.Required.Add("code");
