@@ -17,7 +17,7 @@ namespace Eduriam.Application.Services.Implementations;
 
 public class AuthService(AppDbContext dbContext, ICurrentUserContext userContext,
     UserManager<User> userManager, ITokenService tokenService, IEmailService emailService,
-    IUsernameGeneratorService usernameGenerator) : IAuthService
+    IUsernameGeneratorService usernameGenerator, IUserDefaultShopItemsService userDefaultShopItemsService) : IAuthService
 {
 
     public async Task<AuthResponseModel> SignUpUserAsync(RegisterUserModel model)
@@ -42,6 +42,7 @@ public class AuthService(AppDbContext dbContext, ICurrentUserContext userContext
         await userManager.AddToRoleAsync(user, nameof(UserRole.User));
 
         dbContext.Avatars.Add(new Avatar { UserId = user.Id });
+        await userDefaultShopItemsService.GrantDefaultsAsync(user.Id);
 
         var confirmationToken = await userManager.GenerateEmailConfirmationTokenAsync(user);
         await emailService.SendRegistrationEmailAsync(user.Id, user.Email!, confirmationToken);

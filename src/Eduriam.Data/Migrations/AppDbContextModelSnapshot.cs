@@ -1276,6 +1276,161 @@ namespace Eduriam.Data.Migrations
                     b.HasIndex("RequiredAchievementId");
 
                     b.ToTable("ShopItems", "eduriam");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1001,
+                            ImageJson = "{\"id\":\"avatar-eyes-1\",\"kind\":1,\"avatar\":{\"eyes\":0}}",
+                            MaxPurchasesPerUser = 1,
+                            Name = "Oči 1",
+                            Price = 0m,
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = 1002,
+                            ImageJson = "{\"id\":\"avatar-eyes-2\",\"kind\":1,\"avatar\":{\"eyes\":1}}",
+                            MaxPurchasesPerUser = 1,
+                            Name = "Oči 2",
+                            Price = 300m,
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = 1003,
+                            ImageJson = "{\"id\":\"avatar-expression-1\",\"kind\":1,\"avatar\":{\"expression\":0}}",
+                            MaxPurchasesPerUser = 1,
+                            Name = "Výraz 1",
+                            Price = 0m,
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = 1004,
+                            ImageJson = "{\"id\":\"avatar-expression-2\",\"kind\":1,\"avatar\":{\"expression\":1}}",
+                            MaxPurchasesPerUser = 1,
+                            Name = "Výraz 2",
+                            Price = 300m,
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = 1005,
+                            ImageJson = "{\"id\":\"avatar-hair-1\",\"kind\":1,\"avatar\":{\"hair\":0}}",
+                            MaxPurchasesPerUser = 1,
+                            Name = "Účes 1",
+                            Price = 0m,
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = 1006,
+                            ImageJson = "{\"id\":\"avatar-hair-2\",\"kind\":1,\"avatar\":{\"hair\":1}}",
+                            MaxPurchasesPerUser = 1,
+                            Name = "Účes 2",
+                            Price = 300m,
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = 1007,
+                            ImageJson = "{\"id\":\"avatar-hair-none\",\"kind\":1,\"avatar\":{\"hair\":2}}",
+                            MaxPurchasesPerUser = 1,
+                            Name = "Žádné",
+                            Price = 0m,
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = 1008,
+                            ImageJson = "{\"id\":\"avatar-accessories-1\",\"kind\":1,\"avatar\":{\"accessories\":0}}",
+                            MaxPurchasesPerUser = 1,
+                            Name = "Brýle 1",
+                            Price = 0m,
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = 1009,
+                            ImageJson = "{\"id\":\"avatar-accessories-none\",\"kind\":1,\"avatar\":{\"accessories\":1}}",
+                            MaxPurchasesPerUser = 1,
+                            Name = "Žádné",
+                            Price = 0m,
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = 1010,
+                            ImageJson = "{\"id\":\"avatar-beard-1\",\"kind\":1,\"avatar\":{\"beard\":0}}",
+                            MaxPurchasesPerUser = 1,
+                            Name = "Vousy 1",
+                            Price = 0m,
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = 1011,
+                            ImageJson = "{\"id\":\"avatar-beard-2\",\"kind\":1,\"avatar\":{\"beard\":1}}",
+                            MaxPurchasesPerUser = 1,
+                            Name = "Vousy 2",
+                            Price = 300m,
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = 1012,
+                            ImageJson = "{\"id\":\"avatar-beard-none\",\"kind\":1,\"avatar\":{\"beard\":2}}",
+                            MaxPurchasesPerUser = 1,
+                            Name = "Žádné",
+                            Price = 0m,
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = 1013,
+                            ImageJson = "{\"id\":\"avatar-headwear-1\",\"kind\":1,\"avatar\":{\"headwear\":0}}",
+                            MaxPurchasesPerUser = 1,
+                            Name = "Klobouk 1",
+                            Price = 0m,
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = 1014,
+                            ImageJson = "{\"id\":\"avatar-headwear-2\",\"kind\":1,\"avatar\":{\"headwear\":1}}",
+                            MaxPurchasesPerUser = 1,
+                            Name = "Klobouk 2",
+                            Price = 600m,
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = 1015,
+                            ImageJson = "{\"id\":\"avatar-headwear-none\",\"kind\":1,\"avatar\":{\"headwear\":2}}",
+                            MaxPurchasesPerUser = 1,
+                            Name = "Žádné",
+                            Price = 0m,
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = 1016,
+                            ImageJson = "{\"id\":\"avatar-clothing-1\",\"kind\":1,\"avatar\":{\"clothing\":0}}",
+                            MaxPurchasesPerUser = 1,
+                            Name = "Tričko 1",
+                            Price = 0m,
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = 1017,
+                            ImageJson = "{\"id\":\"avatar-clothing-2\",\"kind\":1,\"avatar\":{\"clothing\":1}}",
+                            MaxPurchasesPerUser = 1,
+                            Name = "Tričko 2",
+                            Price = 300m,
+                            Type = 1
+                        });
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.StudyBlock", b =>
