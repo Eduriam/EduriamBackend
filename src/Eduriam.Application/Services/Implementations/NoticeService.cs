@@ -139,7 +139,7 @@ public class NoticeService(AppDbContext dbContext, ICurrentUserContext userConte
             Type = NoticeType.FREE_TRIAL,
             PayloadJson = json,
             CreatedAt = now,
-            ActiveFrom = now.AddMinutes(30),
+            ActiveFrom = now.AddMinutes(_noticeOptions.FreeTrialActivationDelayMinutes),
         });
 
         await dbContext.SaveChangesAsync();
