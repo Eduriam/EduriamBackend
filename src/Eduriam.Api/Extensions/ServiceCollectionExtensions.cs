@@ -82,17 +82,13 @@ public static class ServiceCollectionExtensions
         })
         .AddEntityFrameworkStores<AppDbContext>()
         .AddDefaultTokenProviders()
-        .AddTokenProvider<DataProtectorTokenProvider<User>>(emailConfirmationProvider);
+        .AddTokenProvider<EmailConfirmationTokenProvider<User>>(emailConfirmationProvider);
 
         // Password reset, change email, etc. use the default data-protection provider (short-lived).
         serviceCollection.Configure<DataProtectionTokenProviderOptions>(TokenOptions.DefaultProvider,
-            opts => opts.TokenLifespan = TimeSpan.FromHours(10));
+            opts => opts.TokenLifespan = TimeSpan.FromHours(2));
 
-        serviceCollection.Configure<DataProtectionTokenProviderOptions>(emailConfirmationProvider, opts =>
-        {
-            opts.Name = emailConfirmationProvider;
-            opts.TokenLifespan = TimeSpan.FromDays(90);
-        });
+        serviceCollection.Configure<EmailConfirmationTokenProviderOptions>(opts => opts.TokenLifespan = TimeSpan.FromDays(90));
 
         return serviceCollection;
     }
