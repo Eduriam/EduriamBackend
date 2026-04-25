@@ -24,6 +24,7 @@ internal sealed class RegisterUserModelValidator : AbstractValidator<RegisterUse
 
         RuleFor(x => x.Password)
             .NotEmpty()
+            .MinimumLength(8)
             .MaximumLength(User.PasswordMaxLength);
     }
 }
