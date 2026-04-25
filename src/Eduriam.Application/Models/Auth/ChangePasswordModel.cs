@@ -1,6 +1,8 @@
 using FluentValidation;
 namespace Eduriam.Application.Models.Auth;
 
+using Eduriam.Data.Entities;
+
 public class ChangePasswordModel
 {
     public string ResetToken { get; set; } = default!;
@@ -18,6 +20,9 @@ internal sealed class ChangePasswordModelValidator : AbstractValidator<ChangePas
             .GreaterThan(0)
             .WithMessage("UserId must be a positive number.");
 
-        RuleFor(x => x.Password).NotEmpty();
+        RuleFor(x => x.Password)
+            .NotEmpty()
+            .MinimumLength(8)
+            .MaximumLength(User.PasswordMaxLength);
     }
 }
