@@ -1,4 +1,3 @@
-using Eduriam.Application.Models.Courses;
 using Eduriam.Application.Models.Courses.Catalog;
 using Eduriam.Data.Entities;
 using Riok.Mapperly.Abstractions;

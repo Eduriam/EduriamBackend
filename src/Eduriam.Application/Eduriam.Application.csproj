@@ -17,5 +17,9 @@
     <ProjectReference Include="..\Eduriam.Resources\Eduriam.Resources.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Eduriam.Application.Tests" />
+  </ItemGroup>
+
 
 </Project>

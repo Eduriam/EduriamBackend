@@ -1,8 +1,6 @@
 using Eduriam.Application.Models.Internal;
-using Eduriam.Application.Services;
 using Eduriam.Data.Data;
 using Eduriam.Data.Enums;
-using Microsoft.EntityFrameworkCore;
 
 namespace Eduriam.Application.Services.Implementations;
 
