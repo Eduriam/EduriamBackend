@@ -10,11 +10,8 @@ using Microsoft.Extensions.Options;
 
 namespace Eduriam.Application.Services.Implementations;
 
-public class TokenService(
-    IJwtService jwtService,
-    IOptions<JwtOptions> jwtOptions,
-    UserManager<User> userManager,
-    AppDbContext dbContext) : ITokenService
+public class TokenService(IJwtService jwtService, IOptions<JwtOptions> jwtOptions, UserManager<User> userManager, AppDbContext dbContext)
+    : ITokenService
 {
     public string HashToken(string token)
     {
@@ -27,6 +24,11 @@ public class TokenService(
 
     private async Task<string> CreateRefreshToken(int userId, Guid? familyId = null)
     {
+        var existingActiveTokens = await dbContext.UserRefreshTokens
+            .Where(t => t.UserId == userId && !t.IsRevoked)
+            .OrderByDescending(t => t.ExpirationDate)
+            .ToListAsync();
+
         var token = jwtService.CreateRefreshToken();
         var tokenHash = HashToken(token);
 
@@ -41,13 +43,15 @@ public class TokenService(
 
         dbContext.UserRefreshTokens.Add(userToken);
 
-        var excessTokens = await dbContext.UserRefreshTokens
-            .Where(t => t.UserId == userId && !t.IsRevoked)
-            .OrderByDescending(t => t.ExpirationDate)
-            .Skip(MaxActiveTokensPerUser)
-            .ToListAsync();
+        var maxExistingToKeep = MaxActiveTokensPerUser - 1;
+        if (existingActiveTokens.Count > maxExistingToKeep)
+        {
+            var excessTokens = existingActiveTokens
+                .Skip(maxExistingToKeep)
+                .ToList();
 
-        dbContext.UserRefreshTokens.RemoveRange(excessTokens);
+            dbContext.UserRefreshTokens.RemoveRange(excessTokens);
+        }
 
         return token;
     }

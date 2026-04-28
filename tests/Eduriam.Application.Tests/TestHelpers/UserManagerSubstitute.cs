@@ -20,7 +20,8 @@ internal static class UserManagerSubstitute
         var services = Substitute.For<IServiceProvider>();
         var logger = Substitute.For<ILogger<UserManager<User>>>();
 
-        return Substitute.For<UserManager<User>>(store, options, passwordHasher, userValidators, passwordValidators, normalizer, errors, services, logger);
+        return Substitute.For<UserManager<User>>(store, options, passwordHasher, userValidators, passwordValidators,
+            normalizer, errors, services, logger);
     }
 }
 

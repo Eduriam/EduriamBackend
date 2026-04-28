@@ -1,5 +1,6 @@
 using Eduriam.Application.Services;
 using Eduriam.Application.Services.Implementations;
+using Eduriam.Application.Time;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -35,6 +36,7 @@ public static class ServiceCollectionExtensions
             .AddScoped<IFeedNoticePublisher, FeedNoticePublisherService>()
             .AddScoped<IFeedService, FeedService>()
             .AddScoped<INoticeService, NoticeService>()
+            .AddScoped<IUtcClock, SystemUtcClock>()
             .AddScoped<IStreakService, StreakService>()
             .AddScoped<IJwtService, JwtService>()
             .AddScoped<ITokenService, TokenService>()
