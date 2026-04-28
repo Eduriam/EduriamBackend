@@ -33,4 +33,16 @@ public class DeviceTokenService(AppDbContext dbContext, ICurrentUserContext user
 
         await dbContext.SaveChangesAsync();
     }
+
+    public async Task UnregisterAsync(RegisterDeviceTokenModel model)
+    {
+        var token = model.Token.Trim();
+        var existing = await dbContext.UserDeviceTokens
+            .FirstOrDefaultAsync(x => x.UserId == userContext.UserId && x.Token == token);
+        if (existing is null)
+            return;
+
+        dbContext.UserDeviceTokens.Remove(existing);
+        await dbContext.SaveChangesAsync();
+    }
 }
