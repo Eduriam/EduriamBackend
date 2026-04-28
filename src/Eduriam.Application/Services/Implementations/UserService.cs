@@ -173,12 +173,12 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         var userModels = userMapper.ToGetFollowerModels(user.Following)
             .ToList();
 
-        var followedBackByIds = await dbContext.Following
-            .Where(f => f.FolloweeId == userContext.UserId)
+        var followedUserIds = await dbContext.Following
+            .Where(f => f.FollowerId == userContext.UserId)
             .Select(f => f.FolloweeId)
             .ToHashSetAsync();
 
-        foreach (var u in userModels.Where(u => followedBackByIds.Contains(u.Id)))
+        foreach (var u in userModels.Where(u => followedUserIds.Contains(u.Id)))
         {
             u.IsFollowed = true;
         }
