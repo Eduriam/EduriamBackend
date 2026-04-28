@@ -13,6 +13,24 @@ internal sealed class StudyRemindersJobHandler(StudyRemindersSettings settings, 
     public async Task RunAsync(NpgsqlConnection connection, DateTime utcNow, CancellationToken cancellationToken)
     {
         logger.LogInformation("Study reminders job started");
+
+        var systemDisabledUsers = await connection.ExecuteAsync(
+            new CommandDefinition(
+                DisableInactiveSystemReminderQuery,
+                new
+                {
+                    RunUtc = utcNow,
+                    settings.SystemDisableAfterInactiveDays
+                },
+                cancellationToken: cancellationToken));
+
+        if (systemDisabledUsers > 0)
+        {
+            logger.LogInformation(
+                "Study reminders job disabled system reminder gate for {DisabledCount} inactive users",
+                systemDisabledUsers);
+        }
+
         var recipients = (await connection.QueryAsync<ReminderRecipient>(
                 new CommandDefinition(DueRecipientsQuery, new
                 {
@@ -104,6 +122,7 @@ internal sealed class StudyRemindersJobHandler(StudyRemindersSettings settings, 
             INNER JOIN "eduriam"."Preferences" p ON p."UserId" = u."Id"
             INNER JOIN "eduriam"."NotificationPreferences" np ON np."PreferenceId" = p."Id"
             WHERE np."SmartStudyReminderEnabled" = TRUE
+              AND np."SmartStudyReminderSystemEnabled" = TRUE
         ),
         recent_sessions AS (
             SELECT
@@ -186,6 +205,26 @@ internal sealed class StudyRemindersJobHandler(StudyRemindersSettings settings, 
         )
         SELECT ud."UserId", ud."LocalDate"
         FROM undelivered ud;
+        """;
+
+    private const string DisableInactiveSystemReminderQuery =
+        """
+        WITH last_sessions AS (
+            SELECT s."UserId", MAX(s."StartedAt") AS "LastStartedAt"
+            FROM "eduriam"."StudySessionStatistics" s
+            GROUP BY s."UserId"
+        )
+        UPDATE "eduriam"."NotificationPreferences" np
+        SET "SmartStudyReminderSystemEnabled" = FALSE
+        FROM "eduriam"."Preferences" p
+        LEFT JOIN last_sessions ls ON ls."UserId" = p."UserId"
+        WHERE np."PreferenceId" = p."Id"
+          AND np."SmartStudyReminderEnabled" = TRUE
+          AND np."SmartStudyReminderSystemEnabled" = TRUE
+          AND (
+              ls."LastStartedAt" IS NULL
+              OR ls."LastStartedAt" < @RunUtc - (@SystemDisableAfterInactiveDays * INTERVAL '1 day')
+          );
         """;
 
     private const string InsertDeliveriesQuery =

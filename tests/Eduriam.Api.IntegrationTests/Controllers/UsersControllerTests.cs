@@ -43,4 +43,5 @@ public sealed class UsersControllerTests(PostgresContainerFixture postgres) : In
             .AnyAsync(x => x.Token == token);
         tokenExists.Should().BeFalse();
     }
+
 }

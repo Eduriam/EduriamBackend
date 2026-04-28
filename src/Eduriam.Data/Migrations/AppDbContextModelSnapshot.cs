@@ -931,12 +931,6 @@ namespace Eduriam.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<bool>("DailyPractice")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("FriendActivity")
-                        .HasColumnType("boolean");
-
                     b.Property<bool>("LeaderboardStatus")
                         .HasColumnType("boolean");
 
@@ -948,6 +942,11 @@ namespace Eduriam.Data.Migrations
 
                     b.Property<bool>("SmartStudyReminderEnabled")
                         .HasColumnType("boolean");
+
+                    b.Property<bool>("SmartStudyReminderSystemEnabled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
 
                     b.Property<bool>("StreakFreezeUsed")
                         .HasColumnType("boolean");

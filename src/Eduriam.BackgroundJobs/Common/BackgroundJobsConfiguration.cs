@@ -43,6 +43,7 @@ internal sealed class BackgroundJobsConfiguration
             {
                 RecentSessionsCount = GetRequiredInt(configuration, "BackgroundJobs:StudyReminders:RecentSessionsCount"),
                 ReminderLeadMinutes = GetRequiredInt(configuration, "BackgroundJobs:StudyReminders:ReminderLeadMinutes"),
+                SystemDisableAfterInactiveDays = GetRequiredInt(configuration, "BackgroundJobs:StudyReminders:SystemDisableAfterInactiveDays"),
                 FirebaseAppName = GetRequiredString(configuration, "BackgroundJobs:StudyReminders:FirebaseAppName"),
                 FirebaseServiceAccountJson = appSecrets.FirebaseServiceAccountJson,
             },

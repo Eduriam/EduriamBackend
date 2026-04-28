@@ -10,4 +10,5 @@ public class NotificationPreferences : EntityBase
     public bool LeaderboardStatus { get; set; }
     public bool NewFollower { get; set; }
     public bool SmartStudyReminderEnabled { get; set; }
+    public bool SmartStudyReminderSystemEnabled { get; set; } = true;
 }
