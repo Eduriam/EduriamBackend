@@ -83,12 +83,7 @@ public class AuthController(IAuthService userService, IGoogleAuthService googleA
 
         if (!string.IsNullOrEmpty(model.Error))
         {
-            var errorUri = new UriBuilder(frontend.BaseUrl)
-            {
-                Path = frontend.LoginCallbackPath,
-                Fragment = $"error={Uri.EscapeDataString(model.Error)}"
-            };
-            return Redirect(errorUri.ToString());
+            return Redirect(BuildLoginCallbackErrorUri(frontend, model.Error));
         }
 
         if (string.IsNullOrEmpty(model.Code) || string.IsNullOrEmpty(model.State))
@@ -96,17 +91,25 @@ public class AuthController(IAuthService userService, IGoogleAuthService googleA
 
         var authCode = await googleAuthService.HandleCallbackAsync(model.Code, model.State);
 
-        var uri = new UriBuilder(frontend.BaseUrl)
-        {
-            Path = frontend.LoginCallbackPath,
-            Query = $"code={Uri.EscapeDataString(authCode)}"
-        };
-
-        return Redirect(uri.ToString());
+        return Redirect(BuildLoginCallbackSuccessUri(frontend, authCode));
     }
 
     [AllowAnonymous]
     [HttpPost("external/google/token")]
     public async Task<AuthResponseModel> ExchangeGoogleAuthCode(AuthCodeExchangeModel model)
         => await googleAuthService.ExchangeAuthCodeAsync(model.Code);
+
+    private static string BuildLoginCallbackSuccessUri(FrontendOptions frontend, string authCode)
+        => new UriBuilder(frontend.BaseUrl)
+        {
+            Path = frontend.LoginCallbackPath,
+            Query = $"code={Uri.EscapeDataString(authCode)}"
+        }.ToString();
+
+    private static string BuildLoginCallbackErrorUri(FrontendOptions frontend, string error)
+        => new UriBuilder(frontend.BaseUrl)
+        {
+            Path = frontend.LoginCallbackPath,
+            Fragment = $"error={Uri.EscapeDataString(error)}"
+        }.ToString();
 }

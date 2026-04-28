@@ -3,17 +3,17 @@ using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using Eduriam.Application.Energy;
+using Eduriam.Application.Identity;
 using Eduriam.Application.Errors;
 using Eduriam.Application.Exceptions;
 using Eduriam.Application.Models.Auth;
 using Eduriam.Application.Models.Users;
-using Eduriam.Application.Services;
 using Eduriam.Application.Options;
 using Eduriam.Data.Enums;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Distributed;
@@ -53,16 +53,10 @@ public class GoogleAuthService(
         var codeVerifier = GenerateRandomStringBase64Url(CodeVerifierLength);
         var codeChallenge = ComputeCodeChallenge(codeVerifier);
 
-        var cacheEntry = new GoogleAuthCacheEntry { CodeVerifier = codeVerifier };
-        var cacheOptions = new DistributedCacheEntryOptions
-        {
-            AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(CacheExpirationMinutes)
-        };
-
-        await cache.SetStringAsync(
+        await SetCacheEntryAsync(
             $"{CacheKeyPrefix}{state}",
-            JsonSerializer.Serialize(cacheEntry),
-            cacheOptions);
+            new GoogleAuthCacheEntry { CodeVerifier = codeVerifier },
+            TimeSpan.FromMinutes(CacheExpirationMinutes));
 
         var options = googleAuthOptions.Value;
         var queryParams = new Dictionary<string, string>
@@ -86,50 +80,26 @@ public class GoogleAuthService(
 
     public async Task<string> HandleCallbackAsync(string code, string state)
     {
-        var cacheKey = $"{CacheKeyPrefix}{state}";
-        var cachedJson = await cache.GetStringAsync(cacheKey)
-            ?? throw new HandledException(ErrorCodes.Auth.InvalidOrExpiredState);
-
-        await cache.RemoveAsync(cacheKey);
-
-        var cacheEntry = JsonSerializer.Deserialize<GoogleAuthCacheEntry>(cachedJson)!;
+        var cacheEntry = await GetAndRemoveCacheEntryAsync<GoogleAuthCacheEntry>(
+            $"{CacheKeyPrefix}{state}",
+            ErrorCodes.Auth.InvalidOrExpiredState);
 
         var googleTokenResponse = await ExchangeCodeForTokensAsync(code, cacheEntry.CodeVerifier);
-
         var claims = await ValidateAndParseIdTokenAsync(googleTokenResponse.IdToken);
 
-        var user = await dbContext.Users.FirstOrDefaultAsync(u => u.GoogleId == claims.GoogleId);
-
-        if (user is null)
-        {
-            user = await CreateGoogleUserAsync(claims);
-        }
+        var user = await ResolveUserAsync(claims);
 
         var authResponse = await tokenService.BuildAuthResponseAsync(user);
         await dbContext.SaveChangesAsync();
 
-        var authCode = GenerateRandomStringBase64Url(32);
-        var authCodeCacheOptions = new DistributedCacheEntryOptions
-        {
-            AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(AuthCodeExpirationSeconds)
-        };
-        await cache.SetStringAsync(
-            $"{AuthCodeCacheKeyPrefix}{authCode}",
-            JsonSerializer.Serialize(authResponse),
-            authCodeCacheOptions);
-
-        return authCode;
+        return await IssueAuthCodeAsync(authResponse);
     }
 
     public async Task<AuthResponseModel> ExchangeAuthCodeAsync(string code)
     {
-        var cacheKey = $"{AuthCodeCacheKeyPrefix}{code}";
-        var cachedJson = await cache.GetStringAsync(cacheKey)
-            ?? throw new HandledException(ErrorCodes.Auth.InvalidOrExpiredAuthCode);
-
-        await cache.RemoveAsync(cacheKey);
-
-        return JsonSerializer.Deserialize<AuthResponseModel>(cachedJson)!;
+        return await GetAndRemoveCacheEntryAsync<AuthResponseModel>(
+            $"{AuthCodeCacheKeyPrefix}{code}",
+            ErrorCodes.Auth.InvalidOrExpiredAuthCode);
     }
 
     private async Task<GoogleTokenResponse> ExchangeCodeForTokensAsync(string code, string codeVerifier)
@@ -182,6 +152,10 @@ public class GoogleAuthService(
                 ?? throw new HandledException(ErrorCodes.Auth.InvalidGoogleToken);
             var email = jwt.Claims.FirstOrDefault(c => c.Type == "email")?.Value
                 ?? throw new HandledException(ErrorCodes.Auth.InvalidGoogleToken);
+            var emailVerifiedRaw = jwt.Claims.FirstOrDefault(c => c.Type == "email_verified")?.Value
+                ?? throw new HandledException(ErrorCodes.Auth.InvalidGoogleToken);
+            if (!bool.TryParse(emailVerifiedRaw, out var emailVerified) || !emailVerified)
+                throw new HandledException(ErrorCodes.Auth.InvalidGoogleToken);
             var firstName = jwt.Claims.FirstOrDefault(c => c.Type == "given_name")?.Value
                 ?? throw new HandledException(ErrorCodes.Auth.InvalidGoogleToken);
             var lastName = jwt.Claims.FirstOrDefault(c => c.Type == "family_name")?.Value
@@ -191,6 +165,7 @@ public class GoogleAuthService(
             {
                 GoogleId = googleId,
                 Email = email,
+                EmailVerified = emailVerified,
                 FirstName = firstName,
                 LastName = lastName
             };
@@ -201,6 +176,50 @@ public class GoogleAuthService(
         }
     }
 
+    private async Task<User> ResolveUserAsync(GoogleIdTokenClaims claims)
+    {
+        var user = await dbContext.Users.FirstOrDefaultAsync(u => u.GoogleId == claims.GoogleId);
+
+        if (user is not null)
+            return user;
+
+        user = await userManager.FindByEmailAsync(claims.Email);
+        if (user is not null)
+            return await LinkGoogleAccountAsync(user, claims);
+
+        return await CreateGoogleUserAsync(claims);
+    }
+
+    private async Task<string> IssueAuthCodeAsync(AuthResponseModel authResponse)
+    {
+        var authCode = GenerateRandomStringBase64Url(32);
+        await SetCacheEntryAsync(
+            $"{AuthCodeCacheKeyPrefix}{authCode}",
+            authResponse,
+            TimeSpan.FromSeconds(AuthCodeExpirationSeconds));
+        return authCode;
+    }
+
+    private async Task<T> GetAndRemoveCacheEntryAsync<T>(string cacheKey, string errorCode)
+    {
+        var cachedJson = await cache.GetStringAsync(cacheKey)
+            ?? throw new HandledException(errorCode);
+
+        await cache.RemoveAsync(cacheKey);
+
+        return JsonSerializer.Deserialize<T>(cachedJson)!;
+    }
+
+    private async Task SetCacheEntryAsync<T>(string cacheKey, T value, TimeSpan absoluteExpirationRelativeToNow)
+    {
+        var cacheOptions = new DistributedCacheEntryOptions
+        {
+            AbsoluteExpirationRelativeToNow = absoluteExpirationRelativeToNow
+        };
+
+        await cache.SetStringAsync(cacheKey, JsonSerializer.Serialize(value), cacheOptions);
+    }
+
     private async Task<User> CreateGoogleUserAsync(GoogleIdTokenClaims claims)
     {
         var username = await usernameGenerator.GenerateUniqueUsernameAsync(claims.FirstName + claims.LastName);
@@ -209,7 +228,7 @@ public class GoogleAuthService(
         {
             UserName = username,
             Email = claims.Email,
-            EmailConfirmed = true,
+            EmailConfirmed = claims.EmailVerified,
             GoogleId = claims.GoogleId,
             Name = username,
             Energy = UserEnergyPolicy.NormalMaxEnergy,
@@ -218,7 +237,7 @@ public class GoogleAuthService(
 
         var result = await userManager.CreateAsync(user);
         if (!result.Succeeded)
-            throw new HandledException(result.Errors.First().Code);
+            throw new HandledException(IdentityErrorMapper.ToAppErrorCode(result.Errors.First().Code));
 
         await userManager.AddToRoleAsync(user, nameof(UserRole.User));
 
@@ -230,44 +249,36 @@ public class GoogleAuthService(
         return user;
     }
 
+    private async Task<User> LinkGoogleAccountAsync(User user, GoogleIdTokenClaims claims)
+    {
+        if (!string.IsNullOrEmpty(user.GoogleId) && user.GoogleId != claims.GoogleId)
+            throw new HandledException(ErrorCodes.Auth.GoogleAccountAlreadyLinked);
+
+        user.GoogleId ??= claims.GoogleId;
+
+        if (claims.EmailVerified && !user.EmailConfirmed)
+            user.EmailConfirmed = true;
+
+        var result = await userManager.UpdateAsync(user);
+        if (!result.Succeeded)
+            throw new HandledException(IdentityErrorMapper.ToAppErrorCode(result.Errors.First().Code));
+
+        if (!await userManager.IsInRoleAsync(user, nameof(UserRole.User)))
+            await userManager.AddToRoleAsync(user, nameof(UserRole.User));
+
+        return user;
+    }
+
     private static string GenerateRandomStringBase64Url(int byteLength)
     {
         var bytes = RandomNumberGenerator.GetBytes(byteLength);
-        return Base64UrlEncode(bytes);
+        return WebEncoders.Base64UrlEncode(bytes);
     }
 
     private static string ComputeCodeChallenge(string codeVerifier)
     {
         var bytes = Encoding.ASCII.GetBytes(codeVerifier);
         var hash = SHA256.HashData(bytes);
-        return Base64UrlEncode(hash);
-    }
-
-    private static string Base64UrlEncode(byte[] bytes)
-        => Convert.ToBase64String(bytes)
-            .TrimEnd('=')
-            .Replace('+', '-')
-            .Replace('/', '_');
-
-    private sealed class GoogleAuthCacheEntry
-    {
-        public string CodeVerifier { get; set; } = default!;
-    }
-
-    private sealed class GoogleTokenResponse
-    {
-        [JsonPropertyName("id_token")]
-        public string IdToken { get; set; } = default!;
-
-        [JsonPropertyName("access_token")]
-        public string AccessToken { get; set; } = default!;
-    }
-
-    private sealed class GoogleIdTokenClaims
-    {
-        public string GoogleId { get; set; } = default!;
-        public string Email { get; set; } = default!;
-        public string FirstName { get; set; } = default!;
-        public string LastName { get; set; } = default!;
+        return WebEncoders.Base64UrlEncode(hash);
     }
 }

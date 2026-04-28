@@ -10,6 +10,9 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
     {
         builder.Property(u => u.CurrentLeague);
 
+        builder.HasIndex(u => u.GoogleId)
+            .IsUnique();
+
         builder.Property(u => u.UserName)
             .HasMaxLength(User.UserNameMaxLength);
 
