@@ -337,8 +337,6 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
             model.NotificationPreferences ??= new NotificationPreferencesModel();
 
             user.Preferences.Notifications ??= new NotificationPreferences();
-            user.Preferences.Notifications.DailyPractice = model.NotificationPreferences.DailyPractice;
-            user.Preferences.Notifications.FriendActivity = model.NotificationPreferences.FriendActivity;
             user.Preferences.Notifications.LeaderboardStatus = model.NotificationPreferences.LeaderboardStatus;
             user.Preferences.Notifications.NewFollower = model.NotificationPreferences.NewFollower;
             user.Preferences.Notifications.StreakFreezeUsed = model.NotificationPreferences.StreakFreezeUsed;
@@ -453,16 +451,12 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
 
     private static void ApplyNotificationPreferencesPatch(NotificationPreferencesPatchModel patch, NotificationPreferencesModel model)
     {
-        if (patch.DailyPractice.HasValue)
-            model.DailyPractice = patch.DailyPractice.Value ?? false;
         if (patch.StreakFreezeUsed.HasValue)
             model.StreakFreezeUsed = patch.StreakFreezeUsed.Value ?? false;
         if (patch.LeaderboardStatus.HasValue)
             model.LeaderboardStatus = patch.LeaderboardStatus.Value ?? false;
         if (patch.NewFollower.HasValue)
             model.NewFollower = patch.NewFollower.Value ?? false;
-        if (patch.FriendActivity.HasValue)
-            model.FriendActivity = patch.FriendActivity.Value ?? false;
         if (patch.SmartStudyReminderEnabled.HasValue)
             model.SmartStudyReminderEnabled = patch.SmartStudyReminderEnabled.Value ?? false;
     }

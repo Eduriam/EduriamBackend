@@ -9,11 +9,9 @@ public class NotificationPreferencesConfiguration : IEntityTypeConfiguration<Not
 {
     public void Configure(EntityTypeBuilder<NotificationPreferences> builder)
     {
-        builder.Property(x => x.DailyPractice);
         builder.Property(x => x.StreakFreezeUsed);
         builder.Property(x => x.LeaderboardStatus);
         builder.Property(x => x.NewFollower);
-        builder.Property(x => x.FriendActivity);
         builder.Property(x => x.SmartStudyReminderEnabled);
 
         builder.HasOne(x => x.Preferences)
