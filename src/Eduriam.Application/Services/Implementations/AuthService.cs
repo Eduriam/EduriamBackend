@@ -36,13 +36,9 @@ public class AuthService(AppDbContext dbContext, ICurrentUserContext userContext
         if (!result.Succeeded)
             throw new HandledException(IdentityErrorMapper.ToAppErrorCode(result.Errors.First().Code));
 
-        var user = await userManager.FindByEmailAsync(model.Email)
-            ?? throw new HandledException(ErrorCodes.Auth.UserNotFound);
-
-        await userManager.AddToRoleAsync(user, nameof(UserRole.User));
-
-        dbContext.Avatars.Add(new Avatar { UserId = user.Id });
-        await userDefaultShopItemsService.GrantDefaultsAsync(user.Id);
+        var user = await FindUserByEmailOrThrowAsync(model.Email, ErrorCodes.Auth.UserNotFound);
+        await EnsureUserRoleAsync(user);
+        await EnsureUserProvisionedAsync(user);
 
         var confirmationToken = await userManager.GenerateEmailConfirmationTokenAsync(user);
         await emailService.SendRegistrationEmailAsync(user.Id, user.Email!, confirmationToken);
@@ -54,8 +50,7 @@ public class AuthService(AppDbContext dbContext, ICurrentUserContext userContext
 
     public async Task<AuthResponseModel> ConfirmRegistrationAsync(RegistrationConfirmModel model)
     {
-        var user = await userManager.FindByIdAsync(model.UserId.ToString())
-            ?? throw new HandledException(ErrorCodes.Auth.UserNotFound);
+        var user = await FindUserByIdOrThrowAsync(model.UserId, ErrorCodes.Auth.UserNotFound);
 
         var decodedToken = DecodeIdentityTokenFromUrl(model.ConfirmationToken);
         var result = await userManager.ConfirmEmailAsync(user, decodedToken);
@@ -63,8 +58,7 @@ public class AuthService(AppDbContext dbContext, ICurrentUserContext userContext
         if (!result.Succeeded)
             throw new HandledException(ErrorCodes.Auth.EmailConfirmationTokenExpired);
 
-        if (!await userManager.IsInRoleAsync(user, nameof(UserRole.User)))
-            await userManager.AddToRoleAsync(user, nameof(UserRole.User));
+        await EnsureUserRoleAsync(user);
 
         var resp = await tokenService.BuildAuthResponseAsync(user);
         await dbContext.SaveChangesAsync();
@@ -136,8 +130,7 @@ public class AuthService(AppDbContext dbContext, ICurrentUserContext userContext
 
     public async Task ResetPasswordAsync(ResetPasswordModel model)
     {
-        var user = await userManager.FindByEmailAsync(model.Email)
-            ?? throw new HandledException(ErrorCodes.Auth.WrongEmail);
+        var user = await FindUserByEmailOrThrowAsync(model.Email, ErrorCodes.Auth.WrongEmail);
 
         var token = await userManager.GeneratePasswordResetTokenAsync(user);
         await emailService.SendEmailForgottenPasswordAsync(user.Id, model.Email, token);
@@ -145,8 +138,7 @@ public class AuthService(AppDbContext dbContext, ICurrentUserContext userContext
 
     public async Task ChangePasswordAsync(ChangePasswordModel model)
     {
-        var user = await userManager.FindByIdAsync(model.UserId.ToString())
-            ?? throw new HandledException(ErrorCodes.Auth.UserNotFound);
+        var user = await FindUserByIdOrThrowAsync(model.UserId, ErrorCodes.Auth.UserNotFound);
 
         var decodedToken = DecodeIdentityTokenFromUrl(model.ResetToken);
         var result = await userManager.ResetPasswordAsync(user, decodedToken, model.Password);
@@ -165,8 +157,7 @@ public class AuthService(AppDbContext dbContext, ICurrentUserContext userContext
 
     public async Task ResendEmailConfirmationAsync(ResendEmailConfirmationModel model)
     {
-        var user = await userManager.FindByIdAsync(model.UserId.ToString())
-            ?? throw new HandledException(ErrorCodes.Auth.UserNotFound);
+        var user = await FindUserByIdOrThrowAsync(model.UserId, ErrorCodes.Auth.UserNotFound);
 
         if (user.EmailConfirmed)
             return;
@@ -177,8 +168,7 @@ public class AuthService(AppDbContext dbContext, ICurrentUserContext userContext
 
     public async Task ChangeEmailConfirmAsync(ChangeEmailConfirmModel model)
     {
-        var user = await userManager.FindByIdAsync(model.UserId.ToString())
-            ?? throw new HandledException(ErrorCodes.Auth.UserNotFound);
+        var user = await FindUserByIdOrThrowAsync(model.UserId, ErrorCodes.Auth.UserNotFound);
 
         var decodedToken = DecodeIdentityTokenFromUrl(model.Token);
         var result = await userManager.ChangeEmailAsync(user, model.NewEmail, decodedToken);
@@ -191,5 +181,25 @@ public class AuthService(AppDbContext dbContext, ICurrentUserContext userContext
     {
         var bytes = WebEncoders.Base64UrlDecode(token);
         return Encoding.UTF8.GetString(bytes);
+    }
+
+    private async Task<User> FindUserByEmailOrThrowAsync(string email, string errorCode)
+        => await userManager.FindByEmailAsync(email)
+            ?? throw new HandledException(errorCode);
+
+    private async Task<User> FindUserByIdOrThrowAsync(int userId, string errorCode)
+        => await userManager.FindByIdAsync(userId.ToString())
+            ?? throw new HandledException(errorCode);
+
+    private async Task EnsureUserRoleAsync(User user)
+    {
+        if (!await userManager.IsInRoleAsync(user, nameof(UserRole.User)))
+            await userManager.AddToRoleAsync(user, nameof(UserRole.User));
+    }
+
+    private async Task EnsureUserProvisionedAsync(User user)
+    {
+        dbContext.Avatars.Add(new Avatar { UserId = user.Id });
+        await userDefaultShopItemsService.GrantDefaultsAsync(user.Id);
     }
 }

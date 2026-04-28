@@ -30,6 +30,7 @@ public static class ErrorCodes
         public const string InvalidOrExpiredAuthCode = "INVALID_OR_EXPIRED_AUTH_CODE";
         public const string GoogleTokenExchangeFailed = "GOOGLE_TOKEN_EXCHANGE_FAILED";
         public const string InvalidGoogleToken = "INVALID_GOOGLE_TOKEN";
+        public const string GoogleAccountAlreadyLinked = "GOOGLE_ACCOUNT_ALREADY_LINKED";
         public const string FailedToGenerateUniqueUsername = "FAILED_TO_GENERATE_UNIQUE_USERNAME";
     }
 
