@@ -8,6 +8,13 @@ internal sealed class StreaksJobHandler(ILogger<StreaksJobHandler> logger)
 {
     private const int ShopItemTypeStreakFreeze = 0;
     private const int AchievementTypeStreakDays = 3;
+    private const int PushBatchSize = 500;
+    private readonly StudyReminders.FirebasePushSender? _pushSender = null;
+
+    public StreaksJobHandler(ILogger<StreaksJobHandler> logger, StudyReminders.FirebasePushSender? pushSender = null) : this(logger)
+    {
+        _pushSender = pushSender;
+    }
 
     public async Task RunAsync(NpgsqlConnection connection, CancellationToken cancellationToken)
     {
@@ -171,7 +178,55 @@ internal sealed class StreaksJobHandler(ILogger<StreaksJobHandler> logger)
                 transaction: tx,
                 cancellationToken: cancellationToken));
 
+        var usersToNotify = (await connection.QueryAsync<int>(
+                new CommandDefinition(
+                    """
+                    SELECT t."UserId"
+                    FROM streak_job_targets t
+                    INNER JOIN "eduriam"."Preferences" p ON p."UserId" = t."UserId"
+                    INNER JOIN "eduriam"."NotificationPreferences" np ON np."PreferenceId" = p."Id"
+                    WHERE t."ConsumeDays" > 0
+                      AND np."StreakFreezeUsed" = TRUE;
+                    """,
+                    transaction: tx,
+                    cancellationToken: cancellationToken)))
+            .Distinct()
+            .ToArray();
+
         await tx.CommitAsync(cancellationToken);
         logger.LogInformation("Streak job committed for {UserCount} users", touched);
+
+        if (_pushSender is null || usersToNotify.Length == 0)
+            return;
+
+        var tokens = (await connection.QueryAsync<string>(
+                new CommandDefinition(
+                    """
+                    SELECT DISTINCT dt."Token"
+                    FROM "eduriam"."UserDeviceTokens" dt
+                    WHERE dt."UserId" = ANY(@UserIds);
+                    """,
+                    new { UserIds = usersToNotify },
+                    cancellationToken: cancellationToken)))
+            .Distinct()
+            .ToList();
+
+        if (tokens.Count == 0)
+            return;
+
+        foreach (var batch in Batch(tokens, PushBatchSize))
+            await _pushSender.SendStreakFreezeUsedAsync(batch, cancellationToken);
+    }
+
+    private static IEnumerable<IReadOnlyList<string>> Batch(IReadOnlyList<string> source, int size)
+    {
+        for (var i = 0; i < source.Count; i += size)
+        {
+            var count = Math.Min(size, source.Count - i);
+            var batch = new List<string>(count);
+            for (var j = 0; j < count; j++)
+                batch.Add(source[i + j]);
+            yield return batch;
+        }
     }
 }

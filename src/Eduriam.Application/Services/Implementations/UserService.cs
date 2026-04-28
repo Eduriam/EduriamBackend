@@ -23,7 +23,7 @@ namespace Eduriam.Application.Services.Implementations;
 
 public class UserService(AppDbContext dbContext, ICurrentUserContext userContext, UserManager<User> userManager,
     UserMapper userMapper, AchievementMapper achievementMapper, IValidator<ChangeUserSettingsModel> settingsValidator,
-    ICourseProgressComputation courseProgressComputation) : IUserService
+    ICourseProgressComputation courseProgressComputation, IPushNotificationService pushNotificationService) : IUserService
 {
     public async Task FollowUserAsync(int userId)
     {
@@ -36,6 +36,8 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
 
         var userToFollow = await dbContext.Users
             .Include(u => u.Followers)
+            .Include(u => u.Preferences)
+            .ThenInclude(p => p!.Notifications)
             .FirstOrDefaultAsync(e => e.Id == userId)
                 ?? throw new NotFoundException(ErrorCodes.Auth.UserNotFound);
 
@@ -44,6 +46,14 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
 
         userToFollow.Followers.Add(currentUser);
         await dbContext.SaveChangesAsync();
+        var shouldSendNotification = userToFollow.Preferences?.Notifications?.NewFollower ?? false;
+        if (!shouldSendNotification)
+            return;
+
+        var followerName = string.IsNullOrWhiteSpace(currentUser.Name)
+            ? currentUser.UserName ?? "Unknown user"
+            : currentUser.Name;
+        await pushNotificationService.SendNewFollowerNotificationAsync(userToFollow.Id, followerName);
     }
 
     public async Task UnfollowUserAsync(int userId)

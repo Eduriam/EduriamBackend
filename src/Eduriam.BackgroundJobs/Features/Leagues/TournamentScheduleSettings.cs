@@ -4,4 +4,5 @@ internal sealed class TournamentScheduleSettings
 {
     public string TimeZoneId { get; init; } = default!;
     public TimeZoneInfo TimeZone { get; init; } = default!;
+    public int LeaderboardRiskNotificationWindowHours { get; init; } = 1;
 }

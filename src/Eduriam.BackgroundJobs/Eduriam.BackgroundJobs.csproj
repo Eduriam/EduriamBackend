@@ -7,8 +7,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="FirebaseAdmin" />
-    <PackageReference Include="Google.Apis.Auth" />
     <PackageReference Include="Google.Cloud.Functions.Hosting" />
     <PackageReference Include="Dapper" />
     <PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" />
@@ -20,6 +18,10 @@
     <PackageReference Include="Serilog.Settings.Configuration" />
     <PackageReference Include="Serilog.Sinks.Console" />
     <None Include="appsettings*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Eduriam.Notifications\Eduriam.Notifications.csproj" />
   </ItemGroup>
 
 </Project>

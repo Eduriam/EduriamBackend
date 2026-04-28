@@ -14,6 +14,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Eduriam.Data\Eduriam.Data.csproj" />
+    <ProjectReference Include="..\Eduriam.Notifications\Eduriam.Notifications.csproj" />
     <ProjectReference Include="..\Eduriam.Resources\Eduriam.Resources.csproj" />
   </ItemGroup>
 

@@ -8,6 +8,7 @@
   <Project Path="src/Aspire.ServiceDefaults/Aspire.ServiceDefaults.csproj" />
   <Project Path="src/Eduriam.Api/Eduriam.Api.csproj" />
   <Project Path="src/Eduriam.Application/Eduriam.Application.csproj" />
+  <Project Path="src/Eduriam.Notifications/Eduriam.Notifications.csproj" />
   <Project Path="src/Eduriam.Data/Eduriam.Data.csproj" />
   <Project Path="src/Eduriam.BackgroundJobs/Eduriam.BackgroundJobs.csproj" />
   <Project Path="src/Eduriam.Resources/Eduriam.Resources.csproj" />

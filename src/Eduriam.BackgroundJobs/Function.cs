@@ -23,15 +23,19 @@ public class Function : IHttpFunction
     public Function(ILogger<Function> logger, ILoggerFactory loggerFactory, IHttpClientFactory httpClientFactory)
     {
         _logger = logger;
+        var pushSender = new FirebasePushSender(Settings.StudyReminders.FirebaseServiceAccountJson, Settings.StudyReminders.FirebaseAppName);
         _jobDispatcher = new(
             new TournamentJobHandler(
                 Settings.TournamentSlots,
                 Settings.TournamentSchedule.TimeZone,
+                Settings.TournamentSchedule.LeaderboardRiskNotificationWindowHours,
                 Settings.InternalApi,
+                pushSender,
                 httpClientFactory,
                 loggerFactory.CreateLogger<TournamentJobHandler>()),
             new StreaksJobHandler(
-                loggerFactory.CreateLogger<StreaksJobHandler>()),
+                loggerFactory.CreateLogger<StreaksJobHandler>(),
+                pushSender),
             new StudyRemindersJobHandler(
                 Settings.StudyReminders,
                 loggerFactory.CreateLogger<StudyRemindersJobHandler>()),

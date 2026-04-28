@@ -47,6 +47,7 @@ public static class ServiceCollectionExtensions
             .AddScoped<IInternalAuthService, InternalAuthService>()
             .AddScoped<IGoogleAuthService, GoogleAuthService>()
             .AddScoped<ITournamentSettlementService, TournamentSettlementService>()
+            .AddScoped<IPushNotificationService, PushNotificationService>()
             .AddValidatorsFromAssembly();
 
     private static IServiceCollection AddValidatorsFromAssembly(this IServiceCollection services)

@@ -1,5 +1,6 @@
 using Dapper;
 using Eduriam.BackgroundJobs.Common;
+using Eduriam.BackgroundJobs.Features.StudyReminders;
 using Microsoft.Extensions.Logging;
 using Npgsql;
 
@@ -9,16 +10,22 @@ internal sealed class TournamentJobHandler
 {
     private readonly TournamentSlotSettings _tournamentSlotSettings;
     private readonly TimeZoneInfo _tournamentTimeZone;
+    private readonly int _leaderboardRiskNotificationWindowHours;
     private readonly InternalApiSettings _internalApi;
+    private readonly FirebasePushSender _pushSender;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<TournamentJobHandler> _logger;
+    private const int PushBatchSize = 500;
 
     public TournamentJobHandler(TournamentSlotSettings tournamentSlotSettings, TimeZoneInfo tournamentTimeZone,
-        InternalApiSettings internalApi, IHttpClientFactory httpClientFactory, ILogger<TournamentJobHandler> logger)
+        int leaderboardRiskNotificationWindowHours, InternalApiSettings internalApi, FirebasePushSender pushSender,
+        IHttpClientFactory httpClientFactory, ILogger<TournamentJobHandler> logger)
     {
         _tournamentSlotSettings = tournamentSlotSettings;
         _tournamentTimeZone = tournamentTimeZone;
+        _leaderboardRiskNotificationWindowHours = leaderboardRiskNotificationWindowHours;
         _internalApi = internalApi;
+        _pushSender = pushSender;
         _httpClientFactory = httpClientFactory;
         _logger = logger;
     }
@@ -27,6 +34,7 @@ internal sealed class TournamentJobHandler
         CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Tournament job started at {UtcNow:O}", utcNow);
+        await SendDemotionRiskNotificationsAsync(connection, utcNow, cancellationToken);
         var settlement = await CloseTournamentAsync(connection, utcNow);
         await ProvisionTournamentAsync(connection, utcNow);
         if (settlement is not null && settlement.HasAny)
@@ -43,6 +51,98 @@ internal sealed class TournamentJobHandler
         }
 
         return settlement;
+    }
+
+    private async Task SendDemotionRiskNotificationsAsync(NpgsqlConnection connection, DateTime utcNow, CancellationToken cancellationToken)
+    {
+        var candidateUserIds = (await connection.QueryAsync<int>(
+                new CommandDefinition(
+                    """
+                    WITH active_tournament AS (
+                        SELECT t."Id", t."StartsAtUtc", t."StartsAtUtc" + INTERVAL '6 days 20 hours' AS "EndsAtUtc"
+                        FROM "eduriam"."LeagueTournaments" t
+                        WHERE t."EndsAtUtc" IS NULL
+                          AND t."StartsAtUtc" <= @UtcNow
+                          AND t."StartsAtUtc" + INTERVAL '6 days 20 hours' > @UtcNow
+                        ORDER BY t."StartsAtUtc"
+                        LIMIT 1
+                    ),
+                    in_window AS (
+                        SELECT at."Id"
+                        FROM active_tournament at
+                        WHERE @UtcNow >= at."EndsAtUtc" - INTERVAL '26 hours'
+                          AND @UtcNow < at."EndsAtUtc" - INTERVAL '26 hours' + (@WindowHours * INTERVAL '1 hour')
+                    ),
+                    ranked AS (
+                        SELECT
+                            p."Id",
+                            p."UserId",
+                            ROW_NUMBER() OVER (PARTITION BY p."TournamentGroupId" ORDER BY p."Score" DESC, p."JoinedAtUtc" ASC, p."UserId" ASC) AS "Rank",
+                            COUNT(*) OVER (PARTITION BY p."TournamentGroupId") AS "GroupCount",
+                            u."CurrentLeague"
+                        FROM "eduriam"."TournamentGroupUsers" p
+                        INNER JOIN "eduriam"."TournamentGroups" g ON g."Id" = p."TournamentGroupId"
+                        INNER JOIN in_window w ON w."Id" = g."LeagueTournamentId"
+                        INNER JOIN "eduriam"."AspNetUsers" u ON u."Id" = p."UserId"
+                        INNER JOIN "eduriam"."Preferences" pr ON pr."UserId" = p."UserId"
+                        INNER JOIN "eduriam"."NotificationPreferences" np ON np."PreferenceId" = pr."Id"
+                        WHERE np."LeaderboardStatus" = TRUE
+                          AND u."CurrentLeague" > 0
+                          AND p."DemotionRiskNotificationSentAt" IS NULL
+                    )
+                    UPDATE "eduriam"."TournamentGroupUsers" p
+                    SET "DemotionRiskNotificationSentAt" = @UtcNow
+                    FROM ranked r
+                    WHERE p."Id" = r."Id"
+                      AND r."Rank" > r."GroupCount" - @DemotionSlots
+                    RETURNING p."UserId";
+                    """,
+                    new
+                    {
+                        UtcNow = utcNow,
+                        WindowHours = _leaderboardRiskNotificationWindowHours,
+                        _tournamentSlotSettings.DemotionSlots
+                    },
+                    cancellationToken: cancellationToken)))
+            .Distinct()
+            .ToArray();
+
+        if (candidateUserIds.Length == 0)
+            return;
+
+        var tokens = (await connection.QueryAsync<string>(
+                new CommandDefinition(
+                    """
+                    SELECT DISTINCT dt."Token"
+                    FROM "eduriam"."UserDeviceTokens" dt
+                    WHERE dt."UserId" = ANY(@UserIds);
+                    """,
+                    new { UserIds = candidateUserIds },
+                    cancellationToken: cancellationToken)))
+            .Distinct()
+            .ToList();
+
+        if (tokens.Count == 0)
+            return;
+
+        var invalidTokens = new HashSet<string>();
+        foreach (var batch in Batch(tokens, PushBatchSize))
+        {
+            var batchInvalidTokens = await _pushSender.SendLeaderboardDemotionRiskAsync(batch, cancellationToken);
+            invalidTokens.UnionWith(batchInvalidTokens);
+        }
+
+        if (invalidTokens.Count == 0)
+            return;
+
+        await connection.ExecuteAsync(
+            new CommandDefinition(
+                """
+                DELETE FROM "eduriam"."UserDeviceTokens"
+                WHERE "Token" = ANY(@Tokens);
+                """,
+                new { Tokens = invalidTokens.ToArray() },
+                cancellationToken: cancellationToken));
     }
 
     public async Task ProvisionTournamentAsync(NpgsqlConnection connection, DateTime utcNow)
@@ -211,4 +311,16 @@ internal sealed class TournamentJobHandler
     }
 
     private sealed record TournamentGroupUserRow(int Id, int UserId, int Score, DateTime JoinedAtUtc, LeagueType? CurrentLeague);
+
+    private static IEnumerable<IReadOnlyList<string>> Batch(IReadOnlyList<string> source, int size)
+    {
+        for (var i = 0; i < source.Count; i += size)
+        {
+            var count = Math.Min(size, source.Count - i);
+            var batch = new List<string>(count);
+            for (var j = 0; j < count; j++)
+                batch.Add(source[i + j]);
+            yield return batch;
+        }
+    }
 }
