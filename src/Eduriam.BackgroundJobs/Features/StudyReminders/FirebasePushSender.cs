@@ -9,6 +9,30 @@ internal sealed class FirebasePushSender(string serviceAccountJson, string appNa
     private readonly FirebaseMessaging _messaging = GetMessaging(serviceAccountJson, appName);
 
     public async Task<IReadOnlySet<string>> SendStudyReminderAsync(IReadOnlyList<string> tokens, CancellationToken cancellationToken)
+        => await SendAsync(
+            tokens,
+            "Time to study",
+            "Your planned study time is coming up. Let's keep the streak going.",
+            PushNotificationType.StudyReminder,
+            cancellationToken);
+
+    public async Task<IReadOnlySet<string>> SendReminderSystemDisabledAsync(
+        IReadOnlyList<string> tokens,
+        int inactiveDays,
+        CancellationToken cancellationToken)
+        => await SendAsync(
+            tokens,
+            "Smart reminders turned off",
+            $"You were inactive for {inactiveDays} days. Your smart notifications were turned off.",
+            PushNotificationType.StudyReminderSystemDisabled,
+            cancellationToken);
+
+    private async Task<IReadOnlySet<string>> SendAsync(
+        IReadOnlyList<string> tokens,
+        string title,
+        string body,
+        PushNotificationType pushNotificationType,
+        CancellationToken cancellationToken)
     {
         if (tokens.Count == 0)
             return new HashSet<string>();
@@ -18,12 +42,12 @@ internal sealed class FirebasePushSender(string serviceAccountJson, string appNa
             Tokens = tokens,
             Notification = new Notification
             {
-                Title = "Time to study",
-                Body = "Your planned study time is coming up. Let's keep the streak going."
+                Title = title,
+                Body = body
             },
             Data = new Dictionary<string, string>
             {
-                ["type"] = PushNotificationType.StudyReminder.ToString()
+                ["type"] = pushNotificationType.ToString()
             }
         };
 

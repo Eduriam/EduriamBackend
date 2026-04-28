@@ -14,7 +14,7 @@ internal sealed class StudyRemindersJobHandler(StudyRemindersSettings settings, 
     {
         logger.LogInformation("Study reminders job started");
 
-        var systemDisabledUsers = await connection.ExecuteAsync(
+        var disabledUserIds = (await connection.QueryAsync<int>(
             new CommandDefinition(
                 DisableInactiveSystemReminderQuery,
                 new
@@ -22,13 +22,29 @@ internal sealed class StudyRemindersJobHandler(StudyRemindersSettings settings, 
                     RunUtc = utcNow,
                     settings.SystemDisableAfterInactiveDays
                 },
-                cancellationToken: cancellationToken));
+                cancellationToken: cancellationToken)))
+            .Distinct()
+            .ToArray();
 
-        if (systemDisabledUsers > 0)
+        if (disabledUserIds.Length > 0)
         {
+            var disabledTokens = (await connection.QueryAsync<string>(
+                    new CommandDefinition(
+                        FetchTokensByUserIdsQuery,
+                        new { UserIds = disabledUserIds },
+                        cancellationToken: cancellationToken)))
+                .Distinct()
+                .ToList();
+
+            var disabledInvalidTokens = await SendPushAndCollectInvalidTokensAsync(
+                disabledTokens,
+                tokens => _pushSender.SendReminderSystemDisabledAsync(tokens, settings.SystemDisableAfterInactiveDays, cancellationToken));
+
+            await DeleteInvalidTokensAsync(connection, disabledInvalidTokens, cancellationToken);
+
             logger.LogInformation(
                 "Study reminders job disabled system reminder gate for {DisabledCount} inactive users",
-                systemDisabledUsers);
+                disabledUserIds.Length);
         }
 
         var recipients = (await connection.QueryAsync<ReminderRecipient>(
@@ -87,24 +103,10 @@ internal sealed class StudyRemindersJobHandler(StudyRemindersSettings settings, 
             return;
         }
 
-        var invalidTokens = new HashSet<string>();
-        foreach (var batch in Batch(tokensToNotify, PushBatchSize))
-        {
-            var batchInvalidTokens = await _pushSender.SendStudyReminderAsync(batch, cancellationToken);
-            invalidTokens.UnionWith(batchInvalidTokens);
-        }
-
-        if (invalidTokens.Count > 0)
-        {
-            await connection.ExecuteAsync(
-                new CommandDefinition(
-                    """
-                    DELETE FROM "eduriam"."UserDeviceTokens"
-                    WHERE "Token" = ANY(@Tokens);
-                    """,
-                    new { Tokens = invalidTokens.ToArray() },
-                    cancellationToken: cancellationToken));
-        }
+        var invalidTokens = await SendPushAndCollectInvalidTokensAsync(
+            tokensToNotify,
+            tokens => _pushSender.SendStudyReminderAsync(tokens, cancellationToken));
+        await DeleteInvalidTokensAsync(connection, invalidTokens, cancellationToken);
 
         logger.LogInformation(
             "Study reminders job finished: delivered reminders for {DeliveredCount} users and notified {TokenCount} tokens",
@@ -224,7 +226,8 @@ internal sealed class StudyRemindersJobHandler(StudyRemindersSettings settings, 
           AND (
               ls."LastStartedAt" IS NULL
               OR ls."LastStartedAt" < @RunUtc - (@SystemDisableAfterInactiveDays * INTERVAL '1 day')
-          );
+          )
+        RETURNING p."UserId";
         """;
 
     private const string InsertDeliveriesQuery =
@@ -246,7 +249,46 @@ internal sealed class StudyRemindersJobHandler(StudyRemindersSettings settings, 
         INNER JOIN "eduriam"."UserDeviceTokens" dt ON dt."UserId" = src."UserId";
         """;
 
+    private const string FetchTokensByUserIdsQuery =
+        """
+        SELECT DISTINCT dt."Token"
+        FROM "eduriam"."UserDeviceTokens" dt
+        WHERE dt."UserId" = ANY(@UserIds);
+        """;
+
     private readonly record struct ReminderRecipient(int UserId, DateOnly LocalDate);
+
+    private async Task<HashSet<string>> SendPushAndCollectInvalidTokensAsync(
+        IReadOnlyList<string> tokens,
+        Func<IReadOnlyList<string>, Task<IReadOnlySet<string>>> sendBatchAsync)
+    {
+        var invalidTokens = new HashSet<string>();
+        foreach (var batch in Batch(tokens.ToList(), PushBatchSize))
+        {
+            var batchInvalidTokens = await sendBatchAsync(batch);
+            invalidTokens.UnionWith(batchInvalidTokens);
+        }
+
+        return invalidTokens;
+    }
+
+    private static async Task DeleteInvalidTokensAsync(
+        NpgsqlConnection connection,
+        IReadOnlySet<string> invalidTokens,
+        CancellationToken cancellationToken)
+    {
+        if (invalidTokens.Count == 0)
+            return;
+
+        await connection.ExecuteAsync(
+            new CommandDefinition(
+                """
+                DELETE FROM "eduriam"."UserDeviceTokens"
+                WHERE "Token" = ANY(@Tokens);
+                """,
+                new { Tokens = invalidTokens.ToArray() },
+                cancellationToken: cancellationToken));
+    }
 
     private static IEnumerable<IReadOnlyList<string>> Batch(List<string> source, int size)
     {
