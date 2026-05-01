@@ -15,7 +15,7 @@ public sealed class DeviceTokenServiceTests
     public async Task UnregisterAsync_WhenTokenBelongsToCurrentUser_RemovesToken()
     {
         // Arrange
-        await using var dbContext = TestDbContextFactory.CreateInMemory("device_token_unregister_remove");
+        await using var dbContext = TestDbContextFactory.CreateInMemory();
         dbContext.UserDeviceTokens.Add(new UserDeviceToken
         {
             UserId = 1,
@@ -28,10 +28,10 @@ public sealed class DeviceTokenServiceTests
         var userContext = Substitute.For<ICurrentUserContext>();
         userContext.UserId.Returns(1);
 
-        var sut = new DeviceTokenService(dbContext, userContext);
+        var service = new DeviceTokenService(dbContext, userContext);
 
         // Act
-        await sut.UnregisterAsync(new RegisterDeviceTokenModel { Token = "device-token" });
+        await service.UnregisterAsync(new RegisterDeviceTokenModel { Token = "device-token" });
 
         // Assert
         var exists = await dbContext.UserDeviceTokens.AnyAsync(x => x.Token == "device-token");
@@ -42,14 +42,14 @@ public sealed class DeviceTokenServiceTests
     public async Task UnregisterAsync_WhenTokenDoesNotExist_DoesNothing()
     {
         // Arrange
-        await using var dbContext = TestDbContextFactory.CreateInMemory("device_token_unregister_missing");
+        await using var dbContext = TestDbContextFactory.CreateInMemory();
         var userContext = Substitute.For<ICurrentUserContext>();
         userContext.UserId.Returns(1);
 
-        var sut = new DeviceTokenService(dbContext, userContext);
+        var service = new DeviceTokenService(dbContext, userContext);
 
         // Act
-        Func<Task> act = async () => await sut.UnregisterAsync(new RegisterDeviceTokenModel { Token = "missing-token" });
+        Func<Task> act = async () => await service.UnregisterAsync(new RegisterDeviceTokenModel { Token = "missing-token" });
 
         // Assert
         await act.Should().NotThrowAsync();
@@ -61,7 +61,7 @@ public sealed class DeviceTokenServiceTests
     public async Task UnregisterAsync_WhenTokenBelongsToAnotherUser_DoesNotRemoveToken()
     {
         // Arrange
-        await using var dbContext = TestDbContextFactory.CreateInMemory("device_token_unregister_ownership");
+        await using var dbContext = TestDbContextFactory.CreateInMemory();
         dbContext.UserDeviceTokens.Add(new UserDeviceToken
         {
             UserId = 2,
@@ -74,10 +74,10 @@ public sealed class DeviceTokenServiceTests
         var userContext = Substitute.For<ICurrentUserContext>();
         userContext.UserId.Returns(1);
 
-        var sut = new DeviceTokenService(dbContext, userContext);
+        var service = new DeviceTokenService(dbContext, userContext);
 
         // Act
-        await sut.UnregisterAsync(new RegisterDeviceTokenModel { Token = "shared-device-token" });
+        await service.UnregisterAsync(new RegisterDeviceTokenModel { Token = "shared-device-token" });
 
         // Assert
         var token = await dbContext.UserDeviceTokens.SingleOrDefaultAsync(x => x.Token == "shared-device-token");

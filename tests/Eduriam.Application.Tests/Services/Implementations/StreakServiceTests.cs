@@ -12,8 +12,9 @@ public sealed class StreakServiceTests
     [Fact]
     public async Task ApplyAfterStudySessionCompletedAsync_WhenSameLocalDay_ReturnsEmptyAndDoesNotChangeStreak()
     {
+        // Arrange
         var clock = new TestUtcClock(new DateTime(2026, 04, 28, 10, 00, 00, DateTimeKind.Utc));
-        await using var db = TestDbContextFactory.CreateInMemory("streak");
+        await using var db = TestDbContextFactory.CreateInMemory();
 
         var user = new User
         {
@@ -28,10 +29,12 @@ public sealed class StreakServiceTests
         db.Users.Add(user);
         await db.SaveChangesAsync();
 
-        var sut = new StreakService(db, clock);
+        var service = new StreakService(db, clock);
 
-        var milestones = await sut.ApplyAfterStudySessionCompletedAsync(1);
+        // Act
+        var milestones = await service.ApplyAfterStudySessionCompletedAsync(1);
 
+        // Assert
         milestones.Should().BeEmpty();
         user.Streak.Should().Be(7);
         user.LastStreakLocalActivityDate.Should().Be(DateOnly.FromDateTime(clock.UtcNow));
@@ -40,8 +43,9 @@ public sealed class StreakServiceTests
     [Fact]
     public async Task ApplyAfterStudySessionCompletedAsync_WhenFirstActivity_SetsStreakTo1_AndUpdatesLastActivity()
     {
+        // Arrange
         var clock = new TestUtcClock(new DateTime(2026, 04, 28, 10, 00, 00, DateTimeKind.Utc));
-        await using var db = TestDbContextFactory.CreateInMemory("streak");
+        await using var db = TestDbContextFactory.CreateInMemory();
 
         var user = new User
         {
@@ -56,10 +60,12 @@ public sealed class StreakServiceTests
         db.Users.Add(user);
         await db.SaveChangesAsync();
 
-        var sut = new StreakService(db, clock);
+        var service = new StreakService(db, clock);
 
-        var milestones = await sut.ApplyAfterStudySessionCompletedAsync(1);
+        // Act
+        var milestones = await service.ApplyAfterStudySessionCompletedAsync(1);
 
+        // Assert
         milestones.Should().BeEmpty();
         user.Streak.Should().Be(1);
         user.LastStreakLocalActivityDate.Should().Be(DateOnly.FromDateTime(clock.UtcNow));
@@ -68,8 +74,9 @@ public sealed class StreakServiceTests
     [Fact]
     public async Task ApplyAfterStudySessionCompletedAsync_WhenConsecutiveDay_IncrementsStreak()
     {
+        // Arrange
         var clock = new TestUtcClock(new DateTime(2026, 04, 28, 10, 00, 00, DateTimeKind.Utc));
-        await using var db = TestDbContextFactory.CreateInMemory("streak");
+        await using var db = TestDbContextFactory.CreateInMemory();
 
         var user = new User
         {
@@ -84,10 +91,12 @@ public sealed class StreakServiceTests
         db.Users.Add(user);
         await db.SaveChangesAsync();
 
-        var sut = new StreakService(db, clock);
+        var service = new StreakService(db, clock);
 
-        var milestones = await sut.ApplyAfterStudySessionCompletedAsync(1);
+        // Act
+        var milestones = await service.ApplyAfterStudySessionCompletedAsync(1);
 
+        // Assert
         milestones.Should().BeEquivalentTo([10]);
         user.Streak.Should().Be(10);
         user.LastStreakLocalActivityDate.Should().Be(DateOnly.FromDateTime(clock.UtcNow));
@@ -96,8 +105,9 @@ public sealed class StreakServiceTests
     [Fact]
     public async Task ApplyAfterStudySessionCompletedAsync_WhenGap_ResetsStreakTo1()
     {
+        // Arrange
         var clock = new TestUtcClock(new DateTime(2026, 04, 28, 10, 00, 00, DateTimeKind.Utc));
-        await using var db = TestDbContextFactory.CreateInMemory("streak");
+        await using var db = TestDbContextFactory.CreateInMemory();
 
         var user = new User
         {
@@ -112,10 +122,12 @@ public sealed class StreakServiceTests
         db.Users.Add(user);
         await db.SaveChangesAsync();
 
-        var sut = new StreakService(db, clock);
+        var service = new StreakService(db, clock);
 
-        var milestones = await sut.ApplyAfterStudySessionCompletedAsync(1);
+        // Act
+        var milestones = await service.ApplyAfterStudySessionCompletedAsync(1);
 
+        // Assert
         milestones.Should().BeEmpty();
         user.Streak.Should().Be(1);
         user.LastStreakLocalActivityDate.Should().Be(DateOnly.FromDateTime(clock.UtcNow));
@@ -124,12 +136,15 @@ public sealed class StreakServiceTests
     [Fact]
     public async Task ApplyAfterStudySessionCompletedAsync_WhenUserMissing_ThrowsNotFoundException()
     {
+        // Arrange
         var clock = new TestUtcClock(new DateTime(2026, 04, 28, 10, 00, 00, DateTimeKind.Utc));
-        await using var db = TestDbContextFactory.CreateInMemory("streak");
-        var sut = new StreakService(db, clock);
+        await using var db = TestDbContextFactory.CreateInMemory();
+        var service = new StreakService(db, clock);
 
-        var act = () => sut.ApplyAfterStudySessionCompletedAsync(123);
+        // Act
+        var act = () => service.ApplyAfterStudySessionCompletedAsync(123);
 
+        // Assert
         var ex = await act.Should().ThrowAsync<NotFoundException>();
         ex.Which.Code.Should().Be(ErrorCodes.Auth.UserNotFound);
     }

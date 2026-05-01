@@ -1,17 +1,19 @@
 using Eduriam.Application.Leagues;
 using Eduriam.Application.Mappers;
 using Eduriam.Application.Models.Leaderboards;
+using Eduriam.Application.Options;
 using Eduriam.Data.Data;
 using Eduriam.Data.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace Eduriam.Application.Services.Implementations;
 
-public class LeagueLeaderboardService(
-    AppDbContext dbContext,
-    ICurrentUserContext currentUserContext,
-    UserMapper userMapper) : ILeagueLeaderboardService
+public class LeagueLeaderboardService(AppDbContext dbContext, ICurrentUserContext currentUserContext, UserMapper userMapper,
+    IOptions<LeagueTournamentOptions> leagueTournamentOptions) : ILeagueLeaderboardService
 {
+    private readonly LeagueTournamentOptions _leagueTournamentOptions = leagueTournamentOptions.Value;
+
     public async Task<UserLeaderboardModel?> GetMyLeaderboardAsync()
     {
         var userId = currentUserContext.UserId;
@@ -53,8 +55,8 @@ public class LeagueLeaderboardService(
         return new UserLeaderboardModel
         {
             CurrentLeague = myPlacement.Tier,
-            TimeLeft = LeagueLeaderboardTimeLeft.Format(nowUtc, activeTournament.StartsAtUtc),
-            Zones = LeagueLeaderboardZones.Compute(peers.Count),
+            TimeLeft = LeagueLeaderboardTimeLeft.Format(nowUtc, activeTournament.StartsAtUtc, _leagueTournamentOptions.ActiveWeekDurationHours),
+            Zones = LeagueLeaderboardZones.Compute(peers.Count, myPlacement.Tier, _leagueTournamentOptions),
             Users = entries,
         };
     }

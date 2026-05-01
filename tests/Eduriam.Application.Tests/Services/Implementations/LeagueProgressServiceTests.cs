@@ -1,44 +1,57 @@
 using Eduriam.Application.Services.Implementations;
 using Eduriam.Application.Tests.TestHelpers;
+using Eduriam.Application.Options;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Enums;
 using FluentAssertions;
 
 namespace Eduriam.Application.Tests.Services.Implementations;
 
-public sealed class LeagueProgressServiceTests
+public sealed class LeagueProgressServiceTests : IDisposable
 {
+    private readonly TestAppDbContext _db;
+    private readonly LeagueProgressService _service;
+
+    public LeagueProgressServiceTests()
+    {
+        _db = TestDbContextFactory.CreateInMemory();
+        _service = new LeagueProgressService(_db, Microsoft.Extensions.Options.Options.Create(new LeagueTournamentOptions()));
+    }
+
+    public void Dispose()
+        => _db.Dispose();
+
     [Fact]
     public async Task TrackSessionCompletedAsync_WhenNoActiveTournament_DoesNothing()
     {
-        await using var db = TestDbContextFactory.CreateInMemory("league_progress");
-        var sut = new LeagueProgressService(db);
+        // Arrange
 
-        await sut.TrackSessionCompletedAsync(userId: 1, scoreDelta: 1);
+        // Act
+        await _service.TrackSessionCompletedAsync(1, 1);
 
-        db.TournamentGroupUsers.Local.Should().BeEmpty();
-        db.TournamentGroups.Local.Should().BeEmpty();
+        // Assert
+        _db.TournamentGroupUsers.Local.Should().BeEmpty();
+        _db.TournamentGroups.Local.Should().BeEmpty();
     }
 
     [Fact]
     public async Task TrackSessionCompletedAsync_WhenScoreDeltaNonPositive_DoesNothing()
     {
-        await using var db = TestDbContextFactory.CreateInMemory("league_progress");
-        db.LeagueTournaments.Add(new LeagueTournament { CreatedAtUtc = DateTime.UtcNow, StartsAtUtc = DateTime.UtcNow.AddMinutes(-1) });
-        await db.SaveChangesAsync();
+        // Arrange
+        _db.LeagueTournaments.Add(new LeagueTournament { CreatedAtUtc = DateTime.UtcNow, StartsAtUtc = DateTime.UtcNow.AddMinutes(-1) });
+        await _db.SaveChangesAsync();
 
-        var sut = new LeagueProgressService(db);
+        // Act
+        await _service.TrackSessionCompletedAsync(1, 0);
 
-        await sut.TrackSessionCompletedAsync(userId: 1, scoreDelta: 0);
-
-        db.TournamentGroupUsers.Local.Should().BeEmpty();
+        // Assert
+        _db.TournamentGroupUsers.Local.Should().BeEmpty();
     }
 
     [Fact]
     public async Task TrackSessionCompletedAsync_WhenParticipantExists_IncrementsScore_AndDoesNotCreateNewRow()
     {
-        await using var db = TestDbContextFactory.CreateInMemory("league_progress");
-
+        // Arrange
         var tournament = new LeagueTournament { CreatedAtUtc = DateTime.UtcNow, StartsAtUtc = DateTime.UtcNow.AddMinutes(-1) };
         var group = new TournamentGroup { LeagueTournament = tournament, Tier = LeagueType.Bronze, GroupIndex = 0 };
         var participant = new TournamentGroupUser
@@ -51,27 +64,26 @@ public sealed class LeagueProgressServiceTests
             User = new User { Id = 1, Name = "n", UserName = "u", Email = "e@example.com", CurrentLeague = LeagueType.Bronze }
         };
 
-        db.Add(participant);
-        await db.SaveChangesAsync();
+        _db.Add(participant);
+        await _db.SaveChangesAsync();
 
-        var sut = new LeagueProgressService(db);
+        // Act
+        await _service.TrackSessionCompletedAsync(1, 5);
 
-        await sut.TrackSessionCompletedAsync(userId: 1, scoreDelta: 5);
-
+        // Assert
         participant.Score.Should().Be(15);
-        db.TournamentGroupUsers.Local.Count.Should().Be(1);
+        _db.TournamentGroupUsers.Local.Count.Should().Be(1);
     }
 
     [Fact]
-    public async Task TrackSessionCompletedAsync_WhenNoParticipant_ResolvesClosestGroupByLastJoin_AndAddsParticipantToThatGroup()
+    public async Task TrackSessionCompletedAsync_WhenNoParticipant_ResolvesClosestGroupByCurrentTournamentSessionCompletion_AndAddsParticipantToThatGroup()
     {
-        await using var db = TestDbContextFactory.CreateInMemory("league_progress");
-
+        // Arrange
         var now = DateTime.UtcNow;
-        var tournament = new LeagueTournament { CreatedAtUtc = now, StartsAtUtc = now.AddMinutes(-1) };
+        var tournament = new LeagueTournament { CreatedAtUtc = now, StartsAtUtc = now.AddHours(-1) };
 
         var user = new User { Id = 1, Name = "n", UserName = "u", Email = "e@example.com", CurrentLeague = LeagueType.Bronze };
-        db.Users.Add(user);
+        _db.Users.Add(user);
 
         var groupFar = new TournamentGroup { LeagueTournament = tournament, Tier = LeagueType.Bronze, GroupIndex = 0 };
         groupFar.Users.Add(new TournamentGroupUser { LeagueTournament = tournament, TournamentGroup = groupFar, UserId = 100, JoinedAtUtc = now.AddMinutes(-30), Score = 1, User = new User { Id = 100, Name = "x", UserName = "x", Email = "x@e.com" } });
@@ -79,42 +91,85 @@ public sealed class LeagueProgressServiceTests
         var groupNear = new TournamentGroup { LeagueTournament = tournament, Tier = LeagueType.Bronze, GroupIndex = 1 };
         groupNear.Users.Add(new TournamentGroupUser { LeagueTournament = tournament, TournamentGroup = groupNear, UserId = 101, JoinedAtUtc = now.AddSeconds(-5), Score = 1, User = new User { Id = 101, Name = "y", UserName = "y", Email = "y@e.com" } });
 
-        db.TournamentGroups.AddRange(groupFar, groupNear);
-        await db.SaveChangesAsync();
+        _db.StudySessionStatistics.AddRange(
+            new StudySessionStatistics { UserId = 100, StartedAt = now.AddMinutes(-31), FinishedAt = now.AddMinutes(-30), SuccessRate = 100 },
+            new StudySessionStatistics { UserId = 101, StartedAt = now.AddSeconds(-35), FinishedAt = now.AddSeconds(-5), SuccessRate = 100 });
 
-        var sut = new LeagueProgressService(db);
+        _db.TournamentGroups.AddRange(groupFar, groupNear);
+        await _db.SaveChangesAsync();
 
-        await sut.TrackSessionCompletedAsync(userId: 1, scoreDelta: 3);
+        // Act
+        await _service.TrackSessionCompletedAsync(1, 3);
 
-        var added = db.TournamentGroupUsers.Local.Single(x => x.UserId == 1);
+        // Assert
+        var added = _db.TournamentGroupUsers.Local.Single(x => x.UserId == 1);
         added.Score.Should().Be(3);
         added.TournamentGroupId.Should().Be(groupNear.Id);
         added.LeagueTournamentId.Should().Be(tournament.Id);
     }
 
     [Fact]
+    public async Task TrackSessionCompletedAsync_WhenNoMatchByRecentSessionCompletion_CreatesSoloGroup()
+    {
+        // Arrange
+        var now = DateTime.UtcNow;
+        var tournament = new LeagueTournament { CreatedAtUtc = now, StartsAtUtc = now.AddHours(-2) };
+
+        _db.Users.Add(new User { Id = 1, Name = "n", UserName = "u", Email = "e@example.com", CurrentLeague = LeagueType.Bronze });
+
+        var existingGroup = new TournamentGroup { LeagueTournament = tournament, Tier = LeagueType.Bronze, GroupIndex = 0 };
+        existingGroup.Users.Add(new TournamentGroupUser
+        {
+            LeagueTournament = tournament,
+            TournamentGroup = existingGroup,
+            UserId = 100,
+            JoinedAtUtc = now.AddHours(-1),
+            Score = 1,
+            User = new User { Id = 100, Name = "x", UserName = "x", Email = "x@e.com", CurrentLeague = LeagueType.Bronze }
+        });
+
+        _db.StudySessionStatistics.Add(new StudySessionStatistics
+        {
+            UserId = 100,
+            StartedAt = now.AddHours(-1).AddMinutes(-5),
+            FinishedAt = now.AddHours(-1),
+            SuccessRate = 100
+        });
+
+        _db.TournamentGroups.Add(existingGroup);
+        await _db.SaveChangesAsync();
+
+        // Act
+        await _service.TrackSessionCompletedAsync(1, 1);
+
+        // Assert
+        _db.TournamentGroups.Local.Should().HaveCount(2);
+        var added = _db.TournamentGroupUsers.Local.Single(x => x.UserId == 1);
+        added.TournamentGroupId.Should().NotBe(existingGroup.Id);
+    }
+
+    [Fact]
     public async Task TrackSessionCompletedAsync_WhenNoEligibleGroup_CreatesNewGroupWithIndex0_AndAssignsParticipantToIt()
     {
-        await using var db = TestDbContextFactory.CreateInMemory("league_progress");
-
+        // Arrange
         var now = DateTime.UtcNow;
         var tournament = new LeagueTournament { CreatedAtUtc = now, StartsAtUtc = now.AddMinutes(-1) };
-        db.LeagueTournaments.Add(tournament);
+        _db.LeagueTournaments.Add(tournament);
 
-        db.Users.Add(new User { Id = 1, Name = "n", UserName = "u", Email = "e@example.com", CurrentLeague = LeagueType.Bronze });
-        await db.SaveChangesAsync();
+        _db.Users.Add(new User { Id = 1, Name = "n", UserName = "u", Email = "e@example.com", CurrentLeague = LeagueType.Bronze });
+        await _db.SaveChangesAsync();
 
-        var sut = new LeagueProgressService(db);
+        // Act
+        await _service.TrackSessionCompletedAsync(1, 2);
 
-        await sut.TrackSessionCompletedAsync(userId: 1, scoreDelta: 2);
-
-        db.TournamentGroups.Local.Should().ContainSingle();
-        var createdGroup = db.TournamentGroups.Local.Single();
+        // Assert
+        _db.TournamentGroups.Local.Should().ContainSingle();
+        var createdGroup = _db.TournamentGroups.Local.Single();
         createdGroup.GroupIndex.Should().Be(0);
         createdGroup.Tier.Should().Be(LeagueType.Bronze);
         createdGroup.LeagueTournamentId.Should().Be(tournament.Id);
 
-        var added = db.TournamentGroupUsers.Local.Single(x => x.UserId == 1);
+        var added = _db.TournamentGroupUsers.Local.Single(x => x.UserId == 1);
         added.TournamentGroup.Should().BeSameAs(createdGroup);
     }
 

@@ -17,10 +17,10 @@ public sealed class UsernameGeneratorServiceTests
         var userManager = UserManagerSubstitute.Create();
         userManager.FindByNameAsync(Arg.Any<string>()).Returns((User?)null);
 
-        var sut = new UsernameGeneratorService(userManager);
+        var service = new UsernameGeneratorService(userManager);
 
         // Act
-        var username = await sut.GenerateUniqueUsernameAsync("Test User");
+        var username = await service.GenerateUniqueUsernameAsync("Test User");
 
         // Assert
         username.Should().NotBeNullOrWhiteSpace();
@@ -35,10 +35,10 @@ public sealed class UsernameGeneratorServiceTests
         var userManager = UserManagerSubstitute.Create();
         userManager.FindByNameAsync(Arg.Any<string>()).Returns(new User());
 
-        var sut = new UsernameGeneratorService(userManager);
+        var service = new UsernameGeneratorService(userManager);
 
         // Act
-        var act = () => sut.GenerateUniqueUsernameAsync("Test User");
+        var act = () => service.GenerateUniqueUsernameAsync("Test User");
 
         // Assert
         var ex = await act.Should().ThrowAsync<HandledException>();

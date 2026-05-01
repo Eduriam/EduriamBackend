@@ -22,13 +22,13 @@ public sealed class TokenServiceBuildAuthResponseTests
         var options = Microsoft.Extensions.Options.Options.Create(new JwtOptions { RefreshTokenExpirationMinutes = 60 });
         var userManager = UserManagerSubstitute.Create();
 
-        await using var db = TestDbContextFactory.CreateInMemory("token_service_build_auth");
-        var sut = new TokenService(jwt, options, userManager, db);
+        await using var db = TestDbContextFactory.CreateInMemory();
+        var service = new TokenService(jwt, options, userManager, db);
 
         var user = new User { Id = 1, Name = "n", UserName = "u", Email = "e@example.com" };
 
         // Act
-        var auth = await sut.BuildAuthResponseAsync(user);
+        var auth = await service.BuildAuthResponseAsync(user);
         await db.SaveChangesAsync();
 
         // Assert
@@ -52,15 +52,15 @@ public sealed class TokenServiceBuildAuthResponseTests
         var options = Microsoft.Extensions.Options.Options.Create(new JwtOptions { RefreshTokenExpirationMinutes = 60 });
         var userManager = UserManagerSubstitute.Create();
 
-        await using var db = TestDbContextFactory.CreateInMemory("token_service_build_auth");
-        var sut = new TokenService(jwt, options, userManager, db);
+        await using var db = TestDbContextFactory.CreateInMemory();
+        var service = new TokenService(jwt, options, userManager, db);
 
         var user = new User { Id = 1, Name = "n", UserName = "u", Email = "e@example.com" };
 
         // Act
         for (var i = 0; i < 6; i++)
         {
-            await sut.BuildAuthResponseAsync(user);
+            await service.BuildAuthResponseAsync(user);
             await db.SaveChangesAsync();
         }
 
@@ -82,14 +82,14 @@ public sealed class TokenServiceBuildAuthResponseTests
         var options = Microsoft.Extensions.Options.Options.Create(new JwtOptions { RefreshTokenExpirationMinutes = 60 });
         var userManager = UserManagerSubstitute.Create();
 
-        await using var db = TestDbContextFactory.CreateInMemory("token_service_build_auth");
-        var sut = new TokenService(jwt, options, userManager, db);
+        await using var db = TestDbContextFactory.CreateInMemory();
+        var service = new TokenService(jwt, options, userManager, db);
 
         var user = new User { Id = 1, Name = "n", UserName = "u", Email = "e@example.com" };
         var familyId = Guid.NewGuid();
 
         // Act
-        await sut.BuildAuthResponseAsync(user, familyId);
+        await service.BuildAuthResponseAsync(user, familyId);
         await db.SaveChangesAsync();
 
         // Assert

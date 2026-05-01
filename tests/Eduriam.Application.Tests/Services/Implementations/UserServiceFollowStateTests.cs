@@ -16,7 +16,8 @@ public sealed class UserServiceFollowStateTests
     [Fact]
     public async Task GetFollowingAsync_SetsIsFollowedBasedOnRequesterFollowing()
     {
-        await using var dbContext = TestDbContextFactory.CreateInMemory("user_service_get_following_is_followed");
+        // Arrange
+        await using var dbContext = TestDbContextFactory.CreateInMemory();
         const int requesterUserId = 1;
         const int profileUserId = 2;
         const int followedAUserId = 3;
@@ -28,10 +29,12 @@ public sealed class UserServiceFollowStateTests
             (profileUserId, followedBUserId),
             (requesterUserId, followedAUserId));
 
-        var sut = CreateSut(dbContext, requesterUserId);
+        var service = CreateService(dbContext, requesterUserId);
 
-        var result = (await sut.GetFollowingAsync(profileUserId)).ToList();
+        // Act
+        var result = (await service.GetFollowingAsync(profileUserId)).ToList();
 
+        // Assert
         result.Should().HaveCount(2);
         result.Should().ContainSingle(x => x.Id == followedAUserId && x.IsFollowed);
         result.Should().ContainSingle(x => x.Id == followedBUserId && !x.IsFollowed);
@@ -40,7 +43,8 @@ public sealed class UserServiceFollowStateTests
     [Fact]
     public async Task GetFollowersAsync_SetsIsFollowedBasedOnRequesterFollowing()
     {
-        await using var dbContext = TestDbContextFactory.CreateInMemory("user_service_get_followers_is_followed");
+        // Arrange
+        await using var dbContext = TestDbContextFactory.CreateInMemory();
         const int requesterUserId = 1;
         const int profileUserId = 2;
         const int followerAUserId = 3;
@@ -52,16 +56,18 @@ public sealed class UserServiceFollowStateTests
             (followerBUserId, profileUserId),
             (requesterUserId, followerAUserId));
 
-        var sut = CreateSut(dbContext, requesterUserId);
+        var service = CreateService(dbContext, requesterUserId);
 
-        var result = (await sut.GetFollowersAsync(profileUserId)).ToList();
+        // Act
+        var result = (await service.GetFollowersAsync(profileUserId)).ToList();
 
+        // Assert
         result.Should().HaveCount(2);
         result.Should().ContainSingle(x => x.Id == followerAUserId && x.IsFollowed);
         result.Should().ContainSingle(x => x.Id == followerBUserId && !x.IsFollowed);
     }
 
-    private static UserService CreateSut(TestAppDbContext dbContext, int currentUserId)
+    private static UserService CreateService(TestAppDbContext dbContext, int currentUserId)
     {
         var userContext = Substitute.For<ICurrentUserContext>();
         userContext.UserId.Returns(currentUserId);

@@ -28,6 +28,7 @@ public class Function : IHttpFunction
             new TournamentJobHandler(
                 Settings.TournamentSlots,
                 Settings.TournamentSchedule.TimeZone,
+                Settings.TournamentSchedule.ActiveWeekDurationHours,
                 Settings.TournamentSchedule.LeaderboardRiskNotificationWindowHours,
                 Settings.InternalApi,
                 pushSender,

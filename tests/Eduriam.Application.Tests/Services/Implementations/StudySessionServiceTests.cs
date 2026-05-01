@@ -19,7 +19,8 @@ public sealed class StudySessionServiceTests
     [Fact]
     public async Task SubmitStudySessionResultsAsync_WhenUserReminderEnabledAndSystemDisabled_ReenablesSystemGate()
     {
-        await using var dbContext = TestDbContextFactory.CreateInMemory("study_session_reactivate");
+        // Arrange
+        await using var dbContext = TestDbContextFactory.CreateInMemory();
         const int userId = 1;
         var sessionId = Guid.NewGuid();
 
@@ -40,10 +41,12 @@ public sealed class StudySessionServiceTests
         });
         await dbContext.SaveChangesAsync();
 
-        var sut = CreateSut(dbContext, userId, sessionId);
+        var service = CreateService(dbContext, userId, sessionId);
 
-        await sut.SubmitStudySessionResultsAsync(sessionId, new StudySessionResultCreateModel { AtomProgress = [] });
+        // Act
+        await service.SubmitStudySessionResultsAsync(sessionId, new StudySessionResultCreateModel { AtomProgress = [] });
 
+        // Assert
         var notifications = await dbContext.Users
             .Include(u => u.Preferences)
             .ThenInclude(p => p!.Notifications)
@@ -57,7 +60,8 @@ public sealed class StudySessionServiceTests
     [Fact]
     public async Task SubmitStudySessionResultsAsync_WhenUserReminderDisabled_DoesNotReenableSystemGate()
     {
-        await using var dbContext = TestDbContextFactory.CreateInMemory("study_session_no_reactivate");
+        // Arrange
+        await using var dbContext = TestDbContextFactory.CreateInMemory();
         const int userId = 1;
         var sessionId = Guid.NewGuid();
 
@@ -78,10 +82,12 @@ public sealed class StudySessionServiceTests
         });
         await dbContext.SaveChangesAsync();
 
-        var sut = CreateSut(dbContext, userId, sessionId);
+        var service = CreateService(dbContext, userId, sessionId);
 
-        await sut.SubmitStudySessionResultsAsync(sessionId, new StudySessionResultCreateModel { AtomProgress = [] });
+        // Act
+        await service.SubmitStudySessionResultsAsync(sessionId, new StudySessionResultCreateModel { AtomProgress = [] });
 
+        // Assert
         var notifications = await dbContext.Users
             .Include(u => u.Preferences)
             .ThenInclude(p => p!.Notifications)
@@ -92,7 +98,7 @@ public sealed class StudySessionServiceTests
         notifications!.SmartStudyReminderSystemEnabled.Should().BeFalse();
     }
 
-    private static StudySessionService CreateSut(TestAppDbContext dbContext, int userId, Guid sessionId)
+    private static StudySessionService CreateService(TestAppDbContext dbContext, int userId, Guid sessionId)
     {
         var userContext = Substitute.For<ICurrentUserContext>();
         userContext.UserId.Returns(userId);

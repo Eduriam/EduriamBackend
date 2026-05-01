@@ -10,6 +10,7 @@ internal sealed class TournamentJobHandler
 {
     private readonly TournamentSlotSettings _tournamentSlotSettings;
     private readonly TimeZoneInfo _tournamentTimeZone;
+    private readonly int _activeWeekDurationHours;
     private readonly int _leaderboardRiskNotificationWindowHours;
     private readonly InternalApiSettings _internalApi;
     private readonly FirebasePushSender _pushSender;
@@ -18,11 +19,12 @@ internal sealed class TournamentJobHandler
     private const int PushBatchSize = 500;
 
     public TournamentJobHandler(TournamentSlotSettings tournamentSlotSettings, TimeZoneInfo tournamentTimeZone,
-        int leaderboardRiskNotificationWindowHours, InternalApiSettings internalApi, FirebasePushSender pushSender,
+        int activeWeekDurationHours, int leaderboardRiskNotificationWindowHours, InternalApiSettings internalApi, FirebasePushSender pushSender,
         IHttpClientFactory httpClientFactory, ILogger<TournamentJobHandler> logger)
     {
         _tournamentSlotSettings = tournamentSlotSettings;
         _tournamentTimeZone = tournamentTimeZone;
+        _activeWeekDurationHours = activeWeekDurationHours;
         _leaderboardRiskNotificationWindowHours = leaderboardRiskNotificationWindowHours;
         _internalApi = internalApi;
         _pushSender = pushSender;
@@ -59,11 +61,11 @@ internal sealed class TournamentJobHandler
                 new CommandDefinition(
                     """
                     WITH active_tournament AS (
-                        SELECT t."Id", t."StartsAtUtc", t."StartsAtUtc" + INTERVAL '6 days 20 hours' AS "EndsAtUtc"
+                        SELECT t."Id", t."StartsAtUtc", t."StartsAtUtc" + (@ActiveWeekDurationHours * INTERVAL '1 hour') AS "EndsAtUtc"
                         FROM "eduriam"."LeagueTournaments" t
                         WHERE t."EndsAtUtc" IS NULL
                           AND t."StartsAtUtc" <= @UtcNow
-                          AND t."StartsAtUtc" + INTERVAL '6 days 20 hours' > @UtcNow
+                          AND t."StartsAtUtc" + (@ActiveWeekDurationHours * INTERVAL '1 hour') > @UtcNow
                         ORDER BY t."StartsAtUtc"
                         LIMIT 1
                     ),
@@ -94,14 +96,25 @@ internal sealed class TournamentJobHandler
                     SET "DemotionRiskNotificationSentAt" = @UtcNow
                     FROM ranked r
                     WHERE p."Id" = r."Id"
-                      AND r."Rank" > r."GroupCount" - @DemotionSlots
+                      AND r."Rank" > r."GroupCount" - (
+                          CASE
+                              WHEN r."CurrentLeague" = @BottomLeague THEN @BottomLeagueDemotionSlots
+                              WHEN r."CurrentLeague" = @TopLeague THEN @TopLeagueDemotionSlots
+                              ELSE @DefaultDemotionSlots
+                          END
+                      )
                     RETURNING p."UserId";
                     """,
                     new
                     {
                         UtcNow = utcNow,
+                        ActiveWeekDurationHours = _activeWeekDurationHours,
                         WindowHours = _leaderboardRiskNotificationWindowHours,
-                        _tournamentSlotSettings.DemotionSlots
+                        BottomLeague = (int)LeagueType.Iron,
+                        TopLeague = (int)LeagueType.Mythic,
+                        _tournamentSlotSettings.BottomLeagueDemotionSlots,
+                        _tournamentSlotSettings.TopLeagueDemotionSlots,
+                        _tournamentSlotSettings.DefaultDemotionSlots
                     },
                     cancellationToken: cancellationToken)))
             .Distinct()
@@ -169,12 +182,12 @@ internal sealed class TournamentJobHandler
             SELECT "Id"
             FROM "eduriam"."LeagueTournaments"
             WHERE "EndsAtUtc" IS NULL
-              AND "StartsAtUtc" + INTERVAL '6 days 20 hours' <= @UtcNow
+              AND "StartsAtUtc" + (@ActiveWeekDurationHours * INTERVAL '1 hour') <= @UtcNow
             ORDER BY "StartsAtUtc"
             LIMIT 1
             FOR UPDATE;
             """,
-            new { UtcNow = utcNow },
+            new { UtcNow = utcNow, ActiveWeekDurationHours = _activeWeekDurationHours },
             transaction);
 
         if (!tournamentId.HasValue)
@@ -253,8 +266,10 @@ internal sealed class TournamentJobHandler
                 continue;
 
             var targetLeague = participant.CurrentLeague.Value;
-            var shouldPromote = i < _tournamentSlotSettings.PromotionSlots;
-            var shouldDemote = i >= participants.Count - _tournamentSlotSettings.DemotionSlots && !shouldPromote;
+            var promotionSlots = _tournamentSlotSettings.GetPromotionSlots(targetLeague);
+            var demotionSlots = _tournamentSlotSettings.GetDemotionSlots(targetLeague);
+            var shouldPromote = i < promotionSlots;
+            var shouldDemote = i >= participants.Count - demotionSlots && !shouldPromote;
             if (shouldPromote && targetLeague < LeagueType.Mythic)
                 targetLeague += 1;
             else if (shouldDemote && targetLeague > LeagueType.Iron)

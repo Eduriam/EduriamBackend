@@ -21,7 +21,7 @@ public sealed class JwtServiceTests
             Key = "jwt_key_for_unit_tests_jwt_key_for_unit_tests_12345",
             AccessTokenExpirationMinutes = 5
         });
-        var sut = new JwtService(options);
+        var service = new JwtService(options);
 
         var user = new User
         {
@@ -32,7 +32,7 @@ public sealed class JwtServiceTests
         var roles = new List<string> { "Admin", "User" };
 
         // Act
-        var tokenString = sut.CreateAccessToken(user, roles);
+        var tokenString = service.CreateAccessToken(user, roles);
         var jwt = new JwtSecurityTokenHandler().ReadJwtToken(tokenString);
 
         // Assert

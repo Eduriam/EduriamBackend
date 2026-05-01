@@ -23,12 +23,12 @@ public sealed class TokenServiceTests
             .UseInMemoryDatabase($"token_service_{Guid.NewGuid():N}")
             .Options);
 
-        var sut = new TokenService(jwtService, options, userManager, dbContext);
+        var service = new TokenService(jwtService, options, userManager, dbContext);
         const string token = "some_refresh_token";
 
         // Act
-        var hash1 = sut.HashToken(token);
-        var hash2 = sut.HashToken(token);
+        var hash1 = service.HashToken(token);
+        var hash2 = service.HashToken(token);
 
         // Assert
         hash1.Should().Be(hash2);

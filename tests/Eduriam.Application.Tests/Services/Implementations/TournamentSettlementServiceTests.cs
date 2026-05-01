@@ -3,7 +3,6 @@ using Eduriam.Application.Services;
 using Eduriam.Application.Services.Implementations;
 using Eduriam.Application.Tests.TestHelpers;
 using Eduriam.Data.Enums;
-using FluentAssertions;
 using NSubstitute;
 
 namespace Eduriam.Application.Tests.Services.Implementations;
@@ -14,7 +13,7 @@ public sealed class TournamentSettlementServiceTests
     public async Task ApplyAsync_WhenMythicFirstPlace_CallsBothAchievementHandlers_AndEmitsEarnedNoticesAfterSave()
     {
         // Arrange
-        await using var db = TestDbContextFactory.CreateInMemorySpy("tournament_settlement");
+        await using var db = TestDbContextFactory.CreateInMemorySpy();
         var achievement = Substitute.For<IAchievementProgressService>();
         var notices = Substitute.For<INoticeService>();
 
@@ -24,7 +23,7 @@ public sealed class TournamentSettlementServiceTests
         achievement.OnLeagueFirstPlaceMythicAsync(10).Returns([mythicN]);
         achievement.SyncLeagueTierAsync(Arg.Any<int>()).Returns([]);
 
-        var sut = new TournamentSettlementService(db, achievement, notices);
+        var service = new TournamentSettlementService(db, achievement, notices);
         var request = new TournamentSettlementRequest
         {
             FirstPlaces =
@@ -35,7 +34,7 @@ public sealed class TournamentSettlementServiceTests
         };
 
         // Act
-        await sut.ApplyAsync(request);
+        await service.ApplyAsync(request);
 
         // Assert
         await achievement.Received(1).OnLeagueFirstPlaceAnyAsync(10);
@@ -53,14 +52,14 @@ public sealed class TournamentSettlementServiceTests
     public async Task ApplyAsync_WhenNonMythicFirstPlace_DoesNotCallMythicAchievementHandler()
     {
         // Arrange
-        await using var db = TestDbContextFactory.CreateInMemorySpy("tournament_settlement");
+        await using var db = TestDbContextFactory.CreateInMemorySpy();
         var achievement = Substitute.For<IAchievementProgressService>();
         var notices = Substitute.For<INoticeService>();
 
         achievement.OnLeagueFirstPlaceAnyAsync(10).Returns([]);
         achievement.SyncLeagueTierAsync(Arg.Any<int>()).Returns([]);
 
-        var sut = new TournamentSettlementService(db, achievement, notices);
+        var service = new TournamentSettlementService(db, achievement, notices);
         var request = new TournamentSettlementRequest
         {
             FirstPlaces =
@@ -71,7 +70,7 @@ public sealed class TournamentSettlementServiceTests
         };
 
         // Act
-        await sut.ApplyAsync(request);
+        await service.ApplyAsync(request);
 
         // Assert
         await achievement.Received(1).OnLeagueFirstPlaceAnyAsync(10);
@@ -82,14 +81,14 @@ public sealed class TournamentSettlementServiceTests
     public async Task ApplyAsync_WhenLeagueChangePromoted_AddsPromotedNotice_WhenDemoted_AddsDemotedNotice()
     {
         // Arrange
-        await using var db = TestDbContextFactory.CreateInMemorySpy("tournament_settlement");
+        await using var db = TestDbContextFactory.CreateInMemorySpy();
         var achievement = Substitute.For<IAchievementProgressService>();
         var notices = Substitute.For<INoticeService>();
 
         achievement.SyncLeagueTierAsync(Arg.Any<int>()).Returns([]);
         achievement.OnLeagueFirstPlaceAnyAsync(Arg.Any<int>()).Returns([]);
 
-        var sut = new TournamentSettlementService(db, achievement, notices);
+        var service = new TournamentSettlementService(db, achievement, notices);
         var request = new TournamentSettlementRequest
         {
             LeagueChanges =
@@ -101,7 +100,7 @@ public sealed class TournamentSettlementServiceTests
         };
 
         // Act
-        await sut.ApplyAsync(request);
+        await service.ApplyAsync(request);
 
         // Assert
         await notices.Received(1).TryAddLeaguePromotedNoticeAsync(10, LeagueType.Silver);

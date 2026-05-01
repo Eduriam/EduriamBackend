@@ -18,16 +18,19 @@ public sealed class UserServiceFollowNotificationsTests
     [Fact]
     public async Task FollowUserAsync_WhenNewFollowerPreferenceEnabled_SendsPushAndCreatesNoNotice()
     {
-        await using var dbContext = TestDbContextFactory.CreateInMemory("user_service_follow_push_enabled");
+        // Arrange
+        await using var dbContext = TestDbContextFactory.CreateInMemory();
         const int currentUserId = 1;
         const int followedUserId = 2;
         SeedUsers(dbContext, currentUserId, followedUserId, newFollowerPreference: true);
 
         var pushNotificationService = Substitute.For<IPushNotificationService>();
-        var sut = CreateSut(dbContext, currentUserId, pushNotificationService);
+        var service = CreateService(dbContext, currentUserId, pushNotificationService);
 
-        await sut.FollowUserAsync(followedUserId);
+        // Act
+        await service.FollowUserAsync(followedUserId);
 
+        // Assert
         await pushNotificationService.Received(1).SendNewFollowerNotificationAsync(
             followedUserId,
             "Current User",
@@ -40,16 +43,19 @@ public sealed class UserServiceFollowNotificationsTests
     [Fact]
     public async Task FollowUserAsync_WhenNewFollowerPreferenceDisabled_DoesNotSendPushAndCreatesNoNotice()
     {
-        await using var dbContext = TestDbContextFactory.CreateInMemory("user_service_follow_push_disabled");
+        // Arrange
+        await using var dbContext = TestDbContextFactory.CreateInMemory();
         const int currentUserId = 1;
         const int followedUserId = 2;
         SeedUsers(dbContext, currentUserId, followedUserId, newFollowerPreference: false);
 
         var pushNotificationService = Substitute.For<IPushNotificationService>();
-        var sut = CreateSut(dbContext, currentUserId, pushNotificationService);
+        var service = CreateService(dbContext, currentUserId, pushNotificationService);
 
-        await sut.FollowUserAsync(followedUserId);
+        // Act
+        await service.FollowUserAsync(followedUserId);
 
+        // Assert
         await pushNotificationService.DidNotReceive().SendNewFollowerNotificationAsync(
             Arg.Any<int>(),
             Arg.Any<string>(),
@@ -62,16 +68,19 @@ public sealed class UserServiceFollowNotificationsTests
     [Fact]
     public async Task FollowUserAsync_WhenAlreadyFollowing_DoesNotSendPushAndCreatesNoNotice()
     {
-        await using var dbContext = TestDbContextFactory.CreateInMemory("user_service_follow_duplicate");
+        // Arrange
+        await using var dbContext = TestDbContextFactory.CreateInMemory();
         const int currentUserId = 1;
         const int followedUserId = 2;
         SeedUsers(dbContext, currentUserId, followedUserId, newFollowerPreference: true, alreadyFollowing: true);
 
         var pushNotificationService = Substitute.For<IPushNotificationService>();
-        var sut = CreateSut(dbContext, currentUserId, pushNotificationService);
+        var service = CreateService(dbContext, currentUserId, pushNotificationService);
 
-        await sut.FollowUserAsync(followedUserId);
+        // Act
+        await service.FollowUserAsync(followedUserId);
 
+        // Assert
         await pushNotificationService.DidNotReceive().SendNewFollowerNotificationAsync(
             Arg.Any<int>(),
             Arg.Any<string>(),
@@ -81,7 +90,7 @@ public sealed class UserServiceFollowNotificationsTests
         noticeCount.Should().Be(0);
     }
 
-    private static UserService CreateSut(TestAppDbContext dbContext, int currentUserId, IPushNotificationService pushNotificationService)
+    private static UserService CreateService(TestAppDbContext dbContext, int currentUserId, IPushNotificationService pushNotificationService)
     {
         var userContext = Substitute.For<ICurrentUserContext>();
         userContext.UserId.Returns(currentUserId);

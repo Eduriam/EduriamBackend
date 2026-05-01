@@ -195,6 +195,14 @@ Prefer passing `ICurrentUserContext` into services rather than reading claims di
 - Only add non-summary comments when they capture **non-obvious** rationale, invariants, or pitfalls that names cannot carry.
 - Exception: the user explicitly asks for API/docs text, or an external requirement mandates documentation.
 
+## Test conventions
+
+- Follow explicit **AAA** structure in tests with comments: `// Arrange`, `// Act`, `// Assert`.
+- Name the variable for the tested object based on its type/role (e.g. `service`, `repository`, `controller`), not as `sut`.
+- In xUnit tests, prefer shared setup in the test class constructor when it improves readability (xUnit creates a new test class instance per test).
+- Avoid named arguments in test method calls when the call is clear with positional arguments.
+- For in-memory EF test DBs, use factory methods without custom name parameters unless a test explicitly needs a fixed shared database name.
+
 ## Mapping conventions
 
 - Prefer **Mapperly** mappers under `src/Eduriam.Application/Mappers/` when mapping entities or internal shapes to **response models / DTOs** exposed from services.

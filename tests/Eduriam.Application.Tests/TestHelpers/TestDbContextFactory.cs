@@ -6,15 +6,15 @@ namespace Eduriam.Application.Tests.TestHelpers;
 
 public static class TestDbContextFactory
 {
-    public static TestAppDbContext CreateInMemory(string databaseNamePrefix)
+    public static TestAppDbContext CreateInMemory()
         => new(new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase($"{databaseNamePrefix}_{Guid.NewGuid():N}")
+            .UseInMemoryDatabase($"test_{Guid.NewGuid():N}")
             .Options);
 
-    public static TestAppDbContext CreateInMemorySpy(string databaseNamePrefix)
+    public static TestAppDbContext CreateInMemorySpy()
     {
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase($"{databaseNamePrefix}_{Guid.NewGuid():N}")
+            .UseInMemoryDatabase($"test_{Guid.NewGuid():N}")
             .Options;
         return Substitute.ForPartsOf<TestAppDbContext>(options);
     }

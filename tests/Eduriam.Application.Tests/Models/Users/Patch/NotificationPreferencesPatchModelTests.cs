@@ -9,6 +9,7 @@ public sealed class NotificationPreferencesPatchModelTests
     [Fact]
     public void Deserialize_WhenSystemManagedFieldProvided_IgnoresUnknownField()
     {
+        // Arrange
         const string payload =
             """
             {
@@ -17,8 +18,10 @@ public sealed class NotificationPreferencesPatchModelTests
             }
             """;
 
+        // Act
         var model = JsonConvert.DeserializeObject<NotificationPreferencesPatchModel>(payload);
 
+        // Assert
         model.Should().NotBeNull();
         model!.SmartStudyReminderEnabled.HasValue.Should().BeTrue();
         model.SmartStudyReminderEnabled.Value.Should().BeTrue();
