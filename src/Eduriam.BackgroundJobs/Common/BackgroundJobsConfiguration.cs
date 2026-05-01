@@ -28,6 +28,7 @@ internal sealed class BackgroundJobsConfiguration
                 TimeZoneId = tournamentTimeZoneId,
                 TimeZone = ResolveTimeZone(tournamentTimeZoneId),
                 ActiveWeekDurationHours = GetRequiredInt(configuration, "BackgroundJobs:TournamentSchedule:ActiveWeekDurationHours"),
+                LeaderboardRiskNotificationOffsetHours = GetRequiredInt(configuration, "BackgroundJobs:TournamentSchedule:LeaderboardRiskNotificationOffsetHours"),
                 LeaderboardRiskNotificationWindowHours = GetRequiredInt(configuration, "BackgroundJobs:TournamentSchedule:LeaderboardRiskNotificationWindowHours"),
             },
             TournamentSlots = new TournamentSlotSettings

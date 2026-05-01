@@ -29,6 +29,7 @@ public class Function : IHttpFunction
                 Settings.TournamentSlots,
                 Settings.TournamentSchedule.TimeZone,
                 Settings.TournamentSchedule.ActiveWeekDurationHours,
+                Settings.TournamentSchedule.LeaderboardRiskNotificationOffsetHours,
                 Settings.TournamentSchedule.LeaderboardRiskNotificationWindowHours,
                 Settings.InternalApi,
                 pushSender,

@@ -11,6 +11,7 @@ internal sealed class TournamentJobHandler
     private readonly TournamentSlotSettings _tournamentSlotSettings;
     private readonly TimeZoneInfo _tournamentTimeZone;
     private readonly int _activeWeekDurationHours;
+    private readonly int _leaderboardRiskNotificationOffsetHours;
     private readonly int _leaderboardRiskNotificationWindowHours;
     private readonly InternalApiSettings _internalApi;
     private readonly FirebasePushSender _pushSender;
@@ -19,12 +20,14 @@ internal sealed class TournamentJobHandler
     private const int PushBatchSize = 500;
 
     public TournamentJobHandler(TournamentSlotSettings tournamentSlotSettings, TimeZoneInfo tournamentTimeZone,
-        int activeWeekDurationHours, int leaderboardRiskNotificationWindowHours, InternalApiSettings internalApi, FirebasePushSender pushSender,
+        int activeWeekDurationHours, int leaderboardRiskNotificationOffsetHours, int leaderboardRiskNotificationWindowHours,
+        InternalApiSettings internalApi, FirebasePushSender pushSender,
         IHttpClientFactory httpClientFactory, ILogger<TournamentJobHandler> logger)
     {
         _tournamentSlotSettings = tournamentSlotSettings;
         _tournamentTimeZone = tournamentTimeZone;
         _activeWeekDurationHours = activeWeekDurationHours;
+        _leaderboardRiskNotificationOffsetHours = leaderboardRiskNotificationOffsetHours;
         _leaderboardRiskNotificationWindowHours = leaderboardRiskNotificationWindowHours;
         _internalApi = internalApi;
         _pushSender = pushSender;
@@ -61,19 +64,19 @@ internal sealed class TournamentJobHandler
                 new CommandDefinition(
                     """
                     WITH active_tournament AS (
-                        SELECT t."Id", t."StartsAtUtc", t."StartsAtUtc" + (@ActiveWeekDurationHours * INTERVAL '1 hour') AS "EndsAtUtc"
+                        SELECT t."Id", t."StartsAtUtc", t."StartsAtUtc" + make_interval(hours => @ActiveWeekDurationHours) AS "EndsAtUtc"
                         FROM "eduriam"."LeagueTournaments" t
                         WHERE t."EndsAtUtc" IS NULL
                           AND t."StartsAtUtc" <= @UtcNow
-                          AND t."StartsAtUtc" + (@ActiveWeekDurationHours * INTERVAL '1 hour') > @UtcNow
+                          AND t."StartsAtUtc" + make_interval(hours => @ActiveWeekDurationHours) > @UtcNow
                         ORDER BY t."StartsAtUtc"
                         LIMIT 1
                     ),
                     in_window AS (
                         SELECT at."Id"
                         FROM active_tournament at
-                        WHERE @UtcNow >= at."EndsAtUtc" - INTERVAL '26 hours'
-                          AND @UtcNow < at."EndsAtUtc" - INTERVAL '26 hours' + (@WindowHours * INTERVAL '1 hour')
+                        WHERE @UtcNow >= at."EndsAtUtc" - make_interval(hours => @OffsetHours)
+                          AND @UtcNow < at."EndsAtUtc" - make_interval(hours => @OffsetHours) + make_interval(hours => @WindowHours)
                     ),
                     ranked AS (
                         SELECT
@@ -109,6 +112,7 @@ internal sealed class TournamentJobHandler
                     {
                         UtcNow = utcNow,
                         ActiveWeekDurationHours = _activeWeekDurationHours,
+                        OffsetHours = _leaderboardRiskNotificationOffsetHours,
                         WindowHours = _leaderboardRiskNotificationWindowHours,
                         BottomLeague = (int)LeagueType.Iron,
                         TopLeague = (int)LeagueType.Mythic,
@@ -182,7 +186,7 @@ internal sealed class TournamentJobHandler
             SELECT "Id"
             FROM "eduriam"."LeagueTournaments"
             WHERE "EndsAtUtc" IS NULL
-              AND "StartsAtUtc" + (@ActiveWeekDurationHours * INTERVAL '1 hour') <= @UtcNow
+              AND "StartsAtUtc" + make_interval(hours => @ActiveWeekDurationHours) <= @UtcNow
             ORDER BY "StartsAtUtc"
             LIMIT 1
             FOR UPDATE;
