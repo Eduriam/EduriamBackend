@@ -24,8 +24,6 @@ public sealed class LeagueProgressServiceTests : IDisposable
     [Fact]
     public async Task TrackSessionCompletedAsync_WhenNoActiveTournament_DoesNothing()
     {
-        // Arrange
-
         // Act
         await _service.TrackSessionCompletedAsync(1, 1);
 

@@ -15,23 +15,23 @@ namespace Eduriam.BackgroundJobs;
 public class Function : IHttpFunction
 {
     private const string ConnectionStringEnvironmentVariable = "ConnectionStrings__eduriamdb";
-    private static readonly AppSecrets AppSecrets = AppSecrets.Load();
-    private static readonly BackgroundJobsConfiguration Settings = BackgroundJobsConfiguration.Load(AppSecrets);
     private readonly ILogger<Function> _logger;
     private readonly JobDispatcher _jobDispatcher;
 
     public Function(ILogger<Function> logger, ILoggerFactory loggerFactory, IHttpClientFactory httpClientFactory)
     {
+        var appSecrets = AppSecrets.Load();
+        var settings = BackgroundJobsConfiguration.Load(appSecrets);
         _logger = logger;
-        var pushSender = new FirebasePushSender(Settings.StudyReminders.FirebaseServiceAccountJson, Settings.StudyReminders.FirebaseAppName);
+        var pushSender = new FirebasePushSender(settings.StudyReminders.FirebaseServiceAccountJson, settings.StudyReminders.FirebaseAppName);
         _jobDispatcher = new(
             new TournamentJobHandler(
-                Settings.TournamentSlots,
-                Settings.TournamentSchedule.TimeZone,
-                Settings.TournamentSchedule.ActiveWeekDurationHours,
-                Settings.TournamentSchedule.LeaderboardRiskNotificationOffsetHours,
-                Settings.TournamentSchedule.LeaderboardRiskNotificationWindowHours,
-                Settings.InternalApi,
+                settings.TournamentSlots,
+                settings.TournamentSchedule.TimeZone,
+                settings.TournamentSchedule.ActiveWeekDurationHours,
+                settings.TournamentSchedule.LeaderboardRiskNotificationOffsetHours,
+                settings.TournamentSchedule.LeaderboardRiskNotificationWindowHours,
+                settings.InternalApi,
                 pushSender,
                 httpClientFactory,
                 loggerFactory.CreateLogger<TournamentJobHandler>()),
@@ -39,7 +39,7 @@ public class Function : IHttpFunction
                 loggerFactory.CreateLogger<StreaksJobHandler>(),
                 pushSender),
             new StudyRemindersJobHandler(
-                Settings.StudyReminders,
+                settings.StudyReminders,
                 loggerFactory.CreateLogger<StudyRemindersJobHandler>()),
             loggerFactory.CreateLogger<JobDispatcher>());
     }

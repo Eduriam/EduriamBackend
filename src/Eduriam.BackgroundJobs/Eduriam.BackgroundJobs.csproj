@@ -24,4 +24,8 @@
     <ProjectReference Include="..\Eduriam.Notifications\Eduriam.Notifications.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Eduriam.BackgroundJobs.Tests" />
+  </ItemGroup>
+
 </Project>

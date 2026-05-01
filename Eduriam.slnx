@@ -13,5 +13,6 @@
   <Project Path="src/Eduriam.BackgroundJobs/Eduriam.BackgroundJobs.csproj" />
   <Project Path="src/Eduriam.Resources/Eduriam.Resources.csproj" />
   <Project Path="tests/Eduriam.Application.Tests/Eduriam.Application.Tests.csproj" />
+  <Project Path="tests/Eduriam.BackgroundJobs.Tests/Eduriam.BackgroundJobs.Tests.csproj" />
   <Project Path="tests/Eduriam.Api.IntegrationTests/Eduriam.Api.IntegrationTests.csproj" />
 </Solution>

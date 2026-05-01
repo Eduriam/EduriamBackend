@@ -230,14 +230,7 @@ internal sealed class TournamentJobHandler
 
         await transaction.CommitAsync();
 
-        if (leagueChanges.Count == 0 && firstPlaces.Count == 0)
-            return null;
-
-        return new TournamentSettlementPayload
-        {
-            LeagueChanges = leagueChanges,
-            FirstPlaces = firstPlaces,
-        };
+        return TournamentSettlementEvaluator.CreatePayload(leagueChanges, firstPlaces);
     }
 
     private async Task EvaluateGroupAsync(NpgsqlConnection connection, NpgsqlTransaction transaction, int groupId,
@@ -255,43 +248,12 @@ internal sealed class TournamentJobHandler
                 transaction))
             .ToList();
 
-        var participantIds = new int[participants.Count];
-        var resultRanks = new int[participants.Count];
-        var leagueUserIds = new List<int>();
-        var targetLeagues = new List<LeagueType>();
+        var evaluation = TournamentSettlementEvaluator.Evaluate(
+            participants.Select(x => new TournamentParticipantSnapshot(x.Id, x.UserId, x.CurrentLeague)).ToList(),
+            _tournamentSlotSettings);
+        leagueChanges.AddRange(evaluation.LeagueChanges);
 
-        for (var i = 0; i < participants.Count; i++)
-        {
-            var participant = participants[i];
-            participantIds[i] = participant.Id;
-            resultRanks[i] = i + 1;
-
-            if (!participant.CurrentLeague.HasValue)
-                continue;
-
-            var targetLeague = participant.CurrentLeague.Value;
-            var promotionSlots = _tournamentSlotSettings.GetPromotionSlots(targetLeague);
-            var demotionSlots = _tournamentSlotSettings.GetDemotionSlots(targetLeague);
-            var shouldPromote = i < promotionSlots;
-            var shouldDemote = i >= participants.Count - demotionSlots && !shouldPromote;
-            if (shouldPromote && targetLeague < LeagueType.Mythic)
-                targetLeague += 1;
-            else if (shouldDemote && targetLeague > LeagueType.Iron)
-                targetLeague -= 1;
-            else
-                continue;
-
-            leagueUserIds.Add(participant.UserId);
-            targetLeagues.Add(targetLeague);
-            leagueChanges.Add(new LeagueChangeItemDto
-            {
-                UserId = participant.UserId,
-                TargetLeague = (int)targetLeague,
-                Promoted = shouldPromote,
-            });
-        }
-
-        if (participantIds.Length > 0)
+        if (evaluation.ParticipantIds.Length > 0)
             await connection.ExecuteAsync(
                 """
                 UPDATE "eduriam"."TournamentGroupUsers" p
@@ -299,23 +261,13 @@ internal sealed class TournamentJobHandler
                 FROM UNNEST(@ParticipantIds::integer[], @ResultRanks::integer[]) AS data("ParticipantId", "ResultRank")
                 WHERE p."Id" = data."ParticipantId";
                 """,
-                new { ParticipantIds = participantIds, ResultRanks = resultRanks },
+                new { ParticipantIds = evaluation.ParticipantIds, ResultRanks = evaluation.ResultRanks },
                 transaction);
 
-        if (participants.Count > 0)
-        {
-            var top = participants[0];
-            if (top.CurrentLeague.HasValue)
-            {
-                firstPlaces.Add(new FirstPlaceItemDto
-                {
-                    UserId = top.UserId,
-                    LeagueDuringTournament = (int)top.CurrentLeague.Value,
-                });
-            }
-        }
+        if (evaluation.FirstPlace is not null)
+            firstPlaces.Add(evaluation.FirstPlace);
 
-        if (leagueUserIds.Count == 0)
+        if (evaluation.LeagueUserIds.Length == 0)
             return;
 
         await connection.ExecuteAsync(
@@ -325,7 +277,7 @@ internal sealed class TournamentJobHandler
             FROM UNNEST(@UserIds::integer[], @TargetLeagues::integer[]) AS data("UserId", "TargetLeague")
             WHERE u."Id" = data."UserId";
             """,
-            new { UserIds = leagueUserIds.ToArray(), TargetLeagues = targetLeagues.Select(x => (int)x).ToArray() },
+            new { UserIds = evaluation.LeagueUserIds, TargetLeagues = evaluation.TargetLeagues },
             transaction);
     }
 
