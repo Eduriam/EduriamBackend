@@ -35,11 +35,16 @@ public class LeagueProgressService(AppDbContext dbContext, IOptions<LeagueTourna
             return;
         }
 
-        var leagueTier = await dbContext.Users
-            .Where(x => x.Id == userId)
-            .Select(x => x.CurrentLeague)
-            .FirstOrDefaultAsync();
+        var user = await dbContext.Users
+            .FirstOrDefaultAsync(x => x.Id == userId);
 
+        if (user is null)
+            return;
+
+        if (!user.CurrentLeague.HasValue)
+            user.CurrentLeague = LeagueType.Iron;
+
+        var leagueTier = user.CurrentLeague;
         if (!leagueTier.HasValue)
             return;
 

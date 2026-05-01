@@ -31,6 +31,7 @@ public class AuthService(AppDbContext dbContext, ICurrentUserContext userContext
             Name = model.Name,
             Energy = UserEnergyPolicy.NormalMaxEnergy,
             EnergyResetAt = DateTime.UtcNow,
+            CurrentLeague = LeagueType.Iron,
         }, model.Password);
 
         if (!result.Succeeded)

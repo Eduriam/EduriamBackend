@@ -233,6 +233,7 @@ public class GoogleAuthService(
             Name = username,
             Energy = UserEnergyPolicy.NormalMaxEnergy,
             EnergyResetAt = DateTime.UtcNow,
+            CurrentLeague = LeagueType.Iron,
         };
 
         var result = await userManager.CreateAsync(user);

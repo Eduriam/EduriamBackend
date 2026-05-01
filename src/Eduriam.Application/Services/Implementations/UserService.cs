@@ -546,6 +546,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
 
         user.AccountInitialized = true;
         user.DailyGoal = model.DailyGoal!.Value;
+        user.CurrentLeague ??= LeagueType.Iron;
         await dbContext.SaveChangesAsync();
     }
 }
