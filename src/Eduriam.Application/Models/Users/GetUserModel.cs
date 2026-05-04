@@ -5,6 +5,7 @@ namespace Eduriam.Application.Models.Users;
 public class GetUserModel
 {
     public int Id { get; set; }
+    public string Email { get; set; } = default!;
     public string Username { get; set; } = default!;
     public string Name { get; set; } = default!;
     public string? ProfileImageUrl { get; set; }

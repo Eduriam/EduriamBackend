@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Eduriam.Api.Areas.Internal.Controllers;
 
 [Area("Internal")]
-[Route("api/internal/[controller]")]
+[Route("internal-api/[controller]")]
 [ApiController]
 [Authorize(AuthenticationSchemes = Extensions.ServiceCollectionExtensions.InternalApiAuthScheme)]
 [ApiExplorerSettings(GroupName = "internal")]

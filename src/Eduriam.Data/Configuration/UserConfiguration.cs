@@ -17,7 +17,8 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             .HasMaxLength(User.UserNameMaxLength);
 
         builder.Property(u => u.Email)
-            .HasMaxLength(User.EmailMaxLength);
+            .HasMaxLength(User.EmailMaxLength)
+            .IsRequired();
 
         builder.Property(u => u.Name)
             .HasMaxLength(User.NameMaxLength);

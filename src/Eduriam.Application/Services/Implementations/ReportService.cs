@@ -25,6 +25,7 @@ public class ReportService(AppDbContext dbContext, ICurrentUserContext currentUs
             UserId = currentUserContext.UserId,
             Type = model.Type,
             ProblemTypeId = model.ProblemTypeId,
+            Description = model.Description,
             CreatedAt = DateTime.UtcNow,
         };
 

@@ -26,7 +26,7 @@ Internal API credentials can be provided either via:
 
 or via `AppSecretsJson.InternalApi` (`baseUrl`, `clientId`, `clientSecret`).
 
-Settlement call is `POST /api/internal/tournaments/settlement` with internal bearer token. Caller must exist in `ExternalApiClient` with `Type = Internal`.
+Settlement call is `POST /internal-api/tournaments/settlement` with internal bearer token. Caller must exist in `ExternalApiClient` with `Type = Internal`.
 
 ## Streaks job
 

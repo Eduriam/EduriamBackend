@@ -36,7 +36,7 @@ internal static class TournamentSettlementHttp
 
         var accessToken = await RequestAccessTokenAsync(client, settings, cancellationToken);
 
-        var url = $"{settings.BaseUrl.TrimEnd('/')}/api/internal/tournaments/settlement";
+        var url = $"{settings.BaseUrl.TrimEnd('/')}/internal-api/tournaments/settlement";
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
         request.Content = JsonContent.Create(payload);
@@ -55,7 +55,7 @@ internal static class TournamentSettlementHttp
     private static async Task<string> RequestAccessTokenAsync(HttpClient client, InternalApiSettings settings,
         CancellationToken cancellationToken)
     {
-        var tokenUrl = $"{settings.BaseUrl.TrimEnd('/')}/api/internal/auth/token";
+        var tokenUrl = $"{settings.BaseUrl.TrimEnd('/')}/internal-api/auth/token";
         using var request = new HttpRequestMessage(HttpMethod.Post, tokenUrl);
         request.Content = JsonContent.Create(new ClientCredentialsRequest(settings.ClientId, settings.ClientSecret));
         BackgroundJobRun.ApplyOutboundHeadersTo(request);

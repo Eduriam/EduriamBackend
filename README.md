@@ -6,7 +6,7 @@ The solution exposes three HTTP surfaces:
 
 - User API: `api/*`
 - CMS API: `cms-api/*`
-- Internal API: `api/internal/*`
+- Internal API: `internal-api/*`
 
 Main projects:
 

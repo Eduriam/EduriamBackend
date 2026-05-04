@@ -8,6 +8,7 @@ public class CreateReportModel
 {
     public ReportType Type { get; set; }
     public ReportProblemType ProblemTypeId { get; set; }
+    public string? Description { get; set; }
     public CreateReportContextModel? Context { get; set; }
 }
 
@@ -17,8 +18,11 @@ internal sealed class CreateReportModelValidator : AbstractValidator<CreateRepor
     {
         RuleFor(x => x.Type).IsInEnum();
         RuleFor(x => x.ProblemTypeId).IsInEnum();
+        RuleFor(x => x.Description)
+            .MaximumLength(Report.DescriptionMaxLength)
+            .When(x => !string.IsNullOrWhiteSpace(x.Description));
 
-        When(x => x.Type == Data.Enums.ReportType.StudyBlock, () =>
+        When(x => x.Type == ReportType.StudyBlock, () =>
         {
             RuleFor(x => x.Context)
                 .NotNull()
