@@ -22,6 +22,7 @@ public class StudyReminderDeliveryConfiguration : IEntityTypeConfiguration<Study
             .HasForeignKey(x => x.UserId)
             .OnDelete(DeleteBehavior.Cascade);
 
+        // Required for reminder job idempotency; InsertDeliveriesQuery relies on this unique conflict target.
         builder.HasIndex(x => new { x.UserId, x.LocalDate, x.ReminderType })
             .IsUnique();
     }

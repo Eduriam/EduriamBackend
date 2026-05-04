@@ -128,6 +128,7 @@ public class StudySessionService(AppDbContext dbContext, ICurrentUserContext use
         achievementNotices.AddRange(await achievementProgressService.SyncStreakDaysAsync(userId));
         await leagueProgressService.TrackSessionCompletedAsync(userId, 1);
 
+        // Persist progress/awards before emitting notices so notifications are backed by committed state.
         await cache.RemoveAsync(SessionCachePrefix + sessionId);
         await dbContext.SaveChangesAsync();
 
@@ -545,6 +546,7 @@ public class StudySessionService(AppDbContext dbContext, ICurrentUserContext use
         const int initialInterval = 1;
         const int secondInterval = 6;
 
+        // Adapt SM-2 by mapping 0-100 ratings to a 0-5 quality scale used for interval/easiness updates.
         var responseQuality = (int)Math.Round((double)rating / maxRating * qualityScale);
 
         if (responseQuality < minQualityForProgress)

@@ -39,6 +39,7 @@ public class StripeSubscriptionWebhookService(ISubscriptionService subscriptionS
             case EventTypes.CustomerSubscriptionUpdated:
                 if (stripeEvent.Data.Object is Subscription updatedSub)
                 {
+                    // Ignore generic "updated" events emitted during paused-state transitions handled by dedicated pause/resume event types.
                     if (stripeEvent.Data.PreviousAttributes["status"] != "paused")
                         await subscriptionService.UpdateStatusAsync(updatedSub);
                 }

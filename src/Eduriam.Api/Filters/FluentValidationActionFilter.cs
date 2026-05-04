@@ -24,6 +24,7 @@ internal sealed class FluentValidationActionFilter(IServiceProvider serviceProvi
 
             if (!result.IsValid)
             {
+                // We intentionally avoid returning field-level validator messages and expose only a stable error code.
                 var message = string.Join("; ", result.Errors.Select(e => e.ErrorMessage));
                 throw new HandledException(ErrorCodes.Common.ValidationFailed);
             }

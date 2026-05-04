@@ -15,6 +15,7 @@ public class SwaggerAuthorizedMiddleware(RequestDelegate next, IOptions<SwaggerO
             return;
         }
 
+        // Keep this gate aligned with the operational contract for swagger access key checks.
         if (!context.Request.QueryString.HasValue || context.Request.QueryString.Value.Contains("key=" + _configuration.Key))
         {
             context.Response.StatusCode = StatusCodes.Status401Unauthorized;
