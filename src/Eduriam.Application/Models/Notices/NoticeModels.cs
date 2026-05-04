@@ -12,38 +12,38 @@ public abstract class NoticeModel
 
 public sealed class StreakMilestoneNoticeModel : NoticeModel
 {
-    public override NoticeType Type => NoticeType.STREAK_MILESTONE;
+    public override NoticeType Type => NoticeType.StreakMilestone;
     public int StreakDays { get; set; }
 }
 
 public sealed class StreakLostNoticeModel : NoticeModel
 {
-    public override NoticeType Type => NoticeType.STREAK_LOST;
+    public override NoticeType Type => NoticeType.StreakLost;
     public int PreviousStreakDays { get; set; }
 }
 
 public sealed class StreakSavedNoticeModel : NoticeModel
 {
-    public override NoticeType Type => NoticeType.STREAK_SAVED;
+    public override NoticeType Type => NoticeType.StreakSaved;
     public int StreakDays { get; set; }
     public int FreezesLeft { get; set; }
 }
 
 public sealed class LeaguePromotedNoticeModel : NoticeModel
 {
-    public override NoticeType Type => NoticeType.LEAGUE_PROMOTED;
+    public override NoticeType Type => NoticeType.LeaguePromoted;
     public LeagueType League { get; set; }
 }
 
 public sealed class LeagueDemotedNoticeModel : NoticeModel
 {
-    public override NoticeType Type => NoticeType.LEAGUE_DEMOTED;
+    public override NoticeType Type => NoticeType.LeagueDemoted;
     public LeagueType League { get; set; }
 }
 
 public sealed class AchievementEarnedNoticeModel : NoticeModel
 {
-    public override NoticeType Type => NoticeType.ACHIEVEMENT_EARNED;
+    public override NoticeType Type => NoticeType.AchievementEarned;
     public int AchievementId { get; set; }
     public string Title { get; set; } = default!;
     public string Description { get; set; } = default!;
@@ -52,7 +52,7 @@ public sealed class AchievementEarnedNoticeModel : NoticeModel
 
 public sealed class ChestRewardNoticeModel : NoticeModel
 {
-    public override NoticeType Type => NoticeType.CHEST_REWARD;
+    public override NoticeType Type => NoticeType.ChestReward;
     public int UserChestId { get; set; }
     public int LessonId { get; set; }
     public int ChestId { get; set; }
@@ -62,17 +62,17 @@ public sealed class ChestRewardNoticeModel : NoticeModel
 
 public sealed class FreeTrialNoticeModel : NoticeModel
 {
-    public override NoticeType Type => NoticeType.FREE_TRIAL;
+    public override NoticeType Type => NoticeType.FreeTrial;
 }
 
 public sealed class FreeTrialEndNoticeModel : NoticeModel
 {
-    public override NoticeType Type => NoticeType.FREE_TRIAL_END;
+    public override NoticeType Type => NoticeType.FreeTrialEnd;
     public int? DaysLeft { get; set; }
 }
 
 public sealed class CourseCompletedNoticeModel : NoticeModel
 {
-    public override NoticeType Type => NoticeType.COURSE_COMPLETED;
+    public override NoticeType Type => NoticeType.CourseCompleted;
     public string ProductName { get; set; } = default!;
 }

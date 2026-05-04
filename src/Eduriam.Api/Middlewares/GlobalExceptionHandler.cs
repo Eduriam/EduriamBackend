@@ -1,7 +1,6 @@
 using Eduriam.Application.Exceptions;
 using Eduriam.Application.Errors;
 using Microsoft.AspNetCore.Diagnostics;
-using Microsoft.Extensions.Hosting;
 
 namespace Eduriam.Api.Middlewares;
 
@@ -81,8 +80,12 @@ internal sealed class GlobalExceptionHandler(
             _ => (500, "Internal Server Error", "https://httpstatuses.com/500")
         };
 
-    private static string GetSafeExceptionMessage(Exception exception)
-        => exception switch
+    private string GetSafeExceptionMessage(Exception exception)
+    {
+        if (!hostEnvironment.IsProduction())
+            return exception.Message;
+
+        return exception switch
         {
             NotFoundException or
             HandledException or
@@ -92,6 +95,7 @@ internal sealed class GlobalExceptionHandler(
 
             _ => "An unexpected error occurred. Please try again later."
         };
+    }
 
     private static string GetErrorCode(Exception exception)
         => exception switch

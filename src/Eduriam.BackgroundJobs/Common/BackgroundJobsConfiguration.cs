@@ -27,11 +27,18 @@ internal sealed class BackgroundJobsConfiguration
             {
                 TimeZoneId = tournamentTimeZoneId,
                 TimeZone = ResolveTimeZone(tournamentTimeZoneId),
+                ActiveWeekDurationHours = GetRequiredInt(configuration, "BackgroundJobs:TournamentSchedule:ActiveWeekDurationHours"),
+                LeaderboardRiskNotificationOffsetHours = GetRequiredInt(configuration, "BackgroundJobs:TournamentSchedule:LeaderboardRiskNotificationOffsetHours"),
+                LeaderboardRiskNotificationWindowHours = GetRequiredInt(configuration, "BackgroundJobs:TournamentSchedule:LeaderboardRiskNotificationWindowHours"),
             },
             TournamentSlots = new TournamentSlotSettings
             {
-                PromotionSlots = GetRequiredInt(configuration, "BackgroundJobs:TournamentSlots:PromotionSlots"),
-                DemotionSlots = GetRequiredInt(configuration, "BackgroundJobs:TournamentSlots:DemotionSlots"),
+                DefaultPromotionSlots = GetRequiredInt(configuration, "BackgroundJobs:TournamentSlots:DefaultPromotionSlots"),
+                DefaultDemotionSlots = GetRequiredInt(configuration, "BackgroundJobs:TournamentSlots:DefaultDemotionSlots"),
+                BottomLeaguePromotionSlots = GetRequiredInt(configuration, "BackgroundJobs:TournamentSlots:BottomLeaguePromotionSlots"),
+                BottomLeagueDemotionSlots = GetRequiredInt(configuration, "BackgroundJobs:TournamentSlots:BottomLeagueDemotionSlots"),
+                TopLeaguePromotionSlots = GetRequiredInt(configuration, "BackgroundJobs:TournamentSlots:TopLeaguePromotionSlots"),
+                TopLeagueDemotionSlots = GetRequiredInt(configuration, "BackgroundJobs:TournamentSlots:TopLeagueDemotionSlots"),
             },
             InternalApi = new InternalApiSettings
             {
@@ -43,6 +50,7 @@ internal sealed class BackgroundJobsConfiguration
             {
                 RecentSessionsCount = GetRequiredInt(configuration, "BackgroundJobs:StudyReminders:RecentSessionsCount"),
                 ReminderLeadMinutes = GetRequiredInt(configuration, "BackgroundJobs:StudyReminders:ReminderLeadMinutes"),
+                SystemDisableAfterInactiveDays = GetRequiredInt(configuration, "BackgroundJobs:StudyReminders:SystemDisableAfterInactiveDays"),
                 FirebaseAppName = GetRequiredString(configuration, "BackgroundJobs:StudyReminders:FirebaseAppName"),
                 FirebaseServiceAccountJson = appSecrets.FirebaseServiceAccountJson,
             },

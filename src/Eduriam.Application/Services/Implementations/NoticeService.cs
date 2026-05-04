@@ -66,7 +66,7 @@ public class NoticeService(AppDbContext dbContext, ICurrentUserContext userConte
             ChestName = chestName,
             Reward = reward,
         };
-        return TryAddNoticeAsync(userId, NoticeType.CHEST_REWARD, payload);
+        return TryAddNoticeAsync(userId, NoticeType.ChestReward, payload);
     }
 
     public Task TryAddAchievementEarnedNoticeAsync(int userId, int achievementId, string title, string description,
@@ -79,43 +79,43 @@ public class NoticeService(AppDbContext dbContext, ICurrentUserContext userConte
             Description = description,
             BadgeIconName = badgeIconName,
         };
-        return TryAddNoticeAsync(userId, NoticeType.ACHIEVEMENT_EARNED, payload);
+        return TryAddNoticeAsync(userId, NoticeType.AchievementEarned, payload);
     }
 
     public Task TryAddStreakMilestoneNoticeAsync(int userId, int streakDays)
     {
         var payload = new StreakMilestoneNoticeModel { StreakDays = streakDays };
-        return TryAddNoticeAsync(userId, NoticeType.STREAK_MILESTONE, payload);
+        return TryAddNoticeAsync(userId, NoticeType.StreakMilestone, payload);
     }
 
     public Task TryAddStreakLostNoticeAsync(int userId, int previousStreakDays)
     {
         var payload = new StreakLostNoticeModel { PreviousStreakDays = previousStreakDays };
-        return TryAddNoticeAsync(userId, NoticeType.STREAK_LOST, payload);
+        return TryAddNoticeAsync(userId, NoticeType.StreakLost, payload);
     }
 
     public Task TryAddStreakSavedNoticeAsync(int userId, int streakDays, int freezesLeft)
     {
         var payload = new StreakSavedNoticeModel { StreakDays = streakDays, FreezesLeft = freezesLeft };
-        return TryAddNoticeAsync(userId, NoticeType.STREAK_SAVED, payload);
+        return TryAddNoticeAsync(userId, NoticeType.StreakSaved, payload);
     }
 
     public Task TryAddLeaguePromotedNoticeAsync(int userId, LeagueType league)
     {
         var payload = new LeaguePromotedNoticeModel { League = league };
-        return TryAddNoticeAsync(userId, NoticeType.LEAGUE_PROMOTED, payload);
+        return TryAddNoticeAsync(userId, NoticeType.LeaguePromoted, payload);
     }
 
     public Task TryAddLeagueDemotedNoticeAsync(int userId, LeagueType league)
     {
         var payload = new LeagueDemotedNoticeModel { League = league };
-        return TryAddNoticeAsync(userId, NoticeType.LEAGUE_DEMOTED, payload);
+        return TryAddNoticeAsync(userId, NoticeType.LeagueDemoted, payload);
     }
 
     public Task TryAddCourseCompletedNoticeAsync(int userId, string productName)
     {
         var payload = new CourseCompletedNoticeModel { ProductName = productName };
-        return TryAddNoticeAsync(userId, NoticeType.COURSE_COMPLETED, payload);
+        return TryAddNoticeAsync(userId, NoticeType.CourseCompleted, payload);
     }
 
     private async Task EnsureFreeTrialMarketingNoticesAsync(int userId)
@@ -136,7 +136,7 @@ public class NoticeService(AppDbContext dbContext, ICurrentUserContext userConte
         dbContext.UserNotices.Add(new UserNotice
         {
             UserId = userId,
-            Type = NoticeType.FREE_TRIAL,
+            Type = NoticeType.FreeTrial,
             PayloadJson = json,
             CreatedAt = now,
             ActiveFrom = now.AddMinutes(_noticeOptions.FreeTrialActivationDelayMinutes),
@@ -188,13 +188,13 @@ public class NoticeService(AppDbContext dbContext, ICurrentUserContext userConte
             var json = JsonSerializer.Serialize(payload, PayloadJsonOptions);
 
             if (await dbContext.UserNotices.AnyAsync(n => n.UserId == userId
-                    && n.Type == NoticeType.FREE_TRIAL_END
+                    && n.Type == NoticeType.FreeTrialEnd
                     && n.PayloadJson == json))
             {
                 continue;
             }
 
-            await TryAddNoticeAsync(userId, NoticeType.FREE_TRIAL_END, payload);
+            await TryAddNoticeAsync(userId, NoticeType.FreeTrialEnd, payload);
         }
     }
 

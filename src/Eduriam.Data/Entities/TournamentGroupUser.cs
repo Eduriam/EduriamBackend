@@ -13,4 +13,5 @@ public class TournamentGroupUser : EntityBase
     public DateTime JoinedAtUtc { get; set; }
     public int Score { get; set; }
     public int? ResultRank { get; set; }
+    public DateTime? DemotionRiskNotificationSentAt { get; set; }
 }

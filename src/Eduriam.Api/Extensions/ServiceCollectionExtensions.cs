@@ -159,6 +159,7 @@ public static class ServiceCollectionExtensions
             .Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName))
             .Configure<SubscriptionOptions>(configuration.GetSection(SubscriptionOptions.SectionName))
             .Configure<NoticeOptions>(configuration.GetSection(NoticeOptions.SectionName))
+            .Configure<LeagueTournamentOptions>(configuration.GetSection(LeagueTournamentOptions.SectionName))
             .Configure<SwaggerOptions>(configuration.GetSection(SwaggerOptions.SectionName))
             .Configure<FrontendOptions>(configuration.GetSection(FrontendOptions.SectionName))
             .Configure<CmsJwtOptions>(configuration.GetSection(CmsJwtOptions.SectionName))

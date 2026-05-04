@@ -114,8 +114,13 @@ Required when running the **`tournaments`** job:
 
 - `ConnectionStrings__eduriamdb` — PostgreSQL connection string
 - `BackgroundJobs__TournamentSchedule__TimeZoneId` — IANA time zone id (e.g. `Europe/Prague`, `UTC`)
-- `BackgroundJobs__TournamentSlots__PromotionSlots` — integer
-- `BackgroundJobs__TournamentSlots__DemotionSlots` — integer
+- `BackgroundJobs__TournamentSchedule__ActiveWeekDurationHours` — integer (default `164`)
+- `BackgroundJobs__TournamentSlots__DefaultPromotionSlots` — integer
+- `BackgroundJobs__TournamentSlots__DefaultDemotionSlots` — integer
+- `BackgroundJobs__TournamentSlots__BottomLeaguePromotionSlots` — integer
+- `BackgroundJobs__TournamentSlots__BottomLeagueDemotionSlots` — integer
+- `BackgroundJobs__TournamentSlots__TopLeaguePromotionSlots` — integer
+- `BackgroundJobs__TournamentSlots__TopLeagueDemotionSlots` — integer
 
 Internal API (token + settlement) — set either discrete env vars and/or **`AppSecretsJson`**:
 

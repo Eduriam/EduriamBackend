@@ -1,4 +1,3 @@
-using System;
 using Eduriam.BackgroundJobs.Logging;
 using Google.Cloud.Functions.Hosting;
 using Microsoft.AspNetCore.Hosting;

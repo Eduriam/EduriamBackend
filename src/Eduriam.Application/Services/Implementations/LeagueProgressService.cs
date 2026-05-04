@@ -2,12 +2,14 @@ using Eduriam.Data.Data;
 using Eduriam.Data.Enums;
 using Eduriam.Data.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using Eduriam.Application.Options;
 
 namespace Eduriam.Application.Services.Implementations;
 
-public class LeagueProgressService(AppDbContext dbContext) : ILeagueProgressService
+public class LeagueProgressService(AppDbContext dbContext, IOptions<LeagueTournamentOptions> leagueTournamentOptions) : ILeagueProgressService
 {
-    private const int MaxPlayersPerGroup = 20;
+    private readonly LeagueTournamentOptions _leagueTournamentOptions = leagueTournamentOptions.Value;
 
     public async Task TrackSessionCompletedAsync(int userId, int scoreDelta)
     {
@@ -18,7 +20,7 @@ public class LeagueProgressService(AppDbContext dbContext) : ILeagueProgressServ
         var activeTournament = await dbContext.LeagueTournaments
             .Where(x => x.EndsAtUtc == null && x.StartsAtUtc <= nowUtc)
             .OrderByDescending(x => x.StartsAtUtc)
-            .Select(x => new { x.Id })
+            .Select(x => new { x.Id, x.StartsAtUtc, x.EndsAtUtc })
             .FirstOrDefaultAsync();
 
         if (activeTournament is null)
@@ -33,15 +35,20 @@ public class LeagueProgressService(AppDbContext dbContext) : ILeagueProgressServ
             return;
         }
 
-        var leagueTier = await dbContext.Users
-            .Where(x => x.Id == userId)
-            .Select(x => x.CurrentLeague)
-            .FirstOrDefaultAsync();
+        var user = await dbContext.Users
+            .FirstOrDefaultAsync(x => x.Id == userId);
 
+        if (user is null)
+            return;
+
+        if (!user.CurrentLeague.HasValue)
+            user.CurrentLeague = LeagueType.Iron;
+
+        var leagueTier = user.CurrentLeague;
         if (!leagueTier.HasValue)
             return;
 
-        var group = await ResolveGroupAsync(activeTournament.Id, leagueTier.Value, nowUtc);
+        var group = await ResolveGroupAsync(activeTournament.Id, leagueTier.Value, nowUtc, activeTournament.StartsAtUtc, activeTournament.EndsAtUtc);
         var participantToAdd = new TournamentGroupUser
         {
             LeagueTournamentId = activeTournament.Id,
@@ -58,7 +65,7 @@ public class LeagueProgressService(AppDbContext dbContext) : ILeagueProgressServ
         dbContext.TournamentGroupUsers.Add(participantToAdd);
     }
 
-    private async Task<TournamentGroup> ResolveGroupAsync(int seasonId, LeagueType tier, DateTime nowUtc)
+    private async Task<TournamentGroup> ResolveGroupAsync(int seasonId, LeagueType tier, DateTime nowUtc, DateTime tournamentStartsAtUtc, DateTime? tournamentEndsAtUtc)
     {
         var existingGroupIds = await dbContext.TournamentGroups
             .Where(x => x.LeagueTournamentId == seasonId && x.Tier == tier)
@@ -67,16 +74,22 @@ public class LeagueProgressService(AppDbContext dbContext) : ILeagueProgressServ
                 x.Id,
                 x.GroupIndex,
                 MemberCount = x.Users.Count,
-                LastJoinedAtUtc = x.Users
-                    .OrderByDescending(p => p.JoinedAtUtc)
-                    .Select(p => (DateTime?)p.JoinedAtUtc)
+                LastSessionCompletedAtUtc = dbContext.StudySessionStatistics
+                    .Where(s => s.FinishedAt >= tournamentStartsAtUtc
+                                && s.FinishedAt <= nowUtc
+                                && (!tournamentEndsAtUtc.HasValue || s.FinishedAt <= tournamentEndsAtUtc.Value)
+                                && x.Users.Select(u => u.UserId).Contains(s.UserId))
+                    .OrderByDescending(s => s.FinishedAt)
+                    .Select(s => (DateTime?)s.FinishedAt)
                     .FirstOrDefault()
             })
             .ToListAsync();
 
         var selectedGroup = existingGroupIds
-            .Where(x => x.MemberCount < MaxPlayersPerGroup)
-            .OrderBy(x => x.LastJoinedAtUtc.HasValue ? Math.Abs((nowUtc - x.LastJoinedAtUtc.Value).Ticks) : long.MaxValue)
+            .Where(x => x.MemberCount < _leagueTournamentOptions.MaxPlayersPerGroup
+                        && x.LastSessionCompletedAtUtc.HasValue
+                        && Math.Abs((nowUtc - x.LastSessionCompletedAtUtc.Value).Ticks) <= TimeSpan.FromMinutes(_leagueTournamentOptions.SessionCompletionMatchGapMinutes).Ticks)
+            .OrderBy(x => Math.Abs((nowUtc - x.LastSessionCompletedAtUtc!.Value).Ticks))
             .ThenBy(x => x.GroupIndex)
             .FirstOrDefault();
 

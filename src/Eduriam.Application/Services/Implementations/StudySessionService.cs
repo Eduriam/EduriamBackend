@@ -103,6 +103,7 @@ public class StudySessionService(AppDbContext dbContext, ICurrentUserContext use
     public async Task SubmitStudySessionResultsAsync(Guid sessionId, StudySessionResultCreateModel model)
     {
         var cachedSession = await GetCachedSessionOrThrowAsync(sessionId);
+        await ReactivateSmartReminderSystemGateIfNeededAsync();
         PersistStudySessionStatistics(cachedSession, model);
         await PersistAtomProgressAsync(model);
         var lessonJustCompleted = await MarkLessonCompletedIfNeededAsync(cachedSession);
@@ -148,6 +149,22 @@ public class StudySessionService(AppDbContext dbContext, ICurrentUserContext use
             await noticeService.TryAddAchievementEarnedNoticeAsync(userId, n.AchievementId, n.Name, n.Description, string.Empty);
 
         await CompleteCourseAndGenerateCertificateIfNeededAsync(cachedSession);
+    }
+
+    private async Task ReactivateSmartReminderSystemGateIfNeededAsync()
+    {
+        var notifications = await dbContext.Users
+            .Include(u => u.Preferences)
+            .ThenInclude(p => p!.Notifications)
+            .Where(u => u.Id == userContext.UserId)
+            .Select(u => u.Preferences!.Notifications)
+            .FirstOrDefaultAsync();
+
+        if (notifications is null)
+            return;
+
+        if (notifications.SmartStudyReminderEnabled && !notifications.SmartStudyReminderSystemEnabled)
+            notifications.SmartStudyReminderSystemEnabled = true;
     }
 
     private static bool IsPerfectLessonCompletion(IReadOnlyList<AtomProgressCreateModel> atomProgress)

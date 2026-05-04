@@ -23,7 +23,7 @@ namespace Eduriam.Application.Services.Implementations;
 
 public class UserService(AppDbContext dbContext, ICurrentUserContext userContext, UserManager<User> userManager,
     UserMapper userMapper, AchievementMapper achievementMapper, IValidator<ChangeUserSettingsModel> settingsValidator,
-    ICourseProgressComputation courseProgressComputation) : IUserService
+    ICourseProgressComputation courseProgressComputation, IPushNotificationService pushNotificationService) : IUserService
 {
     public async Task FollowUserAsync(int userId)
     {
@@ -36,6 +36,8 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
 
         var userToFollow = await dbContext.Users
             .Include(u => u.Followers)
+            .Include(u => u.Preferences)
+            .ThenInclude(p => p!.Notifications)
             .FirstOrDefaultAsync(e => e.Id == userId)
                 ?? throw new NotFoundException(ErrorCodes.Auth.UserNotFound);
 
@@ -44,6 +46,14 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
 
         userToFollow.Followers.Add(currentUser);
         await dbContext.SaveChangesAsync();
+        var shouldSendNotification = userToFollow.Preferences?.Notifications?.NewFollower ?? false;
+        if (!shouldSendNotification)
+            return;
+
+        var followerName = string.IsNullOrWhiteSpace(currentUser.Name)
+            ? currentUser.UserName ?? "Unknown user"
+            : currentUser.Name;
+        await pushNotificationService.SendNewFollowerNotificationAsync(userToFollow.Id, followerName);
     }
 
     public async Task UnfollowUserAsync(int userId)
@@ -163,12 +173,12 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         var userModels = userMapper.ToGetFollowerModels(user.Following)
             .ToList();
 
-        var followedBackByIds = await dbContext.Following
-            .Where(f => f.FolloweeId == userContext.UserId)
+        var followedUserIds = await dbContext.Following
+            .Where(f => f.FollowerId == userContext.UserId)
             .Select(f => f.FolloweeId)
             .ToHashSetAsync();
 
-        foreach (var u in userModels.Where(u => followedBackByIds.Contains(u.Id)))
+        foreach (var u in userModels.Where(u => followedUserIds.Contains(u.Id)))
         {
             u.IsFollowed = true;
         }
@@ -337,8 +347,6 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
             model.NotificationPreferences ??= new NotificationPreferencesModel();
 
             user.Preferences.Notifications ??= new NotificationPreferences();
-            user.Preferences.Notifications.DailyPractice = model.NotificationPreferences.DailyPractice;
-            user.Preferences.Notifications.FriendActivity = model.NotificationPreferences.FriendActivity;
             user.Preferences.Notifications.LeaderboardStatus = model.NotificationPreferences.LeaderboardStatus;
             user.Preferences.Notifications.NewFollower = model.NotificationPreferences.NewFollower;
             user.Preferences.Notifications.StreakFreezeUsed = model.NotificationPreferences.StreakFreezeUsed;
@@ -453,16 +461,12 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
 
     private static void ApplyNotificationPreferencesPatch(NotificationPreferencesPatchModel patch, NotificationPreferencesModel model)
     {
-        if (patch.DailyPractice.HasValue)
-            model.DailyPractice = patch.DailyPractice.Value ?? false;
         if (patch.StreakFreezeUsed.HasValue)
             model.StreakFreezeUsed = patch.StreakFreezeUsed.Value ?? false;
         if (patch.LeaderboardStatus.HasValue)
             model.LeaderboardStatus = patch.LeaderboardStatus.Value ?? false;
         if (patch.NewFollower.HasValue)
             model.NewFollower = patch.NewFollower.Value ?? false;
-        if (patch.FriendActivity.HasValue)
-            model.FriendActivity = patch.FriendActivity.Value ?? false;
         if (patch.SmartStudyReminderEnabled.HasValue)
             model.SmartStudyReminderEnabled = patch.SmartStudyReminderEnabled.Value ?? false;
     }
@@ -542,6 +546,7 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
 
         user.AccountInitialized = true;
         user.DailyGoal = model.DailyGoal!.Value;
+        user.CurrentLeague ??= LeagueType.Iron;
         await dbContext.SaveChangesAsync();
     }
 }

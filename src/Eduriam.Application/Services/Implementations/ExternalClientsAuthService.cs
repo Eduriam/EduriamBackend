@@ -13,10 +13,8 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace Eduriam.Application.Services.Implementations;
 
-public sealed class ExternalClientsAuthService(
-    AppDbContext dbContext,
-    IOptionsSnapshot<CmsJwtOptions> cmsJwtOptions,
-    IOptionsSnapshot<InternalJwtOptions> internalJwtOptions) : IExternalClientsAuthService
+public sealed class ExternalClientsAuthService(AppDbContext dbContext, IOptionsSnapshot<CmsJwtOptions> cmsJwtOptions, IOptionsSnapshot<InternalJwtOptions> internalJwtOptions)
+    : IExternalClientsAuthService
 {
     public async Task<string> AuthenticateAsync(string clientId, string clientSecret, ExternalClientType clientType)
     {

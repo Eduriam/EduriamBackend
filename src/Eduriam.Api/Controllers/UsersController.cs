@@ -60,6 +60,13 @@ public class UsersController(IUserService userService, IStudySessionService stud
         return NoContent();
     }
 
+    [HttpDelete("me/devices")]
+    public async Task<IActionResult> UnregisterDevice(RegisterDeviceTokenModel model)
+    {
+        await deviceTokenService.UnregisterAsync(model);
+        return NoContent();
+    }
+
     [HttpGet("me/study-plan")]
     public async Task<ActionResult<StudyPlanOverviewModel>> GetStudyPlan()
         => Single(await studyPlanService.GetOverviewAsync());

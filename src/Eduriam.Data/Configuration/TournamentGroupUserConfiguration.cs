@@ -30,6 +30,8 @@ public class TournamentGroupUserConfiguration : IEntityTypeConfiguration<Tournam
             .HasDefaultValue(0)
             .IsRequired();
 
+        builder.Property(x => x.DemotionRiskNotificationSentAt);
+
         builder.HasIndex(x => new { x.LeagueTournamentId, x.UserId })
             .IsUnique();
 

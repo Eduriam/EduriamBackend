@@ -42,16 +42,16 @@ public class FeedNoticePublisherService(AppDbContext dbContext) : IFeedNoticePub
     {
         return (noticeType, payload) switch
         {
-            (NoticeType.STREAK_MILESTONE, StreakMilestoneNoticeModel sm) => (
+            (NoticeType.StreakMilestone, StreakMilestoneNoticeModel sm) => (
                 FeedMessageType.StreakMilestone,
                 JsonSerializer.Serialize(new StreakMilestoneFeedPayload { Streak = sm.StreakDays }, PayloadJsonOptions)),
-            (NoticeType.ACHIEVEMENT_EARNED, AchievementEarnedNoticeModel ae) when ae.AchievementId > 0 => (
+            (NoticeType.AchievementEarned, AchievementEarnedNoticeModel ae) when ae.AchievementId > 0 => (
                 FeedMessageType.AchievementEarned,
                 JsonSerializer.Serialize(new AchievementEarnedFeedPayload { AchievementId = ae.AchievementId }, PayloadJsonOptions)),
-            (NoticeType.LEAGUE_PROMOTED, LeaguePromotedNoticeModel lp) => (
+            (NoticeType.LeaguePromoted, LeaguePromotedNoticeModel lp) => (
                 FeedMessageType.LeaguePromoted,
                 JsonSerializer.Serialize(new LeaguePromotedFeedPayload { League = lp.League }, PayloadJsonOptions)),
-            (NoticeType.COURSE_COMPLETED, CourseCompletedNoticeModel cc) when !string.IsNullOrWhiteSpace(cc.ProductName) => (
+            (NoticeType.CourseCompleted, CourseCompletedNoticeModel cc) when !string.IsNullOrWhiteSpace(cc.ProductName) => (
                 FeedMessageType.CourseCompleted,
                 JsonSerializer.Serialize(new CourseCompletedFeedPayload { ProductName = cc.ProductName }, PayloadJsonOptions)),
             _ => null,

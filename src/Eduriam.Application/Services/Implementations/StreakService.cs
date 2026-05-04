@@ -1,11 +1,12 @@
 using Eduriam.Application.Errors;
 using Eduriam.Application.Exceptions;
+using Eduriam.Application.Time;
 using Eduriam.Data.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace Eduriam.Application.Services.Implementations;
 
-public class StreakService(AppDbContext dbContext) : IStreakService
+public class StreakService(AppDbContext dbContext, IUtcClock clock) : IStreakService
 {
     private static readonly int[] MilestoneDays = [10, 50, 100, 200, 500, 1000];
 
@@ -14,7 +15,7 @@ public class StreakService(AppDbContext dbContext) : IStreakService
         var user = await dbContext.Users.FirstOrDefaultAsync(u => u.Id == userId)
             ?? throw new NotFoundException(ErrorCodes.Auth.UserNotFound);
         var tz = StreakTimeZoneResolver.Resolve(user.StreakTimeZoneId);
-        var localToday = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, tz));
+        var localToday = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(clock.UtcNow, tz));
         var last = user.LastStreakLocalActivityDate;
 
         if (last == localToday)

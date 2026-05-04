@@ -2,14 +2,14 @@ namespace Eduriam.Data.Enums;
 
 public enum NoticeType
 {
-    STREAK_MILESTONE,
-    STREAK_LOST,
-    STREAK_SAVED,
-    LEAGUE_PROMOTED,
-    LEAGUE_DEMOTED,
-    ACHIEVEMENT_EARNED,
-    CHEST_REWARD,
-    FREE_TRIAL,
-    FREE_TRIAL_END,
-    COURSE_COMPLETED,
+    StreakMilestone,
+    StreakLost,
+    StreakSaved,
+    LeaguePromoted,
+    LeagueDemoted,
+    AchievementEarned,
+    ChestReward,
+    FreeTrial,
+    FreeTrialEnd,
+    CourseCompleted,
 }
