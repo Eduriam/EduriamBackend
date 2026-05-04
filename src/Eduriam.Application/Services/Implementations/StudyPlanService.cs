@@ -49,17 +49,25 @@ public class StudyPlanService(AppDbContext dbContext, ICurrentUserContext userCo
             .OrderBy(id => id)
             .ToList();
 
-        foreach (var courseId in learnCourseIds)
-        {
-            var lesson = await dbContext.Lessons
-                .AsNoTracking()
-                .Where(l => l.Section.Chapter.CourseId == courseId && !completedLessonIds.Contains(l.Id))
-                .OrderByCourseStructure()
-                .FirstOrDefaultAsync();
+        var lessons = await dbContext.Lessons
+            .AsNoTracking()
+            .Include(l => l.Section)
+            .ThenInclude(s => s.Chapter)
+            .ThenInclude(c => c.Product)
+            .Where(l => learnCourseIds.Contains(l.Section.Chapter.CourseId) && !completedLessonIds.Contains(l.Id))
+            .OrderByCourseStructure()
+            .ToListAsync();
 
-            if (lesson is not null)
-                return studyMapper.ToStudyPlanUpcomingLessonModel(lesson);
-        }
+        var firstLessonByCourseId = lessons
+            .GroupBy(l => l.Section.Chapter.CourseId)
+            .ToDictionary(g => g.Key, g => g.First());
+
+        var upcomingLesson = learnCourseIds
+            .Select(courseId => firstLessonByCourseId.GetValueOrDefault(courseId))
+            .FirstOrDefault(lesson => lesson is not null);
+
+        if (upcomingLesson is not null)
+            return studyMapper.ToStudyPlanUpcomingLessonModel(upcomingLesson);
 
         return null;
     }
