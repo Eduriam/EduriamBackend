@@ -230,6 +230,7 @@ internal sealed class StudyRemindersJobHandler(StudyRemindersSettings settings, 
         RETURNING p."UserId";
         """;
 
+    // Idempotency contract: the unique key ("UserId","LocalDate","ReminderType") deduplicates retries/parallel runs.
     private const string InsertDeliveriesQuery =
         """
         INSERT INTO "eduriam"."StudyReminderDeliveries" ("UserId", "LocalDate", "ReminderType", "DeliveredAt")

@@ -89,6 +89,7 @@ public class LeagueProgressService(AppDbContext dbContext, IOptions<LeagueTourna
             .Where(x => x.MemberCount < _leagueTournamentOptions.MaxPlayersPerGroup
                         && x.LastSessionCompletedAtUtc.HasValue
                         && Math.Abs((nowUtc - x.LastSessionCompletedAtUtc.Value).Ticks) <= TimeSpan.FromMinutes(_leagueTournamentOptions.SessionCompletionMatchGapMinutes).Ticks)
+            // Match users into similarly active groups to keep leaderboard cohorts paced by recent activity.
             .OrderBy(x => Math.Abs((nowUtc - x.LastSessionCompletedAtUtc!.Value).Ticks))
             .ThenBy(x => x.GroupIndex)
             .FirstOrDefault();

@@ -85,6 +85,7 @@ internal sealed class GlobalExceptionHandler(
         if (!hostEnvironment.IsProduction())
             return exception.Message;
 
+        // In production we keep messages for expected domain errors, but hide details for unexpected exceptions.
         return exception switch
         {
             NotFoundException or

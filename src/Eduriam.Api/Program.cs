@@ -56,6 +56,7 @@ app.UseSerilogRequestLogging(options =>
 
         if (httpContext.Request.Path.StartsWithSegments("/api/internal"))
         {
+            // These forwarded headers are captured for diagnostics/correlation only and must not be treated as trusted auth signals.
             var correlationId = httpContext.Request.Headers["X-Correlation-Id"].FirstOrDefault();
             if (!string.IsNullOrEmpty(correlationId))
                 diagnosticContext.Set("CorrelationId", correlationId);

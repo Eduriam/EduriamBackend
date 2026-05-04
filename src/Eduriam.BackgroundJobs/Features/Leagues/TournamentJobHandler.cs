@@ -181,6 +181,7 @@ internal sealed class TournamentJobHandler
     public async Task<TournamentSettlementPayload?> CloseTournamentAsync(NpgsqlConnection connection, DateTime utcNow)
     {
         await using var transaction = await connection.BeginTransactionAsync();
+        // Row lock ensures only one concurrent runner can close the same tournament and apply settlement side effects once.
         var tournamentId = await connection.QuerySingleOrDefaultAsync<int?>(
             """
             SELECT "Id"

@@ -93,6 +93,7 @@ public class AuthService(AppDbContext dbContext, ICurrentUserContext userContext
 
         if (userToken.IsRevoked)
         {
+            // Reuse of a revoked token indicates possible replay, so we invalidate the whole refresh-token family.
             await RevokeFamilyTokens(userToken.FamilyId);
             throw new UnauthorizedException(ErrorCodes.Auth.InvalidRefreshToken);
         }
