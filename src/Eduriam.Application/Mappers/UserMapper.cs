@@ -80,7 +80,7 @@ public partial class UserMapper
 
     [MapProperty(nameof(UserProduct.Product) + "." + nameof(Product.Id), nameof(ProductCourseModel.Id))]
     [MapProperty(nameof(UserProduct.Product) + "." + nameof(Product.Name), nameof(ProductCourseModel.Name))]
-    [MapProperty(nameof(UserProduct.Product) + "." + nameof(Product.ThumbnailUrl), nameof(ProductCourseModel.ThumbnailUrl), Use = nameof(NormalizeCourseThumbnailUrl))]
+    [MapProperty(nameof(UserProduct.Product) + "." + nameof(Product.ThumbnailUrl), nameof(ProductCourseModel.ThumbnailUrl))]
     [MapProperty(nameof(UserProduct.Product) + "." + nameof(Product.Category), nameof(ProductCourseModel.Category))]
     [MapProperty(nameof(UserProduct.Product) + "." + nameof(Product.LogoId), nameof(ProductCourseModel.LogoId))]
     [MapProperty(nameof(UserProduct.Product) + "." + nameof(Product.ShortDescription), nameof(ProductCourseModel.ShortDescription))]
@@ -94,8 +94,6 @@ public partial class UserMapper
     [MapperIgnoreTarget(nameof(ProductCourseModel.Chapters))]
     public partial ProductCourseModel ToProductCourseModel(UserProduct userProduct);
     public partial IEnumerable<ProductCourseModel> ToProductCourseModels(IEnumerable<UserProduct> userProducts);
-
-    private static string NormalizeCourseThumbnailUrl(string? url) => url ?? string.Empty;
 
     private static DateTime? MapLastStreakToLastSessionApi(DateOnly? localDate) =>
         localDate is null ? null : DateTime.SpecifyKind(localDate.Value.ToDateTime(TimeOnly.MinValue), DateTimeKind.Utc);
