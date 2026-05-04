@@ -54,7 +54,7 @@ app.UseSerilogRequestLogging(options =>
         diagnosticContext.Set("RequestHost", httpContext.Request.Host.Value ?? string.Empty);
         diagnosticContext.Set("UserAgent", httpContext.Request.Headers.UserAgent.ToString());
 
-        if (httpContext.Request.Path.StartsWithSegments("/api/internal"))
+        if (httpContext.Request.Path.StartsWithSegments("/internal-api"))
         {
             var correlationId = httpContext.Request.Headers["X-Correlation-Id"].FirstOrDefault();
             if (!string.IsNullOrEmpty(correlationId))
