@@ -2,7 +2,6 @@ namespace Eduriam.Application.Errors;
 
 public static class ErrorCodes
 {
-    // Keep codes grouped by domain and preserve string values for API compatibility.
     public static class Common
     {
         public const string InternalServerError = "INTERNAL_SERVER_ERROR";

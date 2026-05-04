@@ -1,7 +1,5 @@
 namespace Eduriam.Application.Models.Exercises;
 
-// TODO: Validate
-
 public class ExerciseModel
 {
     public int Id { get; set; }
