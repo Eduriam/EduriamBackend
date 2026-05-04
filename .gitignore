@@ -363,3 +363,7 @@ MigrationBackup/
 FodyWeavers.xsd
 
 # Custom additions below this line
+
+# Local Cursor / agent config (not versioned)
+.cursor/
+.agent/
