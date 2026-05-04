@@ -274,22 +274,6 @@ public static class ServiceCollectionExtensions
             }
         }
 
-        ApplyLegacyGoogleAuthOverride(configuration);
-    }
-
-    private static void ApplyLegacyGoogleAuthOverride(IConfiguration configuration)
-    {
-        var googleAuthJson = Environment.GetEnvironmentVariable("GoogleAuthJson");
-        if (string.IsNullOrEmpty(googleAuthJson))
-            return;
-
-        var settings = JsonSerializer.Deserialize<GoogleAuthSettings>(googleAuthJson);
-        if (settings is null)
-            return;
-
-        configuration["GoogleAuth:ClientId"] = settings.ClientId;
-        configuration["GoogleAuth:ClientSecret"] = settings.ClientSecret;
-        configuration["GoogleAuth:RedirectUri"] = settings.RedirectUri;
     }
 
     private sealed class AppSecretsSettings
