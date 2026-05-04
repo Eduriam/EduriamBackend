@@ -999,6 +999,7 @@ namespace Eduriam.Data.Migrations
                         .HasColumnType("character varying(2000)");
 
                     b.Property<string>("LogoId")
+                        .IsRequired()
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)");
 

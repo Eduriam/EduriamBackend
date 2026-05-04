@@ -9,7 +9,7 @@ public partial class CourseMapper
 {
     [MapProperty(nameof(Product.Id), nameof(ProductCourseModel.Id))]
     [MapProperty(nameof(Product.Name), nameof(ProductCourseModel.Name))]
-    [MapProperty(nameof(Product.ThumbnailUrl), nameof(ProductCourseModel.ThumbnailUrl), Use = nameof(NormalizeThumbnailUrl))]
+    [MapProperty(nameof(Product.ThumbnailUrl), nameof(ProductCourseModel.ThumbnailUrl))]
     [MapProperty(nameof(Product.Category), nameof(ProductCourseModel.Category))]
     [MapProperty(nameof(Product.LogoId), nameof(ProductCourseModel.LogoId))]
     [MapProperty(nameof(Product.ShortDescription), nameof(ProductCourseModel.ShortDescription))]
@@ -23,5 +23,4 @@ public partial class CourseMapper
     [MapperIgnoreTarget(nameof(ProductCourseModel.Chapters))]
     public partial ProductCourseModel ToProductModel(Product course);
     public partial IEnumerable<ProductCourseModel> ToProductModels(IEnumerable<Product> courses);
-    private static string NormalizeThumbnailUrl(string? url) => url ?? string.Empty;
 }

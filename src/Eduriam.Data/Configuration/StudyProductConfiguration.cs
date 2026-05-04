@@ -26,6 +26,7 @@ public class ProductConfiguration : IEntityTypeConfiguration<Product>
             .HasMaxLength(Product.CategoryMaxLength);
 
         builder.Property(p => p.LogoId)
+            .IsRequired()
             .HasMaxLength(Product.LogoIdMaxLength);
 
         builder.Property(p => p.ShortDescription)

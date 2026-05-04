@@ -11,7 +11,7 @@ public class StudyPlanUpcomingLessonModel
     public class CourseModel
     {
         public int Id { get; set; }
-        public string? LogoId { get; set; }
+        public string LogoId { get; set; } = default!;
         public string Name { get; set; } = default!;
     }
 

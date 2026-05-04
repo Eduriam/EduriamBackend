@@ -6,7 +6,7 @@ public class StudyPathListItemModel
     public string Name { get; set; } = default!;
     public int CourseCount { get; set; }
     public string? Category { get; set; }
-    public string? LogoId { get; set; }
+    public string LogoId { get; set; } = default!;
     public string? ShortDescription { get; set; }
     public bool Premium { get; set; }
 }
