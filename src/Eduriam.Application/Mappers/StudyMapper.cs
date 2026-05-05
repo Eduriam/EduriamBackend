@@ -9,13 +9,19 @@ namespace Eduriam.Application.Mappers;
 [Mapper]
 public partial class StudyMapper
 {
-    [MapProperty(nameof(Lesson.Name), nameof(StudyPlanUpcomingLessonModel.Title))]
-    [MapProperty(nameof(Lesson.Section) + "." + nameof(Section.Chapter) + "." + nameof(Chapter.Product) + "." + nameof(Product.Id), nameof(StudyPlanUpcomingLessonModel.Course) + "." + nameof(StudyPlanUpcomingLessonModel.CourseModel.Id))]
-    [MapProperty(nameof(Lesson.Section) + "." + nameof(Section.Chapter) + "." + nameof(Chapter.Product) + "." + nameof(Product.LogoId), nameof(StudyPlanUpcomingLessonModel.Course) + "." + nameof(StudyPlanUpcomingLessonModel.CourseModel.LogoId))]
-    [MapProperty(nameof(Lesson.Section) + "." + nameof(Section.Chapter) + "." + nameof(Chapter.Product) + "." + nameof(Product.Name), nameof(StudyPlanUpcomingLessonModel.Course) + "." + nameof(StudyPlanUpcomingLessonModel.CourseModel.Name))]
-    [MapProperty(nameof(Lesson.Section) + "." + nameof(Section.Chapter) + "." + nameof(Chapter.Id), nameof(StudyPlanUpcomingLessonModel.Chapter) + "." + nameof(StudyPlanUpcomingLessonModel.ChapterModel.Id))]
-    [MapProperty(nameof(Lesson.Section) + "." + nameof(Section.Chapter) + "." + nameof(Chapter.Order), nameof(StudyPlanUpcomingLessonModel.Chapter) + "." + nameof(StudyPlanUpcomingLessonModel.ChapterModel.Order))]
-    public partial StudyPlanUpcomingLessonModel ToStudyPlanUpcomingLessonModel(Lesson lesson);
+    public StudyPlanUpcomingLessonModel ToStudyPlanUpcomingLessonModel(Lesson lesson)
+    {
+        var chapter = lesson.Section.Chapter;
+        var product = chapter.Product;
+        return new StudyPlanUpcomingLessonModel
+        {
+            Id = lesson.Id,
+            Title = lesson.Name,
+            ThumbnailUrl = lesson.ThumbnailUrl,
+            Course = new StudyPlanUpcomingLessonModel.CourseModel { Id = product.Id, LogoId = product.LogoId, Name = product.Name },
+            Chapter = new StudyPlanUpcomingLessonModel.ChapterModel { Id = chapter.Id, Order = chapter.Order },
+        };
+    }
 
     [MapProperty(nameof(UserProduct.Product) + "." + nameof(Product.Id), nameof(StudyPlanUpcomingCourseModel.Id))]
     [MapProperty(nameof(UserProduct.Product) + "." + nameof(Product.Name), nameof(StudyPlanUpcomingCourseModel.Name))]

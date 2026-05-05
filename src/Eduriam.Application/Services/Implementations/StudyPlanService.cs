@@ -23,53 +23,46 @@ public class StudyPlanService(AppDbContext dbContext, ICurrentUserContext userCo
 
     private async Task<StudyPlanUpcomingLessonModel?> GetUpcomingLearnLessonAsync(int userId)
     {
-        var completedLessonIds = await dbContext.UserLessons
-            .AsNoTracking()
-            .Where(ul => ul.UserId == userId && ul.IsCompleted)
-            .Select(ul => ul.LessonId)
-            .ToListAsync();
-
-        var directLearnCourseIds = await dbContext.UserProducts
+        var directLearnCourseIdsQuery = dbContext.UserProducts
             .AsNoTracking()
             .Where(up => up.UserId == userId && up.Product.Type == ProductType.Course && up.StudyMode == CourseStudyMode.Learn)
-            .OrderBy(up => up.ProductId)
-            .Select(up => up.ProductId)
-            .ToListAsync();
+            .Select(up => up.ProductId);
 
-        var pathLearnCourseIds = await (
-            from up in dbContext.UserProducts.AsNoTracking()
-            join spc in dbContext.StudyPathProducts.AsNoTracking() on up.ProductId equals spc.ParentProductId
-            where up.UserId == userId && up.Product.Type == ProductType.StudyPath && up.StudyMode == CourseStudyMode.Learn
-            orderby spc.ProductId
-            select spc.ProductId).Distinct().ToListAsync();
+        var pathLearnCourseIdsQuery = dbContext.UserProducts
+            .AsNoTracking()
+            .Where(up => up.UserId == userId && up.Product.Type == ProductType.StudyPath && up.StudyMode == CourseStudyMode.Learn)
+            .Join(
+                dbContext.StudyPathProducts.AsNoTracking(),
+                up => up.ProductId,
+                spc => spc.ParentProductId,
+                (_, spc) => spc.ProductId);
 
-        var learnCourseIds = directLearnCourseIds
-            .Concat(pathLearnCourseIds)
-            .Distinct()
-            .OrderBy(id => id)
-            .ToList();
+        var learnCourseIdsQuery = directLearnCourseIdsQuery.Union(pathLearnCourseIdsQuery);
 
-        var lessons = await dbContext.Lessons
+        var upcomingLessonId = await dbContext.Lessons
+            .AsNoTracking()
+            .Where(l =>
+                learnCourseIdsQuery.Contains(l.Section.Chapter.CourseId)
+                && !dbContext.UserLessons.Any(ul => ul.UserId == userId && ul.IsCompleted && ul.LessonId == l.Id))
+            .OrderBy(l => l.Section.Chapter.CourseId)
+            .OrderByCourseStructure()
+            .Select(l => (int?)l.Id)
+            .FirstOrDefaultAsync();
+
+        if (upcomingLessonId is null)
+            return null;
+
+        var upcomingLesson = await dbContext.Lessons
             .AsNoTracking()
             .Include(l => l.Section)
             .ThenInclude(s => s.Chapter)
             .ThenInclude(c => c.Product)
-            .Where(l => learnCourseIds.Contains(l.Section.Chapter.CourseId) && !completedLessonIds.Contains(l.Id))
-            .OrderByCourseStructure()
-            .ToListAsync();
+            .FirstOrDefaultAsync(l => l.Id == upcomingLessonId.Value);
 
-        var firstLessonByCourseId = lessons
-            .GroupBy(l => l.Section.Chapter.CourseId)
-            .ToDictionary(g => g.Key, g => g.First());
-
-        var upcomingLesson = learnCourseIds
-            .Select(courseId => firstLessonByCourseId.GetValueOrDefault(courseId))
-            .FirstOrDefault(lesson => lesson is not null);
-
-        if (upcomingLesson is not null)
-            return studyMapper.ToStudyPlanUpcomingLessonModel(upcomingLesson);
-
-        return null;
+        return upcomingLesson is null
+            || upcomingLesson.Section?.Chapter?.Product is null
+            ? null
+            : studyMapper.ToStudyPlanUpcomingLessonModel(upcomingLesson);
     }
 
     private async Task<StudyPlanUpcomingCourseModel?> GetUpcomingReviewCourseAsync(int userId)
