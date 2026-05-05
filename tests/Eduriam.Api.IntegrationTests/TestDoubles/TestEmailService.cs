@@ -20,7 +20,7 @@ public sealed class TestEmailService : IEmailService
         return Task.CompletedTask;
     }
 
-    public Task SendEmailForgottenPasswordAsync(int userId, string email, string token)
+    public Task SendForgottenPasswordEmailAsync(int userId, string email, string token)
     {
         lock (_lock)
         {
@@ -30,11 +30,11 @@ public sealed class TestEmailService : IEmailService
         return Task.CompletedTask;
     }
 
-    public Task SendEmailChangeEmailAsync(int userId, string newEmail, string token)
+    public Task SendChangeEmailAsync(int userId, string currentEmail, string newEmail, string token)
     {
         lock (_lock)
         {
-            LastChangeEmailEmail = new ChangeEmailEmail(userId, newEmail, token);
+            LastChangeEmailEmail = new ChangeEmailEmail(userId, currentEmail, newEmail, token);
         }
 
         return Task.CompletedTask;
@@ -55,6 +55,6 @@ public sealed class TestEmailService : IEmailService
 
     public sealed record RegistrationEmail(int UserId, string Email, string ConfirmationToken);
     public sealed record ForgottenPasswordEmail(int UserId, string Email, string Token);
-    public sealed record ChangeEmailEmail(int UserId, string NewEmail, string Token);
+    public sealed record ChangeEmailEmail(int UserId, string CurrentEmail, string NewEmail, string Token);
 }
 

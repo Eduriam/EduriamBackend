@@ -135,7 +135,7 @@ public class AuthService(AppDbContext dbContext, ICurrentUserContext userContext
         var user = await FindUserByEmailOrThrowAsync(model.Email, ErrorCodes.Auth.WrongEmail);
 
         var token = await userManager.GeneratePasswordResetTokenAsync(user);
-        await emailService.SendEmailForgottenPasswordAsync(user.Id, model.Email, token);
+        await emailService.SendForgottenPasswordEmailAsync(user.Id, model.Email, token);
     }
 
     public async Task ChangePasswordAsync(ChangePasswordModel model)
@@ -154,7 +154,7 @@ public class AuthService(AppDbContext dbContext, ICurrentUserContext userContext
         var user = await dbContext.Users.FirstOrDefaultAsync(u => u.Id == userContext.UserId)
             ?? throw new NotFoundException(ErrorCodes.Auth.UserNotFound);
         var token = await userManager.GenerateChangeEmailTokenAsync(user, model.NewEmail);
-        await emailService.SendEmailChangeEmailAsync(user.Id, model.NewEmail, token);
+        await emailService.SendChangeEmailAsync(user.Id, user.Email ?? string.Empty, model.NewEmail, token);
     }
 
     public async Task ResendEmailConfirmationAsync(ResendEmailConfirmationModel model)

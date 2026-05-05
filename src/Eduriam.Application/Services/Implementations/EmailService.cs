@@ -22,7 +22,7 @@ public class EmailService : IEmailService
         brevo_csharp.Client.Configuration.Default.AddApiKey(ApiKey, _emailOptions.ApiKey);
     }
 
-    public async Task SendEmailForgottenPasswordAsync(int userId, string email, string token)
+    public async Task SendForgottenPasswordEmailAsync(int userId, string email, string token)
     {
         var encodedToken = EncodeIdentityTokenForUrl(token);
         var uri = new UriBuilder(_frontendOptions.BaseUrl + _frontendOptions.ForgottenPasswordPath)
@@ -37,7 +37,7 @@ public class EmailService : IEmailService
         await SendEmailAsync(email, subject, body, htmlBody);
     }
 
-    public async Task SendEmailChangeEmailAsync(int userId, string newEmail, string token)
+    public async Task SendChangeEmailAsync(int userId, string currentEmail, string newEmail, string token)
     {
         var encodedToken = EncodeIdentityTokenForUrl(token);
         var uri = new UriBuilder(_frontendOptions.BaseUrl + _frontendOptions.ChangeEmailPath)
@@ -46,8 +46,8 @@ public class EmailService : IEmailService
         }.Uri.ToString();
 
         var subject = EmailTemplates.EmailChangeSubject;
-        var body = string.Format(EmailTemplates.EmailChangeBody, newEmail, uri);
-        var htmlBody = string.Format(EmailTemplates.EmailChangeHtmlBody, newEmail, uri);
+        var body = string.Format(EmailTemplates.EmailChangeBody, currentEmail, newEmail, uri);
+        var htmlBody = string.Format(EmailTemplates.EmailChangeHtmlBody, currentEmail, newEmail, uri);
 
         await SendEmailAsync(newEmail, subject, body, htmlBody);
     }
