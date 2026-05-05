@@ -13,8 +13,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Eduriam.Data.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260428185933_PushNotificationDeliveries")]
-    partial class PushNotificationDeliveries
+    [Migration("20260505192307_Init")]
+    partial class Init
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -815,36 +815,6 @@ namespace Eduriam.Data.Migrations
                     b.ToTable("FeedItemSeens", "eduriam");
                 });
 
-            modelBuilder.Entity("Eduriam.Data.Entities.LeaguePushNotificationDelivery", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<DateTime>("DeliveredAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<int>("LeagueTournamentId")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("NotificationKind")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("UserId")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("LeagueTournamentId");
-
-                    b.HasIndex("UserId", "LeagueTournamentId", "NotificationKind")
-                        .IsUnique();
-
-                    b.ToTable("LeaguePushNotificationDeliveries", "eduriam");
-                });
-
             modelBuilder.Entity("Eduriam.Data.Entities.LeagueTournament", b =>
                 {
                     b.Property<int>("Id")
@@ -1032,6 +1002,7 @@ namespace Eduriam.Data.Migrations
                         .HasColumnType("character varying(2000)");
 
                     b.Property<string>("LogoId")
+                        .IsRequired()
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)");
 
@@ -1149,6 +1120,10 @@ namespace Eduriam.Data.Migrations
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
 
                     b.Property<int>("ProblemTypeId")
                         .HasColumnType("integer");
@@ -1653,6 +1628,9 @@ namespace Eduriam.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<DateTime?>("DemotionRiskNotificationSentAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTime>("JoinedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -1713,6 +1691,7 @@ namespace Eduriam.Data.Migrations
                         .HasColumnType("integer");
 
                     b.Property<string>("Email")
+                        .IsRequired()
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
 
@@ -2011,10 +1990,8 @@ namespace Eduriam.Data.Migrations
                         .IsRequired()
                         .HasColumnType("jsonb");
 
-                    b.Property<string>("Type")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
 
                     b.Property<int>("UserId")
                         .HasColumnType("integer");
@@ -2335,25 +2312,6 @@ namespace Eduriam.Data.Migrations
                     b.Navigation("FeedItem");
 
                     b.Navigation("Viewer");
-                });
-
-            modelBuilder.Entity("Eduriam.Data.Entities.LeaguePushNotificationDelivery", b =>
-                {
-                    b.HasOne("Eduriam.Data.Entities.LeagueTournament", "LeagueTournament")
-                        .WithMany()
-                        .HasForeignKey("LeagueTournamentId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Eduriam.Data.Entities.User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("LeagueTournament");
-
-                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Eduriam.Data.Entities.LearningStatistics", b =>
