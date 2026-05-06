@@ -8,7 +8,7 @@ public sealed class LeagueTournamentOptions
 
     public int MaxPlayersPerGroup { get; init; } = 20;
     public int ActiveWeekDurationHours { get; init; } = 164;
-    public int SessionCompletionMatchGapMinutes { get; init; } = 30;
+    public int SessionCompletionMatchGapMinutes { get; init; } = 1440;
     public int DefaultPromotionSlots { get; init; } = 5;
     public int DefaultDemotionSlots { get; init; } = 5;
     public int BottomLeaguePromotionSlots { get; init; } = 10;
