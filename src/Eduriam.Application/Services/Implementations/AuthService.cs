@@ -201,7 +201,18 @@ public class AuthService(AppDbContext dbContext, ICurrentUserContext userContext
 
     private async Task EnsureUserProvisionedAsync(User user)
     {
-        dbContext.Avatars.Add(new Avatar { UserId = user.Id });
+        if (!await dbContext.Avatars.AnyAsync(a => a.UserId == user.Id))
+            dbContext.Avatars.Add(new Avatar { UserId = user.Id });
+
+        if (!await dbContext.Preferences.AnyAsync(p => p.UserId == user.Id))
+        {
+            dbContext.Add(new Preferences
+            {
+                UserId = user.Id,
+                Notifications = new NotificationPreferences(),
+            });
+        }
+
         await userDefaultShopItemsService.GrantDefaultsAsync(user.Id);
     }
 }

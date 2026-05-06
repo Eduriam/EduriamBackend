@@ -48,6 +48,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<LeagueTournament> LeagueTournaments { get; set; }
     public DbSet<TournamentGroup> TournamentGroups { get; set; }
     public DbSet<TournamentGroupUser> TournamentGroupUsers { get; set; }
+    public DbSet<Preferences> Preferences { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
