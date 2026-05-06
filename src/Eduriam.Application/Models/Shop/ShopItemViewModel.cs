@@ -10,7 +10,8 @@ public class ShopItemViewModel
     public ShopItemType Type { get; set; }
     public ShopItemImageModel Image { get; set; } = default!;
     public bool IsLocked { get; set; }
+    public int AvailableToPurchase { get; set; }
     public int? RequiredAchievementId { get; set; }
-    public int? MaxPurchasesPerUser { get; set; }
+    public int MaxPurchasesPerUser { get; set; }
     public int RemainingCount { get; set; }
 }

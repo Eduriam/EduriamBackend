@@ -193,6 +193,7 @@ internal static class DataSeeder
     {
         builder.Entity<ShopItem>()
             .HasData(
+                CreateStreakFreezeShopItem(2001, "Streak freeze", 100m, "streak-freeze-1"),
                 CreateAvatarShopItem(1001, "Oči 1", 0m, "avatar-eyes-1", new ShopAvatarSubsetSeed(Eyes: AvatarEyes.Eyes1)),
                 CreateAvatarShopItem(1002, "Oči 2", 300m, "avatar-eyes-2", new ShopAvatarSubsetSeed(Eyes: AvatarEyes.Eyes2)),
                 CreateAvatarShopItem(1003, "Výraz 1", 0m, "avatar-expression-1", new ShopAvatarSubsetSeed(Expression: AvatarExpression.Expression1)),
@@ -214,6 +215,22 @@ internal static class DataSeeder
         return builder;
     }
 
+    private static ShopItem CreateStreakFreezeShopItem(int id, string name, decimal price, string imageId)
+        => new()
+        {
+            Id = id,
+            Name = name,
+            Price = price,
+            Type = ShopItemType.StreakFreeze,
+            ImageJson = SerializeShopItemImage(
+                new ShopItemImageSeed(
+                    imageId,
+                    ShopImageKind.Illustration,
+                    Illustration: new ShopIllustrationSubsetSeed(ShopIllustrationKind.StreakFreeze))),
+            RequiredAchievementId = null,
+            MaxPurchasesPerUser = 2
+        };
+
     private static ShopItem CreateAvatarShopItem(int id, string name, decimal price, string imageId, ShopAvatarSubsetSeed avatar)
         => new()
         {
@@ -221,7 +238,7 @@ internal static class DataSeeder
             Name = name,
             Price = price,
             Type = ShopItemType.AvatarCosmetic,
-            ImageJson = SerializeShopItemImage(new ShopItemImageSeed(imageId, ShopImageKind.Avatar, avatar)),
+            ImageJson = SerializeShopItemImage(new ShopItemImageSeed(imageId, ShopImageKind.Avatar, Avatar: avatar)),
             RequiredAchievementId = null,
             MaxPurchasesPerUser = 1
         };
@@ -229,7 +246,13 @@ internal static class DataSeeder
     private static string SerializeShopItemImage(ShopItemImageSeed model)
         => JsonSerializer.Serialize(model, ShopItemImageSeedJsonOptions);
 
-    private sealed record ShopItemImageSeed(string Id, ShopImageKind Kind, ShopAvatarSubsetSeed Avatar);
+    private sealed record ShopItemImageSeed(
+        string Id,
+        ShopImageKind Kind,
+        ShopIllustrationSubsetSeed? Illustration = null,
+        ShopAvatarSubsetSeed? Avatar = null);
+
+    private sealed record ShopIllustrationSubsetSeed(ShopIllustrationKind Kind);
 
     private sealed record ShopAvatarSubsetSeed(
         AvatarEyes? Eyes = null,

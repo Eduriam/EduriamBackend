@@ -1284,6 +1284,15 @@ namespace Eduriam.Data.Migrations
                     b.HasData(
                         new
                         {
+                            Id = 2001,
+                            ImageJson = "{\"id\":\"streak-freeze-1\",\"kind\":0,\"illustration\":{\"kind\":0}}",
+                            MaxPurchasesPerUser = 2,
+                            Name = "Streak freeze",
+                            Price = 100m,
+                            Type = 0
+                        },
+                        new
+                        {
                             Id = 1001,
                             ImageJson = "{\"id\":\"avatar-eyes-1\",\"kind\":1,\"avatar\":{\"eyes\":0}}",
                             MaxPurchasesPerUser = 1,

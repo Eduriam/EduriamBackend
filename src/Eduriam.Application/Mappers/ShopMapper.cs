@@ -10,15 +10,24 @@ public partial class ShopMapper
 {
     [MapperIgnoreTarget(nameof(ShopItemViewModel.Image))]
     [MapperIgnoreTarget(nameof(ShopItemViewModel.IsLocked))]
+    [MapperIgnoreTarget(nameof(ShopItemViewModel.AvailableToPurchase))]
+    [MapperIgnoreTarget(nameof(ShopItemViewModel.MaxPurchasesPerUser))]
     [MapperIgnoreTarget(nameof(ShopItemViewModel.RemainingCount))]
     private partial ShopItemViewModel MapShopItemBase(ShopItem item);
 
-    public ShopItemViewModel ToShopItemViewModel(ShopItem item, ShopItemImageModel image, bool isLocked, int remainingCount)
+    public ShopItemViewModel ToShopItemViewModel(
+        ShopItem item,
+        ShopItemImageModel image,
+        bool isLocked,
+        int maxPurchasesPerUser,
+        int availableToPurchase)
     {
         var vm = MapShopItemBase(item);
         vm.Image = image;
         vm.IsLocked = isLocked;
-        vm.RemainingCount = remainingCount;
+        vm.MaxPurchasesPerUser = maxPurchasesPerUser;
+        vm.AvailableToPurchase = isLocked ? 0 : availableToPurchase;
+        vm.RemainingCount = vm.AvailableToPurchase;
         return vm;
     }
 

@@ -41,10 +41,9 @@ public class ShopService(AppDbContext dbContext, ICurrentUserContext userContext
             var requiredId = item.RequiredAchievementId;
             var isLocked = requiredId.HasValue && !unlockedSet.Contains(requiredId.Value);
             purchaseCounts.TryGetValue(item.Id, out var purchaseCount);
-            var remaining = item.MaxPurchasesPerUser is int cap
-                ? Math.Max(0, cap - purchaseCount)
-                : int.MaxValue;
-            result.Add(shopMapper.ToShopItemViewModel(item, image, isLocked, remaining));
+            var maxPurchasesPerUser = item.MaxPurchasesPerUser ?? 1;
+            var availableToPurchase = Math.Max(0, maxPurchasesPerUser - purchaseCount);
+            result.Add(shopMapper.ToShopItemViewModel(item, image, isLocked, maxPurchasesPerUser, availableToPurchase));
         }
 
         return result;
