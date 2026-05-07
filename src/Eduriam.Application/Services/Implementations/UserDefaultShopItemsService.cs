@@ -4,6 +4,8 @@ using Eduriam.Data;
 using Eduriam.Data.Data;
 using Eduriam.Data.Entities;
 using Eduriam.Data.Enums;
+using Eduriam.Application.Errors;
+using Eduriam.Application.Exceptions;
 using Microsoft.EntityFrameworkCore;
 
 namespace Eduriam.Application.Services.Implementations;
@@ -26,7 +28,7 @@ public class UserDefaultShopItemsService(AppDbContext dbContext) : IUserDefaultS
         var now = DateTime.UtcNow;
         var defaultItemsToGrant = avatarItems
             .Where(i => !ownedShopItemIds.Contains(i.Id))
-            .Where(i => IsDefaultAvatarItem(ShopItemImageJson.Parse(i.ImageJson)))
+            .Where(i => TryParseImage(i.ImageJson, out var image) && IsDefaultAvatarItem(image))
             .Select(i => new UserShopItem
             {
                 UserId = userId,
@@ -54,5 +56,19 @@ public class UserDefaultShopItemsService(AppDbContext dbContext) : IUserDefaultS
                || avatar.Beard == ShopAvatarDefaults.Beard
                || avatar.Headwear == ShopAvatarDefaults.Headwear
                || avatar.Clothing == ShopAvatarDefaults.Clothing;
+    }
+
+    private static bool TryParseImage(string json, out ShopItemImageModel image)
+    {
+        try
+        {
+            image = ShopItemImageJson.Parse(json);
+            return true;
+        }
+        catch (HandledException ex) when (ex.Code == ErrorCodes.Shop.ShopItemInvalidImage)
+        {
+            image = null!;
+            return false;
+        }
     }
 }

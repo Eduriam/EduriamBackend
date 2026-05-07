@@ -12,6 +12,7 @@ public sealed class EduriamApiFactory : WebApplicationFactory<Program>
     private readonly string _connectionString;
 
     public TestEmailService TestEmailService { get; } = new();
+    public TestPushNotificationService TestPushNotificationService { get; } = new();
 
     public EduriamApiFactory(string connectionString)
     {
@@ -25,12 +26,16 @@ public sealed class EduriamApiFactory : WebApplicationFactory<Program>
 
         Environment.SetEnvironmentVariable("ConnectionStrings__eduriamdb", _connectionString);
         Environment.SetEnvironmentVariable("ApiJwt__Key", "eduriam_test_api_jwt_key_eduriam_test_api_jwt_key_12345");
+        Environment.SetEnvironmentVariable("CmsApiJwt__Key", "eduriam_test_cms_jwt_key_eduriam_test_cms_jwt_key_12345");
+        Environment.SetEnvironmentVariable("InternalApiJwt__Key", "eduriam_test_internal_jwt_key_eduriam_test_internal_jwt_key_12345");
 
         builder.ConfigureServices(services =>
         {
             services.RemoveAll<IEmailService>();
             services.AddSingleton<IEmailService>(TestEmailService);
+
+            services.RemoveAll<IPushNotificationService>();
+            services.AddSingleton<IPushNotificationService>(TestPushNotificationService);
         });
     }
 }
-
