@@ -51,9 +51,14 @@ public class NoticeService(AppDbContext dbContext, ICurrentUserContext userConte
     public async Task DismissNoticeAsync(int noticeId)
     {
         var userId = userContext.UserId;
-        await dbContext.UserNotices
+        var rows = await dbContext.UserNotices
             .Where(n => n.Id == noticeId && n.UserId == userId)
-            .ExecuteDeleteAsync();
+            .ToListAsync();
+        if (rows.Count == 0)
+            return;
+
+        dbContext.UserNotices.RemoveRange(rows);
+        await dbContext.SaveChangesAsync();
     }
 
     public Task TryAddChestRewardNoticeAsync(int userId, int userChestId, int lessonId, int chestId, string chestName, int reward)

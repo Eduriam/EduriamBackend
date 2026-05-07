@@ -129,8 +129,8 @@ public sealed class LeagueProgressServiceTests : IDisposable
         _db.StudySessionStatistics.Add(new StudySessionStatistics
         {
             UserId = 100,
-            StartedAt = now.AddHours(-1).AddMinutes(-5),
-            FinishedAt = now.AddHours(-1),
+            StartedAt = now.AddDays(-2).AddMinutes(-5),
+            FinishedAt = now.AddDays(-2),
             SuccessRate = 100
         });
 
