@@ -1747,9 +1747,6 @@ namespace Eduriam.Data.Migrations
                     b.Property<bool>("PhoneNumberConfirmed")
                         .HasColumnType("boolean");
 
-                    b.Property<string>("ProfileImageUrl")
-                        .HasColumnType("text");
-
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("text");
 
@@ -1766,6 +1763,9 @@ namespace Eduriam.Data.Migrations
                     b.Property<string>("UserName")
                         .HasMaxLength(30)
                         .HasColumnType("character varying(30)");
+
+                    b.Property<int>("Xp")
+                        .HasColumnType("integer");
 
                     b.HasKey("Id");
 

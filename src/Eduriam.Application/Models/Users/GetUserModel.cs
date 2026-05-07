@@ -16,6 +16,7 @@ public class GetUserModel
     public int StreakFreezes { get; set; }
     public LeagueType? League { get; set; }
     public bool AccountInitialized { get; set; }
+    public int Xp { get; set; }
     public SubscriptionModel? ActiveSubscription { get; set; }
     public AvatarModel Avatar { get; set; } = new();
 }

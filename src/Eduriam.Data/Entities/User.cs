@@ -23,6 +23,7 @@ public class User : IdentityUser<int>
     public bool AccountInitialized { get; set; }
     public int DailyGoal { get; set; }
     public DateTime? LastFreeTrialOfferAt { get; set; }
+    public int Xp { get; set; }
 
     public virtual Preferences? Preferences { get; set; }
     public virtual Avatar? Avatar { get; set; }

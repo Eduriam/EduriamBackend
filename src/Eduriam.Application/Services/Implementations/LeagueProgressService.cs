@@ -16,6 +16,14 @@ public class LeagueProgressService(AppDbContext dbContext, IOptions<LeagueTourna
         if (scoreDelta <= 0)
             return;
 
+        var user = await dbContext.Users
+            .FirstOrDefaultAsync(x => x.Id == userId);
+
+        if (user is null)
+            return;
+
+        user.Xp += scoreDelta;
+
         var nowUtc = DateTime.UtcNow;
         var activeTournament = await dbContext.LeagueTournaments
             .Where(x => x.EndsAtUtc == null && x.StartsAtUtc <= nowUtc)
@@ -34,12 +42,6 @@ public class LeagueProgressService(AppDbContext dbContext, IOptions<LeagueTourna
             participant.Score += scoreDelta;
             return;
         }
-
-        var user = await dbContext.Users
-            .FirstOrDefaultAsync(x => x.Id == userId);
-
-        if (user is null)
-            return;
 
         if (!user.CurrentLeague.HasValue)
             user.CurrentLeague = LeagueType.Iron;

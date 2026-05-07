@@ -14,6 +14,7 @@ public partial class UserMapper
     [MapProperty(nameof(User.Name), nameof(GetUserModel.Name))]
     [MapProperty(nameof(User.UserName), nameof(GetUserModel.Username))]
     [MapProperty(nameof(User.CurrentLeague), nameof(GetUserModel.League))]
+    [MapProperty(nameof(User.Xp), nameof(GetUserModel.Xp))]
     [MapperIgnoreTarget(nameof(GetUserModel.Role))]
     [MapperIgnoreTarget(nameof(GetUserModel.ActiveSubscription))]
     [MapperIgnoreTarget(nameof(GetUserModel.StreakFreezes))]
