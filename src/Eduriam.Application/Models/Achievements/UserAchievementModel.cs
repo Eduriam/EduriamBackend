@@ -9,6 +9,7 @@ public class UserAchievementModel
     public AchievementType Type { get; set; }
     public int AchievementMaxLevel { get; set; }
     public int CurrentLevel { get; set; }
+    public int Progress { get; set; }
     public DateTime? AchievedAt { get; set; }
     public int? Goal { get; set; }
     public int? NextLevelGoal { get; set; }
