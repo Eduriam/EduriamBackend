@@ -208,7 +208,7 @@ public sealed class UserDefaultShopItemsServiceTests
     }
 
     [Fact]
-    public async Task GrantDefaultsAsync_WhenImageJsonIsInvalid_ThrowsHandledException()
+    public async Task GrantDefaultsAsync_WhenImageJsonIsInvalid_DoesNotGrantItem()
     {
         // Arrange
         await using var db = TestDbContextFactory.CreateInMemory();
@@ -227,10 +227,10 @@ public sealed class UserDefaultShopItemsServiceTests
         var service = new UserDefaultShopItemsService(db);
 
         // Act
-        var act = () => service.GrantDefaultsAsync(1);
+        await service.GrantDefaultsAsync(1);
+        await db.SaveChangesAsync();
 
         // Assert
-        var ex = await act.Should().ThrowAsync<HandledException>();
-        ex.Which.Code.Should().Be(ErrorCodes.Shop.ShopItemInvalidImage);
+        (await db.UserShopItems.CountAsync(x => x.UserId == 1 && x.ShopItemId == 92104)).Should().Be(0);
     }
 }
