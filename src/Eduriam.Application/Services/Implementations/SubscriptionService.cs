@@ -139,6 +139,8 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
         var subscription = await service.UpdateAsync(activeSubscription.StripeSubscriptionId, options);
         activeSubscription.StripeSubscriptionId = subscription.Id;
         activeSubscription.Status = SubscriptionStatus.ScheduledToCancel;
+        await userManager.RemoveFromRoleAsync(user, nameof(UserRole.PremiumUser));
+        await userManager.AddToRoleAsync(user, nameof(UserRole.User));
 
         await dbContext.SaveChangesAsync();
         return new GetSubscriptionModel 

@@ -104,7 +104,10 @@ public class UserService(AppDbContext dbContext, ICurrentUserContext userContext
         }
         
         var activeSub = user.Subscriptions
-            .Where(s => s.PeriodStart <= now && s.PeriodEnd >= now)
+            .Where(s =>
+                s.PeriodStart <= now
+                && s.PeriodEnd >= now
+                && (s.Status == SubscriptionStatus.Active || s.Status == SubscriptionStatus.Trialing))
             .OrderByDescending(s => s.PeriodEnd)
             .FirstOrDefault();
 
