@@ -11,6 +11,6 @@ public class UserAchievementModel
     public int CurrentLevel { get; set; }
     public int CurrentValue { get; set; }
     public DateTime? AchievedAt { get; set; }
-    public int? Goal { get; set; }
-    public int? NextLevelGoal { get; set; }
+    public int? AchievedGoal { get; set; }
+    public int? NextGoal { get; set; }
 }

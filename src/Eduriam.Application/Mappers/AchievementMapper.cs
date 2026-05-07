@@ -28,25 +28,23 @@ public partial class AchievementMapper
         }
 
         var next = ordered.FirstOrDefault(l => l.LevelOrder == currentLevel + 1);
-        var afterNext = ordered.FirstOrDefault(l => l.LevelOrder == currentLevel + 2);
-
         int? goal;
-        int? nextLevelGoal;
         if (maxLevelOrder > 0 && currentLevel >= maxLevelOrder)
         {
             goal = ordered[^1].Goal;
-            nextLevelGoal = null;
         }
         else if (next is not null)
         {
             goal = next.Goal;
-            nextLevelGoal = afterNext?.Goal;
         }
         else
         {
             goal = null;
-            nextLevelGoal = null;
         }
+
+        var achievedGoal = currentLevel <= 0
+            ? 0
+            : ordered.FirstOrDefault(l => l.LevelOrder == currentLevel)?.Goal ?? 0;
 
         return new AchievementProgressSnapshot(
             ua?.Id,
@@ -56,8 +54,8 @@ public partial class AchievementMapper
             currentLevel,
             currentValue,
             ua?.AchievedAt,
-            goal,
-            nextLevelGoal);
+            achievedGoal,
+            goal);
     }
 
     private static UserAchievementModel MapToUserAchievementModel(AchievementProgressSnapshot source)
@@ -70,8 +68,8 @@ public partial class AchievementMapper
             CurrentLevel = source.CurrentLevel,
             CurrentValue = source.CurrentValue,
             AchievedAt = source.AchievedAt,
-            Goal = source.Goal,
-            NextLevelGoal = source.NextLevelGoal,
+            AchievedGoal = source.AchievedGoal,
+            NextGoal = source.NextGoal,
         };
 }
 
@@ -83,5 +81,5 @@ internal sealed record AchievementProgressSnapshot(
     int CurrentLevel,
     int CurrentValue,
     DateTime? AchievedAt,
-    int? Goal,
-    int? NextLevelGoal);
+    int AchievedGoal,
+    int? NextGoal);
