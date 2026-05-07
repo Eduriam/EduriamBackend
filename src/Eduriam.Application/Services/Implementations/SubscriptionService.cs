@@ -79,6 +79,7 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
             var subscription = await subscriptionService.CreateAsync(options);
             newSubscription.StripeSubscriptionId = subscription.Id;
             newSubscription.Status = ParseSubscriptionStatus(subscription.Status);
+            SyncSubscriptionPeriod(newSubscription, subscription);
             await EnsurePremiumUserRoleAsync(user);
 
             var resp = subscription.PendingSetupIntent != null
@@ -153,6 +154,13 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
         await userManager.RemoveFromRoleAsync(user, nameof(UserRole.User));
     }
 
+    private static void SyncSubscriptionPeriod(Data.Entities.Subscription entity, Stripe.Subscription stripeSubscription)
+    {
+        var item = stripeSubscription.Items?.Data?.FirstOrDefault();
+        entity.PeriodStart = item?.CurrentPeriodStart;
+        entity.PeriodEnd = item?.CurrentPeriodEnd;
+    }
+
     public async Task<GetSubscriptionModel> GetSubscriptionAsync()
     {
         StripeConfiguration.ApiKey = _configuration.StripeApiKey;
@@ -208,6 +216,7 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
 
         var status = ParseSubscriptionStatus(subscription.Status);
         activeSubscription.Status = status;
+        SyncSubscriptionPeriod(activeSubscription, subscription);
         await EnsureUserRolesMatchSubscriptionStatusAsync(user, status);
 
         await dbContext.SaveChangesAsync();
