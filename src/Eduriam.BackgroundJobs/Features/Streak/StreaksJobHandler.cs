@@ -8,6 +8,8 @@ internal sealed class StreaksJobHandler(ILogger<StreaksJobHandler> logger)
 {
     private const int ShopItemTypeStreakFreeze = 0;
     private const int AchievementTypeStreakDays = 3;
+    private const int NoticeTypeStreakLost = 1;
+    private const int NoticeTypeStreakSaved = 2;
     private const int PushBatchSize = 500;
     private readonly StudyReminders.FirebasePushSender? _pushSender = null;
 
@@ -129,11 +131,11 @@ internal sealed class StreaksJobHandler(ILogger<StreaksJobHandler> logger)
 
         await connection.ExecuteAsync(
             new CommandDefinition(
-                """
+                $"""
                 INSERT INTO "eduriam"."UserNotices" ("UserId", "Type", "PayloadJson", "CreatedAt", "ActiveFrom")
                 SELECT
                     t."UserId",
-                    'STREAK_SAVED',
+                    {NoticeTypeStreakSaved},
                     jsonb_build_object(
                         'streakDays', t."StreakSnapshot",
                         'freezesLeft', t."FreezeCount" - gs.n
@@ -149,11 +151,11 @@ internal sealed class StreaksJobHandler(ILogger<StreaksJobHandler> logger)
 
         await connection.ExecuteAsync(
             new CommandDefinition(
-                """
+                $"""
                 INSERT INTO "eduriam"."UserNotices" ("UserId", "Type", "PayloadJson", "CreatedAt", "ActiveFrom")
                 SELECT
                     t."UserId",
-                    'STREAK_LOST',
+                    {NoticeTypeStreakLost},
                     jsonb_build_object('previousStreakDays', t."StreakSnapshot"),
                     @UtcNow,
                     @UtcNow
