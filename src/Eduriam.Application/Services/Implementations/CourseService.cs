@@ -14,49 +14,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Eduriam.Application.Services.Implementations;
 
-public class CourseService(
-    AppDbContext dbContext,
-    CourseMapper courseMapper,
-    ICurrentUserContext currentUserContext) : ICourseService
+public class CourseService(AppDbContext dbContext, CourseMapper courseMapper, IProductService productService, ICurrentUserContext currentUserContext) : ICourseService
 {
-    private async Task<Dictionary<int, IReadOnlyList<PreRequisiteModel>>> LoadPrerequisitesAsync(
-        int userId,
-        IReadOnlyList<int> courseIds)
-    {
-        if (courseIds.Count == 0)
-            return [];
-
-        var prereqRows = await dbContext.ProductPrerequisites
-            .AsNoTracking()
-            .Where(cp => courseIds.Contains(cp.ProductId))
-            .Select(cp => new { cp.ProductId, PrereqId = cp.PrerequisiteProductId, PrereqName = cp.PrerequisiteProduct.Name })
-            .ToListAsync();
-
-        if (prereqRows.Count == 0)
-            return [];
-
-        var prereqCourseIds = prereqRows.Select(r => r.PrereqId).Distinct().ToList();
-        var completedAtByPrereqCourseId = await dbContext.UserProducts
-            .AsNoTracking()
-            .Where(up => up.UserId == userId && up.Product.Type == ProductType.Course && prereqCourseIds.Contains(up.ProductId))
-            .Select(up => new { CourseId = up.ProductId, up.CompletedAt })
-            .ToDictionaryAsync(x => x.CourseId, x => x.CompletedAt);
-
-        return prereqRows
-            .GroupBy(r => r.ProductId)
-            .ToDictionary(
-                g => g.Key,
-                g => (IReadOnlyList<PreRequisiteModel>)g
-                    .OrderBy(r => r.PrereqId)
-                    .Select(r => new PreRequisiteModel
-                    {
-                        Id = r.PrereqId,
-                        ProductName = r.PrereqName,
-                        CompletedAt = completedAtByPrereqCourseId.GetValueOrDefault(r.PrereqId),
-                    })
-                    .ToList());
-    }
-
     public async Task<int> CreateCourseAsync(CourseCreateModel model)
     {
         var course = new Product
@@ -118,20 +77,16 @@ public class CourseService(
             .Include(c => c.ProductTags)
             .ToListAsync();
 
-        var orderedCourses = courses
-            .Select(c => (Course: c, Score: CourseRecommendationScoring.ComputeMatchScore(prefs, c.ProductTags)))
+        var orderedCourseIds = courses
+            .Select(c => (c.Id, Score: CourseRecommendationScoring.ComputeMatchScore(prefs, c.ProductTags)))
             .OrderByDescending(x => x.Score)
-            .ThenBy(x => x.Course.Id)
-            .Select(x => x.Course);
+            .ThenBy(x => x.Id)
+            .Select(x => x.Id);
 
-        var pagedCourses = orderedCourses.ToPagedResult(filter);
-        var courseModels = courseMapper.ToProductModels(pagedCourses.Items).ToList();
+        var pagedCourseIds = orderedCourseIds.ToPagedResult(filter);
+        var models = await productService.GetByIdsAsync(pagedCourseIds.Items);
 
-        var prereqByCourseId = await LoadPrerequisitesAsync(currentUserContext.UserId, pagedCourses.Items.Select(c => c.Id).ToList());
-        foreach (var model in courseModels)
-            model.Prerequisites = prereqByCourseId.GetValueOrDefault(model.Id) ?? [];
-
-        return new PagedResult<ProductBaseModel>(courseModels, pagedCourses.TotalItems, pagedCourses.Page, pagedCourses.PageSize);
+        return new PagedResult<ProductBaseModel>(models, pagedCourseIds.TotalItems, pagedCourseIds.Page, pagedCourseIds.PageSize);
     }
 
     public async Task<Product?> GetCourseByIdAsync(int courseId)

@@ -56,17 +56,41 @@ public class ProductService(AppDbContext dbContext, ICourseProgressComputation c
 
     public async Task<ProductBaseModel> GetByIdAsync(int productId)
     {
-        var product = await dbContext.Products
-            .AsNoTracking()
-            .Select(p => new { p.Id, p.Type })
-            .FirstOrDefaultAsync(p => p.Id == productId);
+        var models = await GetByIdsAsync([productId]);
 
-        if (product is null)
+        if (models.Count == 0)
             throw new NotFoundException(ErrorCodes.Courses.ProductNotFound);
 
-        return product.Type == ProductType.Course
-            ? (await BuildCourseModelsByProductIdsAsync([productId]))[productId]
-            : (await BuildStudyPathModelsByProductIdsAsync([productId]))[productId];
+        return models[0];
+    }
+
+    public async Task<IReadOnlyList<ProductBaseModel>> GetByIdsAsync(IReadOnlyList<int> productIds)
+    {
+        if (productIds.Count == 0)
+            return [];
+
+        var typeByProductId = await dbContext.Products
+            .AsNoTracking()
+            .Where(p => productIds.Contains(p.Id))
+            .Select(p => new { p.Id, p.Type })
+            .ToDictionaryAsync(p => p.Id, p => p.Type);
+
+        var courseIds = productIds.Where(id => typeByProductId.GetValueOrDefault(id) == ProductType.Course).ToList();
+        var pathIds = productIds.Where(id => typeByProductId.GetValueOrDefault(id) == ProductType.StudyPath).ToList();
+
+        var courseModels = await BuildCourseModelsByProductIdsAsync(courseIds);
+        var pathModels = await BuildStudyPathModelsByProductIdsAsync(pathIds);
+
+        var result = new List<ProductBaseModel>(productIds.Count);
+        foreach (var id in productIds)
+        {
+            if (courseModels.TryGetValue(id, out var courseModel))
+                result.Add(courseModel);
+            else if (pathModels.TryGetValue(id, out var pathModel))
+                result.Add(pathModel);
+        }
+
+        return result;
     }
 
     public async Task<IReadOnlyList<ProductBaseModel>> GetMyProductsAsync()
@@ -81,11 +105,7 @@ public class ProductService(AppDbContext dbContext, ICourseProgressComputation c
             .OrderBy(id => id)
             .ToListAsync();
 
-        var models = new List<ProductBaseModel>(productIds.Count);
-        foreach (var productId in productIds)
-            models.Add(await GetByIdAsync(productId));
-
-        return models;
+        return await GetByIdsAsync(productIds);
     }
 
     public async Task EnrollMeInProductAsync(int productId)
