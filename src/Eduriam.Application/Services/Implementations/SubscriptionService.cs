@@ -79,6 +79,7 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
             var subscription = await subscriptionService.CreateAsync(options);
             newSubscription.StripeSubscriptionId = subscription.Id;
             newSubscription.Status = ParseSubscriptionStatus(subscription.Status);
+            await EnsurePremiumUserRoleAsync(user);
 
             var resp = subscription.PendingSetupIntent != null
                 ? new CreateSubscriptionRespModel
@@ -146,6 +147,12 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
         };
     }
 
+    private async Task EnsurePremiumUserRoleAsync(User user)
+    {
+        await userManager.AddToRoleAsync(user, nameof(UserRole.PremiumUser));
+        await userManager.RemoveFromRoleAsync(user, nameof(UserRole.User));
+    }
+
     public async Task<GetSubscriptionModel> GetSubscriptionAsync()
     {
         StripeConfiguration.ApiKey = _configuration.StripeApiKey;
@@ -172,6 +179,21 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
         };
     }
 
+    private async Task EnsureUserRolesMatchSubscriptionStatusAsync(User user, SubscriptionStatus status)
+    {
+        if (status == SubscriptionStatus.Active || status == SubscriptionStatus.Trialing)
+        {
+            await EnsurePremiumUserRoleAsync(user);
+            return;
+        }
+
+        if (status == SubscriptionStatus.Unpaid || status == SubscriptionStatus.Canceled || status == SubscriptionStatus.Paused)
+        {
+            await userManager.RemoveFromRoleAsync(user, nameof(UserRole.PremiumUser));
+            await userManager.AddToRoleAsync(user, nameof(UserRole.User));
+        }
+    }
+
     public async Task UpdateStatusAsync(Stripe.Subscription subscription)
     {
         var user = await dbContext.Users
@@ -186,17 +208,7 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
 
         var status = ParseSubscriptionStatus(subscription.Status);
         activeSubscription.Status = status;
-
-        if (status == SubscriptionStatus.Active || status == SubscriptionStatus.Trialing)
-        {
-            await userManager.AddToRoleAsync(user, nameof(UserRole.PremiumUser));
-            await userManager.RemoveFromRoleAsync(user, nameof(UserRole.User));
-        }
-        else if (status == SubscriptionStatus.Unpaid || status == SubscriptionStatus.Canceled || status == SubscriptionStatus.Paused)
-        {
-            await userManager.RemoveFromRoleAsync(user, nameof(UserRole.PremiumUser));
-            await userManager.AddToRoleAsync(user, nameof(UserRole.User));
-        }
+        await EnsureUserRolesMatchSubscriptionStatusAsync(user, status);
 
         await dbContext.SaveChangesAsync();
     }
