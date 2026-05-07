@@ -38,7 +38,7 @@ jobs:
 
       - name: Run unit tests
         run: |
-          dotnet test Tests/Eduriam.Application.Tests/Eduriam.Application.Tests.csproj --configuration Release
+          dotnet test tests/Eduriam.Application.Tests/Eduriam.Application.Tests.csproj --configuration Release
 
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v2
