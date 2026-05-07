@@ -22,21 +22,21 @@ namespace Eduriam.Resources.Resources {
     [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "18.0.0.0")]
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-    public class EmailTemplates {
+    internal class EmailTemplates {
         
         private static global::System.Resources.ResourceManager resourceMan;
         
         private static global::System.Globalization.CultureInfo resourceCulture;
         
         [global::System.Diagnostics.CodeAnalysis.SuppressMessageAttribute("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
-        public EmailTemplates() {
+        internal EmailTemplates() {
         }
         
         /// <summary>
         ///   Returns the cached ResourceManager instance used by this class.
         /// </summary>
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Advanced)]
-        public static global::System.Resources.ResourceManager ResourceManager {
+        internal static global::System.Resources.ResourceManager ResourceManager {
             get {
                 if (object.ReferenceEquals(resourceMan, null)) {
                     global::System.Resources.ResourceManager temp = new global::System.Resources.ResourceManager("Eduriam.Resources.Resources.EmailTemplates", typeof(EmailTemplates).Assembly);
@@ -51,7 +51,7 @@ namespace Eduriam.Resources.Resources {
         ///   resource lookups using this strongly typed resource class.
         /// </summary>
         [global::System.ComponentModel.EditorBrowsableAttribute(global::System.ComponentModel.EditorBrowsableState.Advanced)]
-        public static global::System.Globalization.CultureInfo Culture {
+        internal static global::System.Globalization.CultureInfo Culture {
             get {
                 return resourceCulture;
             }
@@ -63,7 +63,7 @@ namespace Eduriam.Resources.Resources {
         /// <summary>
         ///   Looks up a localized string similar to Click the following link to confirm your email change from {0} to {1}: {2}.
         /// </summary>
-        public static string EmailChangeBody {
+        internal static string EmailChangeBody {
             get {
                 return ResourceManager.GetString("EmailChangeBody", resourceCulture);
             }
@@ -72,7 +72,7 @@ namespace Eduriam.Resources.Resources {
         /// <summary>
         ///   Looks up a localized string similar to &lt;html&gt;&lt;body&gt;&lt;h2&gt;Email Change Confirmation&lt;/h2&gt;&lt;p&gt;You have requested to change your email address from &lt;strong&gt;{0}&lt;/strong&gt; to &lt;strong&gt;{1}&lt;/strong&gt;.&lt;/p&gt;&lt;p&gt;Click the button below to confirm this change:&lt;/p&gt;&lt;a href=&quot;{2}&quot; style=&quot;display: inline-block; padding: 10px 20px; background-color: #28a745; color: white; text-decoration: none; border-radius: 5px;&quot;&gt;Confirm Email Change&lt;/a&gt;&lt;p&gt;If the button doesn&apos;t work, copy and paste this link into your browser:&lt;/p&gt;&lt;p&gt;{2}&lt;/p&gt;&lt;p&gt;If you didn&apos;t request this email change, ple [rest of string was truncated]&quot;;.
         /// </summary>
-        public static string EmailChangeHtmlBody {
+        internal static string EmailChangeHtmlBody {
             get {
                 return ResourceManager.GetString("EmailChangeHtmlBody", resourceCulture);
             }
@@ -81,43 +81,16 @@ namespace Eduriam.Resources.Resources {
         /// <summary>
         ///   Looks up a localized string similar to Confirm Email Change.
         /// </summary>
-        public static string EmailChangeSubject {
+        internal static string EmailChangeSubject {
             get {
                 return ResourceManager.GetString("EmailChangeSubject", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Click the following link to reset your password: {0}.
-        /// </summary>
-        public static string ForgottenPasswordBody {
-            get {
-                return ResourceManager.GetString("ForgottenPasswordBody", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to &lt;html&gt;&lt;body&gt;&lt;h2&gt;Password Reset Request&lt;/h2&gt;&lt;p&gt;Click the button below to reset your password:&lt;/p&gt;&lt;a href=&quot;{0}&quot; style=&quot;display: inline-block; padding: 10px 20px; background-color: #007bff; color: white; text-decoration: none; border-radius: 5px;&quot;&gt;Reset Password&lt;/a&gt;&lt;p&gt;If the button doesn&apos;t work, copy and paste this link into your browser:&lt;/p&gt;&lt;p&gt;{0}&lt;/p&gt;&lt;p&gt;If you didn&apos;t request a password reset, please ignore this email.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;.
-        /// </summary>
-        public static string ForgottenPasswordHtmlBody {
-            get {
-                return ResourceManager.GetString("ForgottenPasswordHtmlBody", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Password Reset.
-        /// </summary>
-        public static string ForgottenPasswordSubject {
-            get {
-                return ResourceManager.GetString("ForgottenPasswordSubject", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Hi {0}, welcome to Eduriam! Your account has been successfully created. You can start exploring right away at {1}.
         /// </summary>
-        public static string ExternalRegistrationBody {
+        internal static string ExternalRegistrationBody {
             get {
                 return ResourceManager.GetString("ExternalRegistrationBody", resourceCulture);
             }
@@ -126,7 +99,7 @@ namespace Eduriam.Resources.Resources {
         /// <summary>
         ///   Looks up a localized string similar to &lt;html&gt;&lt;body&gt;&lt;h2&gt;Welcome to Eduriam, {0}!&lt;/h2&gt;&lt;p&gt;Your account has been successfully created.&lt;/p&gt;&lt;p&gt;You&apos;re all set! Click the button below to start exploring:&lt;/p&gt;&lt;a href=&quot;{1}&quot; style=&quot;display: inline-block; padding: 10px 20px; background-color: #007bff; color: white; text-decoration: none; border-radius: 5px;&quot;&gt;Get Started&lt;/a&gt;&lt;p&gt;If the button doesn&apos;t work, copy and paste this link into your browser:&lt;/p&gt;&lt;p&gt;{1}&lt;/p&gt;&lt;p&gt;If you didn&apos;t create this account, please contact our support team.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;.
         /// </summary>
-        public static string ExternalRegistrationHtmlBody {
+        internal static string ExternalRegistrationHtmlBody {
             get {
                 return ResourceManager.GetString("ExternalRegistrationHtmlBody", resourceCulture);
             }
@@ -135,16 +108,43 @@ namespace Eduriam.Resources.Resources {
         /// <summary>
         ///   Looks up a localized string similar to Welcome to Eduriam!.
         /// </summary>
-        public static string ExternalRegistrationSubject {
+        internal static string ExternalRegistrationSubject {
             get {
                 return ResourceManager.GetString("ExternalRegistrationSubject", resourceCulture);
             }
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Click the following link to reset your password: {0}.
+        /// </summary>
+        internal static string ForgottenPasswordBody {
+            get {
+                return ResourceManager.GetString("ForgottenPasswordBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to &lt;html&gt;&lt;body&gt;&lt;h2&gt;Password Reset Request&lt;/h2&gt;&lt;p&gt;Click the button below to reset your password:&lt;/p&gt;&lt;a href=&quot;{0}&quot; style=&quot;display: inline-block; padding: 10px 20px; background-color: #007bff; color: white; text-decoration: none; border-radius: 5px;&quot;&gt;Reset Password&lt;/a&gt;&lt;p&gt;If the button doesn&apos;t work, copy and paste this link into your browser:&lt;/p&gt;&lt;p&gt;{0}&lt;/p&gt;&lt;p&gt;If you didn&apos;t request a password reset, please ignore this email.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;.
+        /// </summary>
+        internal static string ForgottenPasswordHtmlBody {
+            get {
+                return ResourceManager.GetString("ForgottenPasswordHtmlBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Password Reset.
+        /// </summary>
+        internal static string ForgottenPasswordSubject {
+            get {
+                return ResourceManager.GetString("ForgottenPasswordSubject", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Thank you for registering! Click the following link to confirm your email address: {0}.
         /// </summary>
-        public static string RegistrationBody {
+        internal static string RegistrationBody {
             get {
                 return ResourceManager.GetString("RegistrationBody", resourceCulture);
             }
@@ -153,7 +153,7 @@ namespace Eduriam.Resources.Resources {
         /// <summary>
         ///   Looks up a localized string similar to &lt;html&gt;&lt;body&gt;&lt;h2&gt;Welcome to Eduriam!&lt;/h2&gt;&lt;p&gt;Thank you for registering. To complete your registration, please confirm your email address by clicking the button below:&lt;/p&gt;&lt;a href=&quot;{0}&quot; style=&quot;display: inline-block; padding: 10px 20px; background-color: #007bff; color: white; text-decoration: none; border-radius: 5px;&quot;&gt;Confirm Email&lt;/a&gt;&lt;p&gt;If the button doesn&apos;t work, copy and paste this link into your browser:&lt;/p&gt;&lt;p&gt;{0}&lt;/p&gt;&lt;p&gt;If you didn&apos;t create an account, please ignore this email.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;.
         /// </summary>
-        public static string RegistrationHtmlBody {
+        internal static string RegistrationHtmlBody {
             get {
                 return ResourceManager.GetString("RegistrationHtmlBody", resourceCulture);
             }
@@ -162,7 +162,7 @@ namespace Eduriam.Resources.Resources {
         /// <summary>
         ///   Looks up a localized string similar to Welcome! Please Confirm Your Email.
         /// </summary>
-        public static string RegistrationSubject {
+        internal static string RegistrationSubject {
             get {
                 return ResourceManager.GetString("RegistrationSubject", resourceCulture);
             }

@@ -12,17 +12,21 @@ using Eduriam.Data.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Distributed;
 using Eduriam.Application.Mappers;
+using Eduriam.Application.Options;
+using Microsoft.Extensions.Options;
 
 namespace Eduriam.Application.Services.Implementations;
 
 public class StudySessionService(AppDbContext dbContext, ICurrentUserContext userContext, IDistributedCache cache,
     StudyMapper studyMapper, ICertificateService certificateService, IStreakService streakService,
-    INoticeService noticeService, IAchievementProgressService achievementProgressService, ILeagueProgressService leagueProgressService)
+    INoticeService noticeService, IAchievementProgressService achievementProgressService, ILeagueProgressService leagueProgressService,
+    IOptions<LearningOptions> learningOptions)
     : IStudySessionService
 {
     private const string SessionCachePrefix = "study-session:";
     private const int MaxFallbackReviewAtoms = 10;
     private static readonly TimeSpan SessionExpiration = TimeSpan.FromMinutes(30);
+    private readonly LearningOptions _learningOptions = learningOptions.Value;
 
     public async Task<StudySessionModel> CreateStudySessionAsync(StudySessionCreateModel model)
     {
@@ -126,7 +130,14 @@ public class StudySessionService(AppDbContext dbContext, ICurrentUserContext use
             achievementNotices.AddRange(await achievementProgressService.AddReviewCompletionsAsync(userId, 1));
 
         achievementNotices.AddRange(await achievementProgressService.SyncStreakDaysAsync(userId));
-        await leagueProgressService.TrackSessionCompletedAsync(userId, 1);
+
+        var distinctAtomCount = model.AtomProgress
+            .Where(x => x.AtomId.HasValue)
+            .Select(x => x.AtomId!.Value)
+            .Distinct()
+            .Count();
+        var xpDelta = distinctAtomCount * _learningOptions.XpPerAtom;
+        await leagueProgressService.TrackSessionCompletedAsync(userId, xpDelta);
 
         // Persist progress/awards before emitting notices so notifications are backed by committed state.
         await cache.RemoveAsync(SessionCachePrefix + sessionId);
