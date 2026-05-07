@@ -30,6 +30,9 @@ public class StudySessionService(AppDbContext dbContext, ICurrentUserContext use
 
     public async Task<StudySessionModel> CreateStudySessionAsync(StudySessionCreateModel model)
     {
+        if (model.Mode == StudyBlockMode.Learn && model.LessonId.HasValue)
+            await EnsureEnrollmentForLearnLessonAsync(userContext.UserId, model.LessonId.Value);
+
         await ValidateEnrollmentAsync(userContext.UserId, model.LessonId, model.CourseId);
 
         var user = await dbContext.Users
@@ -380,6 +383,33 @@ public class StudySessionService(AppDbContext dbContext, ICurrentUserContext use
         return notices;
     }
 
+    private async Task EnsureEnrollmentForLearnLessonAsync(int userId, int lessonId)
+    {
+        var courseId = await dbContext.Lessons
+            .AsNoTracking()
+            .Where(l => l.Id == lessonId)
+            .Select(l => l.Section.Chapter.CourseId)
+            .FirstOrDefaultAsync();
+
+        if (courseId == 0)
+            throw new NotFoundException(ErrorCodes.Courses.LessonNotFound);
+
+        if (!await dbContext.Products.AnyAsync(c => c.Id == courseId && c.Type == ProductType.Course))
+            throw new NotFoundException(ErrorCodes.Courses.CourseNotFound);
+
+        if (await IsEnrolledAsync(userId, courseId))
+            return;
+
+        dbContext.UserProducts.Add(new UserProduct
+        {
+            UserId = userId,
+            ProductId = courseId,
+            StudyMode = CourseStudyMode.Learn
+        });
+
+        await dbContext.SaveChangesAsync();
+    }
+
     private async Task ValidateEnrollmentAsync(int userId, int? lessonId, int? courseId)
     {
         int courseIdToCheck;
@@ -411,15 +441,27 @@ public class StudySessionService(AppDbContext dbContext, ICurrentUserContext use
             .Where(spc => spc.ProductId == courseIdToCheck)
             .Select(spc => spc.ParentProductId);
 
-        var isEnrolled = await dbContext.UserProducts
-            .AsNoTracking()
-            .AnyAsync(up => up.UserId == userId && (
-                (up.Product.Type == ProductType.Course && up.ProductId == courseIdToCheck)
-                || (up.Product.Type == ProductType.StudyPath && pathIdsForCourse.Contains(up.ProductId))));
+        var isEnrolled = await IsEnrolledAsync(userId, courseIdToCheck, pathIdsForCourse);
 
         if (!isEnrolled)
             throw new HandledException(ErrorCodes.Courses.UserNotEnrolledInCourse);
     }
+
+    private Task<bool> IsEnrolledAsync(int userId, int courseId)
+    {
+        var pathIdsForCourse = dbContext.StudyPathProducts
+            .AsNoTracking()
+            .Where(spc => spc.ProductId == courseId)
+            .Select(spc => spc.ParentProductId);
+
+        return IsEnrolledAsync(userId, courseId, pathIdsForCourse);
+    }
+
+    private Task<bool> IsEnrolledAsync(int userId, int courseId, IQueryable<int> pathIdsForCourse)
+        => dbContext.UserProducts
+            .AnyAsync(up => up.UserId == userId && (
+                (up.Product.Type == ProductType.Course && up.ProductId == courseId)
+                || (up.Product.Type == ProductType.StudyPath && pathIdsForCourse.Contains(up.ProductId))));
 
     private async Task<List<StudyBlock>> GetLearnBlocksAsync(int targetLessonId)
     {
