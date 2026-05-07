@@ -272,6 +272,8 @@ public static class ServiceCollectionExtensions
                 configuration["ApiJwt:Key"] = settings.Auth.ApiJwtKey;
                 configuration["EmailSettings:ApiKey"] = settings.Auth.MailingApiKeys;
                 configuration["Subscription:StripeApiKey"] = settings.Subscription.StripeApiKey;
+                configuration["Subscription:WebhookSecret"] = settings.Subscription.WebhookSecret;
+                configuration["Subscription:PriceId"] = settings.Subscription.PriceId;
             }
         }
 
@@ -302,6 +304,8 @@ public static class ServiceCollectionExtensions
     private sealed class SubscriptionSecretsSettings
     {
         public string StripeApiKey { get; set; } = default!;
+        public string WebhookSecret { get; set; } = default!;
+        public string PriceId { get; set; } = default!;
     }
 
     private static IServiceCollection AddCustomDistributedCaching(this IServiceCollection serviceCollection,

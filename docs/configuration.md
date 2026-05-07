@@ -33,6 +33,8 @@ Supported keys include:
 - `Auth.InternalApiJwtKey` -> `InternalApiJwt:Key` (optional)
 - `Auth.MailingApiKeys` -> `EmailSettings:ApiKey`
 - `Subscription.StripeApiKey` -> `Subscription:StripeApiKey`
+- `Subscription.WebhookSecret` -> `Subscription:WebhookSecret`
+- `Subscription.PriceId` -> `Subscription:PriceId`
 - `FirebaseServiceAccountJson` (root) is used directly for push notifications (not mapped into `IConfiguration`)
 - `InternalApi` object (`baseUrl`, `clientId`, `clientSecret`) for background jobs configuration merge
 
