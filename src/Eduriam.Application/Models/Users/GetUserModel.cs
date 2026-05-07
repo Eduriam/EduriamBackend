@@ -8,7 +8,6 @@ public class GetUserModel
     public string Email { get; set; } = default!;
     public string Username { get; set; } = default!;
     public string Name { get; set; } = default!;
-    public string? ProfileImageUrl { get; set; }
     public int Streak { get; set; }
     public decimal Balance { get; set; }
     public DateTime? LastSessionDate { get; set; }

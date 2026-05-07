@@ -13,7 +13,6 @@ public class User : IdentityUser<int>
 
     public string Name { get; set; } = default!;
     public string? GoogleId { get; set; }
-    public string? ProfileImageUrl { get; set; }
     public int Streak { get; set; }
     public decimal Balance { get; set; }
     public int Energy { get; set; }
@@ -23,7 +22,6 @@ public class User : IdentityUser<int>
     public LeagueType? CurrentLeague { get; set; }
     public bool AccountInitialized { get; set; }
     public int DailyGoal { get; set; }
-
     public DateTime? LastFreeTrialOfferAt { get; set; }
 
     public virtual Preferences? Preferences { get; set; }
