@@ -15,5 +15,11 @@ public class InternalServerErrorException : Exception, IHasErrorCode
         Code = code;
     }
 
+    public InternalServerErrorException(string code, Exception innerException)
+        : base(code, innerException)
+    {
+        Code = code;
+    }
+
     public string Code { get; }
 }

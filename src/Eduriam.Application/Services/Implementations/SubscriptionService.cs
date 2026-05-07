@@ -11,11 +11,12 @@ using Microsoft.AspNetCore.Identity;
 using Eduriam.Data.Constants;
 using Eduriam.Data.Enums;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace Eduriam.Application.Services.Implementations;
 
 public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext userContext,
-    UserManager<User> userManager, IOptions<SubscriptionOptions> configuration) : ISubscriptionService
+    UserManager<User> userManager, IOptions<SubscriptionOptions> configuration, ILogger<SubscriptionService> logger) : ISubscriptionService
 {
     private readonly SubscriptionOptions _configuration = configuration.Value;
 
@@ -94,9 +95,16 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
             await dbContext.SaveChangesAsync();
             return resp;
         }
-        catch (StripeException)
+        catch (StripeException ex)
         {
-            throw new InternalServerErrorException(ErrorCodes.Subscriptions.SubscriptionCreateFailed);
+            logger.LogError(ex,
+                "Stripe subscription creation failed. UserId={UserId} PriceId={PriceId} TrialDays={TrialDays} StripeCode={StripeCode} StripeType={StripeType}",
+                userContext.UserId,
+                _configuration.PriceId,
+                _configuration.TrialDays,
+                ex.StripeError?.Code,
+                ex.StripeError?.Type);
+            throw new InternalServerErrorException(ErrorCodes.Subscriptions.SubscriptionCreateFailed, ex);
         }
     }
 
@@ -239,9 +247,16 @@ public class SubscriptionService(AppDbContext dbContext, ICurrentUserContext use
 
             return resp;
         }
-        catch (StripeException)
+        catch (StripeException ex)
         {
-            throw new InternalServerErrorException(ErrorCodes.Subscriptions.SubscriptionCreateFailed);
+            logger.LogError(ex,
+                "Stripe subscription creation failed. UserId={UserId} PriceId={PriceId} StripeCode={StripeCode} StripeType={StripeType} StripeMessage={StripeMessage}",
+                userContext.UserId,
+                _configuration.PriceId,
+                ex.StripeError?.Code,
+                ex.StripeError?.Type,
+                ex.StripeError?.Message);
+            throw new InternalServerErrorException(ErrorCodes.Subscriptions.SubscriptionCreateFailed, ex);
         }
     }
 
