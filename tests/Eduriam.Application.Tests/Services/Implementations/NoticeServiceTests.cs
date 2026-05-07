@@ -164,6 +164,13 @@ public sealed class NoticeServiceTests
         // Arrange
         await using var db = TestDbContextFactory.CreateInMemory();
         db.Users.Add(new User { Id = 1, Name = "n", UserName = "u", Email = "e@example.com" });
+        db.Achievements.Add(new Achievement
+        {
+            Id = 5,
+            Name = "a",
+            Description = "d",
+            Type = AchievementType.LessonCompletions
+        });
         await db.SaveChangesAsync();
         var publisher = Substitute.For<IFeedNoticePublisher>();
         var service = CreateNoticeService(db, 1, publisher);
