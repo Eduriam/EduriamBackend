@@ -69,17 +69,26 @@ public class NoticeService(AppDbContext dbContext, ICurrentUserContext userConte
         return TryAddNoticeAsync(userId, NoticeType.ChestReward, payload);
     }
 
-    public Task TryAddAchievementEarnedNoticeAsync(int userId, int achievementId, string title, string description,
-        string badgeIconName)
+    public async Task TryAddAchievementEarnedNoticeAsync(int userId, int achievementId, string title, string description, string badgeIconName)
     {
+        var achievementType = await dbContext.Achievements
+            .AsNoTracking()
+            .Where(a => a.Id == achievementId)
+            .Select(a => (AchievementType?)a.Type)
+            .FirstOrDefaultAsync();
+
+        if (!achievementType.HasValue)
+            throw new NotFoundException(ErrorCodes.Shop.AchievementNotFound);
+
         var payload = new AchievementEarnedNoticeModel
         {
             AchievementId = achievementId,
+            AchievementType = achievementType.Value,
             Title = title,
             Description = description,
             BadgeIconName = badgeIconName,
         };
-        return TryAddNoticeAsync(userId, NoticeType.AchievementEarned, payload);
+        await TryAddNoticeAsync(userId, NoticeType.AchievementEarned, payload);
     }
 
     public Task TryAddStreakMilestoneNoticeAsync(int userId, int streakDays)

@@ -45,6 +45,7 @@ public sealed class AchievementEarnedNoticeModel : NoticeModel
 {
     public override NoticeType Type => NoticeType.AchievementEarned;
     public int AchievementId { get; set; }
+    public AchievementType AchievementType { get; set; }
     public string Title { get; set; } = default!;
     public string Description { get; set; } = default!;
     public string BadgeIconName { get; set; } = default!;
