@@ -271,6 +271,7 @@ public static class ServiceCollectionExtensions
                 configuration["InternalApiJwt:Key"] = settings.Auth.InternalApiJwtKey;
                 configuration["ApiJwt:Key"] = settings.Auth.ApiJwtKey;
                 configuration["EmailSettings:ApiKey"] = settings.Auth.MailingApiKeys;
+                configuration["Subscription:StripeApiKey"] = settings.Subscription.StripeApiKey;
             }
         }
 
@@ -280,6 +281,7 @@ public static class ServiceCollectionExtensions
     {
         public GoogleAuthSettings GoogleAuth { get; set; } = new();
         public AppAuthSecretsSettings Auth { get; set; } = new();
+        public SubscriptionSecretsSettings Subscription { get; set; } = new();
     }
 
     private sealed class GoogleAuthSettings
@@ -295,6 +297,11 @@ public static class ServiceCollectionExtensions
         public string InternalApiJwtKey { get; set; } = default!;
         public string ApiJwtKey { get; set; } = default!;
         public string MailingApiKeys { get; set; } = default!;
+    }
+
+    private sealed class SubscriptionSecretsSettings
+    {
+        public string StripeApiKey { get; set; } = default!;
     }
 
     private static IServiceCollection AddCustomDistributedCaching(this IServiceCollection serviceCollection,

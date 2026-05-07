@@ -32,6 +32,8 @@ Supported keys include:
 - `Auth.CmsApiJwtKey` -> `CmsApiJwt:Key`
 - `Auth.InternalApiJwtKey` -> `InternalApiJwt:Key` (optional)
 - `Auth.MailingApiKeys` -> `EmailSettings:ApiKey`
+- `Subscription.StripeApiKey` -> `Subscription:StripeApiKey`
+- `FirebaseServiceAccountJson` (root) is used directly for push notifications (not mapped into `IConfiguration`)
 - `InternalApi` object (`baseUrl`, `clientId`, `clientSecret`) for background jobs configuration merge
 
 `GoogleAuthJson` remains supported as a legacy fallback for Google-only overrides.
