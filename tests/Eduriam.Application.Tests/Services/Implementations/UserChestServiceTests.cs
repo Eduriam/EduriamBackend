@@ -35,6 +35,47 @@ public sealed class UserChestServiceTests
     }
 
     [Fact]
+    public async Task OpenAsync_WhenOwnedChestButUserRowMissing_ThrowsNotFoundException()
+    {
+        // Arrange
+        await using var db = TestDbContextFactory.CreateInMemory();
+        const int userId = 1;
+        var (userChestId, _) = await SeedUserWithChestAsync(db, userId, value: 10, openedAt: null, doubledAt: null);
+        db.Users.Remove(await db.Users.SingleAsync(u => u.Id == userId));
+        await db.SaveChangesAsync();
+
+        var userContext = Substitute.For<ICurrentUserContext>();
+        userContext.UserId.Returns(userId);
+        var service = new UserChestService(db, userContext);
+
+        // Act
+        var act = () => service.OpenAsync(userChestId);
+
+        // Assert
+        var ex = await act.Should().ThrowAsync<NotFoundException>();
+        ex.Which.Code.Should().Be(ErrorCodes.StudySessions.UserChestNotFound);
+    }
+
+    [Fact]
+    public async Task OpenAsync_WhenChestBelongsToOtherUser_ThrowsNotFoundException()
+    {
+        // Arrange
+        await using var db = TestDbContextFactory.CreateInMemory();
+        var (userChestId, _) = await SeedUserWithChestAsync(db, userId: 2, value: 10, openedAt: null, doubledAt: null);
+
+        var userContext = Substitute.For<ICurrentUserContext>();
+        userContext.UserId.Returns(1);
+        var service = new UserChestService(db, userContext);
+
+        // Act
+        var act = () => service.OpenAsync(userChestId);
+
+        // Assert
+        var ex = await act.Should().ThrowAsync<NotFoundException>();
+        ex.Which.Code.Should().Be(ErrorCodes.StudySessions.UserChestNotFound);
+    }
+
+    [Fact]
     public async Task OpenAsync_WhenChestMissingOrNotOwned_ThrowsNotFoundException()
     {
         // Arrange
@@ -73,6 +114,27 @@ public sealed class UserChestServiceTests
     }
 
     [Fact]
+    public async Task OpenAsync_WhenOpened_BalanceDoesNotChangeOnAdditionalSaveChanges()
+    {
+        // Arrange
+        await using var db = TestDbContextFactory.CreateInMemory();
+        const int userId = 1;
+        var (userChestId, _) = await SeedUserWithChestAsync(db, userId, value: 10, openedAt: null, doubledAt: null);
+
+        var userContext = Substitute.For<ICurrentUserContext>();
+        userContext.UserId.Returns(userId);
+        var service = new UserChestService(db, userContext);
+
+        // Act
+        await service.OpenAsync(userChestId);
+        var balanceAfterOpen = (await db.Users.SingleAsync(u => u.Id == userId)).Balance;
+        await db.SaveChangesAsync();
+
+        // Assert
+        (await db.Users.SingleAsync(u => u.Id == userId)).Balance.Should().Be(balanceAfterOpen);
+    }
+
+    [Fact]
     public async Task DoubleAsync_WhenHappyPath_SetsDoubledAt_AndCreditsBalanceAgain()
     {
         // Arrange
@@ -95,6 +157,28 @@ public sealed class UserChestServiceTests
         var chest = await db.UserChests.SingleAsync(x => x.Id == userChestId);
         chest.DoubledAt.Should().NotBeNull();
         (await db.Users.SingleAsync(u => u.Id == userId)).Balance.Should().Be(120m);
+    }
+
+    [Fact]
+    public async Task DoubleAsync_WhenOwnedChestButUserRowMissing_ThrowsNotFoundException()
+    {
+        // Arrange
+        await using var db = TestDbContextFactory.CreateInMemory();
+        const int userId = 1;
+        var (userChestId, _) = await SeedUserWithChestAsync(db, userId, value: 10, openedAt: DateTime.UtcNow.AddHours(-1), doubledAt: null);
+        db.Users.Remove(await db.Users.SingleAsync(u => u.Id == userId));
+        await db.SaveChangesAsync();
+
+        var userContext = Substitute.For<ICurrentUserContext>();
+        userContext.UserId.Returns(userId);
+        var service = new UserChestService(db, userContext);
+
+        // Act
+        var act = () => service.DoubleAsync(userChestId);
+
+        // Assert
+        var ex = await act.Should().ThrowAsync<NotFoundException>();
+        ex.Which.Code.Should().Be(ErrorCodes.StudySessions.UserChestNotFound);
     }
 
     [Fact]

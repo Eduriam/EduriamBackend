@@ -83,6 +83,24 @@ public sealed class StudyPathServiceTests
     }
 
     [Fact]
+    public async Task CreateStudyPathAsync_WhenDuplicateCourseIds_ThrowsHandledException()
+    {
+        // Arrange
+        await using var db = TestDbContextFactory.CreateInMemory();
+        var course = new Product { Type = ProductType.Course, Name = "C1", Description = "D", ThumbnailUrl = "https://e.com/1.png", LogoId = "l" };
+        db.Products.Add(course);
+        await db.SaveChangesAsync();
+        var service = new StudyPathService(db);
+
+        // Act
+        var act = () => service.CreateStudyPathAsync(BuildCreateModel(course.Id, course.Id));
+
+        // Assert
+        var ex = await act.Should().ThrowAsync<HandledException>();
+        ex.Which.Code.Should().Be(ErrorCodes.Common.ValidationFailed);
+    }
+
+    [Fact]
     public async Task CreateStudyPathAsync_WhenValid_CreatesPathWithOrderedPathItems()
     {
         // Arrange
@@ -108,6 +126,56 @@ public sealed class StudyPathServiceTests
     }
 
     [Fact]
+    public async Task GetStudyPathByIdAsync_WhenProductIsNotStudyPath_ReturnsNull()
+    {
+        // Arrange
+        await using var db = TestDbContextFactory.CreateInMemory();
+        var course = new Product { Type = ProductType.Course, Name = "C1", Description = "D", ThumbnailUrl = "https://e.com/1.png", LogoId = "l" };
+        db.Products.Add(course);
+        await db.SaveChangesAsync();
+        var service = new StudyPathService(db);
+
+        // Act
+        var result = await service.GetStudyPathByIdAsync(course.Id);
+
+        // Assert
+        result.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task GetStudyPathByIdAsync_WhenExists_ReturnsCoursesOrderedByPathItemOrder()
+    {
+        // Arrange
+        await using var db = TestDbContextFactory.CreateInMemory();
+        var c1 = new Product { Type = ProductType.Course, Name = "C1", Description = "D", ThumbnailUrl = "https://e.com/1.png", LogoId = "l" };
+        var c2 = new Product { Type = ProductType.Course, Name = "C2", Description = "D", ThumbnailUrl = "https://e.com/2.png", LogoId = "l" };
+        db.Products.AddRange(c1, c2);
+        await db.SaveChangesAsync();
+
+        var path = new Product
+        {
+            Type = ProductType.StudyPath,
+            Name = "P",
+            Description = "D",
+            ThumbnailUrl = "https://e.com/p.png",
+            LogoId = "l"
+        };
+        path.PathItems.Add(new StudyPathProduct { ProductId = c1.Id, Order = 5 });
+        path.PathItems.Add(new StudyPathProduct { ProductId = c2.Id, Order = 0 });
+
+        db.Products.Add(path);
+        await db.SaveChangesAsync();
+        var service = new StudyPathService(db);
+
+        // Act
+        var result = await service.GetStudyPathByIdAsync(path.Id);
+
+        // Assert
+        result.Should().NotBeNull();
+        result!.Courses.Select(x => x.Id).Should().ContainInOrder(c2.Id, c1.Id);
+    }
+
+    [Fact]
     public async Task UpdateStudyPathAsync_WhenMissing_ThrowsNotFoundException()
     {
         // Arrange
@@ -120,6 +188,29 @@ public sealed class StudyPathServiceTests
         // Assert
         var ex = await act.Should().ThrowAsync<NotFoundException>();
         ex.Which.Code.Should().Be(ErrorCodes.Courses.StudyPathNotFound);
+    }
+
+    [Fact]
+    public async Task UpdateStudyPathAsync_WhenValid_RemovesOldItems_AndAppliesNewOrder()
+    {
+        // Arrange
+        await using var db = TestDbContextFactory.CreateInMemory();
+        var c1 = new Product { Type = ProductType.Course, Name = "C1", Description = "D", ThumbnailUrl = "https://e.com/1.png", LogoId = "l" };
+        var c2 = new Product { Type = ProductType.Course, Name = "C2", Description = "D", ThumbnailUrl = "https://e.com/2.png", LogoId = "l" };
+        var c3 = new Product { Type = ProductType.Course, Name = "C3", Description = "D", ThumbnailUrl = "https://e.com/3.png", LogoId = "l" };
+        db.Products.AddRange(c1, c2, c3);
+        await db.SaveChangesAsync();
+        var service = new StudyPathService(db);
+        var pathId = await service.CreateStudyPathAsync(BuildCreateModel(c1.Id, c2.Id));
+
+        // Act
+        await service.UpdateStudyPathAsync(pathId, BuildUpdateModel(c3.Id));
+
+        // Assert
+        var path = await db.Products.Include(p => p.PathItems).SingleAsync(p => p.Id == pathId);
+        path.PathItems.Should().HaveCount(1);
+        path.PathItems.Single().ProductId.Should().Be(c3.Id);
+        path.PathItems.Single().Order.Should().Be(0);
     }
 
     [Fact]
@@ -174,5 +265,22 @@ public sealed class StudyPathServiceTests
 
         // Assert
         (await db.Products.AnyAsync(p => p.Id == pathId)).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task DeleteStudyPathAsync_WhenProductIsNotStudyPath_DoesNotDelete()
+    {
+        // Arrange
+        await using var db = TestDbContextFactory.CreateInMemory();
+        var course = new Product { Type = ProductType.Course, Name = "C1", Description = "D", ThumbnailUrl = "https://e.com/1.png", LogoId = "l" };
+        db.Products.Add(course);
+        await db.SaveChangesAsync();
+        var service = new StudyPathService(db);
+
+        // Act
+        await service.DeleteStudyPathAsync(course.Id);
+
+        // Assert
+        (await db.Products.AnyAsync(p => p.Id == course.Id && p.Type == ProductType.Course)).Should().BeTrue();
     }
 }
