@@ -43,8 +43,8 @@ internal sealed class BackgroundJobsConfiguration
             InternalApi = new InternalApiSettings
             {
                 BaseUrl = GetRequiredString(configuration, "BackgroundJobs:InternalApi:BaseUrl"),
-                ClientId = GetRequiredString(configuration, "BackgroundJobs:InternalApi:ClientId"),
-                ClientSecret = appSecrets.InternalApiClientSecret,
+                ClientId = GetRequiredString(appSecrets.InternalApi.ClientId, "AppSecretsJson.InternalApi.ClientId"),
+                ClientSecret = GetRequiredString(appSecrets.InternalApi.ClientSecret, "AppSecretsJson.InternalApi.ClientSecret"),
             },
             StudyReminders = new StudyRemindersSettings
             {
@@ -59,6 +59,11 @@ internal sealed class BackgroundJobsConfiguration
 
     private static string GetRequiredString(IConfiguration configuration, string key)
         => configuration[key] ?? throw new InvalidOperationException($"Missing required configuration key '{key}'.");
+
+    private static string GetRequiredString(string value, string key)
+        => !string.IsNullOrWhiteSpace(value)
+            ? value
+            : throw new InvalidOperationException($"Missing required configuration key '{key}'.");
 
     private static TimeZoneInfo ResolveTimeZone(string timeZoneId)
     {

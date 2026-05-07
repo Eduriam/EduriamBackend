@@ -25,6 +25,7 @@ Internal API credentials can be provided either via:
 - `BackgroundJobs__InternalApi__ClientSecret`
 
 or via `AppSecretsJson.InternalApi` (`baseUrl`, `clientId`, `clientSecret`).
+Base URL stays in `BackgroundJobs__InternalApi__BaseUrl` / appsettings; `AppSecretsJson.InternalApi` contains only `clientId` and `clientSecret`.
 
 Settlement call is `POST /internal-api/tournaments/settlement` with internal bearer token. Caller must exist in `ExternalApiClient` with `Type = Internal`.
 
