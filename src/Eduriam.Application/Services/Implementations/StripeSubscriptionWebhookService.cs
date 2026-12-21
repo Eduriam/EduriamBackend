@@ -14,6 +14,9 @@ public class StripeSubscriptionWebhookService(ISubscriptionService subscriptionS
 
     public async Task ProcessAsync(string json, string stripeSignature)
     {
+        if (string.IsNullOrWhiteSpace(_configuration.WebhookSecret))
+            throw new HandledException(ErrorCodes.Subscriptions.StripeWebhookInvalid);
+
         StripeConfiguration.ApiKey = _configuration.StripeApiKey;
         Event stripeEvent;
         try

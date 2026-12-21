@@ -11,8 +11,11 @@ const sshOptions = ["-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes"];
 if (identity) sshOptions.push("-i", identity, "-o", "IdentitiesOnly=yes");
 
 function capture(program, args, input) {
+    if (program === "gcloud" && process.platform === "win32") {
+        args = ["/d", "/c", "gcloud", ...args];
+        program = "cmd.exe";
+    }
     const result = spawnSync(program, args, {
-        shell: program === "gcloud" && process.platform === "win32",
         encoding: "utf8",
         input,
         stdio: [input === undefined ? "ignore" : "pipe", "pipe", "inherit"],
@@ -57,7 +60,10 @@ function getJobsSecrets(project) {
         ? secretValue(reference.projectId ?? project, reference.secret, reference.version)
         : config.environmentVariables?.AppSecretsJson;
     if (!value) throw new Error("AppSecretsJson was not found on the background jobs function.");
-    return JSON.parse(value);
+    return {
+        secrets: JSON.parse(value),
+        timeZone: config.environmentVariables?.BackgroundJobs__TournamentSchedule__TimeZoneId,
+    };
 }
 
 function readConfig(environment, file) {
@@ -79,13 +85,24 @@ function required(value, name) {
     return value;
 }
 
+function normalizeFirebase(value, name) {
+    // Older credentials contain literal newlines inside the private key string.
+    // Escape control characters only within JSON strings, preserving existing escapes.
+    const json = required(value, name).replace(/"(?:\\[\s\S]|[^"\\])*"/g, string =>
+        string.replace(/[\u0000-\u001f]/g, character => JSON.stringify(character).slice(1, -1)));
+    return JSON.stringify(JSON.parse(json));
+}
+
+function optionalIntegration(value, existing) {
+    if (typeof value === "string" && value.trim()) return value;
+    return typeof existing === "string" && !existing.includes("REPLACE") ? existing : null;
+}
+
 function importEnvironment(environment, project, service) {
     const api = getApiSecrets(project, service);
     const jobs = getJobsSecrets(project);
-    const firebaseApi = required(api.FirebaseServiceAccountJson ?? jobs.FirebaseServiceAccountJson, "API Firebase");
-    const firebaseJobs = required(jobs.FirebaseServiceAccountJson, "jobs Firebase");
-    JSON.parse(firebaseApi);
-    JSON.parse(firebaseJobs);
+    const firebaseApi = normalizeFirebase(api.FirebaseServiceAccountJson ?? jobs.secrets.FirebaseServiceAccountJson, "API Firebase");
+    const firebaseJobs = normalizeFirebase(jobs.secrets.FirebaseServiceAccountJson, "jobs Firebase");
 
     const apiConfig = replaceAppSecrets(readConfig(environment, "api"), existing => ({
         ...existing,
@@ -93,19 +110,25 @@ function importEnvironment(environment, project, service) {
             ...existing.GoogleAuth,
             ClientId: required(api.GoogleAuth?.ClientId, "Google OAuth client"),
             ClientSecret: required(api.GoogleAuth?.ClientSecret, "Google OAuth secret"),
+            RedirectUri: `https://${environment === "stage" ? "api-stage.eduriam.com" : "api.eduriam.com"}/api/auth/external/google/callback`,
         },
         Auth: { ...existing.Auth, MailingApiKeys: required(api.Auth?.MailingApiKeys, "email API key") },
         Subscription: {
             StripeApiKey: required(api.Subscription?.StripeApiKey, "Stripe API key"),
-            WebhookSecret: required(api.Subscription?.WebhookSecret, "Stripe webhook secret"),
-            PriceId: required(api.Subscription?.PriceId, "Stripe price ID"),
+            WebhookSecret: optionalIntegration(api.Subscription?.WebhookSecret, existing.Subscription?.WebhookSecret),
+            PriceId: optionalIntegration(api.Subscription?.PriceId, existing.Subscription?.PriceId),
         },
         FirebaseServiceAccountJson: firebaseApi,
     }));
-    const jobsConfig = replaceAppSecrets(readConfig(environment, "jobs"), existing => ({
+    let jobsConfig = replaceAppSecrets(readConfig(environment, "jobs"), existing => ({
         ...existing,
         FirebaseServiceAccountJson: firebaseJobs,
     }));
+    if (jobs.timeZone) {
+        const key = "BackgroundJobs__TournamentSchedule__TimeZoneId";
+        jobsConfig = jobsConfig.split("\n").filter(line => !line.startsWith(key + "=")).join("\n");
+        jobsConfig += `${key}=${jobs.timeZone}\n`;
+    }
 
     for (const [file, contents] of [["api", apiConfig], ["jobs", jobsConfig]]) {
         const path = `~/eduriam/${environment}/secrets/${file}.env`;

@@ -6,7 +6,7 @@ each with an API, background jobs, scheduler and PostgreSQL 16 database.
 
 | Environment | Directory on Pi | API origin | Public hostname |
 |---|---|---|---|
-| Stage | `~/eduriam/stage` | `http://127.0.0.1:8081` | `api.stage.eduriam.com` |
+| Stage | `~/eduriam/stage` | `http://127.0.0.1:8081` | `api-stage.eduriam.com` |
 | Production | `~/eduriam/prod` | `http://127.0.0.1:8082` | `api.eduriam.com` |
 
 The environments use independent Docker networks, database volumes and secrets.
@@ -97,10 +97,10 @@ its token as `TUNNEL_TOKEN=<token>` in
 `task tunnel:up` from the PC to start the tunnel container with host networking
 and automatic restart.
 
-Cloudflare Universal SSL for a full DNS setup covers only first-level subdomains.
-Verify certificate coverage for `api.stage.eduriam.com` before switching traffic.
-If using `api-stage.eduriam.com` instead, update staging's public API URL, issuer,
-audience and Google OAuth redirect URI, including the frontend configuration.
+The staging API uses `api-stage.eduriam.com` for standard Cloudflare TLS coverage.
+Update the staging frontend API URL and register the new Google OAuth callback
+`https://api-stage.eduriam.com/api/auth/external/google/callback` before switching traffic.
+Preserve the existing frontend DNS records and their DNS-only status where needed.
 Keep Cloudflare cache bypassed for the API, and preserve the original host and
 HTTPS scheme. Test the public health endpoint, authentication, CORS and webhooks
 before disabling the former GCP services and schedulers.

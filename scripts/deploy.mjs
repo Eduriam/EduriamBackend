@@ -109,7 +109,7 @@ function prepare() {
             let value = readDeploymentFile(`${file}.env.example`);
             for (const [placeholder, replacement] of Object.entries(replacements))
                 value = value.replaceAll(placeholder, replacement);
-            if (environment === "prod") value = value.replaceAll("api.stage.eduriam.com", "api.eduriam.com");
+            if (environment === "prod") value = value.replaceAll("api-stage.eduriam.com", "api.eduriam.com");
             return [file, value];
         });
         for (const [file, value] of contents)
