@@ -5,6 +5,8 @@ using Eduriam.Api.Logging;
 using Eduriam.Api.Middlewares;
 using Eduriam.Data.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.HttpOverrides;
+using System.Net;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -41,7 +43,24 @@ builder.Services.AddEndpointsApiExplorer();
 
 var app = builder.Build();
 
+if (IPAddress.TryParse(builder.Configuration["Deployment:ProxyAddress"], out var proxy))
+{
+    var forwardedHeaders = new ForwardedHeadersOptions
+    {
+        ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+    };
+    forwardedHeaders.KnownProxies.Add(proxy);
+    app.UseForwardedHeaders(forwardedHeaders);
+}
+
 app.MapDefaultEndpoints();
+if (!app.Environment.IsDevelopment())
+{
+    app.MapGet("/health", async (AppDbContext database, CancellationToken cancellationToken) =>
+        await database.Database.CanConnectAsync(cancellationToken)
+            ? Results.Ok()
+            : Results.StatusCode(StatusCodes.Status503ServiceUnavailable));
+}
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
@@ -88,6 +107,7 @@ using var scope = app.Services.CreateScope();
 var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
 await dbContext.Database.MigrateAsync();
+await DeploymentClientProvisioning.ApplyAsync(dbContext, app.Configuration);
 
 app.UseAuthentication();
 app.UseAuthorization();

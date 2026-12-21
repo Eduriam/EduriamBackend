@@ -46,6 +46,12 @@ public class Function : IHttpFunction
 
     public async Task HandleAsync(HttpContext context)
     {
+        if (HttpMethods.IsGet(context.Request.Method) && context.Request.Path == "/health")
+        {
+            context.Response.StatusCode = StatusCodes.Status204NoContent;
+            return;
+        }
+
         var (isValidRequest, job) = await TryGetValidJobAsync(context);
         if (!isValidRequest)
             return;

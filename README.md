@@ -31,6 +31,9 @@ dotnet run --project src/Aspire.AppHost
 
 This starts Postgres + pgAdmin + API with the database wired in.
 
+With [Task](https://taskfile.dev/) installed, the same workflow is available through
+`task run`, `task build` and `task test`.
+
 Swagger docs:
 
 - `/swagger/v1/swagger.json`
@@ -56,4 +59,5 @@ The API runs migrations on startup (`MigrateAsync()`), so startup requires DB co
 - [Background jobs](docs/background-jobs.md)
 - [Study reminders](docs/study-reminders.md)
 - [Development conventions](docs/development.md)
+- [Raspberry Pi deployment and releases](docs/deployment.md)
 

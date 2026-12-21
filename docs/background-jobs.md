@@ -53,6 +53,7 @@ Optional tuning:
 ## Scheduler guidance
 
 - Schedule `POST /api/jobs/streaks/run` every minute.
-- Schedule `POST /api/jobs/study-reminders/run` every 15 minutes.
+- Schedule `POST /api/jobs/reminders/run` every 15 minutes.
+- Schedule `POST /api/jobs/tournaments/run` every 15 minutes.
 
 For correlation across scheduler, jobs function, and internal API calls, forward headers such as `X-Correlation-Id` and `traceparent` (or `X-Cloud-Trace-Context`) and configure `GOOGLE_CLOUD_PROJECT` (or `GoogleCloud:ProjectId`) for trace-linked logging.

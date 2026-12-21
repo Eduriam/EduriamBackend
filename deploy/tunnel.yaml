@@ -1,0 +1,9 @@
+services:
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    network_mode: host
+    env_file:
+      - path: tunnel.env
+        format: raw
+    command: tunnel --no-autoupdate run

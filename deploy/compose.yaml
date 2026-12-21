@@ -1,0 +1,80 @@
+services:
+  database:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    env_file:
+      - path: ../../secrets/database.env
+        format: raw
+    volumes:
+      - database-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    image: eduriam-api:${EDURIAM_SHA:?Set EDURIAM_SHA}
+    pull_policy: never
+    restart: unless-stopped
+    env_file:
+      - path: ../../secrets/api.env
+        format: raw
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${EDURIAM_ASPNET_ENVIRONMENT}
+      ASPNETCORE_HTTP_PORTS: 8080
+      Deployment__ProxyAddress: ${EDURIAM_PROXY_ADDRESS}
+    ports:
+      - "127.0.0.1:${EDURIAM_API_PORT}:8080"
+    volumes:
+      - api-keys:/root/.aspnet/DataProtection-Keys
+    depends_on:
+      database:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bash", "/app/healthcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  jobs:
+    image: eduriam-jobs:${EDURIAM_SHA:?Set EDURIAM_SHA}
+    pull_policy: never
+    restart: unless-stopped
+    env_file:
+      - path: ../../secrets/jobs.env
+        format: raw
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${EDURIAM_ASPNET_ENVIRONMENT}
+      BackgroundJobs__InternalApi__BaseUrl: http://api:8080/internal-api
+      PORT: 8080
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bash", "/app/healthcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  scheduler:
+    image: curlimages/curl:8.12.1
+    restart: unless-stopped
+    init: true
+    entrypoint: ["/bin/sh", "/scheduler.sh"]
+    volumes:
+      - ./scheduler.sh:/scheduler.sh:ro
+    depends_on:
+      jobs:
+        condition: service_healthy
+
+volumes:
+  database-data:
+  api-keys:
+
+networks:
+  default:
+    external: true
+    name: ${EDURIAM_NETWORK}

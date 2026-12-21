@@ -367,3 +367,9 @@ FodyWeavers.xsd
 # Local Cursor / agent config (not versioned)
 .cursor/
 .agent/
+
+# Deployment credentials and local settings
+.env
+*.env
+deploy/secrets/
+.task/

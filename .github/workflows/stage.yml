@@ -1,0 +1,31 @@
+name: Deploy Stage
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eduriam-stage
+  queue: max
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, Windows, X64, eduriam]
+    environment: staging
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify local tools and Pi
+        run: task deploy:check
+      - name: Build and test
+        run: task test
+      - name: Verify staging configuration
+        run: node scripts/deploy.mjs validate stage
+      - name: Build ARM64 images
+        run: task docker:build SHA=${{ github.sha }}
+      - name: Deploy stage
+        run: node scripts/deploy.mjs deploy stage ${{ github.sha }}

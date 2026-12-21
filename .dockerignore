@@ -1,0 +1,9 @@
+.git
+.github
+.vscode
+artifacts
+**/bin
+**/obj
+**/.env
+**/*.env
+**/secrets

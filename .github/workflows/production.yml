@@ -1,0 +1,42 @@
+name: Deploy Production
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Previously deployed release to roll back to (v1.0.0)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eduriam-production
+  queue: max
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.release.prerelease == false
+    runs-on: [self-hosted, Windows, X64, eduriam]
+    environment: production
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.version }}
+      - name: Promote tested images
+        shell: pwsh
+        env:
+          RELEASE_VERSION: ${{ github.event.release.tag_name || inputs.version }}
+          DEPLOY_EVENT: ${{ github.event_name }}
+        run: |
+          $sha = git rev-parse HEAD
+          if ($env:DEPLOY_EVENT -eq 'workflow_dispatch') {
+            node scripts/deploy.mjs deploy prod $sha $env:RELEASE_VERSION rollback
+          } else {
+            node scripts/deploy.mjs deploy prod $sha $env:RELEASE_VERSION
+          }
+          exit $LASTEXITCODE

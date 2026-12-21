@@ -1,0 +1,80 @@
+version: '3'
+
+vars:
+  ENV: stage
+  SHA:
+    sh: git rev-parse HEAD
+
+tasks:
+  build:
+    desc: Build the .NET solution
+    cmds:
+      - dotnet build Eduriam.slnx -c Release
+  run:
+    desc: Start the Aspire development environment
+    cmds:
+      - dotnet run --project src/Aspire.AppHost
+  test:
+    desc: Run the unit and integration test suites
+    cmds:
+      - dotnet test Eduriam.slnx -c Release
+  docker:build:
+    desc: Build ARM64 images for a committed checkout
+    env:
+      EDURIAM_BUILD_SHA: '{{.SHA}}'
+    cmds:
+      - node scripts/deploy.mjs build "$EDURIAM_BUILD_SHA"
+  deploy:
+    desc: Request a staging deployment from main
+    cmds:
+      - node scripts/deploy.mjs request-stage
+  release:
+    desc: Publish a production release (VERSION=v1.0.0)
+    requires:
+      vars: [VERSION]
+    env:
+      EDURIAM_RELEASE_VERSION: '{{.VERSION}}'
+    cmds:
+      - node scripts/deploy.mjs release "$EDURIAM_RELEASE_VERSION"
+  rollback:
+    desc: Redeploy a previously published production release
+    requires:
+      vars: [VERSION]
+    env:
+      EDURIAM_RELEASE_VERSION: '{{.VERSION}}'
+    cmds:
+      - node scripts/deploy.mjs rollback "$EDURIAM_RELEASE_VERSION"
+  status:
+    desc: Display the version and status of an environment
+    cmds:
+      - node scripts/deploy.mjs status {{.ENV}}
+  logs:
+    desc: Display recent container logs
+    cmds:
+      - node scripts/deploy.mjs logs {{.ENV}}
+  backup:
+    desc: Save a PostgreSQL backup on the Pi
+    cmds:
+      - node scripts/deploy.mjs backup {{.ENV}}
+  backup:enable:
+    desc: Install the daily database backup schedule on the Pi
+    cmds:
+      - node scripts/deploy.mjs enable-backups
+  deploy:check:
+    desc: Verify Docker and SSH connectivity
+    cmds:
+      - node scripts/deploy.mjs check
+  deploy:prepare:
+    desc: Initialize Pi deployment directories and environment secrets
+    cmds:
+      - node scripts/deploy.mjs prepare
+  deploy:import-secrets:
+    desc: Import existing GCP integration credentials into the Pi configuration
+    env:
+      EDURIAM_ENVIRONMENT: '{{.ENV}}'
+    cmds:
+      - node scripts/import-gcp-secrets.mjs "$EDURIAM_ENVIRONMENT"
+  tunnel:up:
+    desc: Start the Cloudflare Tunnel using its configured token on the Pi
+    cmds:
+      - node scripts/deploy.mjs tunnel
