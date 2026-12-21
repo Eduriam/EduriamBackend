@@ -40,6 +40,8 @@ case "$action" in
         operation="${5:-release}"
         candidate="$base/versions/$sha"
         validate_config
+        # The scheduler runs as an unprivileged user in its container.
+        chmod 644 "$candidate/scheduler.sh"
         docker image inspect "eduriam-api:$sha" "eduriam-jobs:$sha" >/dev/null
         docker network inspect "${project}_default" >/dev/null 2>&1 || docker network create "${project}_default" >/dev/null
         gateway=$(docker network inspect --format '{{(index .IPAM.Config 0).Gateway}}' "${project}_default")
@@ -62,7 +64,7 @@ case "$action" in
             echo "Deployment failed. Scheduler stopped; inspect logs and schema before retrying or rolling back." >&2
             exit 1
         fi
-        compose "$candidate" up -d --wait --wait-timeout 60 scheduler
+        compose "$candidate" up -d --wait --wait-timeout 150 scheduler
         printf '%s\n' "$sha" > "$base/current.new"
         mv "$base/current.new" "$base/current"
         printf '%s\n' "$version" > "$base/current-version.new"
@@ -98,7 +100,7 @@ case "$action" in
                 { echo "$service is not healthy" >&2; exit 1; }
         done
         scheduler=$(compose "$directory" ps -q scheduler)
-        test -n "$scheduler" && test "$(docker inspect --format '{{.State.Running}}' "$scheduler")" = true
+        test -n "$scheduler" && test "$(docker inspect --format '{{.State.Health.Status}}' "$scheduler")" = healthy
         cat "$base/current"
         ;;
     logs)
