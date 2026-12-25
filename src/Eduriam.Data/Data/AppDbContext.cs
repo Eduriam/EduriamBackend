@@ -56,6 +56,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
 
         builder.HasDefaultSchema(AppSchema);
         builder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+        builder.Entity<Product>().HasIndex(x => x.CmsCourseId).IsUnique();
+        builder.Entity<Atom>().HasIndex(x => new { x.CmsCourseId, x.CmsAtomId }).IsUnique();
+        builder.Entity<Chapter>().HasQueryFilter(x => !x.CmsArchived);
+        builder.Entity<Section>().HasQueryFilter(x => !x.CmsArchived);
+        builder.Entity<Lesson>().HasQueryFilter(x => !x.CmsArchived);
+        builder.Entity<StudyBlock>().HasQueryFilter(x => !x.CmsArchived);
         builder.Seed();
     }
 }

@@ -61,3 +61,9 @@ The API runs migrations on startup (`MigrateAsync()`), so startup requires DB co
 - [Development conventions](docs/development.md)
 - [Raspberry Pi deployment and releases](docs/deployment.md)
 
+
+## CMS course sync
+
+Set `CourseSync__Destination=stage` on Stage App and `CourseSync__Destination=prod` on Production App. Set `CourseSync__MediaRoot=/app/course-sync-media` with the environment-specific Compose volume. The existing CMS client credentials authorize course revisions and asset uploads. Include this volume alongside the database in App backups.
+
+A complete course revision is committed in one database transaction. Stable CMS course IDs select the App records managed by the integration. Course and lesson updates reuse App IDs, and retries of an applied or older revision return the current revision. Courses created through the sync are available through the normal product catalog once committed.

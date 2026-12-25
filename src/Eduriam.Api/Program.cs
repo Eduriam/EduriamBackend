@@ -40,6 +40,7 @@ Eduriam.Api.Extensions.ServiceCollectionExtensions.SetupConfiguration(builder.Co
 builder.Services.AddServices(builder.Configuration);
 
 builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddScoped<Eduriam.Application.Services.Implementations.CmsCourseImportService>();
 
 var app = builder.Build();
 

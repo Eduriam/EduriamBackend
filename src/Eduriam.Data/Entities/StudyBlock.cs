@@ -6,6 +6,9 @@ namespace Eduriam.Data.Entities;
 
 public class StudyBlock : EntityBase
 {
+    public string? CmsKey { get; set; }
+    public bool CmsArchived { get; set; }
+
     public StudyBlockType Type { get; set; }
     public StudyBlockMode Mode { get; set; }
     public int? Order { get; set; }

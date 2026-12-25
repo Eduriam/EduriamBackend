@@ -1,9 +1,12 @@
-﻿using Eduriam.Data.Entities.Base;
+using Eduriam.Data.Entities.Base;
 
 namespace Eduriam.Data.Entities;
 
 public class Lesson : EntityBase
 {
+    public int? CmsId { get; set; }
+    public bool CmsArchived { get; set; }
+
     public const int NameMaxLength = 200;
     public const int DescriptionMaxLength = 2000;
     public const int ThumbnailUrlMaxLength = 2048;

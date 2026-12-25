@@ -465,25 +465,25 @@ public class StudySessionService(AppDbContext dbContext, ICurrentUserContext use
 
     private async Task<List<StudyBlock>> GetLearnBlocksAsync(int targetLessonId)
     {
-        var atomIds = await dbContext.LessonAtoms
+        var placements = await dbContext.LessonAtoms
             .Where(la => la.LessonId == targetLessonId)
             .OrderBy(la => la.Order)
-            .Select(la => la.AtomId)
+            .Select(la => new { la.AtomId, la.Order, la.CmsGroupOrder })
             .ToListAsync();
 
-        if (atomIds.Count == 0)
+        if (placements.Count == 0)
             throw new NotFoundException(ErrorCodes.Courses.NoAtomsInLesson);
 
+        var atomIds = placements.Select(x => x.AtomId).ToArray();
         var blocks = await dbContext.StudyBlocks
             .Where(sb => atomIds.Contains(sb.AtomId) && sb.Mode == StudyBlockMode.Learn)
             .ToListAsync();
 
-        var atomOrderMap = atomIds
-            .Select((id, index) => (id, index))
-            .ToDictionary(x => x.id, x => x.index);
-
+        var byAtom = placements.ToDictionary(x => x.AtomId);
         return blocks
-            .OrderBy(b => atomOrderMap.GetValueOrDefault(b.AtomId))
+            .OrderBy(b => byAtom[b.AtomId].CmsGroupOrder ?? byAtom[b.AtomId].Order)
+            .ThenBy(b => byAtom[b.AtomId].CmsGroupOrder.HasValue && b.Type == StudyBlockType.Exercise)
+            .ThenBy(b => byAtom[b.AtomId].Order)
             .ThenBy(b => b.Order)
             .ToList();
     }

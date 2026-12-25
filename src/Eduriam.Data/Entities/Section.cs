@@ -4,6 +4,9 @@ namespace Eduriam.Data.Entities;
 
 public class Section : EntityBase
 {
+    public int? CmsId { get; set; }
+    public bool CmsArchived { get; set; }
+
     public const int NameMaxLength = 200;
 
     public string Name { get; set; } = default!;

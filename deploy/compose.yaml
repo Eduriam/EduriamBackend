@@ -28,6 +28,7 @@ services:
       - "127.0.0.1:${EDURIAM_API_PORT}:8080"
     volumes:
       - api-keys:/root/.aspnet/DataProtection-Keys
+      - course-sync-media:/app/course-sync-media
     depends_on:
       database:
         condition: service_healthy
@@ -78,6 +79,7 @@ services:
 volumes:
   database-data:
   api-keys:
+  course-sync-media:
 
 networks:
   default:

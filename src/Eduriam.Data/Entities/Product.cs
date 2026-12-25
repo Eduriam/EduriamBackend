@@ -5,6 +5,9 @@ namespace Eduriam.Data.Entities;
 
 public class Product : EntityBase
 {
+    public Guid? CmsCourseId { get; set; }
+    public long? CmsRevision { get; set; }
+
     public const int NameMaxLength = 200;
     public const int DescriptionMaxLength = 2000;
     public const int CategoryMaxLength = 200;
